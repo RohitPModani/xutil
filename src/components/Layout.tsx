@@ -62,7 +62,8 @@ export default function Layout() {
 
   useEffect(() => {
     setDrawerOpen(false);
-    window.scrollTo(0, 0);
+    // A hash link (tool page → its category) scrolls itself.
+    if (!window.location.hash) window.scrollTo(0, 0);
   }, [pathname]);
 
   const openRequest = () => {

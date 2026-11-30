@@ -31,7 +31,12 @@ export const PageSEO = ({ title, description, jsonLd, noindex }: PageSEOProps) =
       <meta property="og:url" content={url} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
-      <meta name="twitter:card" content="summary" />
+      {/* ponytail: one site-wide card (scripts/og-card.html); per-tool cards if social CTR matters */}
+      <meta property="og:image" content={`${SITE_URL}/og.png`} />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta name="twitter:card" content="summary_large_image" />
+      <meta name="twitter:image" content={`${SITE_URL}/og.png`} />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
 

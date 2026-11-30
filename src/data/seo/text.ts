@@ -489,7 +489,7 @@ Deduplication runs in the browser. No request is made, and nothing is stored.`,
   },
   stringCounter: {
     title: 'String Counter',
-    seo: 'String Counter: Characters, Words, Lines, Bytes | XUtil',
+    seo: 'Word Counter: Count Words, Characters, Lines, Bytes | XUtil',
     body: `A string counter reports characters with and without spaces, UTF-8 bytes, words, unique words, lines and sentences. Counts update as you type.
 
 ## How to use

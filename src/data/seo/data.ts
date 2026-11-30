@@ -3,7 +3,7 @@ import type { SEODescriptionContent } from './types';
 export const dataSeo: Record<string, SEODescriptionContent> = {
   xmlJson: {
     title: 'XML ⇄ JSON',
-    seo: 'XML ⇄ JSON: Convert XML to JSON and Back | XUtil',
+    seo: 'XML to JSON Converter: Convert XML to JSON and Back | XUtil',
     body: `Convert XML to JSON or JSON to XML in the browser. Paste text or drop a file, the direction is detected from the input, and the result appears as you type.
 
 ## How to use
@@ -62,7 +62,7 @@ Parsing and conversion run in the page. A dropped file is read locally, no reque
   },
   yamlJson: {
     title: 'YAML ⇄ JSON',
-    seo: 'YAML ⇄ JSON: Convert YAML to JSON and Back | XUtil',
+    seo: 'YAML to JSON Converter, and JSON to YAML, Online | XUtil',
     body: `Convert YAML to JSON or JSON to YAML in the browser. Paste text or drop a file, the direction is detected from the input, and the result appears as you type.
 
 ## How to use
@@ -121,7 +121,7 @@ Conversion runs in the page. A dropped file is read locally, no request is made,
   },
   csvJson: {
     title: 'CSV ⇄ JSON',
-    seo: 'CSV ⇄ JSON: Convert CSV to JSON and Back | XUtil',
+    seo: 'CSV to JSON Converter: Convert CSV to JSON and Back | XUtil',
     body: `Convert CSV to a JSON array of objects, or JSON to CSV, in the browser. Nested objects become dot-joined column names and are rebuilt on the way back.
 
 ## How to use
@@ -394,7 +394,7 @@ Conversion runs in the page. No request is made and nothing is stored.`,
   },
   textBase: {
     title: 'Text ⇄ Binary / Hex',
-    seo: 'Text ⇄ Binary / Hex: Text to Binary, Hex, Octal | XUtil',
+    seo: 'Text to Binary Converter: Binary, Hex and Octal | XUtil',
     body: `Convert text to binary, octal, decimal or hexadecimal character codes, and decode a list of codes back into text. Results appear as you type, in the browser.
 
 ## How to use
@@ -445,7 +445,7 @@ Conversion runs in the page. No request is made and nothing is stored.`,
   },
   unixUtc: {
     title: 'Unix ⇄ UTC',
-    seo: 'Unix ⇄ UTC: Unix Timestamp Converter to Date | XUtil',
+    seo: 'Unix Timestamp Converter: Epoch to Date and Back | XUtil',
     body: `Convert a Unix timestamp to a readable UTC and local date, or a date to epoch seconds and milliseconds. Seconds and milliseconds are told apart automatically.
 
 ## How to use

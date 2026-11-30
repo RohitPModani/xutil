@@ -1,0 +1,50 @@
+<!doctype html>
+<!--
+  Source of public/og.png, the 1200x630 link-preview card. Regenerate with:
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+    --force-device-scale-factor=1 --window-size=1200,630 --screenshot=public/og.png scripts/og-card.html
+-->
+<html lang="en">
+  <meta charset="utf-8" />
+  <style>
+    @font-face {
+      font-family: Inter;
+      font-weight: 100 900;
+      src: url(../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2);
+    }
+    @font-face {
+      font-family: Plex;
+      src: url(../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2);
+    }
+    * { box-sizing: border-box; margin: 0; }
+    body {
+      width: 1200px; height: 630px; padding: 64px 72px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      background: #0e1518; color: #e6f5fb; font-family: Inter, sans-serif;
+    }
+    .brand { display: flex; align-items: center; gap: 14px; font-size: 34px; font-weight: 650; letter-spacing: -0.01em; }
+    .brand svg { width: 44px; height: 44px; stroke: #4fb3d6; }
+    h1 { font-size: 76px; line-height: 1.05; font-weight: 650; letter-spacing: -0.03em; max-width: 940px; }
+    p { margin-top: 22px; font-size: 30px; color: #95a7ae; }
+    .row { display: flex; align-items: center; gap: 12px; font-family: Plex, monospace; font-size: 22px; }
+    .chip { padding: 9px 14px; border: 1px solid #252c2f; border-radius: 8px; background: #141b1e; color: #95a7ae; white-space: nowrap; }
+    .chip b { font-weight: 400; color: #4fb3d6; }
+    .url { margin-left: auto; color: #e6f5fb; }
+  </style>
+  <body>
+    <div class="brand">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z"/><path d="M12 14a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/><path d="M12 2v2"/><path d="M12 22v-2"/><path d="m17 20.66-1-1.73"/><path d="M11 10.27 7 3.34"/><path d="m20.66 17-1.73-1"/><path d="m3.34 7 1.73 1"/><path d="M14 12h8"/><path d="M2 12h2"/><path d="m20.66 7-1.73 1"/><path d="m3.34 17 1.73-1"/><path d="m17 3.34-1 1.73"/><path d="m11 13.73-4 6.93"/></svg>
+      XUtil
+    </div>
+    <div>
+      <h1>Developer tools that run in your browser</h1>
+      <p>No signup. No ads. Nothing you paste leaves the tab.</p>
+    </div>
+    <div class="row">
+      <span class="chip">jwt <b>→</b> header · payload</span>
+      <span class="chip">json <b>→</b> typescript</span>
+      <span class="chip">text <b>⇄</b> base64</span>
+      <span class="url">xutil.in</span>
+    </div>
+  </body>
+</html>

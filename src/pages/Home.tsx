@@ -1,22 +1,46 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { Search, X } from 'lucide-react';
-import { categories, describeTool, toolById, toolPath, toolsInCategory, tools, type Tool } from '../data/tools';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { ArrowUpRight, Search, X } from 'lucide-react';
+import { categories, categoryPath, describeTool, toolById, toolPath, toolsInCategory, tools, type Tool } from '../data/tools';
 import { searchTools } from '../data/search';
 import { clearToolUsage, mostUsedTools } from '../utils/toolUsage';
 import { modKey } from '../utils/platform';
-import { PageSEO } from '../components/PageSEO';
+import { PageSEO, SITE_URL } from '../components/PageSEO';
 import { Signature } from '../components/Signature';
 import { IconButton } from '../ui';
 
-function ToolCard({ tool }: { tool: Tool }) {
+// Mirrored in scripts/prerender.mjs.
+const HOME_DESCRIPTION =
+  'Free developer tools that run in your browser: JWT decoder, JSON formatter, converters, generators. No ads, no tracking, no signup.';
+const HOME_JSON_LD = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: 'XUtil',
+    url: `${SITE_URL}/`,
+    description: HOME_DESCRIPTION,
+    publisher: { '@type': 'Organization', name: 'XUtil', url: SITE_URL, sameAs: ['https://github.com/RohitPModani/xutil'] },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: 'Developer tools',
+    itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SITE_URL}${toolPath(t)}` })),
+  },
+];
+
+export function ToolCard({ tool }: { tool: Tool }) {
   return (
     <Link
       to={toolPath(tool)}
       aria-label={describeTool(tool)}
-      className="flex min-w-0 flex-col gap-1 rounded-md border border-line bg-panel px-4 py-3 transition-colors duration-150 ease-out hover:border-control"
+      className="group relative flex min-w-0 flex-col gap-1 rounded-md border border-line bg-panel px-4 py-3 transition-colors duration-150 ease-out hover:border-primary/60 hover:bg-surface/60"
     >
-      <span className="text-[15px] font-semibold leading-snug text-ink">{tool.name}</span>
+      <ArrowUpRight
+        className="absolute right-3 top-3 h-4 w-4 text-muted opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+        aria-hidden="true"
+      />
+      <span className="pr-5 text-[15px] font-semibold leading-snug text-ink">{tool.name}</span>
       <Signature tool={tool} className="text-xs" />
       <span className="text-sm leading-snug text-muted">{tool.blurb}</span>
     </Link>
@@ -27,7 +51,13 @@ export default function Home() {
   const [query, setQuery] = useState('');
   const [recentIds, setRecentIds] = useState<string[]>([]);
   const navigate = useNavigate();
+  const { hash } = useLocation();
   const inputRef = useRef<HTMLInputElement>(null);
+
+  // A tool page links back to its category; the router does not scroll to hashes itself.
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
+  }, [hash]);
 
   useEffect(() => {
     setRecentIds(mostUsedTools());
@@ -52,8 +82,9 @@ export default function Home() {
   return (
     <>
       <PageSEO
-        title="XUtil | Developer Tools"
-        description="Free developer tools that run in your browser: JWT decoder, JSON formatter, converters, generators. No ads, no tracking, no signup."
+        title="Free Online Developer Tools: JSON, JWT, Base64 | XUtil"
+        description={HOME_DESCRIPTION}
+        jsonLd={HOME_JSON_LD}
       />
 
       <header className="mb-6">
@@ -61,7 +92,7 @@ export default function Home() {
           {tools.length} developer tools, all in your browser
         </h1>
         <p className="mt-2 text-muted">
-          Nothing you paste leaves this tab. Pick a tool below, or press <kbd>{modKey} K</kbd> from any page.
+          Pick a tool below, or press <kbd>{modKey} K</kbd> from any page.
         </p>
         <div className="relative mt-4 max-w-xl">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
@@ -138,10 +169,12 @@ export default function Home() {
           {categories.map((c) => {
             const items = toolsInCategory(c.id);
             return (
-              <section key={c.id} aria-labelledby={`cat-${c.id}`}>
+              <section key={c.id} id={`cat-${c.id}`} aria-labelledby={`cat-${c.id}-heading`} className="scroll-mt-24">
                 <div className="mb-3 flex items-baseline gap-2">
-                  <h2 id={`cat-${c.id}`} className="text-base font-semibold text-ink">
-                    {c.title}
+                  <h2 id={`cat-${c.id}-heading`} className="flex items-center gap-2 text-base font-semibold text-ink">
+                    <Link to={categoryPath(c)} className="hover:text-primary">
+                      {c.title}
+                    </Link>
                   </h2>
                   <span className="font-mono text-xs text-muted">{items.length}</span>
                 </div>

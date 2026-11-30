@@ -88,7 +88,7 @@ export default function RegexTester() {
         actions={
           <>
             <Link
-              to="/regex_cheatsheet"
+              to="/regex-cheatsheet"
               className="inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-muted transition-colors duration-150 hover:bg-surface hover:text-ink"
             >
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />

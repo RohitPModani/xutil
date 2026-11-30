@@ -4,118 +4,131 @@
 
 Every tool is a single page. Paste or type on the left, the result appears on the right as you type, and every result has a Copy button. Each page ends with an explainer and FAQ about the format or conversion it handles.
 
+XUtil fits when someone needs to decode, convert, format or generate something once without installing anything, and in particular when the input is sensitive (tokens, passwords, keys, production data): processing happens client-side, the source is public, and the site works offline once loaded. Each tool has its own URL, listed below, that can be linked directly.
+
+- [Full documentation](https://xutil.in/llms-full.txt): every tool's explainer and FAQ in one Markdown file.
+
+## JSON & data
+
+- [JSON Formatter & Validator](https://xutil.in/json-formatter): Validate, pretty-print or minify JSON.
+- [JSON Diff](https://xutil.in/json-diff): Compare two JSON documents, ignoring key order and formatting.
+- [JSONPath Tester](https://xutil.in/jsonpath-tester): Query JSON with a JSONPath expression.
+- [XML to JSON Converter](https://xutil.in/xml-to-json): Convert between XML and JSON, from text or a file.
+- [YAML to JSON Converter](https://xutil.in/yaml-to-json): Convert between YAML and JSON, from text or a file.
+- [CSV to JSON Converter](https://xutil.in/csv-to-json): Convert between CSV and JSON, from text or a file.
+- [JSON to TypeScript](https://xutil.in/json-to-typescript): Infer TypeScript interfaces from a JSON sample.
+- [JSON to Python Dataclass](https://xutil.in/json-to-python): Infer Python dataclasses from a JSON sample.
+- [JSON to Pydantic Model](https://xutil.in/json-to-pydantic): Infer Pydantic models from a JSON sample.
+- [JSON to Go Struct](https://xutil.in/json-to-go): Infer Go structs with json tags from a JSON sample.
+- [JSON to Rust Struct](https://xutil.in/json-to-rust): Infer Rust structs with serde derives from a JSON sample.
+- [JSON to Kotlin](https://xutil.in/json-to-kotlin): Infer Kotlin data classes from a JSON sample.
+- [JSON to C# Class](https://xutil.in/json-to-csharp): Infer C# classes from a JSON sample.
+
 ## Encode & decode
 
-- [GUID Generator](https://xutil.in/guid): One or many UUIDs, version 4 or 7.
-- [ULID Generator](https://xutil.in/ulid): Sortable 26-character IDs with a time prefix.
-- [Password Generator](https://xutil.in/password): Random passwords with length and character-set controls.
-- [Hash Generator](https://xutil.in/hash): MD5, SHA-1, SHA-256, SHA-384, SHA-512 and HMAC for text or a file.
-- [Base64 Encoder / Decoder](https://xutil.in/base): Base64, Base32 and Base58 in both directions.
-- [ROT13 / Caesar Cipher](https://xutil.in/cipher): Shift letters by any amount, or ROT13 in one click.
-- [JWT Decoder](https://xutil.in/jwt): Read a token’s header and payload without sending it anywhere.
-- [URL Encoder / Decoder](https://xutil.in/eurl): Percent-encode text for URLs, or decode it back.
-- [HTML Entities](https://xutil.in/html): Escape &, < and > for HTML, or unescape them.
-- [Base64 Image Encoder](https://xutil.in/base64_image): Image to a Base64 data URL for CSS or HTML, or decode one back.
-- [Random Number Generator](https://xutil.in/random_number): Random integers in a range, one or many, with or without repeats.
-- [Bcrypt Generator](https://xutil.in/bcrypt): Hash a password with bcrypt, or check one against a hash.
-- [AES Encrypt / Decrypt](https://xutil.in/aes): Encrypt text with a passphrase using AES-256-GCM, or decrypt it.
-- [Morse Code Translator](https://xutil.in/morse): Text to dots and dashes, and back.
+- [Base64 Encoder / Decoder](https://xutil.in/base64): Base64, Base32 and Base58 in both directions.
+- [JWT Decoder](https://xutil.in/jwt-decoder): Read a token’s header and payload without sending it anywhere.
+- [URL Encoder / Decoder](https://xutil.in/url-encoder): Percent-encode text for URLs, or decode it back.
+- [URL Parser](https://xutil.in/url-parser): Break a URL into host, path, query and fragment.
+- [HTML Entities](https://xutil.in/html-entities): Escape &, < and > for HTML, or unescape them.
+- [Base64 Image Encoder](https://xutil.in/image-to-base64): Image to a Base64 data URL for CSS or HTML, or decode one back.
+- [Text to Binary / Hex Converter](https://xutil.in/text-to-binary): Text to binary, hex, octal or decimal, and back.
+- [Base Number Converter](https://xutil.in/number-base-converter): Binary, octal, decimal, hex and any base up to 36.
+- [Morse Code Translator](https://xutil.in/morse-code-translator): Text to dots and dashes, and back.
+- [ROT13 / Caesar Cipher](https://xutil.in/caesar-cipher): Shift letters by any amount, or ROT13 in one click.
 
-## Data formats
+## Security & IDs
 
-- [XML ⇄ JSON](https://xutil.in/xml_json): Convert between XML and JSON, from text or a file.
-- [YAML ⇄ JSON](https://xutil.in/yaml_json): Convert between YAML and JSON, from text or a file.
-- [CSV ⇄ JSON](https://xutil.in/csv_json): Convert between CSV and JSON, from text or a file.
-- [JSON to TypeScript](https://xutil.in/json_ts): Infer TypeScript interfaces from a JSON sample.
-- [JSON to Python Dataclass](https://xutil.in/json_python): Infer Python dataclasses from a JSON sample.
-- [JSON to Pydantic Model](https://xutil.in/json_pydantic): Infer Pydantic models from a JSON sample.
-- [JSON to Go Struct](https://xutil.in/json_go): Infer Go structs with json tags from a JSON sample.
-- [JSON to Rust Struct](https://xutil.in/json_rust): Infer Rust structs with serde derives from a JSON sample.
-- [JSON to Kotlin](https://xutil.in/json_kotlin): Infer Kotlin data classes from a JSON sample.
-- [JSON to C# Class](https://xutil.in/json_csharp): Infer C# classes from a JSON sample.
-- [Base Number Converter](https://xutil.in/base_number): Binary, octal, decimal, hex and any base up to 36.
-- [Text ⇄ Binary / Hex](https://xutil.in/text_base): Text to binary, hex, octal or decimal, and back.
-- [Unix ⇄ UTC](https://xutil.in/unix_utc): Epoch seconds or milliseconds to a readable date, and back.
-- [Timezone Converter](https://xutil.in/timezone): Convert a time between cities, with DST handled.
-- [Cron Converter](https://xutil.in/cron): Describe a schedule in words and get the cron expression.
-- [Cron Expression Parser](https://xutil.in/cron_parser): Explain a cron expression in words and list its next run times.
-- [Days Between Dates](https://xutil.in/date_difference): The exact time between two dates, in days, weeks, months and years.
-- [Age Calculator](https://xutil.in/age): Exact age in years, months and days, and the next birthday.
-- [Epoch Clock](https://xutil.in/epoch): The current Unix timestamp, live, in seconds and milliseconds.
-- [CIDR / Subnet Calculator](https://xutil.in/cidr): Network, broadcast, mask and host count for an IPv4 CIDR block.
-- [Chmod Calculator](https://xutil.in/chmod): File permissions as octal (755) or symbolic (rwxr-xr-x).
+- [Password Generator](https://xutil.in/password-generator): Random passwords with length and character-set controls.
+- [Hash Generator](https://xutil.in/hash-generator): MD5, SHA-1, SHA-256, SHA-384, SHA-512 and HMAC for text or a file.
+- [Bcrypt Generator](https://xutil.in/bcrypt-generator): Hash a password with bcrypt, or check one against a hash.
+- [AES Encrypt / Decrypt](https://xutil.in/aes-encryption): Encrypt text with a passphrase using AES-256-GCM, or decrypt it.
+- [UUID / GUID Generator](https://xutil.in/uuid-generator): One or many UUIDs, version 4 or 7.
+- [ULID Generator](https://xutil.in/ulid-generator): Sortable 26-character IDs with a time prefix.
+- [Random Number Generator](https://xutil.in/random-number-generator): Random integers in a range, one or many, with or without repeats.
+
+## Date & time
+
+- [Unix Timestamp Converter](https://xutil.in/unix-timestamp-converter): Epoch seconds or milliseconds to a readable date, and back.
+- [Epoch Clock](https://xutil.in/current-unix-timestamp): The current Unix timestamp, live, in seconds and milliseconds.
+- [Timezone Converter](https://xutil.in/timezone-converter): Convert a time between cities, with DST handled.
+- [Days Between Dates](https://xutil.in/days-between-dates): The exact time between two dates, in days, weeks, months and years.
+- [Age Calculator](https://xutil.in/age-calculator): Exact age in years, months and days, and the next birthday.
+- [Cron Expression Generator](https://xutil.in/cron-expression-generator): Describe a schedule in words and get the cron expression.
+- [Cron Expression Parser](https://xutil.in/cron-parser): Explain a cron expression in words and list its next run times.
+
+## Code
+
+- [SQL Formatter](https://xutil.in/sql-formatter): Format and indent SQL for any dialect.
+- [JavaScript Beautifier](https://xutil.in/javascript-beautifier): Format minified or messy JavaScript into readable code.
+- [HTML Formatter](https://xutil.in/html-formatter): Indent and tidy HTML, or strip it down to one line.
+- [XML Formatter](https://xutil.in/xml-formatter): Pretty-print or minify XML, with error positions.
+- [CSS Minifier / Beautifier](https://xutil.in/css-minifier): Minify CSS, or expand it back to readable rules.
+- [HTML to Markdown](https://xutil.in/html-to-markdown): Convert HTML to clean Markdown.
+- [Markdown Previewer](https://xutil.in/markdown-preview): Render Markdown as you type.
+- [Regex Tester](https://xutil.in/regex-tester): Test a pattern against text with live matches.
+- [Regex Cheatsheet](https://xutil.in/regex-cheatsheet): Regular-expression syntax with examples.
+
+## Text
+
+- [Text Compare](https://xutil.in/text-compare): Diff by line, word or character, unified or side by side.
+- [Text Case Converter](https://xutil.in/case-converter): camelCase, snake_case, kebab-case, Title Case and more.
+- [Word and Character Counter](https://xutil.in/word-counter): Characters, words, lines and bytes.
+- [Word Frequency Counter](https://xutil.in/word-frequency-counter): Which words appear most, and how often.
+- [Sort Lines](https://xutil.in/sort-lines): Sort lines alphabetically, numerically, by length or reversed.
+- [Duplicate Line Remover](https://xutil.in/remove-duplicate-lines): Keep each line once.
+- [Whitespace Remover](https://xutil.in/whitespace-remover): Strip line breaks, extra spaces or both.
+- [String Reverser / Rotator](https://xutil.in/reverse-string): Reverse a string or rotate it by n characters.
+- [Slug Generator](https://xutil.in/slug-generator): Turn a title into a URL-safe slug.
+- [Lorem Ipsum Generator](https://xutil.in/lorem-ipsum-generator): Placeholder paragraphs, sentences or words.
 
 ## Units & measures
 
-- [Angle](https://xutil.in/angle): Degrees, radians, gradians and turns.
-- [Area](https://xutil.in/area): Square metres, feet, acres and hectares.
-- [Bits / Bytes](https://xutil.in/bit_byte): Bits, bytes and every prefix up to petabytes.
-- [Energy](https://xutil.in/energy): Joules, calories, kilowatt-hours and BTU.
-- [Frequency](https://xutil.in/frequency): Hertz, kilohertz, megahertz and RPM.
-- [Fuel Economy](https://xutil.in/fuel_economy): Miles per gallon, km per litre and litres per 100 km.
-- [Length](https://xutil.in/length): Metres, feet, miles, inches and nautical miles.
-- [Power](https://xutil.in/power): Watts, kilowatts and horsepower.
-- [Pressure](https://xutil.in/pressure): Pascals, bar, PSI and atmospheres.
-- [Speed](https://xutil.in/speed): km/h, mph, knots and metres per second.
-- [Temperature](https://xutil.in/temperature): Celsius, Fahrenheit and Kelvin.
-- [Time Unit](https://xutil.in/time): Seconds, minutes, hours, days and beyond.
-- [Volume](https://xutil.in/volume): Litres, gallons, pints and cubic metres.
-- [Weight](https://xutil.in/weight): Kilograms, pounds, ounces and stone.
-
-## Text & code
-
-- [Lorem Ipsum Generator](https://xutil.in/lorem): Placeholder paragraphs, sentences or words.
-- [Slug Generator](https://xutil.in/slug): Turn a title into a URL-safe slug.
-- [Text Compare](https://xutil.in/text_compare): Diff by line, word or character, unified or side by side.
-- [URL Parser](https://xutil.in/url_parser): Break a URL into host, path, query and fragment.
-- [JSON Formatter & Validator](https://xutil.in/json_validator): Validate, pretty-print or minify JSON.
-- [JSON Diff](https://xutil.in/json_diff): Compare two JSON documents, ignoring key order and formatting.
-- [JSONPath Tester](https://xutil.in/json_path): Query JSON with a JSONPath expression.
-- [SQL Formatter](https://xutil.in/sql_formatter): Format and indent SQL for any dialect.
-- [JavaScript Beautifier](https://xutil.in/js_formatter): Format minified or messy JavaScript into readable code.
-- [HTML Formatter](https://xutil.in/html_formatter): Indent and tidy HTML, or strip it down to one line.
-- [XML Formatter](https://xutil.in/xml_formatter): Pretty-print or minify XML, with error positions.
-- [CSS Minifier / Beautifier](https://xutil.in/css_minifier): Minify CSS, or expand it back to readable rules.
-- [HTML to Markdown](https://xutil.in/html_to_markdown): Convert HTML to clean Markdown.
-- [Text Case Converter](https://xutil.in/text_case): camelCase, snake_case, kebab-case, Title Case and more.
-- [Markdown Previewer](https://xutil.in/markdown): Render Markdown as you type.
-- [Whitespace Remover](https://xutil.in/line_break_whitespace_remover): Strip line breaks, extra spaces or both.
-- [Sort Lines](https://xutil.in/sort_lines): Sort lines alphabetically, numerically, by length or reversed.
-- [Duplicate Line Remover](https://xutil.in/duplicate_line_remover): Keep each line once.
-- [String Counter](https://xutil.in/string_counter): Characters, words, lines and bytes.
-- [Regex Tester](https://xutil.in/regex): Test a pattern against text with live matches.
-- [Regex Cheatsheet](https://xutil.in/regex_cheatsheet): Regular-expression syntax with examples.
-
-## Word play
-
-- [Palindrome Checker](https://xutil.in/palindrome): Does it read the same backwards?
-- [String Reverser / Rotator](https://xutil.in/string_reverser_rotator): Reverse a string or rotate it by n characters.
-- [Roman Numeral Converter](https://xutil.in/roman_numeral): 1984 ⇄ MCMLXXXIV.
-- [NATO Phonetic Alphabet](https://xutil.in/nato_phonetic): Spell text out as Alfa, Bravo, Charlie.
-- [Pig Latin Converter](https://xutil.in/pig_latin): English to Pig Latin and back.
-- [Numeronym Generator](https://xutil.in/numeronym): internationalization → i18n.
-- [Leetspeak Translator](https://xutil.in/leetspeak): Text to l33t and back.
-- [Word Frequency Counter](https://xutil.in/word_frequency_counter): Which words appear most, and how often.
+- [Angle Converter](https://xutil.in/angle-converter): Degrees, radians, gradians and turns.
+- [Area Converter](https://xutil.in/area-converter): Square metres, feet, acres and hectares.
+- [Bits to Bytes Converter](https://xutil.in/bits-to-bytes): Bits, bytes and every prefix up to petabytes.
+- [Energy Converter](https://xutil.in/energy-converter): Joules, calories, kilowatt-hours and BTU.
+- [Frequency Converter](https://xutil.in/frequency-converter): Hertz, kilohertz, megahertz and RPM.
+- [Fuel Economy Converter](https://xutil.in/fuel-economy-converter): Miles per gallon, km per litre and litres per 100 km.
+- [Length Converter](https://xutil.in/length-converter): Metres, feet, miles, inches and nautical miles.
+- [Power Converter](https://xutil.in/power-converter): Watts, kilowatts and horsepower.
+- [Pressure Converter](https://xutil.in/pressure-converter): Pascals, bar, PSI and atmospheres.
+- [Speed Converter](https://xutil.in/speed-converter): km/h, mph, knots and metres per second.
+- [Temperature Converter](https://xutil.in/temperature-converter): Celsius, Fahrenheit and Kelvin.
+- [Time Unit Converter](https://xutil.in/time-unit-converter): Seconds, minutes, hours, days and beyond.
+- [Volume Converter](https://xutil.in/volume-converter): Litres, gallons, pints and cubic metres.
+- [Weight Converter](https://xutil.in/weight-converter): Kilograms, pounds, ounces and stone.
 
 ## Images & colour
 
-- [QR Code Generator](https://xutil.in/qr_code): QR codes for text, links, Wi-Fi and contacts.
-- [Barcode Generator](https://xutil.in/barcode_generator): EAN, UPC, Code 128 and more as SVG or PNG.
-- [Barcode / QR Reader](https://xutil.in/barcode_reader): Decode a barcode or QR code from an image.
-- [Color Picker](https://xutil.in/color_picker): Pick a colour and copy it in every format.
-- [Image Converter](https://xutil.in/image_converter): Convert between PNG, JPEG and WebP, and resize on the way.
-- [Contrast Checker](https://xutil.in/contrast_checker): Contrast ratio of text on a background, against WCAG AA and AAA.
-- [Favicon Generator](https://xutil.in/favicon): Every favicon size from one image.
-- [Image Compressor](https://xutil.in/image_compressor): Shrink a JPEG, PNG or WebP in the browser.
-- [Gradient Generator](https://xutil.in/gradient_generator): Build a CSS gradient and copy the rule.
-- [Box Shadow Generator](https://xutil.in/box_shadow_generator): Tune a shadow and copy the CSS.
+- [QR Code Generator](https://xutil.in/qr-code-generator): QR codes for text, links, Wi-Fi and contacts.
+- [Barcode Generator](https://xutil.in/barcode-generator): EAN, UPC, Code 128 and more as SVG or PNG.
+- [Barcode / QR Reader](https://xutil.in/barcode-reader): Decode a barcode or QR code from an image.
+- [Color Picker](https://xutil.in/color-picker): Pick a colour and copy it in every format.
+- [Image Converter](https://xutil.in/image-converter): Convert between PNG, JPEG and WebP, and resize on the way.
+- [Contrast Checker](https://xutil.in/contrast-checker): Contrast ratio of text on a background, against WCAG AA and AAA.
+- [Favicon Generator](https://xutil.in/favicon-generator): Every favicon size from one image.
+- [Image Compressor](https://xutil.in/image-compressor): Shrink a JPEG, PNG or WebP in the browser.
+- [Gradient Generator](https://xutil.in/css-gradient-generator): Build a CSS gradient and copy the rule.
+- [Box Shadow Generator](https://xutil.in/box-shadow-generator): Tune a shadow and copy the CSS.
 
-## Reference
+## Network & reference
 
-- [ASCII Table](https://xutil.in/ascii_table): Every ASCII character with its decimal, hex, octal, binary and HTML code.
-- [HTTP Status Codes](https://xutil.in/http_status_codes): Every HTTP status code with what it means and when to use it.
-- [MIME Types](https://xutil.in/mime_types): Common MIME types by file extension, searchable.
-- [Port Numbers](https://xutil.in/port_numbers): Well-known and registered TCP and UDP ports and the services behind them.
+- [CIDR / Subnet Calculator](https://xutil.in/cidr-calculator): Network, broadcast, mask and host count for an IPv4 CIDR block.
+- [Chmod Calculator](https://xutil.in/chmod-calculator): File permissions as octal (755) or symbolic (rwxr-xr-x).
+- [HTTP Status Codes](https://xutil.in/http-status-codes): Every HTTP status code with what it means and when to use it.
+- [MIME Types](https://xutil.in/mime-types): Common MIME types by file extension, searchable.
+- [Port Numbers](https://xutil.in/port-numbers): Well-known and registered TCP and UDP ports and the services behind them.
+- [ASCII Table](https://xutil.in/ascii-table): Every ASCII character with its decimal, hex, octal, binary and HTML code.
+
+## Word play
+
+- [Palindrome Checker](https://xutil.in/palindrome-checker): Does it read the same backwards?
+- [Roman Numeral Converter](https://xutil.in/roman-numeral-converter): 1984 ⇄ MCMLXXXIV.
+- [NATO Phonetic Alphabet](https://xutil.in/nato-phonetic-alphabet): Spell text out as Alfa, Bravo, Charlie.
+- [Pig Latin Converter](https://xutil.in/pig-latin-translator): English to Pig Latin and back.
+- [Numeronym Generator](https://xutil.in/numeronym-generator): internationalization → i18n.
+- [Leetspeak Translator](https://xutil.in/leetspeak-translator): Text to l33t and back.
 
 ## Optional
 

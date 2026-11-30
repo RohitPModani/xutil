@@ -1,7 +1,7 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
-import { categoryById, toolById, toolPath, toolsInCategory } from '../data/tools';
+import { categoryById, categoryPath, toolById, toolPath, toolsInCategory } from '../data/tools';
 import seoDescriptions from '../data/seoDescriptions';
 import { recordToolUse } from '../utils/toolUsage';
 import { renderMarkdown } from '../utils/markdown';
@@ -57,7 +57,7 @@ export default function ToolPage({ id, children }: ToolPageProps) {
       '@type': 'BreadcrumbList',
       itemListElement: [
         { '@type': 'ListItem', position: 1, name: 'All tools', item: `${SITE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: category?.title, item: `${SITE_URL}/#cat-${tool.category}` },
+        { '@type': 'ListItem', position: 2, name: category?.title, item: `${SITE_URL}${category ? categoryPath(category) : '/'}` },
         { '@type': 'ListItem', position: 3, name: tool.name, item: url },
       ],
     },
@@ -79,11 +79,23 @@ export default function ToolPage({ id, children }: ToolPageProps) {
       <PageSEO title={seo?.seo ?? `${tool.name} | XUtil`} description={description} jsonLd={jsonLd} />
 
       <header className="mb-5">
+        <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
+          <Link
+            to="/"
+            className="inline-flex h-6 items-center rounded border border-line bg-surface px-2 font-medium text-muted transition-colors duration-150 hover:border-primary/60 hover:text-ink"
+          >
+            All tools
+          </Link>
+          <Link
+            to={category ? categoryPath(category) : '/'}
+            className="inline-flex h-6 items-center gap-1.5 rounded border border-line bg-surface px-2 font-medium text-muted transition-colors duration-150 hover:border-primary/60 hover:text-ink"
+          >
+            {category?.title}
+          </Link>
+          <Signature tool={tool} className="inline-flex h-6 items-center rounded border border-line bg-surface px-2" />
+        </div>
         <h1 className="text-xl font-semibold tracking-tight text-ink sm:text-2xl">{tool.name}</h1>
-        <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted">
-          <span>{tool.blurb}</span>
-          <Signature tool={tool} />
-        </p>
+        <p className="mt-1 text-sm text-muted">{tool.blurb}</p>
       </header>
 
       <div className="space-y-5">{children}</div>

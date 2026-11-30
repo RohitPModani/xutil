@@ -45,7 +45,7 @@ export default function EpochClock() {
         title="Now"
         actions={
           <Link
-            to="/unix_utc"
+            to="/unix-timestamp-converter"
             className="inline-flex h-7 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-muted transition-colors duration-150 hover:bg-surface hover:text-ink"
           >
             Convert a specific timestamp
