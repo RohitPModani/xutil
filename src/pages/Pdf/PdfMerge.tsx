@@ -5,6 +5,7 @@ import ToolPage from '../../components/ToolPage';
 import { Button, Callout, DownloadButton, EmptyState, FileDrop, formatSize, IconButton, Panel, Stat, TwoPane } from '../../ui';
 import { getErrorMessage } from '../../utils/errors';
 import { loadPdf, mergePdfs, moveItem } from '../../utils/pdf';
+import { plural } from '../../utils/text';
 
 interface Item {
   id: number;
@@ -13,7 +14,6 @@ interface Item {
   pages: number;
 }
 
-const plural = (n: number, word: string) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
 
 export default function PdfMerge() {
   const [items, setItems] = useState<Item[]>([]);

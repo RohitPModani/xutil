@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import ToolPage from '../../components/ToolPage';
 import { Button, Checkbox, EmptyState, Field, Input, KeyValueList, Output, Panel, Toolbar, TwoPane } from '../../ui';
 import { getErrorMessage } from '../../utils/errors';
+import { plural } from '../../utils/text';
 
 /* ---- Maths (pure; exercised by scripts/check-calc.mjs) ----------------- */
 
@@ -65,7 +66,6 @@ function dateDiff(startISO: string, endISO: string, inclusive: boolean): DateDif
 /* ---- Page ---------------------------------------------------------------- */
 
 const today = () => DateTime.now().toISODate() ?? '';
-const plural = (n: number, unit: string) => `${n.toLocaleString()} ${unit}${n === 1 ? '' : 's'}`;
 const parts = (pairs: [number, string][]) => pairs.map(([n, u]) => plural(n, u)).join(', ');
 
 export default function DateDifference() {

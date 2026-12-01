@@ -4,7 +4,7 @@ import ToolPage from '../../components/ToolPage';
 import { Button, Callout, DownloadButton, EmptyState, Field, FileDrop, formatSize, Input, Panel, Segmented, Stat, TwoPane } from '../../ui';
 import { getErrorMessage } from '../../utils/errors';
 import { chunkPages, extractPages, loadPdf, pageSpan, parsePageRanges } from '../../utils/pdf';
-import { fileBaseName } from '../../utils/text';
+import { fileBaseName, plural } from '../../utils/text';
 
 type Mode = 'extract' | 'split';
 /** Each part is a separate download, and a separate copy in memory. */
@@ -16,7 +16,6 @@ interface Part {
   blob: Blob;
 }
 
-const plural = (n: number, word: string) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
 
 export default function PdfSplit() {
   const [file, setFile] = useState<File | null>(null);

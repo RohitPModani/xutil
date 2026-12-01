@@ -7,6 +7,7 @@ import { getErrorMessage } from '../../utils/errors';
 import useDebounce from '../../hooks/useDebounce';
 import { useWorkerTask } from '../../hooks/useWorkerTask';
 import { MAX_MATCHES, type RegexMatch, type RegexRequest, type RegexResponse } from '../../workers/regex.worker';
+import { plural } from '../../utils/text';
 
 const FLAGS = [
   { flag: 'g', label: 'g · global' },
@@ -141,7 +142,7 @@ export default function RegexTester() {
           </Callout>
         )}
         <span className="sr-only" aria-live="polite">
-          {task.busy ? 'Matching' : result ? `${result.total} matches` : ''}
+          {task.busy ? 'Matching' : result ? plural(result.total, 'match', 'matches') : ''}
         </span>
 
         {result && !error && (

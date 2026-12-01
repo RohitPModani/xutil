@@ -29,7 +29,9 @@ export function Panel({ title, actions, className, bodyClassName, children }: Pa
 
 /** Input on the left, output on the right at tablet width and up. */
 export function TwoPane({ className, children }: { className?: string; children: ReactNode }) {
-  return <div className={cn('grid gap-4 md:grid-cols-2', className)}>{children}</div>;
+  // grid-cols-1 is minmax(0, 1fr): without it the single phone-width column
+  // grows to its widest child (a row of tabs, a long code line) and spills off screen.
+  return <div className={cn('grid grid-cols-1 gap-4 md:grid-cols-2', className)}>{children}</div>;
 }
 
 export function Toolbar({ className, children }: { className?: string; children: ReactNode }) {

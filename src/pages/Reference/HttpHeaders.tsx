@@ -74,7 +74,7 @@ export default function HttpHeaders() {
       )}
 
       {groups.map((g) => (
-        <Panel key={g.name} title={g.name} bodyClassName="thin-scroll overflow-x-auto p-0">
+        <Panel key={g.name} title={g.name} bodyClassName="thin-scroll relative overflow-x-auto p-0">
           <table className="w-full min-w-[42rem] text-sm">
             <thead>
               <tr className="text-left text-xs text-muted">

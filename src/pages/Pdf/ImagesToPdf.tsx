@@ -7,6 +7,7 @@ import { canvasBlob, decodeImage, newCanvas } from '../../utils/canvas';
 import { getErrorMessage } from '../../utils/errors';
 import { capSize, sniffImage, stripJpegMetadata } from '../../utils/media';
 import { imagesToPdf, isPlainRotation, mmToPt, moveItem, type PageOrientation, type PageSizeName, type PdfImage } from '../../utils/pdf';
+import { plural } from '../../utils/text';
 
 interface Item extends PdfImage {
   id: number;
@@ -32,7 +33,6 @@ const ORIENTATIONS: { value: PageOrientation; label: string }[] = [
 ];
 const THUMB_SIDE = 96;
 
-const plural = (n: number, word: string) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
 
 /**
  * Reads one image. A JPEG or PNG keeps its image data as it is (a turned

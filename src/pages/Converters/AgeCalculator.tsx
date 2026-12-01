@@ -3,6 +3,7 @@ import { DateTime } from 'luxon';
 import ToolPage from '../../components/ToolPage';
 import { EmptyState, Field, Input, KeyValueList, Output, Panel, Stat, TwoPane } from '../../ui';
 import { getErrorMessage } from '../../utils/errors';
+import { plural } from '../../utils/text';
 
 /* ---- Maths (pure; exercised by scripts/check-calc.mjs) ----------------- */
 
@@ -57,7 +58,6 @@ function ageOn(birthISO: string, onISO: string): Age {
 /* ---- Page ---------------------------------------------------------------- */
 
 const today = () => DateTime.now().toISODate() ?? '';
-const plural = (n: number, unit: string) => `${n.toLocaleString()} ${unit}${n === 1 ? '' : 's'}`;
 
 export default function AgeCalculator() {
   const [birth, setBirth] = useState('');

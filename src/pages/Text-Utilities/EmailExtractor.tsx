@@ -2,6 +2,7 @@ import { useDeferredValue, useMemo, useState } from 'react';
 import ToolPage from '../../components/ToolPage';
 import { Checkbox, ClearButton, Field, Output, Panel, Segmented, Stat, TextArea, Toolbar, TwoPane } from '../../ui';
 import { extract, formatGroups, formatList, groupByHost, type Separator } from '../../utils/extractText';
+import { plural } from '../../utils/text';
 
 const SEPARATORS: { value: Separator; label: string }[] = [
   { value: 'lines', label: 'One per line' },
@@ -68,7 +69,7 @@ export default function EmailExtractor() {
           ))}
         </div>
         <span className="sr-only" aria-live="polite">
-          {deferred ? `${found.emails.length} emails, ${found.urls.length} URLs` : ''}
+          {deferred ? `${plural(found.emails.length, 'email')}, ${plural(found.urls.length, 'URL')}` : ''}
         </span>
 
         <TwoPane className="mt-4">

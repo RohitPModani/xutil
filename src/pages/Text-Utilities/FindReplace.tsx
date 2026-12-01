@@ -5,6 +5,7 @@ import { getErrorMessage } from '../../utils/errors';
 import useDebounce from '../../hooks/useDebounce';
 import { useWorkerTask } from '../../hooks/useWorkerTask';
 import { buildRegExp, MAX_SPANS, type FindRequest, type FindResponse } from '../../utils/findReplace';
+import { plural } from '../../utils/text';
 
 // The search runs in a worker so a pattern that backtracks without end can be killed.
 const createWorker = () => new Worker(new URL('./findReplace.worker.ts', import.meta.url), { type: 'module' });
@@ -155,7 +156,7 @@ export default function FindReplace() {
           </Callout>
         )}
         <span className="sr-only" aria-live="polite">
-          {task.busy ? 'Searching' : result ? `${result.total} matches` : ''}
+          {task.busy ? 'Searching' : result ? plural(result.total, 'match', 'matches') : ''}
         </span>
 
         <div className="mt-4 space-y-3">
