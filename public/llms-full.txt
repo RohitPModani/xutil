@@ -1,6 +1,6 @@
 # XUtil: full tool documentation
 
-> 145 free developer tools that run entirely in the browser. Index: https://xutil.in/llms.txt
+> 146 free developer tools that run entirely in the browser. Index: https://xutil.in/llms.txt
 
 # JSON Formatter & Validator
 
@@ -7081,6 +7081,28 @@ No. With more than one v=spf1 record the check returns a permanent error. Merge 
 **Which DMARC policy should I start with?**
 
 Start with p=none and an rua address to collect aggregate reports without affecting delivery. When the reports show your own mail passing SPF or DKIM in alignment, move to p=quarantine and then p=reject.
+
+# MAC Address Formatter
+
+URL: https://xutil.in/mac-address-formatter
+
+Convert a 48-bit MAC address between colon, hyphen, Cisco dotted and bare notation. Both letter cases are available to copy.
+
+Paste an address such as aa:bb:cc:dd:ee:ff. The two least-significant bits of the first byte indicate individual or group addressing, and universal or local administration. Formatting happens in your browser and does not look up a vendor.
+
+## FAQ
+
+**Which formats can I paste?**
+
+Use six colon- or hyphen-separated pairs, three Cisco dotted groups of four digits, or twelve hexadecimal digits with no separator.
+
+**What makes a MAC address a group address?**
+
+The least significant bit of the first byte is set. Broadcast addresses are also group addresses.
+
+**What does locally administered mean?**
+
+The second least significant bit of the first byte is set. It marks local administration rather than universal administration; it does not identify a manufacturer.
 
 # CIDR / Subnet Calculator
 

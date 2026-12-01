@@ -126,6 +126,7 @@
     { "source": "/redirect_generator", "destination": "/redirect-generator", "permanent": true },
     { "source": "/utm_builder", "destination": "/utm-builder", "permanent": true },
     { "source": "/dns_records", "destination": "/spf-dmarc-generator", "permanent": true },
+    { "source": "/mac_address_formatter", "destination": "/mac-address-formatter", "permanent": true },
     { "source": "/cidr", "destination": "/cidr-calculator", "permanent": true },
     { "source": "/chmod", "destination": "/chmod-calculator", "permanent": true },
     { "source": "/http_status_codes", "destination": "/http-status-codes", "permanent": true },
