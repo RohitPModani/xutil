@@ -8,6 +8,13 @@ import { dirname, join } from "node:path";
 export const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const SITE_URL = "https://xutil.in";
 
+/** Imports a src/ TypeScript module that has only type imports. */
+export const importTs = async (file) => {
+  const src = readFileSync(join(root, file), "utf8").replace(/^import type.*\n/gm, "");
+  const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
+  return import("data:text/javascript," + encodeURIComponent(js));
+};
+
 const loadModule = async (file) => {
   const src = readFileSync(file, "utf8").replace(/^import type.*\n/m, "");
   const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;

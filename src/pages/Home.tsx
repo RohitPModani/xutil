@@ -186,6 +186,20 @@ export default function Home() {
               </section>
             );
           })}
+
+          <section aria-labelledby="guides-heading">
+            <h2 id="guides-heading" className="mb-1 text-base font-semibold text-ink">
+              <Link to="/guides" className="hover:text-primary">
+                Guides
+              </Link>
+            </h2>
+            <p className="text-sm text-muted">
+              Step-by-step answers to common tasks, such as removing GPS data from a photo or checking when a certificate expires.{' '}
+              <Link to="/guides" className="text-link hover:underline">
+                Read the guides
+              </Link>
+            </p>
+          </section>
         </div>
       )}
     </>

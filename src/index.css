@@ -187,6 +187,7 @@
   .prose-tool {
     @apply prose prose-sm max-w-none dark:prose-invert
            prose-headings:font-semibold prose-headings:tracking-tight
-           prose-a:text-link prose-code:font-normal;
+           prose-a:text-link prose-code:font-normal
+           prose-code:before:content-none prose-code:after:content-none;
   }
 }

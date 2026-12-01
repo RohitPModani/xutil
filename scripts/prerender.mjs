@@ -6,9 +6,9 @@
 // by the live tool. Head tags carry data-rh so react-helmet-async takes them
 // over instead of duplicating them.
 import { marked } from "marked";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { SITE_URL, categories, loadSeo, root, tools } from "./registry.mjs";
+import { SITE_URL, categories, importTs, loadSeo, root, tools } from "./registry.mjs";
 
 const seoByKey = await loadSeo();
 const template = readFileSync(join(root, "dist/index.html"), "utf8");
@@ -20,7 +20,7 @@ const categoryById = Object.fromEntries(categories.map((c) => [c.id, c]));
 const summarise = (body) =>
   body.trim().split(/\n\s*\n/)[0].replace(/[*_`#]/g, "").replace(/\s+/g, " ").slice(0, 160);
 
-const head = ({ title, description, url, jsonLd }) =>
+const head = ({ title, description, url, jsonLd, image = "/og.png" }) =>
   [
     `<title data-rh="true">${esc(title)}</title>`,
     `<meta data-rh="true" name="description" content="${esc(description)}">`,
@@ -30,15 +30,17 @@ const head = ({ title, description, url, jsonLd }) =>
     `<meta data-rh="true" property="og:url" content="${url}">`,
     `<meta data-rh="true" property="og:title" content="${esc(title)}">`,
     `<meta data-rh="true" property="og:description" content="${esc(description)}">`,
-    `<meta data-rh="true" property="og:image" content="${SITE_URL}/og.png">`,
+    `<meta data-rh="true" property="og:image" content="${SITE_URL}${image}">`,
     `<meta data-rh="true" property="og:image:width" content="1200">`,
     `<meta data-rh="true" property="og:image:height" content="630">`,
     `<meta data-rh="true" name="twitter:card" content="summary_large_image">`,
-    `<meta data-rh="true" name="twitter:image" content="${SITE_URL}/og.png">`,
+    `<meta data-rh="true" name="twitter:image" content="${SITE_URL}${image}">`,
     `<meta data-rh="true" name="twitter:title" content="${esc(title)}">`,
     `<meta data-rh="true" name="twitter:description" content="${esc(description)}">`,
     ...jsonLd.map((o) => `<script data-rh="true" type="application/ld+json">${JSON.stringify(o).replace(/</g, "\\u003c")}</script>`),
   ].join("\n    ");
+
+const { guides } = await importTs("src/data/guides.ts");
 
 const allToolsNav = categories
   .map(
@@ -48,14 +50,17 @@ const allToolsNav = categories
         .map((t) => `<li><a href="/${t.slug}">${esc(t.name)}</a>: ${esc(t.blurb)}</li>`)
         .join("")}</ul></section>`
   )
-  .join("");
+  .join("") +
+  (guides.length
+    ? `<section><h2><a href="/guides">Guides</a></h2><ul>${guides.map((g) => `<li><a href="/guides/${g.slug}">${esc(g.title)}</a></li>`).join("")}</ul></section>`
+    : "");
 
-const page = ({ title, description, path, jsonLd, body }) => {
+const page = ({ title, description, path, jsonLd, body, image }) => {
   const url = `${SITE_URL}${path}`;
   const html = template
     .replace(/<title[^>]*>[^<]*<\/title>/, "")
     .replace(/<meta\s+data-rh="true"\s+name="description"[^>]*>/, "")
-    .replace("</head>", `    ${head({ title, description, url, jsonLd })}\n  </head>`)
+    .replace("</head>", `    ${head({ title, description, url, jsonLd, image })}\n  </head>`)
     .replace(
       '<div id="root"></div>',
       `<div id="root"><main class="px-4 py-5 sm:px-6 lg:px-8"><div class="prose-tool mx-auto w-full max-w-6xl">${body}<nav aria-label="All tools">${allToolsNav}</nav></div></main></div>`
@@ -159,6 +164,63 @@ for (const c of categories) {
   );
 }
 
+// Cross-category links. Mirrors ToolPage.tsx; a typo in a group id fails the build.
+const { relatedGroups, crossRelated } = await importTs("src/data/related.ts");
+const toolByIdMap = Object.fromEntries(tools.map((t) => [t.id, t]));
+for (const id of relatedGroups.flat()) if (!toolByIdMap[id]) throw new Error(`prerender: src/data/related.ts names unknown tool "${id}"`);
+const linkList = (label, items) =>
+  items.length ? `<nav aria-label="${esc(label)}"><h2>${esc(label)}</h2><ul>${items.map((t) => `<li><a href="/${t.slug}">${esc(t.name)}</a></li>`).join("")}</ul></nav>` : "";
+
+// Guides and their index. Mirrors GuidePage.tsx.
+const guideIndexDescription = "Short how-to guides for everyday developer tasks, each with the command-line way and a browser tool that does it without uploading anything.";
+mkdirSync(join(root, "dist/guides"), { recursive: true });
+writeFileSync(
+  join(root, "dist/guides/index.html"),
+  page({
+    title: "Developer How-To Guides | XUtil",
+    description: guideIndexDescription,
+    path: "/guides",
+    jsonLd: [],
+    body: `<h1>Guides</h1><p>${esc(guideIndexDescription)}</p><ul>${guides.map((g) => `<li><a href="/guides/${g.slug}">${esc(g.title)}</a>: ${esc(g.description)}</li>`).join("")}</ul>`,
+  })
+);
+for (const g of guides) {
+  const tool = toolByIdMap[g.tool];
+  if (!tool) throw new Error(`prerender: guide ${g.slug} points at unknown tool "${g.tool}"`);
+  for (const [, link] of g.body.matchAll(/\]\(\/([^)#?]*)\)/g)) {
+    if (!tools.some((t) => t.slug === link) && !categories.some((c) => c.slug === link) && !guides.some((x) => `guides/${x.slug}` === link))
+      throw new Error(`prerender: guide ${g.slug} links to unknown page /${link}`);
+  }
+  const path = `/guides/${g.slug}`;
+  const url = `${SITE_URL}${path}`;
+  const related = (g.related ?? []).map((id) => toolByIdMap[id]).filter(Boolean);
+  mkdirSync(join(root, "dist", "guides", g.slug), { recursive: true });
+  writeFileSync(
+    join(root, "dist", "guides", g.slug, "index.html"),
+    page({
+      title: g.seo,
+      description: g.description,
+      path,
+      image: `/og/${tool.slug}.jpg`,
+      jsonLd: [
+        { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.description, url, dateModified: g.updated, image: `${SITE_URL}/og/${tool.slug}.jpg`, author: { "@type": "Organization", name: "XUtil", url: SITE_URL }, publisher: { "@type": "Organization", name: "XUtil", url: SITE_URL } },
+        { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
+          { "@type": "ListItem", position: 1, name: "All tools", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Guides", item: `${SITE_URL}/guides` },
+          { "@type": "ListItem", position: 3, name: g.title, item: url },
+        ] },
+        { "@context": "https://schema.org", "@type": "FAQPage", mainEntity: g.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) },
+      ],
+      body: [
+        `<h1>${esc(g.title)}</h1><p>${esc(g.description)}</p><p>Updated ${g.updated}. Tool: <a href="/${tool.slug}">${esc(tool.name)}</a></p>`,
+        marked.parse(g.body, { async: false, gfm: true }),
+        linkList("Tools for this", [tool, ...related]),
+        `<section><h2>Frequently asked questions</h2><dl>${g.faq.map((f) => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join("")}</dl></section>`,
+      ].join(""),
+    })
+  );
+}
+
 // One page per tool. Mirrors the title, description and JSON-LD in ToolPage.tsx.
 for (const tool of tools) {
   const seo = seoByKey[tool.seo];
@@ -204,11 +266,9 @@ for (const tool of tools) {
   const body = [
     `<h1>${esc(tool.name)}</h1>`,
     `<p>${esc(tool.blurb)}</p>`,
-    related.length
-      ? `<nav aria-label="More in ${esc(category?.title ?? "")}"><h2>More in ${esc(category?.title ?? "")}</h2><ul>${related
-          .map((t) => `<li><a href="/${t.slug}">${esc(t.name)}</a></li>`)
-          .join("")}</ul></nav>`
-      : "",
+    ...guides.filter((g) => g.tool === tool.id).map((g) => `<p>Guide: <a href="/guides/${g.slug}">${esc(g.title)}</a></p>`),
+    linkList("Often used with", crossRelated(tool.id, (id) => toolByIdMap[id]?.category).map((id) => toolByIdMap[id])),
+    linkList(`More in ${category?.title ?? ""}`, related),
     seo ? `<section><h2>About ${esc(tool.name)}</h2>${marked.parse(seo.body, { async: false, gfm: true })}</section>` : "",
     seo?.faq?.length
       ? `<section><h2>Frequently asked questions</h2><dl>${seo.faq
@@ -218,7 +278,10 @@ for (const tool of tools) {
   ].join("");
 
   mkdirSync(join(root, "dist", tool.slug), { recursive: true });
-  writeFileSync(join(root, "dist", tool.slug, "index.html"), page({ title, description, path, jsonLd, body }));
+  // Per-tool card from `npm run og-cards`. ToolPage.tsx links it unconditionally, so it must exist.
+  const image = `/og/${tool.slug}.jpg`;
+  if (!existsSync(join(root, "public", image))) throw new Error(`prerender: no social card for ${tool.slug}. Run npm run og-cards and commit public/og/.`);
+  writeFileSync(join(root, "dist", tool.slug, "index.html"), page({ title, description, path, jsonLd, body, image }));
 }
 
-console.log(`prerender: ${tools.length + categories.length + 1} pages written`);
+console.log(`prerender: ${tools.length + categories.length + guides.length + 2} pages written`);

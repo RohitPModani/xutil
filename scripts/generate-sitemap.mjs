@@ -3,7 +3,9 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { execSync } from "node:child_process";
-import { SITE_URL, categories, loadSeo, root, tools } from "./registry.mjs";
+import { SITE_URL, categories, importTs, loadSeo, root, tools } from "./registry.mjs";
+
+const { guides } = await importTs("src/data/guides.ts");
 
 const today = new Date().toISOString().split("T")[0];
 
@@ -25,12 +27,14 @@ const xml = [
   '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
   entry(`${SITE_URL}/`, lastmod("src/data/tools.ts", "src/pages/Home.tsx"), "1.0"),
   ...categories.map((c) => entry(`${SITE_URL}/${c.slug}`, lastmod("src/data/tools.ts", "src/data/seo/categories.ts"), "0.9")),
+  ...(guides.length ? [entry(`${SITE_URL}/guides`, lastmod("src/data/guides.ts"), "0.7")] : []),
+  ...guides.map((g) => entry(`${SITE_URL}/guides/${g.slug}`, g.updated, "0.7")),
   ...tools.map((t) => entry(`${SITE_URL}/${t.slug}`, lastmod(t.file, "src/data/seo"), "0.8")),
   "</urlset>",
 ].join("\n");
 
 writeFileSync(join(root, "public/sitemap.xml"), xml + "\n");
-console.log(`sitemap.xml: ${tools.length + categories.length + 1} URLs written`);
+console.log(`sitemap.xml: ${tools.length + categories.length + 1 + (guides.length ? guides.length + 1 : 0)} URLs written`);
 
 // vercel.json: 308 every pre-slug URL (/jwt) to its slug (/jwt-decoder), so
 // old links and rankings carry over. Only the `redirects` key is rewritten.
@@ -63,6 +67,9 @@ const llms = [
     ...tools.filter((t) => t.category === c.id).map((t) => `- [${t.name}](${SITE_URL}/${t.slug}): ${t.blurb}`),
     "",
   ]),
+  ...(guides.length
+    ? ["## Guides", "", ...guides.map((g) => `- [${g.title}](${SITE_URL}/guides/${g.slug}): ${g.description}`), ""]
+    : []),
   "## Optional",
   "",
   `- [Source on GitHub](https://github.com/RohitPModani/xutil): the full source code (React + TypeScript).`,

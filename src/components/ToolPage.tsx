@@ -1,7 +1,9 @@
 import { useEffect, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
-import { categoryById, categoryPath, toolById, toolPath, toolsInCategory } from '../data/tools';
+import { categoryById, categoryPath, toolById, toolPath, toolsInCategory, type Tool } from '../data/tools';
+import { crossRelated } from '../data/related';
+import { guides } from '../data/guides';
 import seoDescriptions from '../data/seoDescriptions';
 import { recordToolUse } from '../utils/toolUsage';
 import { renderMarkdown } from '../utils/markdown';
@@ -23,6 +25,28 @@ const summarise = (body: string) =>
     .replace(/\s+/g, ' ')
     .slice(0, 160);
 
+function ToolLinks({ id, heading, items }: { id: string; heading: string; items: Tool[] }) {
+  if (!items.length) return null;
+  return (
+    <section aria-labelledby={id}>
+      <h2 id={id} className="text-[11px] font-semibold uppercase tracking-wide text-muted">
+        {heading}
+      </h2>
+      <div className="mt-2 flex flex-wrap gap-1.5">
+        {items.map((t) => (
+          <Link
+            key={t.id}
+            to={toolPath(t)}
+            className="rounded-md border border-line bg-panel px-2.5 py-1 text-xs text-muted transition-colors duration-150 hover:border-control hover:text-ink"
+          >
+            {t.name}
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 /**
  * The frame every tool shares: title + signature above, related tools, the
  * explainer and FAQ below. Pages only supply what is between.
@@ -33,6 +57,7 @@ export default function ToolPage({ id, children }: ToolPageProps) {
   const category = categoryById.get(tool.category);
   const seo = seoDescriptions[tool.seo];
   const related = toolsInCategory(tool.category).filter((t) => t.id !== tool.id);
+  const seeAlso = crossRelated(tool.id, (id) => toolById.get(id)?.category).map((id) => toolById.get(id)!);
   const description = seo ? summarise(seo.body) : tool.blurb;
   const url = `${SITE_URL}${toolPath(tool)}`;
 
@@ -76,7 +101,7 @@ export default function ToolPage({ id, children }: ToolPageProps) {
 
   return (
     <>
-      <PageSEO title={seo?.seo ?? `${tool.name} | XUtil`} description={description} jsonLd={jsonLd} />
+      <PageSEO title={seo?.seo ?? `${tool.name} | XUtil`} description={description} jsonLd={jsonLd} image={`/og/${tool.slug}.jpg`} />
 
       <header className="mb-5">
         <div className="mb-2 flex flex-wrap items-center gap-2 text-xs">
@@ -101,24 +126,18 @@ export default function ToolPage({ id, children }: ToolPageProps) {
       <div className="space-y-5">{children}</div>
 
       <footer className="mt-10 space-y-6">
-        {related.length > 0 && (
-          <section aria-labelledby="related-heading">
-            <h2 id="related-heading" className="text-[11px] font-semibold uppercase tracking-wide text-muted">
-              More in {category?.title}
-            </h2>
-            <div className="mt-2 flex flex-wrap gap-1.5">
-              {related.map((t) => (
-                <Link
-                  key={t.id}
-                  to={toolPath(t)}
-                  className="rounded-md border border-line bg-panel px-2.5 py-1 text-xs text-muted transition-colors duration-150 hover:border-control hover:text-ink"
-                >
-                  {t.name}
-                </Link>
-              ))}
-            </div>
-          </section>
-        )}
+        {guides
+          .filter((g) => g.tool === tool.id)
+          .map((g) => (
+            <p key={g.slug} className="text-sm text-muted">
+              Guide:{' '}
+              <Link to={`/guides/${g.slug}`} className="text-link hover:underline">
+                {g.title}
+              </Link>
+            </p>
+          ))}
+        <ToolLinks id="see-also-heading" heading="Often used with" items={seeAlso} />
+        <ToolLinks id="related-heading" heading={`More in ${category?.title ?? ''}`} items={related} />
 
         {seo && (
           <details className="group rounded-md border border-line bg-panel">

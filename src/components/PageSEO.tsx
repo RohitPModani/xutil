@@ -8,6 +8,8 @@ interface PageSEOProps {
   description: string;
   /** One or more schema.org objects, emitted as JSON-LD. */
   jsonLd?: Record<string, unknown>[];
+  /** 1200x630 link-preview image path, e.g. `/og/jwt-decoder.jpg`. Defaults to the site card. */
+  image?: string;
   /** Keep the page out of search results (the SPA 404 answers with 200). */
   noindex?: boolean;
 }
@@ -16,7 +18,7 @@ interface PageSEOProps {
  * Title, description, canonical URL, Open Graph and structured data for a
  * page. Search engines and AI crawlers read the same tags, so one set does.
  */
-export const PageSEO = ({ title, description, jsonLd, noindex }: PageSEOProps) => {
+export const PageSEO = ({ title, description, jsonLd, noindex, image = '/og.png' }: PageSEOProps) => {
   const { pathname } = useLocation();
   const url = `${SITE_URL}${pathname === '/' ? '/' : pathname.replace(/\/$/, '')}`;
 
@@ -31,12 +33,11 @@ export const PageSEO = ({ title, description, jsonLd, noindex }: PageSEOProps) =
       <meta property="og:url" content={url} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
-      {/* ponytail: one site-wide card (scripts/og-card.html); per-tool cards if social CTR matters */}
-      <meta property="og:image" content={`${SITE_URL}/og.png`} />
+      <meta property="og:image" content={`${SITE_URL}${image}`} />
       <meta property="og:image:width" content="1200" />
       <meta property="og:image:height" content="630" />
       <meta name="twitter:card" content="summary_large_image" />
-      <meta name="twitter:image" content={`${SITE_URL}/og.png`} />
+      <meta name="twitter:image" content={`${SITE_URL}${image}`} />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
 

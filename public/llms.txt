@@ -182,6 +182,15 @@ XUtil fits when someone needs to decode, convert, format or generate something o
 - [Numeronym Generator](https://xutil.in/numeronym-generator): internationalization → i18n.
 - [Leetspeak Translator](https://xutil.in/leetspeak-translator): Text to l33t and back.
 
+## Guides
+
+- [How to remove GPS location and EXIF data from a photo](https://xutil.in/guides/remove-gps-location-from-photo): Strip the GPS position and other EXIF metadata from a photo before you share it, using phone settings, exiftool or a browser tool.
+- [How to check when an SSL certificate expires](https://xutil.in/guides/check-ssl-certificate-expiry): Find the expiry date of an SSL/TLS certificate from the browser padlock, with openssl on the command line, or by decoding the PEM file.
+- [How to convert a curl command to Python requests](https://xutil.in/guides/convert-curl-to-python-requests): Turn a curl command, including Copy as cURL from dev tools, into Python requests, fetch or axios code, and know which options do not carry over.
+- [How to decode a JWT without sending it anywhere](https://xutil.in/guides/decode-jwt-safely): Read a JSON Web Token’s header and claims locally with jq, Python, Node or a browser tool, and why decoding a JWT is not the same as verifying it.
+- [How to merge PDF files without uploading them](https://xutil.in/guides/merge-pdf-without-uploading): Combine several PDFs into one on your own device with macOS Preview, qpdf, pdfunite or a browser tool that never uploads the files.
+- [How to generate TypeScript interfaces from JSON](https://xutil.in/guides/generate-typescript-types-from-json): Turn a JSON API response into TypeScript interfaces with quicktype, OpenAPI tooling or a browser tool, and check the fields one sample cannot show.
+
 ## Optional
 
 - [Source on GitHub](https://github.com/RohitPModani/xutil): the full source code (React + TypeScript).

@@ -10,7 +10,8 @@
     "start": "vite",
     "preview": "vite preview",
     "sitemap": "node scripts/generate-sitemap.mjs",
-    "indexnow": "node scripts/indexnow.mjs"
+    "indexnow": "node scripts/indexnow.mjs",
+    "og-cards": "node scripts/og-cards.mjs"
   },
   "dependencies": {
     "@cfworker/json-schema": "^4.1.7",
