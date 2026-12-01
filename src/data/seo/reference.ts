@@ -1,6 +1,19 @@
 import type { SEODescriptionContent } from './types';
 
 export const referenceSeo: Record<string, SEODescriptionContent> = {
+  macAddressFormatter: {
+    title: 'MAC Address Formatter',
+    seo: 'MAC Address Formatter: Colon, Hyphen, Cisco | XUtil',
+    body: `Convert a 48-bit MAC address between colon, hyphen, Cisco dotted and bare notation. Both letter cases are available to copy.
+
+Paste an address such as aa:bb:cc:dd:ee:ff. The two least-significant bits of the first byte indicate individual or group addressing, and universal or local administration. Formatting happens in your browser and does not look up a vendor.`,
+    faq: [
+      { q: 'Which formats can I paste?', a: 'Use six colon- or hyphen-separated pairs, three Cisco dotted groups of four digits, or twelve hexadecimal digits with no separator.' },
+      { q: 'What makes a MAC address a group address?', a: 'The least significant bit of the first byte is set. Broadcast addresses are also group addresses.' },
+      { q: 'What does locally administered mean?', a: 'The second least significant bit of the first byte is set. It marks local administration rather than universal administration; it does not identify a manufacturer.' },
+    ],
+  },
+
   asciiTable: {
     title: 'ASCII Table',
     seo: 'ASCII Table: Decimal, Hex, Octal, Binary, HTML | XUtil',

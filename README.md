@@ -49,7 +49,7 @@ Whether you're debugging JSON at 2AM or whipping up a UUID between meetings, XUt
 ## 🛠️ Available Tools
 
 <!-- tools:start -->
-135 tools in 13 categories. Each links to its page on [xutil.in](https://xutil.in).
+136 tools in 13 categories. Each links to its page on [xutil.in](https://xutil.in).
 
 ### [JSON & data](https://xutil.in/json-tools)
 
@@ -203,6 +203,7 @@ Whether you're debugging JSON at 2AM or whipping up a UUID between meetings, XUt
 
 ### [Network & reference](https://xutil.in/network-reference-tools)
 
+- [MAC Address Formatter](https://xutil.in/mac-address-formatter): Convert a MAC address to colon, hyphen, Cisco dotted or bare form and inspect its flag bits.
 - [CIDR / Subnet Calculator](https://xutil.in/cidr-calculator): Network, broadcast, mask and host count for an IPv4 CIDR block.
 - [Chmod Calculator](https://xutil.in/chmod-calculator): File permissions as octal (755) or symbolic (rwxr-xr-x).
 - [HTTP Status Codes](https://xutil.in/http-status-codes): Every HTTP status code with what it means and when to use it.
