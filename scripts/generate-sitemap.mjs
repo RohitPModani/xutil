@@ -95,4 +95,23 @@ const full = [
 ].join("\n");
 
 writeFileSync(join(root, "public/llms-full.txt"), full);
+
+// README: the tool list between the markers, so GitHub always shows every
+// tool with a link to its page.
+const readmePath = join(root, "README.md");
+const readme = readFileSync(readmePath, "utf8");
+const toolList = [
+  `${tools.length} tools in ${categories.length} categories. Each links to its page on [xutil.in](${SITE_URL}).`,
+  "",
+  ...categories.flatMap((c) => [
+    `### [${c.title}](${SITE_URL}/${c.slug})`,
+    "",
+    ...tools.filter((t) => t.category === c.id).map((t) => `- [${t.name}](${SITE_URL}/${t.slug}): ${t.blurb}`),
+    "",
+  ]),
+].join("\n");
+const marked = readme.replace(/(<!-- tools:start -->\n)[\s\S]*?(<!-- tools:end -->)/, `$1${toolList}$2`);
+if (marked === readme && !readme.includes(toolList)) throw new Error("README.md is missing the <!-- tools:start --> / <!-- tools:end --> markers.");
+writeFileSync(readmePath, marked);
+console.log(`README.md: ${tools.length} tools listed`);
 console.log(`llms-full.txt: ${(full.length / 1024).toFixed(0)} KB written`);
