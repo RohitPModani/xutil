@@ -1,0 +1,29 @@
+# Runs on every pull request and push to main: lint, type-check, the logic
+# checks in scripts/check-*.mjs, and a full build.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # the sitemap's lastmod dates come from git history
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run check
+      - run: npm run build
+      - name: Generated files are committed
+        run: git diff --exit-code -- README.md vercel.json nginx/redirects.conf public/llms.txt public/llms-full.txt || (echo "Run npm run build and commit the generated files." && exit 1)

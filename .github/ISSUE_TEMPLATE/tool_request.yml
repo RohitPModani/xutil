@@ -1,0 +1,32 @@
+name: Tool request
+description: Suggest a tool that XUtil should have
+labels: ["tool request"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the idea. XUtil tools run entirely in the browser, so a tool that needs a server (DNS lookups, fetching other sites, sending email) is usually out of scope.
+  - type: input
+    id: name
+    attributes:
+      label: Tool name
+      placeholder: e.g. IPv6 subnet calculator
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What should it do?
+      description: The input you would give it and the output you expect. An example helps a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Where would you use it?
+      description: Optional. What were you doing when you needed it?
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Contributing
+      options:
+        - label: I'd like to build this myself (see CONTRIBUTING.md)

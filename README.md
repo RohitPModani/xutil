@@ -1,10 +1,27 @@
-# ⚙️ XUtil
+<p align="center">
+  <a href="https://xutil.in">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="public/cog_dark.svg">
+      <img src="public/cog_light.svg" alt="XUtil logo" width="72" height="72">
+    </picture>
+  </a>
+</p>
 
-**[xutil.in](https://xutil.in)** is a free, privacy-first toolbox of developer tools that run entirely in your browser: JSON, JWT, Base64, PDF, image, regex, cron, unit converters and more. No ads, no signups, and nothing you paste is uploaded.
+<h1 align="center">XUtil</h1>
+
+<p align="center">
+  135+ free developer tools that run entirely in your browser. Nothing you paste is uploaded.<br>
+  <a href="https://xutil.in"><strong>xutil.in</strong></a> · <a href="https://xutil.in/guides">Guides</a> · <a href="#-self-host">Self-host</a> · <a href="CONTRIBUTING.md">Contribute</a>
+</p>
+
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/RohitPModani/xutil" alt="MIT licence"></a>
+  <a href="https://github.com/RohitPModani/xutil/actions/workflows/ci.yml"><img src="https://github.com/RohitPModani/xutil/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/RohitPModani/xutil/releases"><img src="https://img.shields.io/github/v/release/RohitPModani/xutil?sort=date" alt="Latest release"></a>
+  <a href="https://github.com/RohitPModani/xutil/stargazers"><img src="https://img.shields.io/github/stars/RohitPModani/xutil?style=flat" alt="GitHub stars"></a>
+</p>
 
 [![XUtil home page](docs/screenshot.png)](https://xutil.in)
-
----
 
 ## 💡 Why XUtil?
 
@@ -25,31 +42,41 @@ Whether you're debugging JSON at 2AM or whipping up a UUID between meetings, XUt
 - **Fast as Lightning:** Built with performance in mind. Tools load instantly  
 - **Ad-Free & Account-Free:** No signups. No ads. No BS  
 - **Dev-First UX:** Tailored for developers who just want tools that work  
-- **Fun Included:** From Morse code to Pig Latin, utility meets personality  
+- **Works Offline:** Once loaded, the site keeps working without a connection (it's a PWA)  
+- **Fun Included:** From Morse code to Pig Latin, utility meets personality
 
 ---
 
-## 🧰 Tech Stack
+## 🐳 Self-host
 
-- **Frontend:** React + TypeScript + Vite  
-- **Styling:** Tailwind CSS, tokens in `src/index.css`  
-- **Hosting:** Vercel. `vercel.json` pins no trailing slash and holds the 308 redirects from old tool URLs (generated from the registry); `npm run build` prerenders every route into `dist/<tool>/index.html` (`scripts/prerender.mjs`) so crawlers get the full page without running JavaScript  
-- **Analytics:** Cloudflare Web Analytics, one beacon tag in `index.html`; visitors and per-tool pageviews at dash.cloudflare.com
+XUtil is a static site, so it runs anywhere. The Docker image serves the same build as xutil.in behind nginx, without the site's analytics beacon.
 
-## 🗂️ How the frontend is organised
+```bash
+docker run -d --name xutil --restart unless-stopped -p 8080:80 ghcr.io/rohitpmodani/xutil:latest
+```
 
-- `src/data/tools.ts` — the registry. Every tool is one entry (id, name, category, signature, blurb, SEO key, lazy import). The sidebar, index, command palette, router, breadcrumb and sitemap all read from it, so adding a tool is one entry plus one page file.
-- `src/ui/` — the primitives every page is built from: `Panel`, `TwoPane`, `Field`, `Input`, `TextArea`, `Select`, `Segmented`, `Output` (read-only result with Copy/Download built in), `KeyValueList`, `Callout`, `Stat`, `FileDrop`, `Dialog`, `Button`.
-- `src/components/` — the shell: `Layout` (sidebar + topbar + content), `Sidebar`, `Topbar`, `CommandPalette` (⌘K / Ctrl K from anywhere), `ToolPage` (the frame every tool renders inside: title, signature, related tools, explainer).
-- `src/pages/<category>/` — one file per tool. Pages render `<ToolPage id="…">` and compose primitives; synchronous tools compute as you type, so there are no Convert buttons.
-- `.tastemaker/` — the design lock (palette, type, spacing, motion) and decision log for the current look.
+Then open http://localhost:8080. Images are published for `linux/amd64` and `linux/arm64` (Raspberry Pi, Apple silicon) with each release.
+
+With Docker Compose:
+
+```yaml
+services:
+  xutil:
+    image: ghcr.io/rohitpmodani/xutil:latest
+    container_name: xutil
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+```
+
+To build it yourself, clone the repo and run `docker build -t xutil .`. Without Docker, `npm ci && npm run build` produces a `dist/` folder you can serve from any static host; `nginx/default.conf` shows the URL rules it expects.
 
 ---
 
 ## 🛠️ Available Tools
 
 <!-- tools:start -->
-135 tools in 13 categories. Each links to its page on [xutil.in](https://xutil.in).
+145 tools in 13 categories. Each links to its page on [xutil.in](https://xutil.in).
 
 ### [JSON & data](https://xutil.in/json-tools)
 
@@ -102,6 +129,8 @@ Whether you're debugging JSON at 2AM or whipping up a UUID between meetings, XUt
 - [JWT Encoder & Verifier](https://xutil.in/jwt-encoder): Sign a JWT with HS256, HS384 or HS512, or verify a token against a secret or public key.
 - [TOTP Code Generator](https://xutil.in/totp-generator): The current 2FA code for a Base32 secret or otpauth URI, and new secrets with a QR code.
 - [RSA & SSH Key Generator](https://xutil.in/rsa-key-generator): RSA key pairs, and Ed25519 where the browser supports it, as PEM and OpenSSH files.
+- [Htpasswd Generator](https://xutil.in/htpasswd-generator): Create .htpasswd lines with bcrypt, Apache MD5 or SHA-1, or check a password against one.
+- [Argon2 Hash Generator](https://xutil.in/argon2-hash-generator): Hash a password with Argon2id, Argon2i or Argon2d, or check one against a hash.
 
 ### [Date & time](https://xutil.in/date-time-tools)
 
@@ -112,6 +141,7 @@ Whether you're debugging JSON at 2AM or whipping up a UUID between meetings, XUt
 - [Age Calculator](https://xutil.in/age-calculator): Exact age in years, months and days, and the next birthday.
 - [Cron Expression Generator](https://xutil.in/cron-expression-generator): Describe a schedule in words and get the cron expression.
 - [Cron Expression Parser](https://xutil.in/cron-parser): Explain a cron expression in words and list its next run times.
+- [Date Calculator](https://xutil.in/date-calculator): Add or subtract time from a date in any time zone, and count business days.
 
 ### [Code](https://xutil.in/code-tools)
 
@@ -129,6 +159,8 @@ Whether you're debugging JSON at 2AM or whipping up a UUID between meetings, XUt
 - [SVG Optimizer](https://xutil.in/svg-optimizer): Shrink SVG files with SVGO and compare the result with the original.
 - [SVG to JSX Converter](https://xutil.in/svg-to-jsx): Convert SVG markup to JSX or a typed React component.
 - [HTML to JSX Converter](https://xutil.in/html-to-jsx): Convert an HTML fragment to JSX that compiles in React.
+- [Mermaid Diagram Editor](https://xutil.in/mermaid-diagram-editor): Write Mermaid code, see the diagram as you type and export it as SVG or PNG.
+- [Docker Run to Compose Converter](https://xutil.in/docker-run-to-compose): Turn docker run commands into a Compose file, or a Compose file into docker run commands.
 
 ### [Text](https://xutil.in/text-tools)
 
@@ -146,6 +178,7 @@ Whether you're debugging JSON at 2AM or whipping up a UUID between meetings, XUt
 - [Email and URL Extractor](https://xutil.in/email-extractor): Pull every email address and link out of text, plus IP addresses and phone numbers on request.
 - [Invisible Character Detector](https://xutil.in/invisible-character-detector): Reveal and remove zero-width spaces, direction controls and other hidden Unicode characters.
 - [Markdown Table Generator](https://xutil.in/markdown-table-generator): Turn CSV, spreadsheet cells or JSON into a Markdown table, or a table back into CSV.
+- [ASCII Art Text Generator](https://xutil.in/ascii-art-text-generator): Turn text into a large ASCII art banner in one of 19 FIGlet fonts.
 
 ### [Calculators](https://xutil.in/calculators)
 
@@ -153,6 +186,7 @@ Whether you're debugging JSON at 2AM or whipping up a UUID between meetings, XUt
 - [Percentage Calculator](https://xutil.in/percentage-calculator): Percent of a number, percentage change, and a value plus or minus a percentage.
 - [Aspect Ratio Calculator](https://xutil.in/aspect-ratio-calculator): Simplify a width and height to a ratio such as 16:9, and scale to a new size.
 - [Download Time Calculator](https://xutil.in/download-time-calculator): How long a file takes to transfer at a given speed, or the speed a deadline needs.
+- [RAID Calculator](https://xutil.in/raid-calculator): Usable space and how many disks can fail for RAID 0, 1, 5, 6, 10 and ZFS RAIDZ.
 
 ### [Units & measures](https://xutil.in/unit-converters)
 
@@ -200,6 +234,7 @@ Whether you're debugging JSON at 2AM or whipping up a UUID between meetings, XUt
 - [Robots.txt Generator](https://xutil.in/robots-txt-generator): A robots.txt with allow and disallow rules, sitemaps and an AI crawler block.
 - [Redirect Generator](https://xutil.in/redirect-generator): 301 and 302 rules for Apache, Nginx, Vercel, Netlify or a meta refresh.
 - [UTM Link Builder](https://xutil.in/utm-builder): Add UTM campaign tags to a link, or split a tagged link into fields.
+- [SPF & DMARC Record Generator](https://xutil.in/spf-dmarc-generator): SPF and DMARC TXT records, with the SPF lookup count and long values split for DNS.
 
 ### [Network & reference](https://xutil.in/network-reference-tools)
 
@@ -215,6 +250,8 @@ Whether you're debugging JSON at 2AM or whipping up a UUID between meetings, XUt
 - [Currency Codes](https://xutil.in/currency-codes): ISO 4217 currency codes with name, symbol, decimal places and the countries that use each one.
 - [JavaScript Key Code Viewer](https://xutil.in/javascript-keycode): Press a key to see event.key, event.code, keyCode, location and modifiers.
 - [User Agent Parser](https://xutil.in/user-agent-parser): Read the browser, engine, operating system and device type out of a user-agent string.
+- [IPv6 Subnet Calculator](https://xutil.in/ipv6-subnet-calculator): Range, address count, type and reverse DNS name for an IPv6 prefix, and the subnets inside it.
+- [WireGuard Config Generator](https://xutil.in/wireguard-config-generator): Keys, a server wg0.conf and a config with a QR code for each peer, made in the browser.
 
 ### [Word play](https://xutil.in/word-tools)
 
@@ -228,13 +265,47 @@ Whether you're debugging JSON at 2AM or whipping up a UUID between meetings, XUt
 
 ---
 
-<a href="https://www.producthunt.com/posts/xutil?embed=true&utm_source=badge-featured&utm_medium=badge&utm_source=badge-xutil" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=969882&theme=light&t=1748242685186" alt="XUtil - A&#0032;minimalist&#0032;one&#0032;stop&#0032;destination&#0032;for&#0032;all&#0032;Dev&#0032;tools | Product Hunt" style="width: 250px; height: 54px;" width="250" height="54" /></a>
+## 🤝 Contributing
+
+Tool ideas, bug reports and pull requests are welcome. Adding a tool starts with one command:
+
+```bash
+npm run new-tool -- --slug my-tool --name "My Tool" --category text
+```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) walks through the rest. Issues labelled [good first issue](https://github.com/RohitPModani/xutil/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) are small, well-defined tools to start with, and [tool requests](https://github.com/RohitPModani/xutil/issues?q=is%3Aissue+is%3Aopen+label%3A%22tool+request%22) list what people have asked for.
+
+Thanks to everyone who has contributed:
+
+<a href="https://github.com/RohitPModani/xutil/graphs/contributors"><img src="https://contrib.rocks/image?repo=RohitPModani/xutil" alt="Contributors"></a>
 
 ---
 
-## 🧪 Run Locally
+## 🧰 Tech Stack
 
-Clone the repository and start the development server:
+- **Frontend:** React + TypeScript + Vite  
+- **Styling:** Tailwind CSS, tokens in `src/index.css`  
+- **Hosting:** Vercel. `vercel.json` pins no trailing slash and holds the 308 redirects from old tool URLs (generated from the registry); `npm run build` prerenders every route into `dist/<tool>/index.html` (`scripts/prerender.mjs`) so crawlers get the full page without running JavaScript  
+- **Analytics:** Cloudflare Web Analytics, one beacon tag in `index.html`; visitors and per-tool pageviews at dash.cloudflare.com
+
+## 🗂️ How the frontend is organised
+
+- `src/data/tools.ts` — the registry. Every tool is one entry (id, name, category, signature, blurb, SEO key, lazy import). The sidebar, index, command palette, router, breadcrumb and sitemap all read from it, so adding a tool is one entry plus one page file.
+- `src/ui/` — the primitives every page is built from: `Panel`, `TwoPane`, `Field`, `Input`, `TextArea`, `Select`, `Segmented`, `Output` (read-only result with Copy/Download built in), `KeyValueList`, `Callout`, `Stat`, `FileDrop`, `Dialog`, `Button`.
+- `src/components/` — the shell: `Layout` (sidebar + topbar + content), `Sidebar`, `Topbar`, `CommandPalette` (⌘K / Ctrl K from anywhere), `ToolPage` (the frame every tool renders inside: title, signature, related tools, explainer).
+- `src/pages/<category>/` — one file per tool. Pages render `<ToolPage id="…">` and compose primitives; synchronous tools compute as you type, so there are no Convert buttons.
+- `.tastemaker/` — the design lock (palette, type, spacing, motion) and decision log for the current look.
+- **Self-hosting:** `Dockerfile` builds the site and serves it with nginx (`nginx/default.conf`; the redirects in `nginx/redirects.conf` are generated from the registry)
+
+## 🗂️ How the frontend is organised
+
+- `src/data/tools.ts` — the registry. Every tool is one entry (id, name, category, signature, blurb, SEO key, lazy import). The sidebar, index, command palette, router, breadcrumb, sitemap and this README's tool list all read from it, so adding a tool is one entry plus one page file.
+- `src/ui/` — the primitives every page is built from: `Panel`, `TwoPane`, `Field`, `Input`, `TextArea`, `Select`, `Segmented`, `Output` (read-only result with Copy/Download built in), `KeyValueList`, `Callout`, `Stat`, `FileDrop`, `Dialog`, `Button`.
+- `src/components/` — the shell: `Layout` (sidebar + topbar + content), `Sidebar`, `Topbar`, `CommandPalette` (⌘K / Ctrl K from anywhere), `ToolPage` (the frame every tool renders inside: title, signature, related tools, explainer).
+- `src/pages/<category>/` — one file per tool. Pages render `<ToolPage id="…">` and compose primitives; synchronous tools compute as you type, so there are no Convert buttons.
+- `scripts/check-*.mjs` — the logic checks (`npm run check`); `scripts/prerender.mjs` and `scripts/generate-sitemap.mjs` run in the build.
+
+## 🧪 Run Locally
 
 ```bash
 git clone https://github.com/RohitPModani/xutil.git
@@ -244,3 +315,11 @@ npm run dev
 ```
 
 After a deploy that changes pages, `npm run indexnow` tells Bing and other IndexNow search engines which URLs changed.
+
+---
+
+<a href="https://www.producthunt.com/posts/xutil?embed=true&utm_source=badge-featured&utm_medium=badge&utm_source=badge-xutil" target="_blank"><img src="https://api.producthunt.com/widgets/embed-image/v1/featured.svg?post_id=969882&theme=light&t=1748242685186" alt="XUtil on Product Hunt" style="width: 250px; height: 54px;" width="250" height="54" /></a>
+
+## 📄 Licence
+
+[MIT](LICENSE) © Rohit P Modani

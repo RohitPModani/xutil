@@ -21,6 +21,9 @@ import { mediaSeo } from './seo/media';
 import { calculatorsSeo } from './seo/calculators';
 import { webmasterSeo } from './seo/webmaster';
 import { convertSeo } from './seo/convert';
+import { requested1Seo } from './seo/requested1';
+import { requested3Seo } from './seo/requested3';
+import { requested2Seo } from './seo/requested2';
 
 export type { SEODescriptionContent, FAQ } from './seo/types';
 
@@ -48,6 +51,9 @@ const seoDescriptions: Record<string, SEODescriptionContent> = {
   ...calculatorsSeo,
   ...webmasterSeo,
   ...convertSeo,
+  ...requested1Seo,
+  ...requested3Seo,
+  ...requested2Seo,
 };
 
 export default seoDescriptions;

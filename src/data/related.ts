@@ -30,6 +30,16 @@ export const relatedGroups: string[][] = [
   ['country_codes', 'currency_codes', 'timezone'],
   ['extract_text', 'eurl', 'url_parser'],
   ['env_json', 'string_escape', 'toml_json'],
+  ['docker_compose', 'yaml_json', 'env_json', 'curl_converter'],
+  ['ipv6_calc', 'cidr', 'wireguard'],
+  ['wireguard', 'key_pair', 'qr_code', 'password'],
+  ['dns_records', 'meta_tags', 'robots_txt'],
+  ['raid_calc', 'bit_byte', 'download_time'],
+  ['htpasswd', 'bcrypt', 'argon2', 'password', 'redirect_generator'],
+  ['argon2', 'bcrypt', 'hash', 'password'],
+  ['mermaid', 'markdown', 'svg_png', 'svg_optimizer'],
+  ['ascii_art', 'text_case', 'lorem', 'string_escape'],
+  ['date_calc', 'date_difference', 'timezone', 'unix_utc'],
 ];
 
 /** Ids related to `id` outside its own category, nearest groups first, at most six. */

@@ -23,6 +23,7 @@ for (const [k, v] of Object.entries(all)) {
   if (v.seo.length > 60) flag(k, `title ${v.seo.length} chars`);
   if (first.length > 160 || first.length < 100) flag(k, `description ${first.length} chars`);
   if (!v.faq || v.faq.length < 3 || v.faq.length > 4) flag(k, `faq count ${v.faq?.length ?? 0}`);
+  if (/\bTODO\b/.test(JSON.stringify(v))) flag(k, 'still has TODO text');
   const prose = v.body.replace(/```[\s\S]*?```/g, '');
   if (/[a-z]!(\s|$)|pro tip|game-changer/im.test(prose)) flag(k, 'tone');
 }

@@ -40,7 +40,7 @@ const THUMB_SIDE = 96;
  * mirrored JPEG, is redrawn on a canvas and stored as PNG, which PDF can hold.
  */
 async function prepare(file: File): Promise<Omit<Item, 'id'>> {
-  let bytes = new Uint8Array(await file.arrayBuffer());
+  let bytes: Uint8Array = new Uint8Array(await file.arrayBuffer());
   let kind = sniffImage(bytes);
   let orientation = kind === 'jpeg' ? ((await exifr.orientation(bytes).catch(() => undefined)) ?? 1) : 1;
   // Decoding also proves the file is an image the browser can read.

@@ -103,6 +103,7 @@ Tokens and encoded strings often contain credentials. Decoding happens in the pa
 - **Text only you should read:** [AES Encrypt / Decrypt](/aes-encryption) uses AES-256-GCM with a passphrase.
 - **Tokens and 2FA:** the [JWT Encoder & Verifier](/jwt-encoder) signs a token with HS256, HS384 or HS512 and verifies HMAC, RS256 and ES256 signatures, and the [TOTP Code Generator](/totp-generator) shows the current code for an authenticator secret.
 - **Keys and certificates:** the [RSA & SSH Key Generator](/rsa-key-generator) makes key pairs as PEM and OpenSSH files, and the [Certificate Decoder](/certificate-decoder) reads an X.509 certificate or CSR: subject, issuer, expiry, SANs and fingerprints.
+- **Server passwords:** the [Htpasswd Generator](/htpasswd-generator) writes \`.htpasswd\` lines for basic authentication, and the [Argon2 Hash Generator](/argon2-hash-generator) hashes and verifies passwords with Argon2id.
 - **Identifiers:** the [UUID / GUID Generator](/uuid-generator) for version 4 or 7, the [ULID Generator](/ulid-generator) for sortable 26-character IDs, and the [Random Number Generator](/random-number-generator) for integers in a range.
 
 ## Hashing, password hashing and encryption
@@ -148,6 +149,7 @@ Secrets are the last thing to paste into a remote service. Passwords are generat
 - **A number from a log or an API:** the [Unix Timestamp Converter](/unix-timestamp-converter) turns epoch seconds or milliseconds into a readable date, and back. The [Epoch Clock](/current-unix-timestamp) shows the current timestamp live.
 - **A meeting across regions:** the [Timezone Converter](/timezone-converter) converts a time between cities with daylight saving handled.
 - **A span of time:** [Days Between Dates](/days-between-dates) gives days, weeks, months and years, and the [Age Calculator](/age-calculator) gives an exact age and the next birthday.
+- **Date arithmetic:** the [Date Calculator](/date-calculator) adds or subtracts a duration in any time zone and counts business days between two dates.
 - **A scheduled job:** the [Cron Expression Generator](/cron-expression-generator) turns a schedule described in words into a cron expression, and the [Cron Expression Parser](/cron-parser) explains an existing one and lists its next run times.
 
 ## Things that trip people up
@@ -192,6 +194,7 @@ Secrets are the last thing to paste into a remote service. Passwords are generat
 - **API calls:** the [cURL to Code Converter](/curl-converter) turns a curl command, such as one copied from the browser's dev tools, into fetch, axios or Python requests code.
 - **Strings in code:** [String Escape / Unescape](/string-escape) escapes text for JSON, JavaScript, Python, SQL, CSV, shell or a regular expression, and back.
 - **React and SVG:** [HTML to JSX](/html-to-jsx) and [SVG to JSX](/svg-to-jsx) rewrite markup so it compiles in React, and the [SVG Optimizer](/svg-optimizer) shrinks an SVG with SVGO.
+- **Containers and diagrams:** the [Docker Run to Compose Converter](/docker-run-to-compose) turns \`docker run\` commands into a Compose file and back, and the [Mermaid Diagram Editor](/mermaid-diagram-editor) draws flowcharts, sequence diagrams and more from text and exports them as SVG or PNG.
 
 ## Formatting, minifying and beautifying
 
@@ -236,6 +239,7 @@ Queries name your tables and source files can hold keys. All formatting here hap
 - **Edit in bulk:** [Find and Replace](/find-and-replace) works with plain text or regular expressions, and the [Email and URL Extractor](/email-extractor) pulls every address and link out of a block of text.
 - **Hidden problems:** the [Invisible Character Detector](/invisible-character-detector) reveals and removes zero-width spaces, direction controls and other characters you cannot see.
 - **Tables:** the [Markdown Table Generator](/markdown-table-generator) turns CSV, spreadsheet cells or JSON into a Markdown table, and back.
+- **Banners:** the [ASCII Art Text Generator](/ascii-art-text-generator) turns text into a large FIGlet banner for a README, a terminal or a code comment.
 
 ## Characters, bytes and words
 
@@ -272,6 +276,7 @@ Word counts depend on spaces, so they are reliable for languages that separate w
 - **Percentages:** the [Percentage Calculator](/percentage-calculator) answers the four usual questions: a percentage of a number, what percentage one number is of another, the change between two values, and a value increased or decreased by a percentage.
 - **CSS sizes:** the [PX to REM Converter](/px-to-rem) converts between px, rem, em and pt for any root font size.
 - **Screens and images:** the [Aspect Ratio Calculator](/aspect-ratio-calculator) reduces a width and height to a ratio such as 16:9, and scales one side from the other.
+- **Storage:** the [RAID Calculator](/raid-calculator) shows usable space and how many disks can fail for RAID 0, 1, 5, 6, 10 and ZFS RAIDZ.
 - **Transfers:** the [Download Time Calculator](/download-time-calculator) works out how long a file takes at a given connection speed, or the speed needed to finish in a given time.
 
 ## Things that trip people up
@@ -428,6 +433,7 @@ Contracts, statements and scanned IDs are exactly the files that should not go t
 - **Page metadata:** the [Meta Tag Generator](/meta-tag-generator) writes the title, description, canonical, robots, Open Graph and Twitter tags, with previews of a search result and a social card.
 - **Crawler rules:** the [Robots.txt Generator](/robots-txt-generator) builds a robots.txt, including a preset that blocks common AI crawlers.
 - **Moved pages:** the [Redirect Generator](/redirect-generator) turns a list of old and new paths into rules for Apache, Nginx, Vercel and Netlify.
+- **Email authentication:** the [SPF & DMARC Record Generator](/spf-dmarc-generator) builds the TXT records that tell mail servers who may send for your domain.
 - **Campaign links:** the [UTM Link Builder](/utm-builder) adds utm_source, utm_medium and utm_campaign to a URL, or splits a tagged URL back into its parts.
 
 ## Things worth knowing
@@ -462,7 +468,7 @@ Contracts, statements and scanned IDs are exactly the files that should not go t
 
 ## What is here
 
-- **Subnets:** the [CIDR / Subnet Calculator](/cidr-calculator) gives the network, broadcast address, mask and host count for an IPv4 CIDR block.
+- **Subnets and VPNs:** the [CIDR / Subnet Calculator](/cidr-calculator) covers IPv4 blocks, the [IPv6 Subnet Calculator](/ipv6-subnet-calculator) covers IPv6 prefixes and their subnets, and the [WireGuard Config Generator](/wireguard-config-generator) makes keys and configs for a server and its peers.
 - **File permissions:** the [Chmod Calculator](/chmod-calculator) converts between octal, such as 755, and symbolic, such as rwxr-xr-x.
 - **HTTP and the web:** [HTTP Status Codes](/http-status-codes) and [HTTP Headers](/http-headers) with what each means, [MIME Types](/mime-types) by file extension, [Port Numbers](/port-numbers) for well-known TCP and UDP services, and the [User Agent Parser](/user-agent-parser).
 - **Characters and keys:** the [ASCII Table](/ascii-table) in decimal, hex, octal, binary and HTML, the [Emoji List](/emoji-list) with code points and escapes, and the [JavaScript Key Code Viewer](/javascript-keycode) for keyboard events.

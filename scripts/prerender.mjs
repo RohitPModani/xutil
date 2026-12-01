@@ -278,9 +278,10 @@ for (const tool of tools) {
   ].join("");
 
   mkdirSync(join(root, "dist", tool.slug), { recursive: true });
-  // Per-tool card from `npm run og-cards`. ToolPage.tsx links it unconditionally, so it must exist.
-  const image = `/og/${tool.slug}.jpg`;
-  if (!existsSync(join(root, "public", image))) throw new Error(`prerender: no social card for ${tool.slug}. Run npm run og-cards and commit public/og/.`);
+  // Per-tool card from `npm run og-cards`; the site card until one is made.
+  const hasCard = existsSync(join(root, "public/og", `${tool.slug}.jpg`));
+  if (!hasCard) console.warn(`prerender: no social card for ${tool.slug} yet (npm run og-cards); using /og.png`);
+  const image = hasCard ? `/og/${tool.slug}.jpg` : "/og.png";
   writeFileSync(join(root, "dist", tool.slug, "index.html"), page({ title, description, path, jsonLd, body, image }));
 }
 

@@ -1,6 +1,6 @@
 # XUtil: full tool documentation
 
-> 135 free developer tools that run entirely in the browser. Index: https://xutil.in/llms.txt
+> 145 free developer tools that run entirely in the browser. Index: https://xutil.in/llms.txt
 
 # JSON Formatter & Validator
 
@@ -2576,6 +2576,121 @@ They are two containers for the same key. The OpenSSH format (BEGIN OPENSSH PRIV
 
 Save the OpenSSH private key to a file, restrict it with chmod 600, then run ssh-keygen -p -f followed by the file name and enter a new passphrase when asked. The key stays the same; only the file is re-encrypted.
 
+# Htpasswd Generator
+
+URL: https://xutil.in/htpasswd-generator
+
+An htpasswd generator that writes .htpasswd lines with bcrypt, Apache MD5 or SHA-1 for one or many users, and checks a password against a line.
+
+## How to use
+
+1. Choose a format. bcrypt is the default; for bcrypt, set the cost factor (4 to 16, default 10).
+2. Type a user name and password. **Add user** adds a row; pasting `user:password` lines into a user name field adds one row per line.
+3. The file updates as you type. Copy it or download it as `.htpasswd`; **New salts** hashes every line again with fresh salts.
+4. To check a line, switch to **Verify**, paste `user:hash` (or the hash alone) and type the password.
+
+## What it does
+
+- **bcrypt** lines start with `$2y$`, the prefix Apache's `htpasswd -B` writes. Apache's own default cost is 5; this page uses 10. bcrypt reads only the first 72 bytes of a password, and the page warns when one is longer.
+- **Apache MD5** lines start with `$apr1$`, then an 8-character random salt and 1,000 rounds of MD5. The implementation is checked against lines written by Apache's `htpasswd`.
+- **SHA-1** lines are `{SHA}` followed by the Base64 of an unsalted SHA-1 digest.
+- Apache MD5 and SHA-1 are weak: both are fast to guess, and SHA-1 has no salt, so two users with the same password get the same line. Use bcrypt wherever the server reads it.
+
+| Format | Apache | Nginx |
+| --- | --- | --- |
+| bcrypt | Yes (2.4) | Only where the system `crypt()` supports bcrypt |
+| Apache MD5 | Yes, `htpasswd` default | Yes |
+| SHA-1 | Yes | Yes |
+
+- Verify reads bcrypt (`$2a$`, `$2b$`, `$2y$`), `$apr1$` and `{SHA}`. It does not read DES crypt, `$1$`, `$5$`, `$6$`, `{SSHA}` or plain-text lines.
+- It does not edit a file on a server. To add a user to an existing file, append the new line to it.
+
+## Example
+
+```
+user      alice
+password  password
+→ alice:$apr1$5KOdoUom$GMZXe2NMYXrFgii4knQjO0    (Apache MD5, salt 5KOdoUom)
+→ alice:{SHA}W6ph5Mm5Pz8GgiULbPgzG37mj9g=          (SHA-1)
+```
+
+## Privacy
+
+Passwords are hashed in JavaScript on this page. Nothing is uploaded and nothing is stored.
+
+## FAQ
+
+**How do I create an .htpasswd file without the htpasswd command?**
+
+Enter each user name and password here, pick bcrypt, and download the result as .htpasswd. Each line is user:hash, so the file is the same as one written by htpasswd -B.
+
+**Which password format does Nginx accept in .htpasswd?**
+
+Nginx has its own code for Apache MD5 ($apr1$) and {SHA} lines, so those always work. Other hashes, bcrypt included, go to the system crypt() function, so they work only where that function supports them.
+
+**Is htpasswd MD5 secure?**
+
+Not by current standards. Apache MD5 is 1,000 rounds of MD5, which a GPU can guess at high speed. Use bcrypt where the server supports it, and keep the file out of the web root.
+
+**How do I add another user to an existing .htpasswd file?**
+
+Generate a line for the new user and append it to the file, one user per line. If the user already exists, replace that line instead of adding a second one.
+
+# Argon2 Hash Generator
+
+URL: https://xutil.in/argon2-hash-generator
+
+An Argon2 hash generator that hashes a password with Argon2id, Argon2i or Argon2d, shows the PHC string and raw hash, and checks a password against a hash.
+
+## How to use
+
+1. In **Hash** mode, type a password. The hash appears shortly after you stop typing.
+2. Pick the variant and set memory (KiB), iterations, parallelism and hash length. **Reset to OWASP defaults** puts back the starting values.
+3. The salt is 16 random bytes by default; press **New salt** for another. To reproduce a hash, choose **Text**, **Hex** or **Base64** and enter the salt.
+4. Copy the PHC string, which is what you store, or the raw hash in hex.
+5. To check a password, switch to **Verify**, paste a PHC string and type the password. The parameters read from the string are listed under the result.
+
+## What it does
+
+- Hashing uses the hash-wasm library, compiled to WebAssembly, in a background worker, so the page stays responsive while a large memory setting takes seconds.
+- The defaults are the first Argon2id setting in the [OWASP Password Storage Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html#argon2id): 19 MiB of memory (19,456 KiB), 2 iterations and a parallelism of 1. [RFC 9106](https://www.rfc-editor.org/rfc/rfc9106#section-4) recommends 2 GiB, 1 iteration and 4 lanes, or 64 MiB, 3 iterations and 4 lanes where memory is short.
+- Memory is capped at 1 GiB (1,048,576 KiB) so the tab does not run out of memory, which rules out the RFC's 2 GiB option here. Lanes are computed one after another, not in parallel.
+- The salt must be at least 8 bytes. The output is a PHC string, `$argon2id$v=19$m=…,t=…,p=…$salt$hash`, with the salt and hash in Base64 without padding; `v=19` is Argon2 version 1.3.
+- Results are checked against the test vectors of the Argon2 reference implementation.
+- Verify recomputes the hash with the parameters and salt from the string and compares the result. It does not read the older version 16 strings or memory settings above the cap, and it does not support a secret key (pepper) or associated data.
+
+## Example
+
+```
+password     password
+salt (text)  somesalt
+Argon2id, m=65536, t=2, p=1, 32 bytes
+→ $argon2id$v=19$m=65536,t=2,p=1$c29tZXNhbHQ$CTFhFdXPJO1aFaMaO6Mm5c8y7cJHAph8ArZWb2GRPPc
+  hex 09316115d5cf24ed5a15a31a3ba326e5cf32edc24702987c02b6566f61913cf7
+```
+
+## Privacy
+
+The password is hashed in a worker on this page. Nothing is uploaded and nothing is stored.
+
+## FAQ
+
+**What are the recommended Argon2id parameters?**
+
+OWASP suggests at least 19 MiB of memory, 2 iterations and a parallelism of 1, or more memory with fewer iterations. RFC 9106 recommends 2 GiB, 1 iteration and 4 lanes, or 64 MiB, 3 iterations and 4 lanes when memory is limited. Use a 16-byte random salt and a 32-byte hash.
+
+**What is the difference between Argon2id, Argon2i and Argon2d?**
+
+Argon2d reads memory in an order that depends on the password, which resists GPU cracking but can leak through side channels. Argon2i uses a fixed order. Argon2id starts like Argon2i and continues like Argon2d, and it is the variant recommended for passwords.
+
+**What does an Argon2 hash string like $argon2id$v=19$m=65536,t=2,p=1 mean?**
+
+It is a PHC string: the variant, the version (19 is Argon2 1.3), the memory in KiB, the number of iterations and the parallelism, followed by the salt and the hash in Base64. Everything needed to verify a password is in the string.
+
+**Is Argon2 better than bcrypt?**
+
+For new systems, yes. Argon2id needs a configurable amount of memory, which makes GPU and ASIC attacks expensive, while bcrypt uses a fixed 4 KiB. OWASP lists Argon2id first and keeps bcrypt for legacy systems.
+
 # Unix Timestamp Converter
 
 URL: https://xutil.in/unix-timestamp-converter
@@ -2952,6 +3067,65 @@ The system time zone of the machine running the cron daemon, which on most serve
 **What happens when both day of month and day of week are set?**
 
 In standard cron the job runs when either field matches, not both. 0 0 13 * 5 runs on the 13th of every month and on every Friday, not only on Friday the 13th.
+
+# Date Calculator
+
+URL: https://xutil.in/date-calculator
+
+Add or subtract years, months, weeks, days, hours, minutes and seconds from a date and time in any time zone, and count business days between two dates.
+
+## How to use
+
+1. Pick the start date and time, and the time zone it is in. **Now** fills in the current time.
+2. Choose **Add** or **Subtract** and type whole numbers into any of the amount fields. Blank fields count as zero.
+3. Read the result with its weekday, ISO week number, day of year, Unix timestamp, UTC offset and the exact time elapsed. Notes appear when a month end, a leap year or a clock change affected it.
+4. To count working days, pick a start and an end date below, and list any holidays to leave out, one per line.
+
+## What it does
+
+- **Month arithmetic:** years and months are applied first. If the day does not exist in the month reached, the last day of that month is used, so 31 January plus one month is 28 February, or 29 February in a leap year, and 29 February 2024 plus one year is 28 February 2025. Weeks and days are added after that.
+- **Clock changes:** years, months, weeks and days keep the clock time, while hours, minutes and seconds are exact elapsed time. In Europe/London, 12:00 on 30 March 2024 plus 1 day is 12:00 on 31 March, only 23 hours later, but plus 24 hours is 13:00.
+- A start time that does not exist because the clocks go forward is refused with an explanation. A time that happens twice because the clocks go back uses the first occurrence, and the page says so. If adding days lands in a skipped hour, the result moves on by the length of the gap.
+- **ISO week** follows ISO 8601: weeks start on Monday and week 1 is the one with the year's first Thursday, so 3 January 2021 is in week 53 of 2020. The **Unix timestamp** is whole seconds since 1970-01-01 00:00 UTC.
+- **Business days** count Monday to Friday with both dates included, as a spreadsheet's NETWORKDAYS does. A holiday on a weekend or listed twice is only left out once.
+- It does not know any country's public holidays (list the ones you need), treat Friday and Saturday as the weekend, or accept fractions such as 1.5 days. For the plain number of days, weeks or months between two dates, use [Days Between Dates](/days-between-dates).
+
+## Example
+
+```
+Start:         2024-01-31 09:00, Europe/London
+Add:           1 month
+Result:        Thursday 29 February 2024, 09:00:00
+ISO week:      2024-W09
+Day of year:   60
+Unix:          1709197200
+
+Business days: 2025-12-22 to 2025-12-31
+Holidays:      2025-12-25, 2025-12-26
+Result:        6 business days
+```
+
+## Privacy
+
+All of the date arithmetic runs in the browser with the Luxon library and the browser's own time zone data. Nothing is sent anywhere and nothing is stored.
+
+## FAQ
+
+**What is 31 January plus one month?**
+
+February has no 31st, so the result is the last day of February: 28 February, or 29 February in a leap year. Adding one month to 28 February then gives 28 March, so month arithmetic cannot always be reversed exactly.
+
+**How do I calculate business days between two dates excluding holidays?**
+
+Pick the two dates under "Business days between two dates" and list the holidays as YYYY-MM-DD, one per line. Monday to Friday are counted with both dates included, and each listed holiday that falls on a weekday is taken off once.
+
+**Is adding 1 day the same as adding 24 hours?**
+
+Not on the day the clocks change. Adding 1 day keeps the clock time, so across the spring change it is only 23 hours later, and across the autumn change 25 hours. Adding 24 hours is always exactly 24 hours of elapsed time.
+
+**What week number is a date in?**
+
+The result shows the ISO 8601 week, written like 2020-W53. ISO weeks start on Monday and the first week of a year contains its first Thursday, so the first days of January can belong to the last week of the year before.
 
 # SQL Formatter
 
@@ -3765,6 +3939,127 @@ Pass an object with camelCase property names: style={{ marginTop: '8px', fontWei
 
 Put a JavaScript block comment inside braces: {/* like this */}. An HTML comment written as <!-- --> is a syntax error in JSX.
 
+# Mermaid Diagram Editor
+
+URL: https://xutil.in/mermaid-diagram-editor
+
+Write Mermaid code and see the diagram as you type, with syntax errors shown by line, four themes, and SVG or PNG downloads made in the browser.
+
+## How to use
+
+1. Type or paste Mermaid code, or pick an example to start from: flowchart, sequence, class, state, entity relationship, Gantt or pie. Picking an example replaces the text in the editor.
+2. The preview redraws after a short pause in typing. If the code has a mistake, the line number and Mermaid's own message appear under the editor, and the last diagram that worked stays in view, faded.
+3. Choose a theme: Default, Dark, Neutral or Forest.
+4. Choose a white or transparent background, and a PNG scale of 1×, 2× or 3×. The PNG's size in pixels is shown under the scale.
+5. Download the SVG or the PNG.
+
+## What it does
+
+- Draws any diagram type the bundled Mermaid library supports. Mermaid is loaded only when this page opens, so other pages stay small.
+- Line numbers count from the top of the editor. Mermaid itself leaves front matter, `%%{init}%%` directives and `%%` comment lines out of its count; the page adds them back so the number matches what you see.
+- Uses Mermaid's strict security level, which encodes tags in labels and turns off `click` callbacks. HTML labels are off too, and a diagram's front matter or init directive cannot switch these back on. The preview is shown as an image, so nothing inside the SVG can run and its links cannot be followed.
+- A theme set in the diagram's own front matter or init directive takes priority over the theme buttons.
+- The SVG keeps text as text and is given a fixed width and height, so it opens at its natural size. The PNG is drawn from the same SVG, up to 8,192 pixels a side and 16.7 megapixels; a larger diagram at 3× is scaled down to fit and the page says so.
+- It does not save diagrams, make share links, draw several diagrams from one Markdown file, or let you move shapes by dragging. The text is not kept when you leave the page.
+
+## Example
+
+```
+flowchart TD
+    A[Start] --> B{Is it working?}
+    B -->> C
+
+Shown under the editor:  Syntax error on line 3.
+```
+
+`-->>` is a sequence-diagram arrow; in a flowchart the arrow is `-->`. Fixing it redraws the diagram.
+
+## Privacy
+
+Mermaid runs inside the browser and the PNG is drawn on a canvas in the page. The diagram code is not sent anywhere and nothing is stored.
+
+## FAQ
+
+**How do I export a Mermaid diagram as a PNG?**
+
+Paste the Mermaid code, choose a background and a scale of 1×, 2× or 3×, then select Download PNG. 2× gives a sharp image on high-density screens and in slides. Download SVG instead if the diagram needs to scale without blurring.
+
+**How do I find a syntax error in Mermaid code?**
+
+The editor shows "Syntax error on line N" under the code, with Mermaid's message and what it expected next. The line number counts every line in the editor, including front matter and comments, so it points at the line you see.
+
+**Can I export a Mermaid diagram with a transparent background?**
+
+Yes. Choose Transparent before downloading; both the PNG and the SVG are then left without a background. With the Dark theme, a transparent background suits a dark page, while White suits documents.
+
+**Is my Mermaid code uploaded to a server?**
+
+No. Mermaid is part of the page and draws the diagram in your browser, and the PNG is made on a canvas in the same page. Nothing is sent or stored.
+
+# Docker Run to Compose Converter
+
+URL: https://xutil.in/docker-run-to-compose
+
+Convert docker run commands into a compose.yaml file, or turn each service in a Compose file back into a docker run command, in your browser.
+
+## How to use
+
+1. Paste one or more `docker run` commands, or a Compose file. The direction is detected from the text; use the switch above the input to set it by hand.
+2. Read the note under the output. It names every option that was not converted and anything that has no equivalent on the other side.
+3. Copy the result or download it. You can also load a `.sh` or `.yaml` file.
+
+## What it does
+
+- Splits each command the way bash would: single and double quotes, `$'…'` strings and backslash line continuations. A leading `$` prompt and `sudo` are skipped, and `&&` or `;` separate commands. Each `docker run` becomes one service, named after `--name` or the image.
+- Converts `--name`, `-p` (including `127.0.0.1:8080:80/tcp` and port ranges), `-v` and `--mount` (bind, named volume and tmpfs), `-e`, `--env-file`, `--restart`, `--network`, `--hostname`, `-w`, `-u`, `--entrypoint`, `--cap-add`, `--cap-drop`, `--device`, `--privileged`, `--label`, `--log-driver`, `--log-opt`, the `--health-*` options, `--add-host`, `--dns`, `--shm-size`, `--ulimit`, `--tmpfs`, `--init`, `-i` and `-t`, plus the image, the command and its arguments.
+- `--gpus` becomes a device reservation under `deploy.resources.reservations.devices` with the `nvidia` driver; `-m` and `--cpus` become `deploy.resources.limits`.
+- Named volumes are also declared under a top-level `volumes:` key. A network other than `host`, `none` or `bridge` is declared `external: true`, because docker run expects it to exist already; `--network host` becomes `network_mode: host`.
+- A `$VAR` that the shell would have expanded stays a variable, which Compose fills in from the environment or a `.env` file. A literal `$`, such as one inside single quotes, is written `$$`. `$(pwd)` or `$PWD` at the start of a volume path becomes `.`, since Compose reads relative paths from the file's folder.
+- The output follows the Compose Specification used by `docker compose`, so it has no `version:` key. Ports are always quoted.
+- Going the other way, each service becomes one `docker run -d` command, named after `container_name` or the service. Relative bind paths become `$PWD/…`, and values holding `${VAR}` are put in double quotes so the shell fills them in as Compose would.
+- It does not convert options with no Compose key, such as `-P`, `--stop-timeout` or `--network-alias`; they are listed instead. `-d` and `--rm` have no Compose key either: `docker compose up -d` and `docker compose down` do those jobs. From Compose it does not convert `build`, `depends_on`, `profiles`, `secrets` or `deploy.replicas`; the note says what to do for each, such as running `docker build` first or starting dependencies in order. It does not read `.env` files or check options against your Docker version.
+
+## Example
+
+```
+docker run -d --name db -e POSTGRES_PASSWORD=example -p 5432:5432 -v pgdata:/var/lib/postgresql/data postgres:16
+→
+services:
+  db:
+    image: postgres:16
+    container_name: db
+    environment:
+      POSTGRES_PASSWORD: example
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+volumes:
+  pgdata:
+```
+
+## Privacy
+
+Commands and Compose files are converted in the browser. Nothing is uploaded and nothing is run, so passwords passed with `-e` stay on this page.
+
+## FAQ
+
+**How do I convert a docker run command to docker compose?**
+
+Each docker run becomes one service under services:. The image goes in image:, -p in ports:, -v in volumes:, -e in environment: and --restart in restart:. Named volumes also need a top-level volumes: entry. Paste the command above and the file is written for you.
+
+**How do I turn a docker-compose.yml back into docker run commands?**
+
+Write one docker run per service, turning ports into -p, volumes into -v, environment into -e and the service command into arguments after the image. depends_on and build have no docker run equivalent, so start dependencies first and build images with docker build.
+
+**Do I still need the version key in docker-compose.yml?**
+
+No. Docker Compose v2 follows the Compose Specification, which ignores the top-level version: key, and recent releases warn that it is obsolete. A file that starts with services: is enough.
+
+**How do I use --gpus all in docker compose?**
+
+Add a device reservation to the service: deploy.resources.reservations.devices with driver: nvidia, count: all and capabilities: [gpu]. Use device_ids instead of count to pick specific GPUs.
+
 # Text Compare
 
 URL: https://xutil.in/text-compare
@@ -4548,6 +4843,66 @@ With colons in the delimiter row under the header: :-- aligns a column left, :-:
 
 Not a real one, because a line break ends the row. Write <br> where the break should be; GitHub and most Markdown renderers that allow inline HTML show it as a new line within the cell.
 
+# ASCII Art Text Generator
+
+URL: https://xutil.in/ascii-art-text-generator
+
+Turn text into a large ASCII art banner in one of 19 FIGlet fonts, compare it in every font, and copy it as plain text or as a code comment.
+
+## How to use
+
+1. Type the text. A new line starts a new row of letters.
+2. Pick a font, or select **Preview every font** and then **Use** under the one you like.
+3. Change the letter spacing if you want the letters further apart or closer together.
+4. Set a maximum width in columns, or leave it blank for one long line. With "Wrap at spaces" ticked, long text breaks between words.
+5. Optionally wrap the banner as a `//`, `#` or `/* */` comment, then copy it or download it as `ascii-art.txt`.
+
+## What it does
+
+- Draws text with the figlet library and 19 fonts: Standard, Big, Slant, Small, Small Slant, Banner3, Doom, Shadow, Block, Graffiti, Star Wars, ANSI Shadow, ANSI Regular, 3D-ASCII, Big Money-ne, Colossal, Isometric1, Ogre and Calvin S.
+- The fonts are part of this site and each one loads the first time you use it. Nothing is fetched from another site.
+- Letter spacing follows FIGlet's layouts: the font's default, full width (no overlap), fitted (letters touch), and controlled or universal smushing (letters overlap).
+- Characters a font has no drawing for, such as Chinese characters in Standard, are left out, and the page lists them.
+- Trailing spaces and empty rows at the bottom are removed, so the banner pastes cleanly into code.
+- In a `/* */` comment, any `*/` in the art is written as `* /` so it cannot end the comment early.
+- Up to 200 characters are drawn. It does not colour text, turn images into ASCII art, draw vertically, or load your own `.flf` font files.
+
+## Example
+
+```
+Text:     Hi
+Font:     Standard
+Comment:  //
+
+//   _   _ _
+//  | | | (_)
+//  | |_| | |
+//  |  _  | |
+//  |_| |_|_|
+```
+
+## Privacy
+
+The banner is drawn in the browser from fonts bundled with the page. The text is not sent anywhere and nothing is stored.
+
+## FAQ
+
+**How do I make big ASCII text for a terminal or README?**
+
+Type the text, pick a font such as Standard, Slant or ANSI Shadow, and copy the result. Paste it inside a code block in Markdown, or in a terminal banner script, so the spacing is kept in a monospaced font.
+
+**What is a FIGlet font?**
+
+FIGlet is a program from 1991 that draws large letters out of ordinary characters, and a FIGlet font (.flf) describes how each letter is built. Hundreds of fonts exist; this page bundles 19 widely used ones.
+
+**Why are some characters missing from my ASCII art?**
+
+Each FIGlet font only has drawings for the characters its author made, usually English letters, digits and punctuation. Characters outside that set are left out, and the page names them so you can choose another font or remove them.
+
+**How do I add an ASCII art banner as a code comment?**
+
+Choose // for JavaScript, C, Go or Rust, # for Python, shell, Ruby or YAML, or /* */ for a block comment in CSS or C. Each line of the banner gets the comment marker, with trailing spaces removed.
+
 # PX to REM Converter
 
 URL: https://xutil.in/px-to-rem
@@ -4753,6 +5108,59 @@ The calculation assumes the full speed for the whole transfer. In practice some 
 **How do I calculate download time by hand?**
 
 Multiply the file size in megabytes by 8 to get megabits, then divide by the speed in Mbps to get seconds. A 700 MB file at 8 Mbps is 700 × 8 ÷ 8 = 700 seconds, or 11 minutes 40 seconds.
+
+# RAID Calculator
+
+URL: https://xutil.in/raid-calculator
+
+A RAID calculator that works out usable capacity, space lost to redundancy and how many disks can fail for RAID 0, 1, 5, 6, 10 and ZFS RAIDZ1 to RAIDZ3.
+
+## How to use
+
+1. Enter the number of disks and the size of one disk.
+2. Choose the unit. Drive labels use TB (powers of 1000); many operating systems report TiB (powers of 1024) and call it TB.
+3. Choose a RAID level for the summary, and compare every level in the table below it.
+
+## What it does
+
+- Uses the standard formulas for equal disks: RAID 0 adds them all, RAID 1 keeps one disk's worth, RAID 5 and RAIDZ1 lose one disk to parity, RAID 6 and RAIDZ2 lose two, RAIDZ3 loses three, and RAID 10 keeps half.
+- Shows usable space in TB and TiB, the space lost to redundancy, the share kept for data, and how many disks can fail without losing data. For RAID 10 it gives the guaranteed figure (one) and the best case (one in each mirror pair).
+- Checks the minimum number of disks for each level (2 for RAID 0 and 1, 3 for RAID 5 and RAIDZ1, 4 for RAID 6, RAID 10 and RAIDZ2, 5 for RAIDZ3) and that RAID 10 has an even number.
+- Does not model mixed disk sizes, hot spares, ZFS metadata, RAIDZ allocation padding or slop space, all of which reduce what you can store. With mixed sizes, enter the smallest disk.
+
+## Example
+
+```
+6 disks × 4 TB = 24 TB raw
+
+RAID 0    24 TB  (21.83 TiB)  100%     0 disks can fail
+RAID 5    20 TB  (18.19 TiB)  83.33%   1
+RAID 6    16 TB  (14.55 TiB)  66.67%   2
+RAID 10   12 TB  (10.91 TiB)  50%      1 (up to 3)
+RAIDZ3    12 TB  (10.91 TiB)  50%      3
+```
+
+## Privacy
+
+The figures are worked out in the browser. Nothing you enter is sent or stored.
+
+## FAQ
+
+**How much usable space does RAID 5 give?**
+
+One disk less than the number of disks: four 4 TB disks give 12 TB. RAID 6 gives two disks less, so the same four disks give 8 TB.
+
+**Why does a 4 TB drive show as 3.6 TB?**
+
+Drive makers count 1 TB as 1,000,000,000,000 bytes. Many operating systems divide by powers of 1024 instead, which gives about 3.64 TiB, and often label it TB.
+
+**Is RAID 6 or RAID 10 safer?**
+
+RAID 6 survives any two disk failures. RAID 10 is only certain to survive one, because losing both disks of one mirror pair loses the array, though it can survive more if they fall in different pairs. RAID 10 has no parity to compute, so it usually writes and rebuilds faster.
+
+**How much space does ZFS RAIDZ2 lose?**
+
+By the simple formula, two disks’ worth of parity: six 4 TB disks give 16 TB. A real pool shows less, because ZFS also uses space for metadata, padding and a reserve called slop space.
 
 # Angle Converter
 
@@ -6623,6 +7031,57 @@ Before. The query string, UTM tags included, has to come before the #fragment. A
 
 Yes. Google Analytics and most other tools treat utm_source=Email and utm_source=email as two different sources. Pick a convention, usually lower case with underscores or hyphens, and keep to it.
 
+# SPF & DMARC Record Generator
+
+URL: https://xutil.in/spf-dmarc-generator
+
+An SPF and DMARC record generator that builds the DNS TXT values for your mail senders and policy, and counts SPF DNS lookups against the limit of 10.
+
+## How to use
+
+1. Under SPF, tick the mail providers you send through, choose whether the domain's own A or MX servers send mail, and add any IP addresses or other include domains.
+2. Choose what happens to mail from anywhere else: `-all` (fail), `~all` (soft fail) or `?all` (neutral).
+3. Under DMARC, choose the policy and, if you want reports, the addresses they go to. The other tags are optional.
+4. Publish each record at your DNS host as a TXT record with the name and value shown. To change a record you already have, paste it into the Read box and press Read into fields.
+
+## What it does
+
+- Builds `v=spf1` records from `a`, `mx`, `ip4`, `ip6` and `include` mechanisms, plus any other terms you type, ending with the `all` you choose. Presets add the include values that Google Workspace, Microsoft 365, Amazon SES, SendGrid, Mailgun, Fastmail and Proton Mail give in their own setup guides.
+- Counts the terms that need DNS lookups (`include`, `a`, `mx`, `ptr`, `exists` and `redirect`) and warns above 10, the limit in RFC 7208. It cannot see the lookups inside each included record, so the real total may be higher.
+- Shows a zone file line with the value split into quoted strings of at most 255 characters, the size limit of one TXT string, when a record is longer than that.
+- Builds `v=DMARC1` records with `p`, `sp`, `pct`, `rua`, `ruf`, `adkim`, `aspf` and `fo`, leaving out tags that only repeat the default. Report addresses are checked and given the `mailto:` prefix.
+- Reads an existing SPF or DMARC record back into the fields, including one split into quoted strings, and says which tags it could not keep.
+- Does not query DNS, so it cannot check what is published now, and it does not make DKIM or BIMI records.
+
+## Example
+
+```
+SPF    name @        TXT  v=spf1 mx include:_spf.google.com ~all
+DMARC  name _dmarc   TXT  v=DMARC1; p=quarantine; rua=mailto:dmarc@example.com
+```
+
+## Privacy
+
+The records are built in the browser from what you enter. No DNS query or other request is made, and nothing is stored.
+
+## FAQ
+
+**What is the SPF 10 DNS lookup limit?**
+
+RFC 7208 lets a receiver make at most 10 DNS lookups while checking one SPF record, counting include, a, mx, ptr, exists and redirect, and the lookups inside included records. Over 10, the check ends in a permanent error, so SPF cannot pass for any message.
+
+**Can a domain have two SPF records?**
+
+No. With more than one v=spf1 record the check returns a permanent error. Merge the mechanisms into one record with a single all at the end.
+
+**What is the difference between ~all and -all in SPF?**
+
+-all asks receivers to treat mail from unlisted servers as a fail, and ~all as a soft fail, which usually means accepting it but marking it as suspicious.
+
+**Which DMARC policy should I start with?**
+
+Start with p=none and an rua address to collect aggregate reports without affecting delivery. When the reports show your own mail passing SPF or DKIM in alignment, move to p=quarantine and then p=reject.
+
 # CIDR / Subnet Calculator
 
 URL: https://xutil.in/cidr-calculator
@@ -7371,6 +7830,123 @@ Yes. Browser developer tools, extensions and command-line clients can send any s
 **Why does my user agent say Windows 10 on Windows 11?**
 
 Browsers froze the platform part of the string to reduce fingerprinting, so Windows 10 and 11 both report Windows NT 10.0. Chromium-based browsers expose the real version through the Sec-CH-UA-Platform-Version client hint instead.
+
+# IPv6 Subnet Calculator
+
+URL: https://xutil.in/ipv6-subnet-calculator
+
+An IPv6 subnet calculator that shows the network, address range, address count, reverse DNS name and address type of a prefix, and splits it into subnets.
+
+## How to use
+
+1. Type an IPv6 address with a prefix length, for example `2001:db8:abcd:12::1/56`. A bare address is read as /128.
+2. Read the results on the right. Each row has its own copy button, and the panel copies them all at once.
+3. Under Subnets, enter a longer prefix such as 64 to list the subnets inside the network, then copy or download the list.
+
+## What it does
+
+- Accepts the full form, the `::` short form and addresses with an IPv4 tail such as `::ffff:192.0.2.1`. Upper and lower case both work.
+- Shows the address in its RFC 5952 form (lower case, no leading zeros, the longest run of zero groups as `::`) and in its full eight-group form.
+- Gives the network, first and last address, and the number of addresses, exactly and as a power of two. IPv6 has no broadcast address, so the whole range is listed.
+- Names the address type: global unicast, unique local, link-local, multicast with its scope, loopback, documentation (2001:db8::/32 and 3fff::/20), IPv4-mapped, 6to4, Teredo and other special ranges. Where an IPv4 address is embedded, it is shown.
+- Writes the PTR name under ip6.arpa and the reverse zones that cover the prefix. A prefix that is not a multiple of 4 needs more than one zone, and all of them are listed.
+- Splits the network into subnets of a longer prefix, lists the first 256 and says how many there are in total.
+- Does not accept zone ids such as `%eth0`, which only mean something on one machine. It does not look anything up in DNS or check who holds an address.
+
+## Example
+
+```
+Input:          2001:db8:abcd:12::1/56
+Network:        2001:db8:abcd::/56
+Last address:   2001:db8:abcd:ff:ffff:ffff:ffff:ffff
+Addresses:      4,722,366,482,869,645,213,696 (2^72)
+Address type:   Documentation (RFC 3849)
+Reverse zone:   0.0.d.c.b.a.8.b.d.0.1.0.0.2.ip6.arpa
+Subnets of /64: 256, from 2001:db8:abcd::/64 to 2001:db8:abcd:ff::/64
+```
+
+## Privacy
+
+Everything is worked out in the browser from what you type. No request is made and nothing is stored.
+
+## FAQ
+
+**How many /64 subnets are in a /48?**
+
+65,536, which is 2 to the power of 16. A /56 holds 256 /64 subnets and a /60 holds 16. Enter the larger prefix and 64 as the subnet prefix to list them.
+
+**How do I write the ip6.arpa name for an IPv6 address?**
+
+Write the address out in full as 32 hex digits, reverse them, put a dot between each one and add ip6.arpa. Reverse zones are delegated on 4-bit boundaries, so a /48 is one zone of 12 digits.
+
+**What is the shortest correct way to write an IPv6 address?**
+
+RFC 5952 says to use lower case, drop leading zeros in each group, and replace the longest run of two or more zero groups with ::. On a tie the first run is shortened, and a single zero group stays as 0.
+
+**Why is fe80::1%eth0 rejected?**
+
+The part after % is a zone id. It names a network interface on one machine, so it has no meaning for subnet maths. Remove it and the address is read normally.
+
+# WireGuard Config Generator
+
+URL: https://xutil.in/wireguard-config-generator
+
+A WireGuard config generator that makes the keys, a server wg0.conf and a config with a QR code for each peer, all inside your browser.
+
+## How to use
+
+1. Enter the server endpoint (the host name or IP address clients connect to) and the listen port.
+2. Enter the server's address inside the tunnel with the tunnel's prefix, such as `10.0.0.1/24`, and the number of peers. Peers get the next free addresses.
+3. Choose what peers send through the tunnel: all traffic, only the tunnel network, or your own list of ranges. Add DNS servers, a keepalive and preshared keys if you want them.
+4. Copy or download `wg0.conf` for the server and one `.conf` file per peer, or scan a peer's QR code in the WireGuard mobile app. New keys makes a fresh set.
+
+## What it does
+
+- Makes X25519 key pairs the way `wg genkey` and `wg pubkey` do: 32 random bytes from the browser's secure random generator, clamped, with the public key derived from them. Preshared keys are 32 random bytes, as from `wg genpsk`.
+- Writes a server config with one `[Peer]` section per client, each allowed its own /32 address, and a client config per peer with `Address`, `DNS`, `Endpoint`, `AllowedIPs` and `PersistentKeepalive`.
+- Puts an IPv6 endpoint in square brackets, and skips the network, broadcast and server addresses when it numbers the peers.
+- Accepts the private key of a running server, so new peers can be added to it, and has a separate box that turns any private key into its public key.
+- Does not add `PostUp` firewall rules or turn on IP forwarding. A full tunnel needs both on the server, and the exact commands depend on its firewall and network interface. The tunnel range is IPv4 only.
+
+## Example
+
+```
+Endpoint vpn.example.com, port 51820, tunnel 10.0.0.1/24, 1 peer
+
+wg0.conf                         peer1.conf
+[Interface]                      [Interface]
+Address = 10.0.0.1/24            PrivateKey = (peer key)
+ListenPort = 51820               Address = 10.0.0.2/32
+PrivateKey = (server key)        DNS = 1.1.1.1
+
+[Peer]                           [Peer]
+# Peer 1                         PublicKey = (server public key)
+PublicKey = (peer public key)    Endpoint = vpn.example.com:51820
+AllowedIPs = 10.0.0.2/32         AllowedIPs = 0.0.0.0/0, ::/0
+                                 PersistentKeepalive = 25
+```
+
+## Privacy
+
+Keys are generated in your browser and never sent anywhere; the page makes no request with your settings or keys and stores nothing. Reloading the page discards them, so download the files you need first.
+
+## FAQ
+
+**Is it safe to generate WireGuard keys in a browser?**
+
+Here the keys are made by code running on your own device, using the browser’s secure random number generator, and are never uploaded. Once the page has loaded you can disconnect from the network and it still works. If your policy requires keys to be made on the server, use wg genkey there and paste the server key into the optional field.
+
+**What does AllowedIPs mean in WireGuard?**
+
+On a client it lists the destinations sent through the tunnel: 0.0.0.0/0, ::/0 sends everything. On the server, each peer’s AllowedIPs is the address that peer may use inside the tunnel, usually a single /32.
+
+**What is a preshared key in WireGuard?**
+
+An optional extra secret shared by the two ends of one peer connection. WireGuard mixes it into the handshake as an additional layer of symmetric encryption, for post-quantum resistance. Both configs for that peer must carry the same value.
+
+**What PersistentKeepalive value should I use?**
+
+For a peer behind NAT or a firewall, 25 seconds is the interval the WireGuard documentation suggests. Leave it blank for a peer that does not need to stay reachable while idle.
 
 # Palindrome Checker
 

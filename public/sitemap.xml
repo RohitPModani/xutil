@@ -321,6 +321,16 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://xutil.in/htpasswd-generator</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/argon2-hash-generator</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://xutil.in/unix-timestamp-converter</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
@@ -352,6 +362,11 @@
   </url>
   <url>
     <loc>https://xutil.in/cron-parser</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/date-calculator</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
   </url>
@@ -426,6 +441,16 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://xutil.in/mermaid-diagram-editor</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/docker-run-to-compose</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://xutil.in/text-compare</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
@@ -496,6 +521,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://xutil.in/ascii-art-text-generator</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://xutil.in/px-to-rem</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
@@ -512,6 +542,11 @@
   </url>
   <url>
     <loc>https://xutil.in/download-time-calculator</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/raid-calculator</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
   </url>
@@ -691,6 +726,11 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://xutil.in/spf-dmarc-generator</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://xutil.in/cidr-calculator</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
@@ -747,6 +787,16 @@
   </url>
   <url>
     <loc>https://xutil.in/user-agent-parser</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/ipv6-subnet-calculator</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/wireguard-config-generator</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
   </url>

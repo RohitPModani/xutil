@@ -12,6 +12,24 @@ export default defineConfig({
       // main.tsx registers the worker itself so it can poll for new builds.
       injectRegister: null,
       includeAssets: ['cog_dark.svg', 'cog_light.svg', 'robots.txt', 'apple-touch-icon.png'],
+      workbox: {
+        // Mermaid's layout engines and diagram types (several MB) are only
+        // needed on the Mermaid page, so they are not downloaded up front on
+        // every first visit. They are cached the first time that page loads.
+        globIgnores: [
+          '**/*Diagram-*.js',
+          '**/*-definition-*.js',
+          '**/{mermaid.core,elk,cytoscape.esm,cynefin,dagre,cose-bilkent,katex,bpmnIcons,swimlanes,render,sizeCapture,grid,diagram}-*.js',
+          '**/chunk-[A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9]-*.js',
+        ],
+        runtimeCaching: [
+          {
+            urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith('/assets/'),
+            handler: 'CacheFirst',
+            options: { cacheName: 'assets-on-demand', expiration: { maxEntries: 200 } },
+          },
+        ],
+      },
       manifest: {
         name: 'XUtil - Developer Tools',
         short_name: 'XUtil',

@@ -1,0 +1,29 @@
+name: Bug report
+description: Something in a tool gives a wrong result or does not work
+labels: ["bug"]
+body:
+  - type: input
+    id: tool
+    attributes:
+      label: Tool URL
+      placeholder: https://xutil.in/jwt-decoder
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What you entered and what happened
+      description: Remove anything sensitive (tokens, passwords, personal data) from the example.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and device
+      placeholder: Firefox 140 on Windows 11
