@@ -1,6 +1,6 @@
 # XUtil
 
-> 92 free developer tools that run entirely in the browser: encoders, decoders, converters, generators, formatters and image utilities. No ads, no accounts, no data leaves the page.
+> 135 free developer tools that run entirely in the browser: encoders, decoders, converters, generators, formatters and image utilities. No ads, no accounts, no data leaves the page.
 
 Every tool is a single page. Paste or type on the left, the result appears on the right as you type, and every result has a Copy button. Each page ends with an explainer and FAQ about the format or conversion it handles.
 
@@ -23,6 +23,14 @@ XUtil fits when someone needs to decode, convert, format or generate something o
 - [JSON to Rust Struct](https://xutil.in/json-to-rust): Infer Rust structs with serde derives from a JSON sample.
 - [JSON to Kotlin](https://xutil.in/json-to-kotlin): Infer Kotlin data classes from a JSON sample.
 - [JSON to C# Class](https://xutil.in/json-to-csharp): Infer C# classes from a JSON sample.
+- [JSON to Zod Schema](https://xutil.in/json-to-zod): Infer Zod schemas and their TypeScript types from a JSON sample.
+- [JSON to Java Class](https://xutil.in/json-to-java): Infer Java records, ready for Jackson, from a JSON sample.
+- [JSON to Swift Struct](https://xutil.in/json-to-swift): Infer Swift Codable structs from a JSON sample.
+- [JSON to PHP Class](https://xutil.in/json-to-php): Infer PHP 8 classes with typed, promoted properties from a JSON sample.
+- [TOML to JSON Converter](https://xutil.in/toml-to-json): Convert between TOML and JSON, from text or a file.
+- [.env to JSON Converter](https://xutil.in/env-to-json): Convert between .env files and JSON, from text or a file.
+- [JSON Schema Generator](https://xutil.in/json-schema-generator): Infer a draft 2020-12 JSON Schema from a JSON sample.
+- [JSON Schema Validator](https://xutil.in/json-schema-validator): Check a JSON document against a JSON Schema and list every error.
 
 ## Encode & decode
 
@@ -36,6 +44,7 @@ XUtil fits when someone needs to decode, convert, format or generate something o
 - [Base Number Converter](https://xutil.in/number-base-converter): Binary, octal, decimal, hex and any base up to 36.
 - [Morse Code Translator](https://xutil.in/morse-code-translator): Text to dots and dashes, and back.
 - [ROT13 / Caesar Cipher](https://xutil.in/caesar-cipher): Shift letters by any amount, or ROT13 in one click.
+- [SAML Decoder](https://xutil.in/saml-decoder): Decode a SAMLRequest or SAMLResponse to readable XML, with issuer, NameID, conditions and attributes.
 
 ## Security & IDs
 
@@ -46,6 +55,10 @@ XUtil fits when someone needs to decode, convert, format or generate something o
 - [UUID / GUID Generator](https://xutil.in/uuid-generator): One or many UUIDs, version 4 or 7.
 - [ULID Generator](https://xutil.in/ulid-generator): Sortable 26-character IDs with a time prefix.
 - [Random Number Generator](https://xutil.in/random-number-generator): Random integers in a range, one or many, with or without repeats.
+- [Certificate Decoder](https://xutil.in/certificate-decoder): Read an X.509 certificate or CSR: subject, issuer, expiry, SANs, key and fingerprints.
+- [JWT Encoder & Verifier](https://xutil.in/jwt-encoder): Sign a JWT with HS256, HS384 or HS512, or verify a token against a secret or public key.
+- [TOTP Code Generator](https://xutil.in/totp-generator): The current 2FA code for a Base32 secret or otpauth URI, and new secrets with a QR code.
+- [RSA & SSH Key Generator](https://xutil.in/rsa-key-generator): RSA key pairs, and Ed25519 where the browser supports it, as PEM and OpenSSH files.
 
 ## Date & time
 
@@ -68,6 +81,11 @@ XUtil fits when someone needs to decode, convert, format or generate something o
 - [Markdown Previewer](https://xutil.in/markdown-preview): Render Markdown as you type.
 - [Regex Tester](https://xutil.in/regex-tester): Test a pattern against text with live matches.
 - [Regex Cheatsheet](https://xutil.in/regex-cheatsheet): Regular-expression syntax with examples.
+- [cURL to Code Converter](https://xutil.in/curl-converter): Turn a curl command into fetch, axios or Python requests code.
+- [String Escape / Unescape](https://xutil.in/string-escape): Escape or unescape text for JSON, JavaScript, Python, SQL, CSV, shell and regex.
+- [SVG Optimizer](https://xutil.in/svg-optimizer): Shrink SVG files with SVGO and compare the result with the original.
+- [SVG to JSX Converter](https://xutil.in/svg-to-jsx): Convert SVG markup to JSX or a typed React component.
+- [HTML to JSX Converter](https://xutil.in/html-to-jsx): Convert an HTML fragment to JSX that compiles in React.
 
 ## Text
 
@@ -81,6 +99,17 @@ XUtil fits when someone needs to decode, convert, format or generate something o
 - [String Reverser / Rotator](https://xutil.in/reverse-string): Reverse a string or rotate it by n characters.
 - [Slug Generator](https://xutil.in/slug-generator): Turn a title into a URL-safe slug.
 - [Lorem Ipsum Generator](https://xutil.in/lorem-ipsum-generator): Placeholder paragraphs, sentences or words.
+- [Find and Replace](https://xutil.in/find-and-replace): Replace every match of plain text or a regular expression, with the matches highlighted.
+- [Email and URL Extractor](https://xutil.in/email-extractor): Pull every email address and link out of text, plus IP addresses and phone numbers on request.
+- [Invisible Character Detector](https://xutil.in/invisible-character-detector): Reveal and remove zero-width spaces, direction controls and other hidden Unicode characters.
+- [Markdown Table Generator](https://xutil.in/markdown-table-generator): Turn CSV, spreadsheet cells or JSON into a Markdown table, or a table back into CSV.
+
+## Calculators
+
+- [PX to REM Converter](https://xutil.in/px-to-rem): Pixels to rem, em and points at any base font size, and back.
+- [Percentage Calculator](https://xutil.in/percentage-calculator): Percent of a number, percentage change, and a value plus or minus a percentage.
+- [Aspect Ratio Calculator](https://xutil.in/aspect-ratio-calculator): Simplify a width and height to a ratio such as 16:9, and scale to a new size.
+- [Download Time Calculator](https://xutil.in/download-time-calculator): How long a file takes to transfer at a given speed, or the speed a deadline needs.
 
 ## Units & measures
 
@@ -111,6 +140,23 @@ XUtil fits when someone needs to decode, convert, format or generate something o
 - [Image Compressor](https://xutil.in/image-compressor): Shrink a JPEG, PNG or WebP in the browser.
 - [Gradient Generator](https://xutil.in/css-gradient-generator): Build a CSS gradient and copy the rule.
 - [Box Shadow Generator](https://xutil.in/box-shadow-generator): Tune a shadow and copy the CSS.
+- [Image Resizer & Cropper](https://xutil.in/image-resizer): Resize by pixels or percentage and crop with a draggable box.
+- [EXIF Viewer & Remover](https://xutil.in/exif-viewer): Read a photo’s camera, date and GPS data, and strip it without re-encoding.
+- [SVG to PNG Converter](https://xutil.in/svg-to-png): Render an SVG to PNG, JPEG or WebP at any size, with or without a background.
+- [Colour Palette from Image](https://xutil.in/color-palette-from-image): The dominant colours of an image, with their share and CSS or JSON export.
+
+## PDF
+
+- [Merge PDF](https://xutil.in/merge-pdf): Join several PDFs into one, in the order you choose.
+- [Split PDF](https://xutil.in/split-pdf): Extract pages by range, or split a PDF into one file per page or every N pages.
+- [Images to PDF](https://xutil.in/images-to-pdf): One image per page, with page size, orientation and margin.
+
+## Webmaster
+
+- [Meta Tag Generator](https://xutil.in/meta-tag-generator): Title, description, Open Graph and Twitter card tags, with previews.
+- [Robots.txt Generator](https://xutil.in/robots-txt-generator): A robots.txt with allow and disallow rules, sitemaps and an AI crawler block.
+- [Redirect Generator](https://xutil.in/redirect-generator): 301 and 302 rules for Apache, Nginx, Vercel, Netlify or a meta refresh.
+- [UTM Link Builder](https://xutil.in/utm-builder): Add UTM campaign tags to a link, or split a tagged link into fields.
 
 ## Network & reference
 
@@ -120,6 +166,12 @@ XUtil fits when someone needs to decode, convert, format or generate something o
 - [MIME Types](https://xutil.in/mime-types): Common MIME types by file extension, searchable.
 - [Port Numbers](https://xutil.in/port-numbers): Well-known and registered TCP and UDP ports and the services behind them.
 - [ASCII Table](https://xutil.in/ascii-table): Every ASCII character with its decimal, hex, octal, binary and HTML code.
+- [Emoji List](https://xutil.in/emoji-list): Every emoji by category: click to copy it, with code points and HTML, JavaScript and CSS escapes.
+- [HTTP Headers](https://xutil.in/http-headers): Request and response headers with their meaning, an example value and the defining spec.
+- [Country Codes](https://xutil.in/country-codes): ISO 3166-1 country codes with dialling code, capital, continent, currency and flag.
+- [Currency Codes](https://xutil.in/currency-codes): ISO 4217 currency codes with name, symbol, decimal places and the countries that use each one.
+- [JavaScript Key Code Viewer](https://xutil.in/javascript-keycode): Press a key to see event.key, event.code, keyCode, location and modifiers.
+- [User Agent Parser](https://xutil.in/user-agent-parser): Read the browser, engine, operating system and device type out of a user-agent string.
 
 ## Word play
 

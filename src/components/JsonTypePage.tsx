@@ -18,6 +18,8 @@ export interface JsonTypePageProps {
   fileStem: string;
   ext: string;
   mime: string;
+  /** Name the download after the root name rather than the loaded file (Java: a public type lives in a file of its own name). */
+  fileFromName?: boolean;
   placeholder: string;
   /** Prints the inferred schema in the target language. */
   emit: (schema: Schema, rootName: string) => string;
@@ -28,7 +30,7 @@ export interface JsonTypePageProps {
  * (typed or from a file) and the generated code. Inference runs on a
  * deferred copy of the input so typing stays responsive.
  */
-export function JsonTypePage({ id, nameLabel, nameHint, defaultName, outputLabel, fileStem, ext, mime, placeholder, emit }: JsonTypePageProps) {
+export function JsonTypePage({ id, nameLabel, nameHint, defaultName, outputLabel, fileStem, ext, mime, fileFromName, placeholder, emit }: JsonTypePageProps) {
   const { text: input, setText, file, fileBase, loadFile, clear } = useSourceText();
   const [name, setName] = useState(defaultName);
   const deferred = useDeferredValue(input);
@@ -76,7 +78,7 @@ export function JsonTypePage({ id, nameLabel, nameHint, defaultName, outputLabel
             />
             <FileDrop className="mt-3" accept=".json" label="Load a file" file={file} onFile={loadFile} onClear={clear} />
           </Field>
-          <Output label={outputLabel} value={result?.out ?? ''} rows={12} wrap={false} fileName={`${fileBase || fileStem}.${ext}`} mime={mime} />
+          <Output label={outputLabel} value={result?.out ?? ''} rows={12} wrap={false} fileName={`${(fileFromName && !nameError && name) || fileBase || fileStem}.${ext}`} mime={mime} />
         </TwoPane>
         {bigInts && (
           <Callout tone="info" className="mt-4">

@@ -8,15 +8,16 @@ export const categorySeo: Record<string, SEODescriptionContent> = {
   'json-tools': {
     title: 'JSON and data tools',
     seo: 'JSON Tools: Format, Validate, Diff, Convert, Typegen | XUtil',
-    body: `Format, validate, diff and query JSON, convert it to and from XML, YAML and CSV, and generate TypeScript, Python, Go, Rust, Kotlin and C# types.
+    body: `Format, validate and diff JSON, convert it to XML, YAML, CSV, TOML and .env, check it against a schema, and generate types for eleven languages.
 
 ## Which tool to use
 
 - **Check or tidy a document:** the [JSON Formatter & Validator](/json-formatter) validates, pretty-prints or minifies.
 - **See what changed:** [JSON Diff](/json-diff) compares two documents while ignoring key order and formatting.
 - **Pull values out of a large document:** the [JSONPath Tester](/jsonpath-tester) runs a JSONPath expression and shows the matches.
-- **Move between formats:** the [XML](/xml-to-json), [YAML](/yaml-to-json) and [CSV](/csv-to-json) converters work in both directions, from pasted text or a file.
-- **Turn a sample response into types:** JSON to [TypeScript interfaces](/json-to-typescript), [Python dataclasses](/json-to-python), [Pydantic models](/json-to-pydantic), [Go structs](/json-to-go), [Rust structs](/json-to-rust), [Kotlin data classes](/json-to-kotlin) or [C# classes](/json-to-csharp).
+- **Move between formats:** the [XML](/xml-to-json), [YAML](/yaml-to-json), [CSV](/csv-to-json), [TOML](/toml-to-json) and [.env](/env-to-json) converters work in both directions, from pasted text or a file.
+- **Describe or enforce a shape:** the [JSON Schema Generator](/json-schema-generator) infers a schema from a sample, and the [JSON Schema Validator](/json-schema-validator) checks a document against one and lists every error.
+- **Turn a sample response into types:** JSON to [TypeScript interfaces](/json-to-typescript), [Python dataclasses](/json-to-python), [Pydantic models](/json-to-pydantic), [Go structs](/json-to-go), [Rust structs](/json-to-rust), [Kotlin data classes](/json-to-kotlin), [C# classes](/json-to-csharp), [Java records](/json-to-java), [Swift structs](/json-to-swift), [PHP classes](/json-to-php) or [Zod schemas](/json-to-zod).
 
 ## What to expect from the type generators
 
@@ -53,7 +54,8 @@ API responses tend to carry tokens, email addresses and customer records. Every 
 ## Which tool to use
 
 - **Base64, Base32 or Base58 text:** the [Base64 Encoder / Decoder](/base64). For an image as a data URL, use the [Base64 Image Encoder](/image-to-base64).
-- **A token from an Authorization header:** the [JWT Decoder](/jwt-decoder) shows the header and payload. It does not verify the signature.
+- **A token from an Authorization header:** the [JWT Decoder](/jwt-decoder) shows the header and payload. To check the signature, use the [JWT Encoder & Verifier](/jwt-encoder).
+- **Single sign-on:** the [SAML Decoder](/saml-decoder) turns a SAMLRequest or SAMLResponse into readable XML and lists the issuer, NameID, conditions and attributes.
 - **Query strings and links:** the [URL Encoder / Decoder](/url-encoder) percent-encodes text, and the [URL Parser](/url-parser) splits a URL into host, path, query and fragment.
 - **Text going into a web page:** [HTML Entities](/html-entities) escapes or unescapes characters such as &, < and >.
 - **Bits and bases:** [Text to Binary / Hex](/text-to-binary) converts text to binary, hex, octal or decimal, and the [Base Number Converter](/number-base-converter) converts a number between any bases up to 36.
@@ -91,7 +93,7 @@ Tokens and encoded strings often contain credentials. Decoding happens in the pa
   'security-tools': {
     title: 'Security and ID tools',
     seo: 'Security Tools: Password, Hash, Bcrypt, AES, UUID | XUtil',
-    body: `Generate passwords, UUIDs, ULIDs and random numbers, hash with MD5, SHA and bcrypt, and encrypt text with AES. Nothing is sent to a server.
+    body: `Passwords, hashes, bcrypt, AES, JWT signing, 2FA codes, RSA and SSH keys, certificate decoding and unique IDs, all generated in the browser.
 
 ## Which tool to use
 
@@ -99,6 +101,8 @@ Tokens and encoded strings often contain credentials. Decoding happens in the pa
 - **A checksum or HMAC:** the [Hash Generator](/hash-generator) covers MD5, SHA-1, SHA-256, SHA-384 and SHA-512 for text or a file.
 - **A password hash for a database:** the [Bcrypt Generator](/bcrypt-generator) hashes a password or checks one against an existing hash.
 - **Text only you should read:** [AES Encrypt / Decrypt](/aes-encryption) uses AES-256-GCM with a passphrase.
+- **Tokens and 2FA:** the [JWT Encoder & Verifier](/jwt-encoder) signs a token with HS256, HS384 or HS512 and verifies HMAC, RS256 and ES256 signatures, and the [TOTP Code Generator](/totp-generator) shows the current code for an authenticator secret.
+- **Keys and certificates:** the [RSA & SSH Key Generator](/rsa-key-generator) makes key pairs as PEM and OpenSSH files, and the [Certificate Decoder](/certificate-decoder) reads an X.509 certificate or CSR: subject, issuer, expiry, SANs and fingerprints.
 - **Identifiers:** the [UUID / GUID Generator](/uuid-generator) for version 4 or 7, the [ULID Generator](/ulid-generator) for sortable 26-character IDs, and the [Random Number Generator](/random-number-generator) for integers in a range.
 
 ## Hashing, password hashing and encryption
@@ -174,8 +178,8 @@ Secrets are the last thing to paste into a remote service. Passwords are generat
 
   'code-tools': {
     title: 'Code formatters and testers',
-    seo: 'Code Tools: SQL, JS, HTML, CSS Formatters and Regex | XUtil',
-    body: `Format, beautify and minify SQL, JavaScript, HTML, XML and CSS, convert HTML to Markdown, preview Markdown, and test regular expressions.
+    seo: 'Code Tools: Formatters, cURL to Code, JSX, Regex | XUtil',
+    body: `Format SQL, JavaScript, HTML, XML and CSS, convert cURL to code and HTML or SVG to JSX, optimise SVG, escape strings and test regular expressions.
 
 ## Which tool to use
 
@@ -185,6 +189,9 @@ Secrets are the last thing to paste into a remote service. Passwords are generat
 - **Stylesheets:** the [CSS Minifier / Beautifier](/css-minifier) compresses CSS or expands it back into readable rules.
 - **Documentation:** [HTML to Markdown](/html-to-markdown) converts a page fragment to Markdown, and the [Markdown Previewer](/markdown-preview) renders Markdown as you type.
 - **Patterns:** the [Regex Tester](/regex-tester) shows live matches, with the [Regex Cheatsheet](/regex-cheatsheet) for syntax.
+- **API calls:** the [cURL to Code Converter](/curl-converter) turns a curl command, such as one copied from the browser's dev tools, into fetch, axios or Python requests code.
+- **Strings in code:** [String Escape / Unescape](/string-escape) escapes text for JSON, JavaScript, Python, SQL, CSV, shell or a regular expression, and back.
+- **React and SVG:** [HTML to JSX](/html-to-jsx) and [SVG to JSX](/svg-to-jsx) rewrite markup so it compiles in React, and the [SVG Optimizer](/svg-optimizer) shrinks an SVG with SVGO.
 
 ## Formatting, minifying and beautifying
 
@@ -226,6 +233,9 @@ Queries name your tables and source files can hold keys. All formatting here hap
 - **Clean up a list:** [Sort Lines](/sort-lines) orders lines alphabetically, numerically, by length or in reverse. The [Duplicate Line Remover](/remove-duplicate-lines) keeps each line once, and the [Whitespace Remover](/whitespace-remover) strips line breaks and extra spaces.
 - **Generate text:** the [Slug Generator](/slug-generator) turns a title into a URL-safe slug, and the [Lorem Ipsum Generator](/lorem-ipsum-generator) produces placeholder paragraphs, sentences or words.
 - **Flip or shift a string:** the [String Reverser / Rotator](/reverse-string).
+- **Edit in bulk:** [Find and Replace](/find-and-replace) works with plain text or regular expressions, and the [Email and URL Extractor](/email-extractor) pulls every address and link out of a block of text.
+- **Hidden problems:** the [Invisible Character Detector](/invisible-character-detector) reveals and removes zero-width spaces, direction controls and other characters you cannot see.
+- **Tables:** the [Markdown Table Generator](/markdown-table-generator) turns CSV, spreadsheet cells or JSON into a Markdown table, and back.
 
 ## Characters, bytes and words
 
@@ -248,6 +258,43 @@ Word counts depend on spaces, so they are reliable for languages that separate w
       {
         q: 'What is a URL slug?',
         a: 'It is the readable part of a URL that identifies a page, such as my-first-post. Slugs are lower case, use hyphens instead of spaces and drop punctuation and accents.',
+      },
+    ],
+  },
+
+  calculators: {
+    title: 'Calculators',
+    seo: 'Calculators: Percentage, PX to REM, Aspect Ratio | XUtil',
+    body: `Everyday calculators for web and general work: percentages, px to rem, aspect ratios and how long a file takes to download at a given speed.
+
+## Which calculator to use
+
+- **Percentages:** the [Percentage Calculator](/percentage-calculator) answers the four usual questions: a percentage of a number, what percentage one number is of another, the change between two values, and a value increased or decreased by a percentage.
+- **CSS sizes:** the [PX to REM Converter](/px-to-rem) converts between px, rem, em and pt for any root font size.
+- **Screens and images:** the [Aspect Ratio Calculator](/aspect-ratio-calculator) reduces a width and height to a ratio such as 16:9, and scales one side from the other.
+- **Transfers:** the [Download Time Calculator](/download-time-calculator) works out how long a file takes at a given connection speed, or the speed needed to finish in a given time.
+
+## Things that trip people up
+
+- **Percentage change is not symmetric.** A rise from 100 to 150 is 50 percent, but the fall from 150 back to 100 is 33.3 percent, because the starting value differs.
+- **rem follows the root font size.** 1rem is 16px only while the browser default is unchanged; a user who raises their default size gets larger rem values, which is the point of using them.
+- **Connection speeds are in bits, file sizes in bytes.** A 100 Mbps line moves at most 12.5 megabytes a second, before protocol overhead.`,
+    faq: [
+      {
+        q: 'How do I work out a percentage of a number?',
+        a: 'Multiply the number by the percentage and divide by 100. So 15 percent of 80 is 80 × 15 / 100, which is 12.',
+      },
+      {
+        q: 'How many pixels is 1rem?',
+        a: '1rem equals the root font size, which is 16px in every major browser unless the page or the user changes it. At that size 24px is 1.5rem.',
+      },
+      {
+        q: 'How do I calculate an aspect ratio?',
+        a: 'Divide the width and the height by their greatest common divisor. For 1920 × 1080 that divisor is 120, giving 16:9.',
+      },
+      {
+        q: 'Why does my download take longer than the speed suggests?',
+        a: 'Advertised speeds are in megabits per second, so divide by eight for megabytes. Protocol overhead, Wi-Fi and the server at the other end usually take a further share.',
       },
     ],
   },
@@ -299,8 +346,9 @@ Enter a value and choose its unit, and the result appears in every other unit at
 ## Which tool to use
 
 - **Codes to scan:** the [QR Code Generator](/qr-code-generator) makes codes for text, links, Wi-Fi and contacts, the [Barcode Generator](/barcode-generator) makes EAN, UPC, Code 128 and more as SVG or PNG, and the [Barcode / QR Reader](/barcode-reader) decodes one from an image.
-- **Image files:** the [Image Converter](/image-converter) converts between PNG, JPEG and WebP and can resize, the [Image Compressor](/image-compressor) shrinks a file, and the [Favicon Generator](/favicon-generator) produces every favicon size from one image.
-- **Colour:** the [Color Picker](/color-picker) gives a colour in every format, and the [Contrast Checker](/contrast-checker) tests text against a background for WCAG AA and AAA.
+- **Image files:** the [Image Converter](/image-converter) converts between PNG, JPEG and WebP, the [Image Resizer & Cropper](/image-resizer) resizes and crops, the [Image Compressor](/image-compressor) shrinks a file, [SVG to PNG](/svg-to-png) renders a vector at any size, and the [Favicon Generator](/favicon-generator) produces every favicon size from one image.
+- **Photo metadata:** the [EXIF Viewer & Remover](/exif-viewer) shows a photo's camera, date and GPS location, and strips them without re-encoding.
+- **Colour:** the [Color Picker](/color-picker) gives a colour in every format, the [Colour Palette from Image](/color-palette-from-image) pulls the dominant colours out of a picture, and the [Contrast Checker](/contrast-checker) tests text against a background for WCAG AA and AAA.
 - **CSS effects:** the [Gradient Generator](/css-gradient-generator) and the [Box Shadow Generator](/box-shadow-generator) build the rule for you to copy.
 
 ## Choosing an image format
@@ -332,16 +380,93 @@ Images are decoded, resized and re-encoded by the browser itself. The file is re
     ],
   },
 
+  'pdf-tools': {
+    title: 'PDF tools',
+    seo: 'PDF Tools: Merge, Split and Images to PDF, No Upload | XUtil',
+    body: `Merge PDF files, split one into parts or chosen pages, and turn images into a PDF, all in the browser so the documents are never uploaded.
+
+## Which tool to use
+
+- **Combine documents:** [Merge PDF](/merge-pdf) joins several PDFs in the order you set.
+- **Take pages out:** [Split PDF](/split-pdf) extracts a page range such as 1-3, 5 into a new file, or splits a document into one file per page or every few pages.
+- **Scans and photos:** [Images to PDF](/images-to-pdf) places one image per page, at A4, Letter or the image's own size.
+
+## What these tools do not do
+
+They work on whole pages. They do not edit text, compress, or run OCR on scanned pages. Password-protected PDFs need to be unlocked first; such files are reported rather than processed.
+
+## Privacy
+
+Contracts, statements and scanned IDs are exactly the files that should not go to an unknown server. The PDF is read and rebuilt inside the browser tab, and nothing is sent anywhere.`,
+    faq: [
+      {
+        q: 'How can I merge PDF files without uploading them?',
+        a: 'Use a tool that runs in the browser. Merge PDF on XUtil reads the files from your disk into the page, joins them there and offers the result as a download, with no network request.',
+      },
+      {
+        q: 'How do I extract certain pages from a PDF?',
+        a: 'Open Split PDF, load the file and type the pages you want, for example 1-3, 7, 10-. The tool builds a new PDF with just those pages.',
+      },
+      {
+        q: 'Does merging or splitting reduce the quality of a PDF?',
+        a: 'No. Pages are copied as they are, so text stays text and images keep their resolution.',
+      },
+      {
+        q: 'Can I merge password-protected PDFs?',
+        a: 'Not directly. Remove the password in a PDF reader that knows it, then merge the unlocked copy.',
+      },
+    ],
+  },
+
+  'webmaster-tools': {
+    title: 'Webmaster tools',
+    seo: 'Webmaster Tools: Meta Tags, robots.txt, Redirects | XUtil',
+    body: `Generators for the small files and snippets every site needs: meta and Open Graph tags, robots.txt, redirect rules for each server and UTM links.
+
+## Which tool to use
+
+- **Page metadata:** the [Meta Tag Generator](/meta-tag-generator) writes the title, description, canonical, robots, Open Graph and Twitter tags, with previews of a search result and a social card.
+- **Crawler rules:** the [Robots.txt Generator](/robots-txt-generator) builds a robots.txt, including a preset that blocks common AI crawlers.
+- **Moved pages:** the [Redirect Generator](/redirect-generator) turns a list of old and new paths into rules for Apache, Nginx, Vercel and Netlify.
+- **Campaign links:** the [UTM Link Builder](/utm-builder) adds utm_source, utm_medium and utm_campaign to a URL, or splits a tagged URL back into its parts.
+
+## Things worth knowing
+
+- **robots.txt is a request, not a lock.** Well-behaved crawlers follow it, but it does not stop access, and a page blocked from crawling can still be indexed if other sites link to it. Use a noindex tag to keep a page out of results.
+- **Use 301 or 308 for permanent moves.** They pass the old URL's standing to the new one; 302 and 307 tell search engines the move is temporary.
+- **Social cards need absolute image URLs.** Most platforms ignore a relative og:image path.`,
+    faq: [
+      {
+        q: 'Which meta tags matter for SEO?',
+        a: 'The title tag and meta description matter most, along with a canonical link on pages that can be reached by more than one URL. Open Graph and Twitter tags control how links look when shared.',
+      },
+      {
+        q: 'How do I block AI crawlers in robots.txt?',
+        a: 'Add a User-agent group for each crawler, such as GPTBot, ClaudeBot, CCBot and Google-Extended, with Disallow: /. Only crawlers that honour robots.txt are affected.',
+      },
+      {
+        q: 'What is the difference between a 301 and a 308 redirect?',
+        a: 'Both are permanent. A 308 requires the browser to repeat the original request method, so a POST stays a POST; a 301 lets it switch to GET.',
+      },
+      {
+        q: 'What are UTM parameters?',
+        a: 'Query string tags such as utm_source and utm_campaign that analytics tools read to attribute a visit to a campaign. They do not change the page that loads.',
+      },
+    ],
+  },
+
   'network-reference-tools': {
     title: 'Network tools and reference tables',
-    seo: 'Network & Reference: CIDR, HTTP Status, MIME, Ports | XUtil',
-    body: `A CIDR subnet calculator, a chmod calculator and searchable reference tables: HTTP status codes, MIME types, port numbers and ASCII.
+    seo: 'Developer Reference: HTTP, MIME, Ports, Emoji, CIDR | XUtil',
+    body: `CIDR and chmod calculators, a user-agent parser and searchable tables: HTTP status codes and headers, MIME types, ports, ASCII, emoji, countries, currencies.
 
 ## What is here
 
 - **Subnets:** the [CIDR / Subnet Calculator](/cidr-calculator) gives the network, broadcast address, mask and host count for an IPv4 CIDR block.
 - **File permissions:** the [Chmod Calculator](/chmod-calculator) converts between octal, such as 755, and symbolic, such as rwxr-xr-x.
-- **Lookups:** [HTTP Status Codes](/http-status-codes) with what each means, [MIME Types](/mime-types) by file extension, [Port Numbers](/port-numbers) for well-known TCP and UDP services, and the [ASCII Table](/ascii-table) in decimal, hex, octal, binary and HTML.
+- **HTTP and the web:** [HTTP Status Codes](/http-status-codes) and [HTTP Headers](/http-headers) with what each means, [MIME Types](/mime-types) by file extension, [Port Numbers](/port-numbers) for well-known TCP and UDP services, and the [User Agent Parser](/user-agent-parser).
+- **Characters and keys:** the [ASCII Table](/ascii-table) in decimal, hex, octal, binary and HTML, the [Emoji List](/emoji-list) with code points and escapes, and the [JavaScript Key Code Viewer](/javascript-keycode) for keyboard events.
+- **Countries and money:** [Country Codes](/country-codes) (ISO 3166-1, dialling codes) and [Currency Codes](/currency-codes) (ISO 4217).
 
 ## Quick reminders
 

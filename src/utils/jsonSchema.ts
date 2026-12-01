@@ -14,7 +14,16 @@ import type { JsonValue } from '../types/json';
 export type Primitive = 'string' | 'integer' | 'number' | 'boolean' | 'null' | 'any';
 
 export type Schema =
-  | { kind: 'primitive'; type: Primitive; format?: 'date' | 'datetime'; nullable?: boolean }
+  | {
+      kind: 'primitive';
+      type: Primitive;
+      format?: 'date' | 'datetime';
+      /** With `format: 'datetime'`: every sample is RFC 3339 (`T`, seconds, then `Z` or a `+hh:mm` offset), which strict validators require. */
+      rfc3339?: boolean;
+      /** An integer sample lies outside ±2^53, where a JavaScript number is no longer exact. */
+      unsafe?: boolean;
+      nullable?: boolean;
+    }
   | { kind: 'array'; items: Schema; nullable?: boolean }
   | { kind: 'object'; name: string; fields: Field[]; nullable?: boolean }
   | { kind: 'union'; options: Schema[]; nullable?: boolean };
@@ -29,6 +38,7 @@ export interface Field {
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const DATETIME_RE = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/;
+const RFC3339_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?(Z|[+-]\d{2}:\d{2})$/;
 
 export const pascalCase = (s: string) =>
   s
@@ -67,11 +77,14 @@ export function inferSchema(value: JsonValue, name = 'Root'): Schema {
     return { kind: 'object', name, fields };
   }
   if (typeof value === 'string') {
-    if (DATETIME_RE.test(value)) return { kind: 'primitive', type: 'string', format: 'datetime' };
+    if (DATETIME_RE.test(value)) return { kind: 'primitive', type: 'string', format: 'datetime', ...(RFC3339_RE.test(value) ? { rfc3339: true } : {}) };
     if (DATE_RE.test(value)) return { kind: 'primitive', type: 'string', format: 'date' };
     return { kind: 'primitive', type: 'string' };
   }
-  if (typeof value === 'number') return { kind: 'primitive', type: Number.isInteger(value) ? 'integer' : 'number' };
+  if (typeof value === 'number') {
+    if (!Number.isInteger(value)) return { kind: 'primitive', type: 'number' };
+    return { kind: 'primitive', type: 'integer', ...(Number.isSafeInteger(value) ? {} : { unsafe: true }) };
+  }
   return { kind: 'primitive', type: 'boolean' };
 }
 
@@ -93,7 +106,7 @@ export function merge(a: Schema, b: Schema): Schema {
   }
   if (a.kind === 'array' && b.kind === 'array') return { kind: 'array', items: merge(a.items, b.items), nullable };
   if (a.kind === 'primitive' && b.kind === 'primitive') {
-    if (a.type === b.type) return { ...a, format: a.format === b.format ? a.format : undefined, nullable };
+    if (a.type === b.type) return { ...a, format: a.format === b.format ? a.format : undefined, rfc3339: (a.rfc3339 && b.rfc3339) || undefined, unsafe: a.unsafe || b.unsafe || undefined, nullable };
     if ((a.type === 'integer' && b.type === 'number') || (a.type === 'number' && b.type === 'integer')) return { kind: 'primitive', type: 'number', nullable };
     if (a.type === 'any') return { ...b, nullable };
     if (b.type === 'any') return { ...a, nullable };

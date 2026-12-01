@@ -9,6 +9,8 @@ import { matchesAccept } from './accept';
 export interface FileDropProps {
   accept: string;
   onFile: (file: File) => void;
+  /** Accept several files at once. Each accepted file is passed, in order, to this instead of `onFile`. */
+  onFiles?: (files: File[]) => void;
   onClear?: () => void;
   /** Controlled value. Pass `null` to clear the chip from outside. */
   file?: File | null;
@@ -33,7 +35,7 @@ const describeAccept = (accept: string) =>
  * Click or drop. Shows the chosen file's name and size, and a way to clear it.
  * Dropped files are checked against `accept` the same way picked ones are.
  */
-export function FileDrop({ accept, onFile, onClear, file: controlled, label = 'Choose a file', hint, maxSizeMB = 5, disabled, className }: FileDropProps) {
+export function FileDrop({ accept, onFile, onFiles, onClear, file: controlled, label = 'Choose a file', hint, maxSizeMB = 5, disabled, className }: FileDropProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [internal, setInternal] = useState<File | null>(null);
   const file = controlled === undefined ? internal : controlled;
@@ -41,19 +43,29 @@ export function FileDrop({ accept, onFile, onClear, file: controlled, label = 'C
   const [over, setOver] = useState(false);
   const id = useId();
 
-  const take = (f: File | undefined) => {
-    if (!f) return;
-    if (!matchesAccept(f, accept)) {
-      setError(`That is a ${f.type || 'file of unknown type'}. Choose ${describeAccept(accept)}.`);
-      if (inputRef.current) inputRef.current.value = '';
+  /** Why a file is refused, or '' when it is fine. */
+  const reject = (f: File) =>
+    !matchesAccept(f, accept)
+      ? `${onFiles ? `${f.name} is` : 'That is'} a ${f.type || 'file of unknown type'}. Choose ${describeAccept(accept)}.`
+      : f.size > maxSizeMB * 1024 * 1024
+        ? `${onFiles ? f.name : 'That file'} is ${formatSize(f.size)}. The limit is ${maxSizeMB} MB.`
+        : '';
+
+  const take = (list: FileList | null | undefined) => {
+    const files = Array.from(list ?? []);
+    if (!files.length) return;
+    if (inputRef.current) inputRef.current.value = '';
+    if (onFiles) {
+      const problems = files.map(reject).filter(Boolean);
+      setError(problems.join(' '));
+      const ok = files.filter((f) => !reject(f));
+      if (ok.length) onFiles(ok);
       return;
     }
-    if (f.size > maxSizeMB * 1024 * 1024) {
-      setError(`That file is ${formatSize(f.size)}. The limit is ${maxSizeMB} MB.`);
-      if (inputRef.current) inputRef.current.value = '';
-      return;
-    }
-    setError('');
+    const f = files[0];
+    const problem = reject(f);
+    if (problem) return setError(problem);
+    setError(files.length > 1 ? `Only the first of ${files.length} files is used.` : '');
     setInternal(f);
     onFile(f);
   };
@@ -69,9 +81,7 @@ export function FileDrop({ accept, onFile, onClear, file: controlled, label = 'C
     e.preventDefault();
     setOver(false);
     if (disabled) return;
-    const files = e.dataTransfer.files;
-    if (files.length > 1) setError(`Only the first of ${files.length} files is used.`);
-    take(files?.[0]);
+    take(e.dataTransfer.files);
   };
 
   return (
@@ -94,13 +104,13 @@ export function FileDrop({ accept, onFile, onClear, file: controlled, label = 'C
           id={id}
           type="file"
           accept={accept}
+          multiple={Boolean(onFiles)}
           aria-label={label}
           className="sr-only"
           disabled={disabled}
           onChange={(e) => {
-            take(e.target.files?.[0]);
-            // Reset so picking the same file again still fires onChange.
-            e.target.value = '';
+            // take() resets the input so picking the same file again still fires onChange.
+            take(e.target.files);
           }}
         />
         {file ? (
@@ -124,7 +134,7 @@ export function FileDrop({ accept, onFile, onClear, file: controlled, label = 'C
               {label}
             </Button>
             <span className="text-xs text-muted">
-              or drop it here · {hint ? `${hint} · ` : accept ? `${accept.replace(/\./g, '').replace(/,/g, ', ')} · ` : ''}up to {maxSizeMB} MB
+              or drop {onFiles ? 'them' : 'it'} here · {hint ? `${hint} · ` : accept ? `${accept.replace(/\./g, '').replace(/,/g, ', ')} · ` : ''}up to {maxSizeMB} MB
             </span>
           </>
         )}

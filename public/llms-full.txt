@@ -1,6 +1,6 @@
 # XUtil: full tool documentation
 
-> 92 free developer tools that run entirely in the browser. Index: https://xutil.in/llms.txt
+> 135 free developer tools that run entirely in the browser. Index: https://xutil.in/llms.txt
 
 # JSON Formatter & Validator
 
@@ -801,6 +801,580 @@ For a value type such as long or bool it makes a Nullable<T> that can hold null.
 
 A JSON integer has no declared size, and IDs and timestamps regularly exceed the int limit of about 2.1 billion. long covers them safely; change a property to int when you know the values stay small.
 
+# JSON to Zod Schema
+
+URL: https://xutil.in/json-to-zod
+
+Generate Zod schemas and their inferred TypeScript types from a JSON sample, with one z.object for each nested object, as you type.
+
+## How to use
+
+1. Paste JSON, or load a `.json` file (up to 5 MB). The root must be an object or an array of objects.
+2. Optionally change the root type name (default `Root`). It must start with a letter or underscore and contain only letters, digits and underscores.
+3. The schema updates as you type. Copy it, or Download it as a `.ts` file. The output imports `z` from the `zod` package.
+
+## What it does
+
+| JSON | Zod |
+| --- | --- |
+| string | `z.string()` |
+| `YYYY-MM-DD` string | `z.string().date()` |
+| date-time string with `T`, seconds and a zone | `z.string().datetime({ offset: true })` |
+| integer | `z.number().int()` |
+| other number | `z.number()` |
+| boolean | `z.boolean()` |
+| array | `z.array(T)` |
+| nested object | its own schema, `RootAddressSchema` |
+| mixed types | `z.union([A, B])` |
+| only null, or the items of an empty array | `z.unknown()` |
+| null in some items | `.nullable()` |
+| key missing from some items | `.optional()`, or `.nullish()` when it is also null somewhere |
+
+- Each object becomes `export const NameSchema = z.object({ ... })` followed by `export type Name = z.infer<typeof NameSchema>`. Nested schemas are listed before the schema that uses them.
+- A date-time is refined only when every sample has `T`, seconds and either `Z` or a `+hh:mm` offset, which is what Zod's check accepts. Other layouts, such as `2024-01-31 10:00`, stay `z.string()`.
+- Keys that are not identifiers, such as `first-name`, are quoted.
+- Integers above 2^53 are typed `z.number()`: JavaScript cannot hold them exactly, and Zod 4 rejects them in `.int()`.
+- It does not infer enums, string lengths, number ranges, email or URL formats, or records with arbitrary keys, because one sample cannot show them. `z.object` strips unknown keys; add `.strict()` yourself to reject them.
+- The `.date()` check needs Zod 3.23 or later.
+
+## Example
+
+```json
+{ "id": 1, "name": "Ada", "joined": "2024-01-31" }
+```
+
+```ts
+import { z } from 'zod';
+
+export const RootSchema = z.object({
+  id: z.number().int(),
+  name: z.string(),
+  joined: z.string().date(),
+});
+export type Root = z.infer<typeof RootSchema>;
+```
+
+## Privacy
+
+Inference runs in the page. No request is made and nothing is stored.
+
+## FAQ
+
+**How do I get a TypeScript type from a Zod schema?**
+
+Use z.infer: type Root = z.infer<typeof RootSchema>. The type is derived from the schema, so the two cannot drift apart. The generator writes this line after every schema.
+
+**What is the difference between optional, nullable and nullish in Zod?**
+
+.optional() accepts undefined, which for an object key means the key may be missing. .nullable() accepts null. .nullish() accepts both.
+
+**How do I validate a date string with Zod?**
+
+z.string().date() accepts a YYYY-MM-DD date and z.string().datetime() an ISO 8601 date-time ending in Z; pass { offset: true } to also accept offsets such as +05:30. Both leave the value a string. Use z.coerce.date() to get a Date object instead.
+
+**Does Zod reject unknown keys?**
+
+Not by default: z.object() removes keys the schema does not declare and returns the rest. Call .strict() on the object schema to make an unknown key a validation error.
+
+# JSON to Java Class
+
+URL: https://xutil.in/json-to-java
+
+Generate Java records from a JSON sample, with List types, boxed types for values that can be null and Jackson annotations where a key needs one.
+
+## How to use
+
+1. Paste JSON, or load a `.json` file (up to 5 MB). The root must be an object or an array of objects.
+2. Optionally change the root record name (default `Root`). It must start with a letter or underscore and contain only letters, digits and underscores.
+3. The Java code updates as you type. Copy it, or Download it as a `.java` file named after the root record. Records need Java 16 or later, and `@JsonProperty` needs Jackson on the classpath.
+
+## What it does
+
+| JSON | Java |
+| --- | --- |
+| string | `String` |
+| integer | `long` |
+| other number | `double` |
+| boolean | `boolean` |
+| null, or mixed types | `Object` |
+| array | `List<T>`, with boxed elements such as `List<Long>` |
+| nested object | a named record, `RootAddress` |
+| null in some items, or key missing from some items | the boxed type: `Long`, `Double`, `Boolean` |
+
+- Component names are camelCase. `@JsonProperty("key")` is added only when the name differs from the JSON key: `user_name` becomes `userName`, a key that starts with a digit gets an underscore (`2fa` becomes `_2fa`) and a reserved word gets one at the end (`class` becomes `class_`).
+- Only the root record is `public`. Nested records are package-private and listed first, so the whole output compiles as one file; move a record to its own file to make it public.
+- Imports cover only what is used: `java.util.List` and Jackson's `JsonProperty`.
+- Two keys that would get the same name, such as `first-name` and `first_name`, are numbered: `firstName`, `firstName2`.
+- It does not generate classes with getters and setters, Lombok or Gson annotations, or date types: date strings stay `String`. Integers are always `long`, which holds values up to 2^63 - 1; change a component to `BigInteger` by hand if a value is larger.
+
+## Example
+
+```json
+{ "id": 1, "user_name": "Ada", "tags": ["admin"] }
+```
+
+```java
+import com.fasterxml.jackson.annotation.JsonProperty;
+import java.util.List;
+
+public record Root(
+    long id,
+    @JsonProperty("user_name") String userName,
+    List<String> tags
+) {}
+```
+
+## Privacy
+
+Inference runs in the page. No request is made and nothing is stored.
+
+## FAQ
+
+**Should I use a record or a class for JSON in Java?**
+
+A record suits data that is read and passed on: it is immutable, and the compiler writes the constructor, accessors, equals, hashCode and toString. Use a class when the object must be mutable or the project runs on a Java version older than 16.
+
+**Does Jackson support Java records?**
+
+Yes, from Jackson 2.12. ObjectMapper.readValue(json, Root.class) calls the canonical constructor of the record and matches JSON keys to component names, or to the name given in @JsonProperty.
+
+**When do I need @JsonProperty?**
+
+When the JSON key is not the Java name: keys in snake_case or kebab-case, keys that start with a digit and keys that are reserved words such as class. Where the key already matches the component name the annotation adds nothing.
+
+**Why are JSON integers long and Long instead of int?**
+
+A JSON integer has no declared size, and IDs and timestamps often exceed the int limit of about 2.1 billion. The primitive long cannot be null, so a value that is null or missing somewhere in the sample uses the boxed Long.
+
+# JSON to Swift Struct
+
+URL: https://xutil.in/json-to-swift
+
+Generate Swift Codable structs from a JSON sample, with optionals for missing or null values and CodingKeys only where a key is renamed.
+
+## How to use
+
+1. Paste JSON, or load a `.json` file (up to 5 MB). The root must be an object or an array of objects.
+2. Optionally change the root struct name (default `Root`). It must start with a letter or underscore and contain only letters, digits and underscores.
+3. The Swift code updates as you type. Copy it, or Download it as a `.swift` file.
+
+## What it does
+
+| JSON | Swift |
+| --- | --- |
+| string | `String` |
+| integer | `Int` |
+| other number | `Double` |
+| boolean | `Bool` |
+| array | `[T]` |
+| nested object | a named struct, `RootAddress` |
+| null in some items, or key missing from some items | `T?` |
+| only null, mixed types, or the items of an empty array | `JSONValue` |
+
+- Every struct conforms to `Codable` and has `let` properties in camelCase. Nested structs are listed before the struct that uses them.
+- `CodingKeys` is added only to a struct in which some key differs from its property name, as `user_name` differs from `userName`. It then lists every property, because Swift treats the enum as the complete list of coded keys.
+- Property names that are Swift keywords, such as `class` and `init`, are written in backticks. A key that starts with a digit gets an underscore in front.
+- Where the sample gives no single type, the property is typed `JSONValue`, and a small `enum JSONValue: Codable` that can hold any JSON value is added at the end of the output.
+- It does not use `Date`: date strings stay `String`, because decoding a date depends on the decoder's `dateDecodingStrategy`. It does not generate classes, `var` properties or hand-written decoding for your own structs.
+
+## Example
+
+```json
+{ "id": 1, "user_name": "Ada", "tags": ["admin"] }
+```
+
+```swift
+struct Root: Codable {
+    let id: Int
+    let userName: String
+    let tags: [String]
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case userName = "user_name"
+        case tags
+    }
+}
+```
+
+## Privacy
+
+Inference runs in the page. No request is made and nothing is stored.
+
+## FAQ
+
+**What is Codable in Swift?**
+
+Codable is a type alias for Encodable and Decodable. A struct whose properties are all Codable gets its encoding and decoding code from the compiler, so JSONDecoder().decode(Root.self, from: data) works without hand-written parsing.
+
+**When do I need CodingKeys?**
+
+When a JSON key is not the property name you want, for example user_name for userName. Declare enum CodingKeys: String, CodingKey with one case per property and give each renamed case the JSON key as its raw value.
+
+**How do I decode snake_case JSON without CodingKeys?**
+
+Set decoder.keyDecodingStrategy = .convertFromSnakeCase on the JSONDecoder, which maps user_name to userName for every type it decodes. Remove the generated CodingKeys in that case, because the two do not combine.
+
+**What happens to an optional property when the JSON key is missing?**
+
+A property declared T? decodes to nil both when the key is absent and when its value is null. A non-optional property makes decoding throw keyNotFound or valueNotFound instead.
+
+# JSON to PHP Class
+
+URL: https://xutil.in/json-to-php
+
+Generate PHP 8 classes from a JSON sample, with typed constructor-promoted properties, nullable types and array element types in docblocks.
+
+## How to use
+
+1. Paste JSON, or load a `.json` file (up to 5 MB). The root must be an object or an array of objects.
+2. Optionally change the root class name (default `Root`). It must start with a letter or underscore and contain only letters, digits and underscores.
+3. The PHP code updates as you type. Copy it, or Download it as a `.php` file. The output needs PHP 8.0 or later.
+
+## What it does
+
+| JSON | PHP |
+| --- | --- |
+| string | `string` |
+| integer | `int` |
+| other number | `float` |
+| boolean | `bool` |
+| array | `array`, with `@param list<T>` in the docblock |
+| nested object | a named class, `RootAddress` |
+| null in some items | `?T` |
+| key missing from some items | `?T` with a default of `null` |
+| mixed types | a union type |
+| only null, or the items of an empty array | `mixed` |
+
+- Each class has one constructor whose parameters are promoted to `public` properties. The file starts with `declare(strict_types=1)`, and nested classes are listed before the class that uses them.
+- A property keeps the JSON key as its name when PHP allows it, so `user_name` stays `$user_name`. Otherwise it is renamed in camelCase (`first-name` becomes `$firstName`, `2fa` becomes `$_2fa`) and the docblock records the original key.
+- Values of several types get a union such as `int|string`, or `int|string|null` when null also appears.
+- Parameters with a default are moved to the end of the constructor, because PHP deprecates a required parameter after an optional one.
+- It does not generate `fromArray` or `jsonSerialize` methods, getters and setters, `readonly` properties, enums, namespaces or date objects: date strings stay `string`.
+
+## Example
+
+```json
+{ "id": 1, "user_name": "Ada", "tags": ["admin"] }
+```
+
+```php
+<?php
+
+declare(strict_types=1);
+
+class Root
+{
+    /**
+     * @param list<string> $tags
+     */
+    public function __construct(
+        public int $id,
+        public string $user_name,
+        public array $tags,
+    ) {
+    }
+}
+```
+
+## Privacy
+
+Inference runs in the page. No request is made and nothing is stored.
+
+## FAQ
+
+**What is constructor property promotion in PHP?**
+
+Since PHP 8.0 a constructor parameter written with a visibility keyword, such as public int $id, declares the property and assigns it in one step. It replaces the separate property declaration and the $this->id = $id line.
+
+**How do I turn json_decode output into a typed object?**
+
+json_decode($json, true) returns nested arrays, not instances of your classes. Pass the values to the constructor yourself, for example new Root(id: $data['id'], user_name: $data['user_name'], tags: $data['tags']), or use a mapping library such as Symfony Serializer or Valinor.
+
+**How do I type an array of objects in PHP?**
+
+The type system of PHP only has array, with no element type. Document the elements in a docblock, such as @param list<Item> $items, which PHPStan, Psalm and PhpStorm read and check.
+
+**What is the difference between ?string and string|null in PHP?**
+
+None in meaning: ?string is shorthand for string|null. The shorthand only works for a single type, so a union with null has to be written out, as in int|string|null.
+
+# TOML to JSON Converter
+
+URL: https://xutil.in/toml-to-json
+
+Convert TOML to JSON or JSON to TOML in the browser, with tables, arrays of tables and dates handled and the direction detected as you type.
+
+## How to use
+
+1. Paste TOML or JSON, or load a `.toml` or `.json` file (up to 5 MB) with the file picker or by dropping it on the page.
+2. Input that starts with `{` is read as JSON and converted to TOML; anything else is read as TOML. Use the Auto / TOML → JSON / JSON → TOML switch to force a direction.
+3. For JSON → TOML, tick "write ISO date strings as TOML dates" if strings such as `2024-01-31` should become TOML dates instead of quoted strings.
+4. The output updates as you type. Copy it, or Download it as `.json` or `.toml` named after the loaded file.
+
+## What it does
+
+- Parsing and writing are done by smol-toml, which implements TOML 1.1.
+- TOML → JSON: tables and inline tables become objects, and arrays of tables (`[[name]]`) become arrays of objects. The output is indented with two spaces.
+- TOML dates become JSON strings. An offset date-time keeps its offset (`1979-05-27T07:32:00.000-08:00`), a local date stays `1979-05-27` and a local time becomes `07:32:00.000`. Times are written to the millisecond; finer fractions are dropped.
+- JSON → TOML: nested objects become `[table]` sections, arrays of objects become `[[arrays of tables]]`, and other arrays are written inline. The plain values of a table are written before its sub-tables, so key order can change.
+- With the date option on, a string is written as a TOML date only if it is a complete, real date, date-time or time; `2023-02-29` and `1.2.3` stay strings.
+- TOML has no null. JSON that contains null is not converted; the error says where the nulls are.
+- JSON has no `inf` or `nan`, so TOML that contains them is refused in the same way. A TOML integer beyond 2^53 is refused with its position rather than rounded.
+- The JSON root must be an object, because a TOML document is a table.
+- A TOML syntax error names the line and column.
+- Comments are not carried into JSON, and a trip through JSON does not bring back comments, inline-table style or the original layout.
+
+## Example
+
+```
+title = "xutil"
+
+[owner]
+name = "Ada"
+joined = 2024-01-31
+→
+{
+  "title": "xutil",
+  "owner": {
+    "name": "Ada",
+    "joined": "2024-01-31"
+  }
+}
+```
+
+## Privacy
+
+Conversion runs in the page. A dropped file is read locally, no request is made, and nothing is stored.
+
+## FAQ
+
+**Does TOML support null?**
+
+No. TOML has no null value, so a key is either present with a value or absent. When converting from JSON, remove the keys whose value is null or replace the null with a placeholder your program understands, such as an empty string.
+
+**What is the difference between a table and an inline table in TOML?**
+
+They hold the same data. A table is a [name] header followed by key = value lines; an inline table writes the pairs inside braces, as in point = { x = 1, y = 2 }. Both become the same JSON object.
+
+**How are arrays of objects written in TOML?**
+
+As an array of tables: each object gets its own [[name]] header followed by its keys. Two [[fruit]] sections become a JSON array named fruit that holds two objects.
+
+**How does TOML represent dates?**
+
+Dates are a native type written without quotes: an offset date-time such as 1979-05-27T07:32:00Z, a local date-time, a local date or a local time. JSON has no date type, so they become strings there.
+
+# .env to JSON Converter
+
+URL: https://xutil.in/env-to-json
+
+Convert a .env file to JSON or JSON to .env in the browser, with quotes, comments, multi-line values and duplicate keys handled as you type.
+
+## How to use
+
+1. Paste the contents of a `.env` file or a JSON object, or load a file (up to 5 MB).
+2. Input that starts with `{` is read as JSON and converted to .env; anything else is read as .env. Use the Auto / .env → JSON / JSON → .env switch to force a direction.
+3. The output updates as you type. Copy it, or Download it as a `.json` or `.env` file.
+
+## What it does
+
+From .env to JSON:
+
+- Each `NAME=value` line becomes a key with a string value. Values are never turned into numbers or booleans, so `PORT=8080` gives `"8080"`.
+- Blank lines and lines that start with `#` are skipped, a leading `export` is ignored, and spaces around `=` are allowed. Names may contain letters, digits, `_`, `.` and `-`.
+- An unquoted value is trimmed, and a `#` that follows a space starts a comment, so `KEY=a#b` keeps `a#b`. `NAME=` gives an empty string.
+- A single-quoted value is taken literally. A double-quoted value has `\n`, `\r`, `\t`, `\"` and `\\` expanded. Both may run over several lines.
+- When a name appears more than once the last value is used, and a note under the output names it.
+- A line without `=`, an unclosed quote and text after a closing quote are reported with the line number.
+
+From JSON to .env:
+
+- The root must be an object. Nested keys are joined with `_` and array items take their index: `{"db": {"host": "x"}}` becomes `db_host=x` and `{"tags": ["a"]}` becomes `tags_0=a`. Names are not changed to upper case.
+- A value is written bare when it holds only letters, digits and `_ @ % + = : , . / -`. Otherwise it goes in single quotes, or in double quotes with escapes when it contains a single quote, a line break or a tab.
+- null becomes an empty value, and an empty object or array is written as `{}` or `[]`.
+- Two values that flatten to the same name, and names with other characters such as spaces, are reported as errors.
+
+It does not expand variables: `${VAR}` and `$VAR` are left as written. Backticks are not treated as quotes, and comments are not carried into JSON.
+
+## Example
+
+```
+# database
+DB_HOST=localhost
+DB_PASS="s3cret#1"
+export DEBUG=true
+→
+{
+  "DB_HOST": "localhost",
+  "DB_PASS": "s3cret#1",
+  "DEBUG": "true"
+}
+```
+
+## Privacy
+
+A .env file usually holds secrets, so it matters that conversion runs in the page: a dropped file is read locally, no request is made, and nothing is stored.
+
+## FAQ
+
+**Do values in a .env file need quotes?**
+
+A value without spaces or special characters can be written bare. Quote it when it has spaces at either end, a space followed by #, or a line break. Single quotes keep every character as written, which suits passwords that contain symbols.
+
+**How do I put a multi-line value in a .env file?**
+
+Wrap it in double quotes and either write each line break as \n or break the lines inside the quotes. This converter reads both forms and writes \n.
+
+**Are .env values strings, or can they be numbers and booleans?**
+
+They are always strings. Environment variables carry text only, so PORT=8080 and DEBUG=true reach the program as "8080" and "true" and the program has to convert them. The JSON produced here keeps them as strings for that reason.
+
+**What happens when a key appears twice in a .env file?**
+
+Within one file, common loaders such as dotenv for Node.js and python-dotenv use the last value, and so does this converter. The earlier line has no effect, so the note that names the repeated key is a prompt to delete it.
+
+# JSON Schema Generator
+
+URL: https://xutil.in/json-schema-generator
+
+Generate a JSON Schema (draft 2020-12) from a JSON sample, with types, required properties, array items and date formats inferred as you type.
+
+## How to use
+
+1. Paste a JSON sample, or load a `.json` file (up to 5 MB). Any JSON value is accepted; an object or an array of objects gives the most useful schema.
+2. Choose which properties are required. "Keys in every object" requires a key only when every object in the same position has it; "all keys" requires every key that was seen.
+3. Tick "additionalProperties: false" to make every object reject keys that the sample does not have.
+4. The schema updates as you type. Copy it, or Download it as a `.schema.json` file.
+
+## What it does
+
+| JSON | Schema |
+| --- | --- |
+| string | `"type": "string"` |
+| `YYYY-MM-DD` string | also `"format": "date"` |
+| date-time string with seconds and a zone, such as `2024-01-31T10:00:00Z` | also `"format": "date-time"` |
+| integer | `"type": "integer"` |
+| other number | `"type": "number"` |
+| boolean | `"type": "boolean"` |
+| null | `"type": "null"` |
+| object | `"type": "object"` with `properties` and `required` |
+| array | `"type": "array"` with `items` |
+
+- All elements of an array are merged into one `items` schema, and the objects among them are merged key by key, so a list of records gives one record schema. An empty array gets no `items`.
+- When one position holds several types, `type` is a list: `["string", "null"]` for a string that is sometimes null, `["integer", "string"]` for a mixed array. Integers mixed with other numbers are `number`.
+- `format` is added only when every string in that position is a valid date or date-time, so `2024-02-30` is not labelled a date.
+- The schema declares the 2020-12 draft in `$schema`. In "keys in every object" mode the sample always validates against its own schema.
+- It does not infer `enum`, `pattern`, `minimum`, `maxLength`, `$ref` and `$defs`, tuples, titles or descriptions, and it detects no formats other than the two above. A schema made from one sample describes that sample, so review it before using it as a contract.
+
+## Example
+
+```json
+{ "id": 1, "joined": "2024-01-31" }
+```
+
+```json
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "integer"
+    },
+    "joined": {
+      "type": "string",
+      "format": "date"
+    }
+  },
+  "required": [
+    "id",
+    "joined"
+  ]
+}
+```
+
+## Privacy
+
+Inference runs in the page. A dropped file is read locally, no request is made, and nothing is stored.
+
+## FAQ
+
+**What is JSON Schema used for?**
+
+It describes the shape of JSON data: which properties exist, their types and which are required. Validators use it to check API requests, configuration files and form data, and editors use it for autocompletion.
+
+**How do I make a property nullable in JSON Schema?**
+
+List null as one of its types: "type": ["string", "null"]. The nullable keyword belongs to OpenAPI 3.0, not to JSON Schema, and standard validators ignore it.
+
+**What does additionalProperties: false do?**
+
+It makes an object invalid when it has a property that is not listed under properties or matched by patternProperties. Without it, JSON Schema allows extra properties.
+
+**How do I mark a property as required in JSON Schema?**
+
+Add its name to the required array of the object schema, next to properties. A property that is listed under properties but not in required may be left out, though when present it must still match its schema.
+
+# JSON Schema Validator
+
+URL: https://xutil.in/json-schema-validator
+
+Validate a JSON document against a JSON Schema in the browser and list every error with its path, the failing keyword and a message.
+
+## How to use
+
+1. Paste or load the schema on the left and the document on the right (`.json` files, up to 5 MB each). Each side reports its own JSON syntax error until it parses.
+2. The result appears as you type: "Valid", or a table of errors with the draft that was used.
+3. Each row gives the path to the failing value as a JSON Pointer (`/items/0/name`, or `(root)` for the document itself), the schema keyword that failed and the validator's message.
+4. Copy the errors, or Download them as a tab-separated file.
+
+## What it does
+
+- Validation is done by @cfworker/json-schema, which supports drafts 4, 7, 2019-09 and 2020-12. The draft is taken from the schema's `$schema`. A draft-06 schema is checked as draft 7, and a schema with no `$schema`, or one that is not recognised, as 2020-12.
+- Every error is collected, not only the first. A failure deep in the document also appears on each enclosing `properties` or `items` keyword, and `anyOf` and `oneOf` list the errors of each branch.
+- `format` is checked for date, time, date-time, duration, uri, uri-reference, uri-template, url, email, hostname, ipv4, ipv6, regex, uuid, json-pointer, json-pointer-uri-fragment and relative-json-pointer. Other formats are ignored.
+- A `$ref` to a definition inside the same schema, such as `#/$defs/address`, is followed.
+- It does not fetch anything: a `$ref` to another file or URL is reported as unresolved.
+- It does not check the schema against its meta-schema, so a misspelt keyword is ignored without a warning.
+- Numbers are read as JavaScript numbers, so an integer above 2^53 is rounded before it is checked.
+- The table shows the first 500 errors; Copy and Download include all of them.
+
+## Example
+
+```
+Schema
+{ "type": "object", "properties": { "id": { "type": "integer" } }, "required": ["id"] }
+
+Document
+{ "id": "42" }
+
+Errors
+(root)  properties  Property "id" does not match schema.
+/id     type        Instance type "string" is invalid. Expected "integer".
+```
+
+## Privacy
+
+Validation runs in the page. Dropped files are read locally, no request is made, not even for a remote `$ref`, and nothing is stored.
+
+## FAQ
+
+**Which JSON Schema draft should I use?**
+
+Use 2020-12 for new schemas unless a tool you depend on needs an older draft; OpenAPI 3.1, for example, is built on 2020-12. Declare the draft with $schema so that every validator reads the keywords the same way.
+
+**What does $schema do in a JSON Schema?**
+
+It names the draft the schema is written for, for example https://json-schema.org/draft/2020-12/schema. Validators use it to decide how to read keywords whose meaning changed between drafts, such as items and exclusiveMinimum.
+
+**Why does my JSON pass validation when it has extra properties?**
+
+JSON Schema allows properties that the schema does not mention. Add "additionalProperties": false to the object schema to reject them.
+
+**Is format validated in JSON Schema?**
+
+It depends on the validator: since draft 2019-09 the specification treats format as an annotation unless assertion is switched on. This tool does check the formats it knows, such as date-time, email and uuid, and ignores the rest.
+
 # Base64 Encoder / Decoder
 
 URL: https://xutil.in/base64
@@ -1300,6 +1874,75 @@ There are only 25 possible shifts, so try each one until the text reads as words
 
 No. It can be broken by trying all 25 shifts or by frequency analysis, since E is the most common letter in English. Use it for puzzles and for hiding spoilers, never for anything confidential.
 
+# SAML Decoder
+
+URL: https://xutil.in/saml-decoder
+
+A SAML decoder that turns an encoded SAMLRequest or SAMLResponse into readable XML and lists its issuer, NameID, conditions and attributes.
+
+## How to use
+
+1. Paste the value of the `SAMLRequest` or `SAMLResponse` parameter. A whole redirect URL, a form body or the XML itself also work; the parameter is picked out for you.
+2. The decoded XML appears on the right, indented. Switch to **Original** to see the XML exactly as it was sent.
+3. Read the summary: message type, transport, issuer, destination, status, NameID, audience, the NotBefore and NotOnOrAfter conditions, IDs and session index. Attributes are listed in their own table.
+4. The notes above the summary say whether the conditions have expired and which elements carry a signature.
+
+## What it does
+
+SAML messages travel in two encodings, and the tool works out which one it has by looking at the bytes:
+
+| Binding | Encoding | Typical use |
+| --- | --- | --- |
+| HTTP-Redirect | raw DEFLATE, then Base64, then URL-encoding | AuthnRequest and logout messages in a query string |
+| HTTP-POST | Base64 only | Responses posted from a form |
+
+- URL-encoding is removed first, including a value that was encoded twice. Line breaks inside the Base64 and the URL-safe alphabet are accepted.
+- Redirect-binding messages are inflated with the browser's built-in `DecompressionStream`.
+- Formatting only changes the whitespace between tags; the tags themselves are kept verbatim. Use the **Original** view when you are debugging a signature, because re-indented XML no longer matches its digest.
+- Attribute rows show the friendly name or the last part of a long claim URI; Copy gives the full names.
+- The expiry note compares the Conditions element with your device's clock. A real service provider usually allows a few minutes of clock skew.
+
+What it does not do:
+
+- It does not verify the XML signature or the query-string signature of a redirect. It reports which elements are signed and shows the embedded X.509 certificate, which you can paste into the Certificate Decoder.
+- It cannot read an encrypted assertion; it tells you the assertion is encrypted and shows the rest of the message.
+- It does not validate the message against the SAML schema, and it rejects input over 2 MB.
+
+## Example
+
+```
+input   fZFLT8MwEIT/iuV7XuUh1UoihVaISgUiGjhwQSZZqCU/Uu8Gyr/HpCDa…
+
+Message       AuthnRequest
+Transport     Redirect binding (DEFLATE + Base64)
+Issuer        https://sp.example.com/metadata
+Destination   https://idp.example.com/sso
+ACS URL       https://sp.example.com/acs
+ID            _req42
+```
+
+## Privacy
+
+Decoding, inflating and formatting all run in JavaScript on this page. The message is not uploaded, no request is made, and nothing is stored.
+
+## FAQ
+
+**How do I decode a SAML response?**
+
+Copy the SAMLResponse value from the form post in your browser developer tools (Network tab, the request to the assertion consumer service) and paste it here. It is Base64-encoded XML, so the tool decodes it and shows the assertion, its conditions and its attributes.
+
+**Why is a SAMLRequest unreadable after Base64 decoding?**
+
+A SAMLRequest sent in a redirect URL is compressed with raw DEFLATE before it is Base64-encoded, so plain Base64 decoding gives binary data. It has to be URL-decoded, Base64-decoded and then inflated, which this tool does in one step.
+
+**Is it safe to paste a SAML response into an online decoder?**
+
+A SAML response holds personal data and, until its NotOnOrAfter time a few minutes after issue, can be replayed to log in. This tool decodes it in your browser without sending it anywhere, but treat any response from a production system as a credential and prefer test accounts.
+
+**What does NotOnOrAfter mean in a SAML assertion?**
+
+NotOnOrAfter is the instant at which the assertion stops being valid; a service provider must reject it at or after that time. Together with NotBefore it forms the validity window, which identity providers usually keep to a few minutes to limit replay.
+
 # Password Generator
 
 URL: https://xutil.in/password-generator
@@ -1669,6 +2312,269 @@ Taking a random 32-bit value modulo the range size slightly favours the lower nu
 **Can I generate random numbers without repeats?**
 
 Yes. Tick "No repeats" and each number appears at most once, like drawing balls from a bag. The option needs a range at least as large as the count: six unique numbers from 1 to 49 works, 10 from 1 to 5 cannot.
+
+# Certificate Decoder
+
+URL: https://xutil.in/certificate-decoder
+
+A certificate decoder that reads an X.509 certificate or CSR in PEM or DER and shows its subject, issuer, validity dates, key and fingerprints.
+
+## How to use
+
+1. Paste PEM text that starts with `-----BEGIN CERTIFICATE-----` or `-----BEGIN CERTIFICATE REQUEST-----`, or open a file. A binary DER file is converted to PEM in the text box, so what you see is what is decoded.
+2. Read the fields on the right. Each row has its own Copy button, and the whole list can be copied or downloaded as text.
+3. Under a certificate, one line says whether today falls inside its validity period, with the days remaining or the days since it expired.
+4. Paste a bundle with several blocks, such as a full chain file, and each certificate is decoded in the order it appears.
+
+## What it does
+
+The page parses the DER structure itself, with a small ASN.1 reader, and shows:
+
+- **Subject and issuer** in the order they are stored, for example `C=GB, O=Example Ltd, CN=example.com`.
+- **Valid from and valid until** in UTC, and the serial number in hex as `openssl x509 -serial` prints it.
+- **Alternative names**: DNS names, IP addresses, email addresses, URIs and directory names from the subject alternative name extension.
+- **Public key**: RSA with its modulus size, EC with its named curve (P-256, P-384, P-521, secp256k1, Brainpool), Ed25519 or Ed448.
+- **Signature algorithm**, **basic constraints**, **key usage**, **extended key usage**, and the subject and authority key identifiers where present.
+- **SHA-1 and SHA-256 fingerprints** of the DER bytes, computed with WebCrypto and formatted as `openssl x509 -fingerprint` does.
+
+For a PKCS#10 signing request it shows the subject, public key, signature algorithm and the extensions being requested. A request has no issuer, serial number or dates, because the certificate authority adds those.
+
+What it does not do:
+
+- It does not verify the signature, build or validate a chain of trust, or check revocation through CRL or OCSP. A forged certificate decodes just as cleanly as a real one.
+- "Within its validity period" compares two dates with your device's clock and nothing more.
+- Other extensions, such as certificate policies, authority information access, CRL distribution points and certificate transparency timestamps, are listed by name but not decoded.
+- It does not read private keys, PKCS#12 (`.pfx`, `.p12`) or PKCS#7 (`.p7b`) files.
+
+## Example
+
+```
+Subject              C=DE, O=XUtil EC, OU=Platform, CN=ec.xutil.test
+Issuer               C=DE, O=XUtil EC, OU=Platform, CN=ec.xutil.test
+Valid from           2026-11-30 16:20:00 UTC
+Valid until          2027-02-28 16:20:00 UTC
+Serial number        DF7CA62266FF2767
+Alternative names    DNS:ec.xutil.test, DNS:*.ec.xutil.test, IP:192.0.2.10, IP:2001:db8::1, …
+Public key           EC · P-256 (prime256v1) · 256 bit
+Signature algorithm  ecdsa-with-SHA256
+Basic constraints    CA:FALSE
+Key usage            Digital Signature, Key Agreement
+SHA-256 fingerprint  44:A2:81:4D:81:DE:C8:1F:22:DF:5E:16:E8:A9:88:0F:…
+```
+
+## Privacy
+
+The certificate is parsed and hashed by JavaScript on this page. Nothing you paste or open is uploaded, no request is made, and nothing is stored.
+
+## FAQ
+
+**How do I check when an SSL certificate expires?**
+
+Paste the certificate in PEM form and read the Valid until row, which is the notAfter date in UTC. The line under the fields gives the number of days remaining, or how long ago it expired. To fetch a live site certificate first, run openssl s_client -connect example.com:443 -showcerts and copy the first BEGIN CERTIFICATE block.
+
+**What is the difference between a certificate and a CSR?**
+
+A CSR (certificate signing request, PKCS#10) is what you send to a certificate authority: your public key, the names you want, and a signature made with your private key. The certificate is what comes back: the same key and names plus an issuer, a serial number and validity dates, signed by the authority.
+
+**What is a subject alternative name in a certificate?**
+
+The subject alternative name (SAN) extension lists every hostname, IP address, email address or URI the certificate is valid for. Browsers match the address bar against the SAN list only and ignore the common name, so a certificate without the right SAN entry is rejected even if its CN matches.
+
+**Does decoding a certificate show whether it is trusted?**
+
+No. Decoding only reads what the certificate says about itself. Trust depends on verifying the signature against the issuer, following the chain to a root your system trusts, and checking revocation, which this tool does not do. Use openssl verify or a TLS client for that.
+
+# JWT Encoder & Verifier
+
+URL: https://xutil.in/jwt-encoder
+
+A JWT encoder that signs a header and payload with HS256, HS384 or HS512, and verifies the signature of a token against a secret or public key.
+
+## How to use
+
+1. In **Encode**, pick the algorithm, edit the header and payload JSON, and type the secret. The signed token appears as soon as there is a secret.
+2. Tick **Secret is Base64-encoded** when your key is stored as Base64 rather than typed as text.
+3. In **Verify**, paste a token and the secret it was signed with. For RS256 or ES256 tokens, paste the public key as PEM (`-----BEGIN PUBLIC KEY-----`) or as a JWK.
+4. The result says whether the signature matches, and the decoded header and payload are shown beside it.
+
+## What it does
+
+- **Signing:** the header and payload are parsed, written back as compact JSON with the keys in the order you typed them, Base64URL-encoded without padding, and joined with a dot. That string is signed with HMAC-SHA-256, 384 or 512 through WebCrypto. The `alg` in the header decides which; the algorithm switch only rewrites that field.
+- **Verifying:** the algorithm is read from the token header. HS256, HS384 and HS512 are checked against the secret; RS256 (RSASSA-PKCS1-v1_5 with SHA-256) and ES256 (ECDSA on P-256 with SHA-256) are checked against the public key.
+- After a valid signature the `exp` and `nbf` claims are compared with your device's clock, and an expired or not yet valid token is reported.
+- A secret shorter than the hash output (32, 48 or 64 bytes) gets a warning, because RFC 7518 requires at least that much and a short secret can be guessed offline from a single token.
+
+What it does not do:
+
+- It signs with HMAC only. It does not create RS256 or ES256 tokens, and no private key is ever asked for.
+- It does not verify RS384, RS512, PS256, ES384, ES512 or EdDSA, and it does not handle encrypted tokens (JWE).
+- It refuses tokens with `alg` set to `none`, and it does not check `iss`, `aud` or any other claim.
+- A certificate or a PKCS#1 `BEGIN RSA PUBLIC KEY` block is not accepted as a key. Extract the public key with `openssl x509 -pubkey -noout` first.
+
+## Example
+
+```
+header   {"alg":"HS256","typ":"JWT"}
+payload  {"sub":"1234567890","name":"John Doe","iat":1516239022}
+secret   your-256-bit-secret
+
+→ eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c
+```
+
+## Privacy
+
+Signing and verification use the browser's WebCrypto API on this page. The secret, the keys and the tokens are not uploaded, no request is made, and nothing is stored.
+
+## FAQ
+
+**How do I create a JWT with HS256?**
+
+Write a header of {"alg":"HS256","typ":"JWT"} and a payload of claims, Base64URL-encode each, join them with a dot, and sign that string with HMAC-SHA-256 using your secret. The token is the two encoded parts and the encoded signature joined by dots, which is what this tool produces as you type.
+
+**How do I verify a JWT signature?**
+
+Recompute the signature over the first two parts of the token with the same algorithm and key, and compare it with the third part. For HS256 the key is the shared secret; for RS256 or ES256 it is the public key of the issuer. Switch this tool to Verify, paste both, and it reports whether they match.
+
+**What is the difference between HS256 and RS256?**
+
+HS256 is symmetric: one secret both signs and verifies, so every service that can check a token can also forge one. RS256 is asymmetric: a private key signs and a public key verifies, so the public key can be shared freely. Use HS256 inside one system and RS256 or ES256 when other parties verify your tokens.
+
+**Is the payload of a JWT encrypted?**
+
+No. A signed JWT is only Base64URL-encoded, so anyone who holds the token can read the header and payload. The signature stops the contents being changed, not being read. Do not put passwords or other secrets in a JWT.
+
+# TOTP Code Generator
+
+URL: https://xutil.in/totp-generator
+
+A TOTP generator that shows the current and next one-time code for a Base32 secret or otpauth URI, and makes new secrets with a QR code.
+
+## How to use
+
+1. Paste a Base32 secret, the string a service shows under its setup QR code. Pasting a whole `otpauth://` URI works too: it is unpacked into the fields.
+2. The current code appears with the seconds left before it changes, and the next code beside it.
+3. Leave digits, period and algorithm alone unless the service states other values. Almost all use 6 digits, 30 seconds and SHA-1.
+4. To set up a new key, press **Random secret**, fill in the issuer and account, and scan the QR code with an authenticator app or copy the otpauth URI.
+
+## What it does
+
+- **The code** follows RFC 6238: the number of whole periods since 1 January 1970 UTC is signed with HMAC using the secret, and the result is cut down to 6 or 8 decimal digits as RFC 4226 describes. HMAC with SHA-1, SHA-256 or SHA-512 runs in WebCrypto.
+- **The secret** is read as Base32. Lower case, spaces, hyphens and `=` padding are accepted.
+- **Random secret** draws 160 bits from the browser's secure random source, which gives 32 Base32 characters.
+- **The otpauth URI** has the form `otpauth://totp/Issuer:account?secret=…&issuer=…&algorithm=SHA1&digits=6&period=30`, the key URI format that authenticator apps read. The QR code is drawn on this page from that URI and can be downloaded as a PNG.
+
+What it does not do:
+
+- It handles time-based keys only. Counter-based `otpauth://hotp` keys and proprietary schemes such as Steam Guard are not supported.
+- It does not read a QR code image. Decode the image with a QR reader first and paste the URI.
+- It does not keep secrets: reloading the page clears everything.
+- It uses your device's clock. If the clock is off by more than about one period, the codes will be rejected.
+
+## Example
+
+```
+secret     GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ   (ASCII 12345678901234567890)
+time       1970-01-01 00:00:59 UTC  → counter 1
+algorithm  SHA-1, period 30 s
+
+8 digits → 94287082   (RFC 6238 test vector)
+6 digits → 287082
+```
+
+## Privacy
+
+Codes, secrets and the QR code are computed in JavaScript on this page. The secret is not uploaded, no request is made, and nothing is stored.
+
+## FAQ
+
+**How does a TOTP code work?**
+
+The service and your authenticator share a secret. Both divide the current Unix time by the period, usually 30 seconds, sign that counter with HMAC using the secret, and reduce the result to six digits. Because both sides compute the same number from the same time, the code proves you hold the secret without sending it.
+
+**Is it safe to enter a 2FA secret into a website?**
+
+The secret is the second factor: anyone who has it can produce your codes for good. This page computes codes locally and sends nothing, but a browser extension or a shared computer can still see what you type. Use it for test accounts and development, and keep the secrets of real accounts in an authenticator app.
+
+**Why is my TOTP code not accepted?**
+
+The usual cause is a clock that is off by more than 30 seconds, so set the device time automatically. Otherwise check that the secret was copied in full and that digits, period and algorithm match what the service expects; a few services use 8 digits or SHA-256.
+
+**What is an otpauth URI?**
+
+It is the text inside a 2FA setup QR code, for example otpauth://totp/Example:alice@example.com?secret=JBSWY3DPEHPK3PXP&issuer=Example. It carries the secret, the account label and optionally the algorithm, digits and period, so an authenticator app can be configured with one scan.
+
+# RSA & SSH Key Generator
+
+URL: https://xutil.in/rsa-key-generator
+
+An RSA and SSH key generator that creates RSA 2048, 3072, 4096 and Ed25519 key pairs in your browser, as PEM and OpenSSH files.
+
+## How to use
+
+1. Choose a key type. Ed25519 is offered only when your browser can generate it.
+2. Add a comment if you want one, such as an email address. It ends the public key line and is stored in the OpenSSH private key; you can change it after generating without making a new key.
+3. Press **Generate**. RSA 4096 can take several seconds.
+4. Copy or download each output. The OpenSSH pair is named `id_ed25519` and `id_ed25519.pub`, or `id_rsa` and `id_rsa.pub`.
+5. After saving a private key, run `chmod 600` on it, and `ssh-keygen -p -f` on the OpenSSH file to add a passphrase.
+
+## What it does
+
+Keys are generated by the browser's WebCrypto API; RSA keys use the public exponent 65537. Each pair is shown in these forms:
+
+| Output | Format | First line |
+| --- | --- | --- |
+| Public key · OpenSSH | one line for `authorized_keys` | `ssh-rsa …` or `ssh-ed25519 …` |
+| Fingerprint | the line `ssh-keygen -lf` prints | `256 SHA256:… comment (ED25519)` |
+| Public key · SPKI PEM | X.509 SubjectPublicKeyInfo | `-----BEGIN PUBLIC KEY-----` |
+| Private key · OpenSSH | OpenSSH's own format, unencrypted | `-----BEGIN OPENSSH PRIVATE KEY-----` |
+| Private key · PKCS#8 PEM | PKCS#8, unencrypted | `-----BEGIN PRIVATE KEY-----` |
+
+- The two private outputs are the same key in two formats. Use the OpenSSH file with `ssh`, and PKCS#8 with OpenSSL, JWT libraries and most language runtimes.
+- The fingerprint is the SHA-256 hash of the public key blob in unpadded Base64, the value SSH shows when it asks you to confirm a key.
+- Some OpenSSH builds, including the one shipped with macOS, cannot read an Ed25519 key in PKCS#8, which is why the OpenSSH format is provided.
+
+What it does not do:
+
+- It does not protect the private key with a passphrase. Both private outputs are unencrypted until you add one yourself.
+- It does not produce PKCS#1 (`BEGIN RSA PRIVATE KEY`), PuTTY `.ppk`, ECDSA or DSA keys, certificates or signing requests.
+- It does not keep keys. Generating again or leaving the page discards the pair for good.
+
+## Example
+
+```
+Public key · OpenSSH
+ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINM0KNDPC6fsjW7LU+e/Zaj7Nc7kkMF68xAvMUiVZbYt deploy key
+
+Fingerprint
+256 SHA256:lKeP2n84XeiD9qKCwLXXrbRuJUTFS29YzPy1dMgRcOA deploy key (ED25519)
+
+Public key · SPKI PEM
+-----BEGIN PUBLIC KEY-----
+MCowBQYDK2VwAyEA0zQo0M8Lp+yNbstT579lqPs1zuSQwXrzEC8xSJVlti0=
+-----END PUBLIC KEY-----
+```
+
+## Privacy
+
+Keys are generated and encoded by your browser on this page. Neither the private nor the public key is uploaded, no request is made, and nothing is stored.
+
+## FAQ
+
+**Is it safe to generate SSH keys in a browser?**
+
+The keys come from the browser WebCrypto API, which uses the operating system random source, and this page never sends them anywhere. The weak points are the browser itself and the clipboard, so for a long-lived production key running ssh-keygen on the machine that will hold it is the better habit. For test systems, CI and lab machines a browser-made key is fine.
+
+**Should I use RSA or Ed25519 for SSH?**
+
+Use Ed25519 unless something you connect to does not support it. Its keys are short, fast and have no size parameter to get wrong. Choose RSA with 3072 bits or more for older servers, appliances and services that only accept RSA.
+
+**What is the difference between an OpenSSH private key and a PKCS#8 key?**
+
+They are two containers for the same key. The OpenSSH format (BEGIN OPENSSH PRIVATE KEY) is what ssh-keygen writes and every OpenSSH tool reads. PKCS#8 (BEGIN PRIVATE KEY) is the standard container that OpenSSL, Java, Go, Node and most libraries expect.
+
+**How do I add a passphrase to an SSH private key?**
+
+Save the OpenSSH private key to a file, restrict it with chmod 600, then run ssh-keygen -p -f followed by the file name and enter a new passphrase when asked. The key stays the same; only the file is re-encrypted.
 
 # Unix Timestamp Converter
 
@@ -2548,6 +3454,317 @@ A zero-width check that the text after the current position matches a sub-patter
 
 Possessive quantifiers (a++), atomic groups (?>…), the \A, \z and \K anchors, inline flags like (?i), the x (free-spacing) flag, recursion and conditional groups. These come from PCRE and are available in PHP, Perl and some Python libraries, not in the browser.
 
+# cURL to Code Converter
+
+URL: https://xutil.in/curl-converter
+
+A cURL converter that turns a curl command, including Copy as cURL from browser dev tools, into JavaScript fetch, axios or Python requests code.
+
+## How to use
+
+1. Paste a curl command. In a browser's dev tools, right-click a request in the Network tab and choose Copy as cURL; the bash and the Windows cmd versions are both read.
+2. Choose the output: fetch, axios or Python requests. The code updates as you type.
+3. The shell is detected from the command, where `^"` quoting or a `^` at a line end means Windows cmd. Set it by hand if the guess is wrong.
+4. Read the list under the code: it names every option that was not carried over. Then copy the code or download it.
+
+## What it does
+
+- Splits the command the way the shell would: single quotes, double quotes with backslash escapes, `$'…'` strings with `\n`, `\xHH` and `\uHHHH`, and backslash line continuations. For Windows cmd it applies the `^` escapes first and then the C runtime's backslash and quote rules.
+- Reads the URL and `-X`, `-H`, `-d`, `--data-raw`, `--data-binary`, `--data-urlencode`, `--json`, `-F`, `--form-string`, `-u`, `-b`, `-A`, `-e`, `--oauth2-bearer`, `-G`, `-I`, `-k` and `-L`, including joined short flags such as `-sSL` and `-XPOST`.
+- Picks the method as curl does: POST when there is data or a form, HEAD for `-I`, GET with the data moved into the query string for `-G`, and whatever `-X` says otherwise. A `-d` body with no content type gets `application/x-www-form-urlencoded`, which is what curl sends.
+- A JSON body sent as JSON becomes an object literal, with `JSON.stringify` for fetch and `json=` for requests, but only when serialising it again gives back the same JSON. A body holding an integer above 2^53 or a repeated key stays a string.
+- `-u` becomes a Basic `Authorization` header for fetch and `auth` for axios and requests. `-F` becomes `FormData` or a requests `files` list. `-k` becomes `verify=False` or an https agent; fetch has no equivalent, so it gets a comment instead.
+- It does not expand shell variables such as `$TOKEN`, and it does not read files named with `@`: uploads appear as placeholders in JavaScript and as `open()` calls in Python. Proxies, timeouts, client certificates, output files and options it does not know are not converted, and each one is listed under the code. Only the first URL is used.
+- Without `-L` curl does not follow redirects, while fetch, axios and requests follow them by default. The generated code leaves those defaults alone.
+
+## Example
+
+```
+curl https://api.example.com/users -u ada:secret -H 'Content-Type: application/json' -d '{"name":"Ada"}'
+→
+const response = await fetch('https://api.example.com/users', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+    'Authorization': 'Basic ' + btoa('ada:secret'),
+  },
+  body: JSON.stringify({
+    "name": "Ada"
+  }),
+});
+```
+
+## Privacy
+
+The command is parsed in the browser. No request is made, to the URL in the command or to anywhere else, and nothing is stored. A command copied from dev tools usually carries cookies and tokens, so treat the generated code as a secret too.
+
+## FAQ
+
+**How do I convert a curl command to fetch?**
+
+The URL becomes the first argument to fetch, -X becomes the method, each -H becomes an entry in headers and -d becomes the body. curl sends POST whenever -d is present, so the method has to be set to POST even if the command has no -X.
+
+**How do I copy a request as cURL from Chrome?**
+
+Open DevTools, go to the Network tab, right-click the request and choose Copy, then Copy as cURL. On Windows there are two versions, cmd and bash; either can be pasted here. The copied command includes your cookies and authorisation headers.
+
+**What is the Python requests equivalent of curl -d?**
+
+requests.post(url, data=body) sends the same body. For a JSON body use json= with a dictionary, for -F use files=, and for -u use auth=(user, password).
+
+**Why does my fetch call fail with a CORS error when the curl command works?**
+
+curl is not a browser, so the same-origin policy does not apply to it. A page calling fetch needs the server to allow its origin with CORS headers, and the browser also ignores some headers set from script, such as Cookie and Origin. Running the code in Node or on a server avoids both.
+
+# String Escape / Unescape
+
+URL: https://xutil.in/string-escape
+
+Escape or unescape a string for JSON, JavaScript, Python, SQL, CSV, the shell or a regular expression, with quotes, backslashes and Unicode handled exactly.
+
+## How to use
+
+1. Pick the format: JSON, JavaScript, Python, SQL, CSV, Shell or Regex.
+2. Choose Escape or Unescape. Regex is escape only.
+3. Paste the text. The result updates as you type, and an escape that is not valid is reported with its position.
+4. When escaping, *Add quotes* wraps the result in the format's quotes (JSON, JavaScript, Python, SQL) and *ASCII only* writes every non-ASCII character as an escape (JSON, JavaScript, Python).
+
+## What it does
+
+- **JSON**: escapes `"`, `\` and control characters, giving the same text as `JSON.stringify`. With *ASCII only*, a character outside the Basic Multilingual Plane, such as an emoji, becomes a surrogate pair.
+- **JavaScript**: escapes both kinds of quote, backslashes, line breaks, and invisible characters as `\xHH` or `\uHHHH`. The result is for a single-quoted or double-quoted string; backticks and `${` are not escaped, so it is not safe inside a template literal.
+- **Python**: the same for a `str` literal, with `\UHHHHHHHH` for characters above U+FFFF when *ASCII only* is on. It does not produce bytes or raw-string literals.
+- **SQL**: doubles each single quote, the standard SQL rule used by PostgreSQL, SQLite, SQL Server and Oracle. Backslashes are left alone, so it is not enough for MySQL in its default mode, where a backslash is also an escape. It is no substitute for parameterised queries.
+- **CSV**: treats the input as one field and quotes it when it holds a comma, a quote, a line break or a space at either end, doubling the quotes inside. It does not split text into rows or columns.
+- **Shell**: wraps the text in single quotes and writes each single quote as `'\''`, which sh, bash and zsh pass on unchanged. It is not for cmd or PowerShell. Unescape reads one shell word and expands nothing.
+- **Regex**: escapes `\ ^ $ . * + ? ( ) [ ] { } |` and `/`, and writes line breaks and tabs as `\n`, `\r` and `\t`.
+- Unescape accepts the string with or without its surrounding quotes. It does not guess: `\x41` is an error in JSON, an octal escape is an error in JavaScript, and Python's `\N{name}` form is not supported.
+
+## Example
+
+```
+She said "hi"
+C:\temp
+→ JSON, with quotes
+"She said \"hi\"\nC:\\temp"
+
+it's $HOME
+→ Shell
+'it'\''s $HOME'
+```
+
+## Privacy
+
+Escaping and unescaping run in the browser. No request is made, and nothing is stored.
+
+## FAQ
+
+**How do I escape a string for JSON?**
+
+Put a backslash before every double quote and backslash, write line breaks and tabs as \n and \t, and write any other control character as \u followed by four hex digits. Nothing else needs escaping, including single quotes and non-ASCII characters.
+
+**How do you escape a single quote in SQL?**
+
+Double it: the name O'Brien is written 'O''Brien'. This is standard SQL and works in every major database. For values that come from users, use a parameterised query instead of building the string yourself.
+
+**How do I escape a string for a shell command?**
+
+Wrap it in single quotes, inside which the shell treats every character literally, and replace each single quote in the text with '\'' (close the quotes, an escaped quote, open them again).
+
+**Which characters need escaping in a regular expression?**
+
+Fourteen characters have a special meaning outside a character class: \ ^ $ . * + ? ( ) [ ] { } and |. A forward slash also needs a backslash inside a JavaScript regex literal, because it would end the literal.
+
+# SVG Optimizer
+
+URL: https://xutil.in/svg-optimizer
+
+An SVG optimizer that shrinks SVG files with SVGO in the browser, showing the size before and after and a rendered preview of both versions.
+
+## How to use
+
+1. Paste SVG markup or load an `.svg` file of up to 5 MB. The optimised markup appears as you type.
+2. Read the sizes under the editor: original, optimised and the percentage saved.
+3. Adjust the options if needed, and compare the two previews to check that nothing visible changed.
+4. Copy the result or download it as `.min.svg`, named after the loaded file.
+
+## What it does
+
+- Runs SVGO 4 with its default preset. That removes comments, metadata, editor data, the XML declaration and doctype, hidden and empty elements and unused definitions; collapses needless groups; converts basic shapes to paths; and shortens path data, colours, transforms, styles and ids.
+- **Multipass** runs the preset again until the output stops getting smaller.
+- **Number precision** sets how many decimal places are kept, from 0 to 8, with 3 as the default. Lower values save more and move points further from where they were.
+- **Keep viewBox** is on by default. Turned off, a `viewBox` that only repeats the width and height is removed. **Remove width and height** drops those two attributes and keeps a `viewBox`, so the image scales to its container.
+- **Prettify** indents the output by two spaces instead of writing one line.
+- The previews are drawn as images from data URLs, never inserted into the page as markup, so a script inside the SVG cannot run. An SVG without an `xmlns` attribute gets one for the preview only.
+- It does not convert SVG to PNG, outline text, embed fonts or offer a switch for each SVGO plugin. Ids are shortened, which can break CSS or scripts elsewhere that refer to them by name. Markup that is not well-formed XML is reported with a line and column, not repaired.
+
+## Example
+
+```
+<svg xmlns="http://www.w3.org/2000/svg" width="24px" height="24px" viewBox="0 0 24 24">
+  <!-- red dot -->
+  <g fill="none">
+    <circle cx="12.000" cy="12.000" r="10.000" fill="#ff0000"/>
+  </g>
+</svg>
+→ 202 B to 132 B, 34.7% saved
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="red"/></svg>
+```
+
+## Privacy
+
+Optimising and previewing run in the browser. The file is not uploaded, no request is made, and nothing is stored.
+
+## FAQ
+
+**How do I reduce the size of an SVG file?**
+
+Remove what the renderer does not need: comments, editor metadata, empty groups and default attribute values, then shorten path data and round coordinates to two or three decimal places. An optimiser such as SVGO does all of this in one pass.
+
+**Does optimising an SVG reduce its quality?**
+
+Usually not visibly. Most of the saving is data that never affected the drawing. The one lossy step is rounding numbers; at three decimal places the difference is far below a pixel for ordinary icons, but at zero or one it can shift curves, so compare the previews.
+
+**Should I remove the viewBox from an SVG?**
+
+No, in most cases. The viewBox is what lets an SVG scale to any size set in CSS. Without it the drawing stays at its original pixel size and is cropped when the element is smaller.
+
+**What is SVGO?**
+
+SVGO (SVG Optimizer) is an open-source tool, written for Node.js, that applies a set of plugins to an SVG to remove redundant data. It is what most build tools and image pipelines use to minify SVG. This page runs its browser build.
+
+# SVG to JSX Converter
+
+URL: https://xutil.in/svg-to-jsx
+
+An SVG to JSX converter that rewrites attributes and inline styles for React and can wrap the result in a typed component that spreads its props.
+
+## How to use
+
+1. Paste SVG markup or load an `.svg` file. The JSX updates as you type.
+2. Leave *React component* on to get a function component, and give it a name. With no name it takes the loaded file's name, or `Icon`.
+3. *Spread props* adds `{...props}` to the `<svg>` element; *TypeScript props* types them as `SVGProps<SVGSVGElement>`. *Keep comments* turns SVG comments into JSX comments.
+4. Copy the code or download it as `.jsx` or `.tsx`.
+
+## What it does
+
+- Renames attributes to the props React expects: `stroke-width` to `strokeWidth`, `class` to `className`, `xlink:href` to `xlinkHref`, `xml:space` to `xmlSpace`. `data-` and `aria-` attributes keep their hyphens, and `viewBox` and other camelCase attributes keep their case.
+- Turns a `style` string into an object: `style="stop-opacity:1"` becomes `style={{ stopOpacity: 1 }}`. Numbers stay strings unless React treats the property as unitless.
+- Self-closes empty elements, drops the XML declaration and doctype, and puts the contents of a `<style>` element in a template literal.
+- Leaves out attributes in an editor's namespace, such as `inkscape:label` and `sodipodi:docname`, because JSX has no way to write them. They are listed under the output.
+- The spread comes last on the `<svg>`, so a prop you pass, such as `width` or `className`, replaces the one in the file.
+- It does not optimise the drawing (run the SVG Optimizer first), replace colours with `currentColor`, change sizes or target React Native. The markup is read by the browser's HTML parser, so a broken file is repaired the way a browser would repair it, not reported. Only the first `<svg>` in the input is converted.
+
+## Example
+
+```
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" class="icon">
+  <path d="M5 12h14" stroke-linecap="round" style="stroke: currentColor"/>
+</svg>
+→
+import type { SVGProps } from 'react';
+
+export default function ArrowRight(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      strokeWidth="2"
+      className="icon"
+      {...props}
+    >
+      <path
+        d="M5 12h14"
+        strokeLinecap="round"
+        style={{ stroke: 'currentColor' }}
+      />
+    </svg>
+  );
+}
+```
+
+## Privacy
+
+The conversion runs in the browser. The SVG is parsed into an inert document, so nothing in it runs or loads. No request is made, and nothing is stored.
+
+## FAQ
+
+**How do I use an SVG in React?**
+
+There are three common ways: point an <img> at the file, let a bundler plugin such as SVGR import it as a component, or paste the markup into a component as JSX. Inline JSX is the one that lets you style the drawing with CSS and props, and it needs the attribute names converted first.
+
+**Why does React warn about stroke-width or class in my SVG?**
+
+JSX props follow JavaScript property names, so hyphenated SVG attributes are written in camelCase (strokeWidth, fillRule, clipPath) and class is written className. React still renders the hyphenated forms but logs an invalid DOM property warning for each.
+
+**What is SVGProps<SVGSVGElement>?**
+
+It is the type from the react package that describes every prop an <svg> element accepts, such as className, width, fill and onClick. Typing an icon component with it lets callers pass any of them through a spread.
+
+**Should I still write xlink:href in an SVG?**
+
+Not in new files. SVG 2 replaced xlink:href with plain href, and current browsers support it. Older files still use the xlink form, which React accepts as xlinkHref; this converter keeps whichever one the file has.
+
+# HTML to JSX Converter
+
+URL: https://xutil.in/html-to-jsx
+
+An HTML to JSX converter that renames attributes, turns inline styles into objects, closes void elements and escapes braces so the markup compiles in React.
+
+## How to use
+
+1. Paste an HTML fragment or load an `.html` file. The JSX updates as you type.
+2. Turn *Keep comments* off to drop HTML comments instead of converting them.
+3. Read any notes under the output: they list what was left out or needs a second look.
+4. Copy the JSX or download it as `.jsx`.
+
+## What it does
+
+- Renames attributes: `class` to `className`, `for` to `htmlFor`, and the rest to React's camelCase, such as `tabindex` to `tabIndex`, `maxlength` to `maxLength` and `srcset` to `srcSet`. `data-` and `aria-` attributes are unchanged.
+- Writes boolean attributes bare (`disabled="disabled"` becomes `disabled`) and whole-number values of `tabIndex`, `colSpan`, `rowSpan`, `maxLength`, `rows` and similar as numbers.
+- Turns `style="margin-top: 8px"` into `style={{ marginTop: '8px' }}`, and wraps an inline handler such as `onclick="send()"` in an arrow function under `onClick`.
+- On inputs, `value` and `checked` become `defaultValue` and `defaultChecked`, and a textarea's text becomes `defaultValue`, so the fields stay editable.
+- Self-closes void and empty elements, converts comments to `{/* */}`, escapes `{` and `}` in text, and wraps several top-level nodes in a fragment.
+- Collapses whitespace as a browser does. Indentation between tags is dropped, a space that would show on screen is kept, and text inside `<pre>` is preserved exactly. The contents of `<style>` and `<script>` go into a template literal.
+- Custom elements keep their attributes as written, and an inline `<svg>` is converted with the SVG rules.
+- The input is read by the browser's HTML parser, so invalid markup is repaired the way a browser repairs it, and `<html>`, `<head>` and `<body>` tags are dropped while their contents stay. Attribute names JSX cannot express, such as `@click` and `:class`, are left out and listed. `selected` on an option is left as it is, the contents of a nested `<template>` are not converted, long lines of text are not wrapped, and no component is generated around the result.
+
+## Example
+
+```
+<label for="email" class="field">Email</label>
+<input id="email" type="email" maxlength="80" required>
+<button onclick="send()" style="margin-top: 8px">Send</button>
+→
+<>
+  <label htmlFor="email" className="field">Email</label>
+  <input id="email" type="email" maxLength={80} required />
+  <button onClick={() => { send() }} style={{ marginTop: '8px' }}>Send</button>
+</>
+```
+
+## Privacy
+
+The conversion runs in the browser. The HTML is parsed into an inert document, so its scripts do not run and its images are not fetched. No request is made, and nothing is stored.
+
+## FAQ
+
+**What is the difference between HTML and JSX?**
+
+JSX is JavaScript syntax that looks like HTML. Attributes are props named in camelCase, class and for are written className and htmlFor, every element must be closed, style takes an object, and anything in braces is a JavaScript expression.
+
+**Why does React use className instead of class?**
+
+JSX props are named after DOM properties, and the DOM property for the class attribute is className, because class is a reserved word in JavaScript. The same reasoning gives htmlFor for the for attribute.
+
+**How do I write inline styles in JSX?**
+
+Pass an object with camelCase property names: style={{ marginTop: '8px', fontWeight: 600 }}. A bare number gets px added, except for unitless properties such as opacity, zIndex, flex and lineHeight.
+
+**How do I write a comment in JSX?**
+
+Put a JavaScript block comment inside braces: {/* like this */}. An HTML comment written as <!-- --> is a syntax error in JSX.
+
 # Text Compare
 
 URL: https://xutil.in/text-compare
@@ -3081,6 +4298,461 @@ Real words pull attention to what they say; placeholder text lets reviewers judg
 **How many words are in a typical paragraph?**
 
 This generator makes paragraphs of 3 to 8 sentences with 5 to 15 words each, so roughly 15 to 120 words, averaging around 55. Web copy paragraphs usually sit between 40 and 100 words.
+
+# Find and Replace
+
+URL: https://xutil.in/find-and-replace
+
+Find and replace text in the browser using plain text or a regular expression, with every match counted, highlighted and replaced as you type.
+
+## How to use
+
+1. Choose **Plain text** or **Regular expression**.
+2. Type what to find and what to replace it with. Both fields take several lines, so a search can include line breaks.
+3. Tick "Case-sensitive" or "Whole word" if you need them. In regular-expression mode, "^ and $ match each line" and ". matches line breaks" switch on the `m` and `s` flags.
+4. Paste the text. After a short pause the match count, the text with its matches highlighted and the result all update.
+5. Copy the result, or download it as `replaced.txt`.
+
+## What it does
+
+- Replaces every match. There is no "replace first only" and no stepping through matches one at a time.
+- In plain-text mode the search and the replacement are both literal: `.`, `*`, `$` and `\` mean themselves.
+- In regular-expression mode the pattern is a JavaScript regular expression with the Unicode flag always on. `\p{L}` works and `.` matches a whole emoji; in return, an unnecessary escape such as `\-` outside a character class is a syntax error.
+- In regular-expression mode the replacement understands `$1`, `$<name>`, `$&` and `$$` (a literal dollar sign), plus `\n`, `\r`, `\t` and `\\`.
+- The search ignores case unless "Case-sensitive" is ticked.
+- "Whole word" accepts a match only when the characters on either side are not letters, digits, combining marks or underscores, in any script, so "café" is found as a word.
+- A pattern that can match nothing, such as `x*` or `^`, has its empty matches counted and the replacement inserted at each one. The page tells you when that happens.
+- The search runs in a Web Worker and is stopped after 2 seconds, so a pattern that backtracks without end cannot freeze the page.
+- Limits: the first 5,000 matches are highlighted, and highlighting is switched off above 200,000 characters. The result is complete in both cases.
+- It does not preserve the capitalisation of each replaced word, change the case of captured groups, or open files; paste the text in.
+
+## Example
+
+```
+Mode:          Regular expression
+Find:          (\d{4})-(\d{2})-(\d{2})
+Replace with:  $3/$2/$1
+Text:          Released 2024-01-15, patched 2024-03-02.
+
+Matches:       2
+Result:        Released 15/01/2024, patched 02/03/2024.
+```
+
+## Privacy
+
+The search runs in a Web Worker inside the browser. No request is made with the text, and nothing is stored.
+
+## FAQ
+
+**How do I replace text with a new line?**
+
+Switch to Regular expression mode and type \n in the Replace with field. Finding a comma and replacing it with \n puts each item of a comma-separated list on its own line. In plain-text mode, press Enter in the Replace with field instead.
+
+**What do $1 and $& mean in a replacement?**
+
+$1 inserts the text captured by the first pair of parentheses in the pattern, $2 the second, and so on. $<name> inserts a named group and $& the whole match. They work only in regular-expression mode, where $$ gives a literal dollar sign.
+
+**Why does a regular expression make the page hang?**
+
+A pattern with nested repeats, such as (a+)+$, can take exponential time on text that almost matches. This is called catastrophic backtracking. Here the search runs in a background worker and is stopped after 2 seconds; rewrite the pattern so its repeats cannot overlap.
+
+**How do I find and replace whole words only?**
+
+Tick "Whole word". A match then counts only when it is not next to a letter, digit or underscore, so searching for cat finds "cat" but not "concat" or "cats".
+
+# Email and URL Extractor
+
+URL: https://xutil.in/email-extractor
+
+An email and URL extractor pulls every email address and link out of pasted text, with IPv4 addresses and phone-like numbers as options.
+
+## How to use
+
+1. Paste the text: an email thread, a log file, page source or a contact list. The lists update as you type.
+2. Emails and URLs are always listed. Tick "IPv4 addresses" or "Phone-like numbers" to add those.
+3. "Remove duplicates" is on by default. Tick "Sort" to order each list, and "Group URLs by domain" to put links under their host name.
+4. Choose one per line or comma-separated.
+5. Read the count for each kind, then copy a list or download it (`emails.txt`, `urls.txt`, `ip-addresses.txt`, `phone-numbers.txt`).
+
+## What it does
+
+- **Emails**: a name made of letters, digits and `_ % + -` with single dots inside it, an @, and a domain with at least one dot and a top-level domain of two or more letters. Plus tags, subdomains and internationalised addresses are recognised, and a full stop that ends a sentence is left out. Quoted names and rarer characters such as `!` or an apostrophe are not picked up.
+- An address inside a link's query string is listed. The `user:password@host` part of a URL is not mistaken for an address.
+- **URLs**: anything that starts with a scheme and `://` (https, ftp, s3, file and so on) or with `www.`. Bare domains such as example.com and `mailto:` links are not listed as URLs.
+- A URL ends at whitespace, a quotation mark or an angle bracket. Trailing sentence punctuation is dropped, and so is a closing bracket unless the URL contains the opening one, which keeps Wikipedia-style links such as `/wiki/Rust_(programming_language)` whole.
+- **IPv4 addresses**: four numbers from 0 to 255 without leading zeros. Five-part version strings are skipped. IPv6 addresses are not extracted.
+- **Phone-like numbers** are matched by shape only: 7 to 15 digits in groups separated by spaces, dots or hyphens, with an optional + country code and bracketed area code. A plain run of digits with no separator and no + is ignored, and dates, decimals and IP addresses are filtered out. Reference numbers of the same shape can still appear.
+- Duplicates: emails are compared without regard to case and the first spelling is kept; URLs and IP addresses must match exactly; phone numbers are compared by their digits.
+- Sorting is alphabetical, ignoring case; IP addresses sort by value.
+- Grouping uses the host name with a leading `www.` removed. Subdomains are separate groups, and each heading shows how many links it holds.
+- It does not check that an address exists or can receive mail, or that a link works. It reads pasted text only: it does not open files or fetch pages.
+
+## Example
+
+```
+Contact Jane <jane+news@example.com> or bob@mail.example.co.uk.
+Docs: https://example.com/guide (see also www.example.org/faq).
+
+Emails (2)
+jane+news@example.com
+bob@mail.example.co.uk
+
+URLs (2)
+https://example.com/guide
+www.example.org/faq
+```
+
+## Privacy
+
+Extraction runs in the browser. No request is made with the text or to any address or link found in it, and nothing is stored.
+
+## FAQ
+
+**How do I extract all email addresses from text?**
+
+Paste the text into the box. Every email address is listed, one per line or comma-separated, with duplicates removed unless you untick that option. Copy the list or download it as a text file.
+
+**Can I extract emails or links from a web page or a PDF?**
+
+Yes, by copying its text first. Select the page text, the page source or the text of the PDF, copy it and paste it in. The tool works on pasted text and does not open files or fetch pages itself.
+
+**Why is example.com not picked up as a URL?**
+
+A bare domain looks the same as a file name such as report.pdf or the end of one sentence running into the next. Only text that starts with a scheme such as https:// or with www. is treated as a URL.
+
+**Does the extractor check that the email addresses are valid?**
+
+It checks the shape only: a name, an @ and a domain with a top-level domain. Whether the mailbox exists can only be found out by the mail server for that domain, and this tool makes no network requests.
+
+# Invisible Character Detector
+
+URL: https://xutil.in/invisible-character-detector
+
+An invisible character detector shows the zero-width spaces, direction controls and other hidden Unicode characters in pasted text, and removes them.
+
+## How to use
+
+1. Paste the text, up to 2,000,000 characters.
+2. Read the **Revealed** view: each invisible character is replaced by a labelled marker such as ZWSP or NBSP. Hover over a marker for its code point and name.
+3. Read the **Found** table: one row per character with its Unicode name, code point, kind, count and the line:column where it first appears.
+4. Tick "Show tabs" or "Show line endings (CR, LF)" to mark those as well.
+5. Choose whether unusual spaces become a normal space or are removed, then copy the **Cleaned** text or download it as `cleaned.txt`.
+
+## What it does
+
+- **Zero-width and formatting characters**: zero-width space, non-joiner and joiner, word joiner, the byte order mark (U+FEFF), soft hyphen, combining grapheme joiner, Mongolian vowel separator, the invisible mathematical operators and the interlinear annotation marks.
+- **Spaces**: no-break and narrow no-break space, every space from U+2000 to U+200A, ideographic space, Ogham space mark, medium mathematical space, line and paragraph separators, the Hangul fillers and the blank Braille pattern.
+- **Direction controls**: the marks LRM, RLM and ALM, the embeddings LRE and RLE, the overrides LRO and RLO, the isolates LRI, RLI and FSI, and the terminators PDF and PDI. A warning appears when an embedding, override or isolate is present.
+- **Tag characters** (U+E0000 to U+E007F), each shown with the ASCII character it mirrors, so hidden text can be read off the markers.
+- **Variation selectors** VS1 to VS256 and the Mongolian free variation selectors.
+- **Control characters**: the C0 and C1 codes and DEL. Tabs, carriage returns and line feeds are reported only on request.
+- Ordinary uses are counted separately and left alone: a joiner between two emoji, a variation selector after an emoji, keycap digit or Han character, joiners between letters of Arabic-script languages such as Persian and of the main Indic scripts, zero-width spaces between Thai, Lao, Khmer or Myanmar letters, and the tag characters inside a flag emoji. Tick "Also mark and remove characters in ordinary use" to treat them like the rest.
+- Positions are line:column starting at 1, with columns counted in Unicode code points, so an emoji is one column and a combining accent is a column of its own. A line ends at LF, CRLF or a lone CR.
+- The cleaned copy drops everything flagged. Unusual spaces become a normal space (line and paragraph separators become a line feed) or are removed, as you choose. Tabs and line endings are never changed.
+- Limits: the Revealed view shows the first 100,000 characters or 5,000 markers. The table and the cleaned copy cover the whole text.
+- It does not detect look-alike letters (a Cyrillic "а" in place of a Latin "a"), normalise Unicode, or flag ordinary spaces at the ends of lines.
+
+## Example
+
+```
+Input, with U+200B after "user" and U+00A0 before "km":
+username 10 km
+
+Revealed:  user[ZWSP]name 10[NBSP]km
+Found:     ZWSP  ZERO WIDTH SPACE  U+200B  count 1  first at 1:5
+           NBSP  NO-BREAK SPACE    U+00A0  count 1  first at 1:13
+Cleaned:   username 10 km
+```
+
+## Privacy
+
+The scan runs in the browser. No request is made with the text, and nothing is stored.
+
+## FAQ
+
+**What is a zero-width space?**
+
+U+200B, a character with no width that marks a place where a line may break. Most editors do not show it, but it is still part of the text, so two strings that look identical can compare as different.
+
+**How do I remove invisible characters from text?**
+
+Paste the text and copy the Cleaned output. Zero-width characters, direction controls, tag characters and control codes are removed, and unusual spaces are replaced with a normal space or removed. Joiners that hold an emoji together are kept unless you ask otherwise.
+
+**Why does copied text contain hidden characters?**
+
+Word processors, web pages and chat applications insert them for layout: no-break spaces to keep words together, soft hyphens for hyphenation, zero-width joiners inside emoji and direction marks around right-to-left text. They survive copy and paste.
+
+**What is a bidirectional override attack?**
+
+Unicode direction controls such as U+202E can make a line of source code display in a different order from the one the compiler reads, hiding what it does from a reviewer. The technique was published in 2021 as Trojan Source (CVE-2021-42574).
+
+# Markdown Table Generator
+
+URL: https://xutil.in/markdown-table-generator
+
+A Markdown table generator turns CSV, spreadsheet cells or a JSON array into a GitHub-flavoured Markdown table, and turns a table back into CSV.
+
+## How to use
+
+1. Paste CSV, cells copied from a spreadsheet, or a JSON array of objects. The format is detected; "Input format" overrides it.
+2. Untick "First row is the header" if the data has no column names.
+3. Pick the alignment (left, centre or right) and whether to pad the columns so the pipes line up.
+4. Copy the table or download it as `table.md`. The preview underneath shows how it renders.
+5. To go the other way, paste a Markdown table: the output becomes CSV, downloadable as `table.csv`.
+
+## What it does
+
+- Detection: text starting with `[` or `{` is JSON; a first line containing a pipe followed by a delimiter row is a Markdown table; a tab in the first line means TSV, which is what spreadsheets put on the clipboard; anything else is CSV.
+- CSV and TSV are read by Papa Parse, so quoted fields, doubled quotes and line breaks inside a cell are handled, and comma, semicolon, tab and pipe delimiters are worked out automatically. Blank lines are skipped.
+- JSON: an array of objects becomes one row per object, with a column for every key in the order first seen. Missing values are empty cells, and nested objects and arrays are written as JSON text. An array of arrays and a single object are also accepted.
+- A pipe inside a cell is written as `\|` and a line break as `<br>`. Cells are trimmed. Other Markdown in a cell, such as asterisks, backticks and links, is passed through and will render as Markdown.
+- The alignment applies to every column and sets the delimiter row to `:--`, `:-:` or `--:`. Columns cannot be aligned individually.
+- Padding measures width as a monospaced font shows it: CJK and full-width characters and emoji count as two columns, combining marks as none. Emoji built from several joined parts can be a column or two out.
+- Without a header row the columns are named "Column 1", "Column 2" and so on, because a GitHub-flavoured table must have a header. Short rows are filled with empty cells.
+- Markdown to CSV: the outer pipes and the delimiter row are dropped, `\|` becomes a pipe, `<br>` becomes a line break, and lines without a pipe are ignored. Alignment is not carried over.
+- The preview renders the first 200 rows. Links in it are not clickable.
+- It does not merge cells, produce HTML tables, or convert a Markdown table to JSON.
+
+## Example
+
+```
+name,role,note
+Ada,Engineer,"analyst | writer"
+Grace,Admiral,
+
+| name  | role     | note              |
+| :---- | :------- | :---------------- |
+| Ada   | Engineer | analyst \| writer |
+| Grace | Admiral  |                   |
+```
+
+## Privacy
+
+The conversion runs in the browser. No request is made with the data, and nothing is stored.
+
+## FAQ
+
+**How do I convert an Excel or Google Sheets table to Markdown?**
+
+Select the cells in the spreadsheet, copy them and paste them here. Spreadsheets put a tab between cells on the clipboard, which is detected as TSV and turned into a Markdown table with the first row as the header.
+
+**How do I put a pipe character inside a Markdown table cell?**
+
+Escape it with a backslash: \|. GitHub-flavoured Markdown then shows a plain | and does not start a new cell. This generator escapes pipes in the data for you.
+
+**How do I align columns in a Markdown table?**
+
+With colons in the delimiter row under the header: :-- aligns a column left, :-: centres it and --: aligns it right. Any number of hyphens works; the colons decide.
+
+**Can a Markdown table cell contain a line break?**
+
+Not a real one, because a line break ends the row. Write <br> where the break should be; GitHub and most Markdown renderers that allow inline HTML show it as a new line within the cell.
+
+# PX to REM Converter
+
+URL: https://xutil.in/px-to-rem
+
+A px to rem converter that turns pixels into rem, em and points and back again, using a base font size you choose, with a table of common sizes.
+
+## How to use
+
+1. Leave the base font size at 16, the browser default, or change it to match the `font-size` set on your `html` element.
+2. Type in any of the four fields: pixels, rem, em or points. The other three update as you type.
+3. Copy a value with its unit from the button above each field, or take one from the common sizes table, which follows the base.
+
+## What it does
+
+- Divides pixels by the base to get rem, and multiplies to go back: 24px at a base of 16 is 1.5rem.
+- Converts points with the fixed CSS ratio of 96px to 72pt, so 12pt is 16px and 1px is 0.75pt, whatever the base.
+- Treats em the same as rem. In a stylesheet em is relative to the font size of the surrounding element, so the em figure is right only where that size equals the base.
+- Accepts zero, negative values and decimals, and rounds results to 12 significant figures.
+- Does not read your stylesheet, does not follow nested em sizes, and does not convert viewport or percentage units.
+
+## Example
+
+```
+Base 16:  24px = 1.5rem = 1.5em = 18pt
+Base 10:  24px = 2.4rem = 2.4em = 18pt
+```
+
+## Privacy
+
+The numbers are converted in the browser. No request is made, and nothing is stored.
+
+## FAQ
+
+**How do I convert px to rem?**
+
+Divide the pixel value by the root font size. With the browser default of 16px, 24px is 24 ÷ 16 = 1.5rem. To go back, multiply the rem value by the root font size.
+
+**How many pixels is 1rem?**
+
+1rem equals the font size of the root html element. Browsers default to 16px, so 1rem is 16px unless the site or the reader has changed it. At a root size of 10px, 1rem is 10px.
+
+**What is the difference between rem and em?**
+
+rem is relative to the font size of the root element, so it means the same everywhere on the page. em is relative to the font size of the element it is used in, so nested em values multiply. That is why rem is the usual choice for consistent spacing and type.
+
+**How do I convert pt to px?**
+
+Multiply points by 96 ÷ 72, about 1.333. CSS defines an inch as both 96px and 72pt, so 12pt is 16px and 9pt is 12px. The ratio is fixed and does not depend on the base font size.
+
+# Percentage Calculator
+
+URL: https://xutil.in/percentage-calculator
+
+A percentage calculator for four everyday questions: X percent of Y, X as a percentage of Y, percentage change, and a value plus or minus a percentage.
+
+## How to use
+
+1. Pick the question: X% of Y, X is what % of Y, % change, or increase / decrease.
+2. Type the two numbers. Decimals and negative numbers are accepted, and the answer updates as you type.
+3. Read the result and the formula beneath it, which shows the working with your numbers filled in. Copy gives the plain number.
+
+## What it does
+
+- **X% of Y** multiplies Y by X ÷ 100.
+- **X is what % of Y** divides X by Y and multiplies by 100.
+- **% change** divides the difference between the new and old values by the size of the old value. Above zero is an increase and below zero a decrease, and the plain difference is shown as well.
+- **Increase / decrease** gives the value both raised and lowered by the percentage.
+- Rounds to 12 significant figures, which removes floating-point leftovers such as 0.30000000000000004.
+- Refuses the two sums that have no answer: a percentage of zero, and a change measured from zero.
+- Does not work out compound growth, percentage points, or reverse percentages such as a price before tax.
+
+## Example
+
+```
+15% of 200             15 ÷ 100 × 200 = 30
+25 is what % of 200    25 ÷ 200 × 100 = 12.5%
+Change from 50 to 75   (75 − 50) ÷ 50 × 100 = 50%
+200 increased by 15%   200 × (1 + 15 ÷ 100) = 230
+```
+
+## Privacy
+
+The sums are done in the browser. No request is made, and nothing is stored.
+
+## FAQ
+
+**How do I calculate a percentage of a number?**
+
+Divide the percentage by 100 and multiply by the number. 15% of 200 is 15 ÷ 100 × 200 = 30. As a quick check, 10% is the number with its decimal point moved one place to the left.
+
+**How do I calculate percentage change?**
+
+Subtract the old value from the new one, divide by the old value and multiply by 100. From 50 to 75 is (75 − 50) ÷ 50 × 100 = 50%, an increase. From 80 to 60 is −25%, a decrease.
+
+**How do I work out what percent one number is of another?**
+
+Divide the first number by the second and multiply by 100. 25 out of 200 is 25 ÷ 200 × 100 = 12.5%.
+
+**Why does a 50% increase followed by a 50% decrease not give the original number?**
+
+Because the second percentage is taken from a different base. 100 increased by 50% is 150, and 50% of 150 is 75, so the result is 75, not 100. Undoing a 50% increase takes a decrease of 33.33%.
+
+# Aspect Ratio Calculator
+
+URL: https://xutil.in/aspect-ratio-calculator
+
+An aspect ratio calculator that reduces a width and height to the simplest ratio, such as 1920 × 1080 to 16:9, and scales a size while keeping that ratio.
+
+## How to use
+
+1. Enter a width and a height, or pick a preset: 16:9, 4:3, 1:1, 21:9, 9:16 or 3:2.
+2. Read the simplified ratio, the decimal form and a CSS `aspect-ratio` rule, and check the shape in the preview box.
+3. Under Scale, type a new width or a new height. The other side is filled in to keep the same ratio.
+
+## What it does
+
+- Divides both sides by their greatest common divisor: 1920 × 1080 becomes 16:9, and 1280 × 1024 becomes 5:4.
+- Gives the ratio as a decimal to four places, for example 1.7778 for 16:9.
+- Accepts sides with up to six decimal places, so 2.35 × 1 becomes 47:20.
+- Scales by cross-multiplying, and rounds the answer to two decimal places.
+- Reports the exact ratio, not the nearest familiar one: 2560 × 1080 is 64:27 although it is sold as 21:9, and 1366 × 768 is 683:384, not 16:9.
+- Does not resize or crop images, and does not allow for non-square pixels.
+
+## Example
+
+```
+1920 × 1080  →  16:9  (1.7778:1)
+               aspect-ratio: 16 / 9;
+
+16:9 at width 1280   →  height 720
+16:9 at height 1080  →  width 1920
+```
+
+## Privacy
+
+The numbers are worked out in the browser. No request is made, and nothing is stored.
+
+## FAQ
+
+**How do I calculate an aspect ratio?**
+
+Divide the width and the height by their greatest common divisor. For 1920 × 1080 the divisor is 120, which gives 16:9. Dividing the width by the height gives the same ratio as a decimal, 1.7778.
+
+**What is the aspect ratio of 1920 x 1080?**
+
+16:9. The same ratio covers 1280 × 720, 2560 × 1440 and 3840 × 2160, which is why they all fill a widescreen display without bars.
+
+**How do I find the height for a given width and aspect ratio?**
+
+Multiply the width by the ratio height and divide by the ratio width. At 16:9, a width of 1280 gives 1280 × 9 ÷ 16 = 720. For a known height, multiply by the ratio width and divide by the ratio height.
+
+**Is 2560 x 1080 really 21:9?**
+
+Not exactly. 2560 × 1080 reduces to 64:27, about 2.37:1, while 21:9 is 2.33:1. The 21:9 label is shorthand for ultrawide screens; 3440 × 1440 is 43:18, about 2.39:1.
+
+# Download Time Calculator
+
+URL: https://xutil.in/download-time-calculator
+
+A download time calculator that works out how long a file takes to transfer at a given connection speed, or the speed needed to move it in a set time.
+
+## How to use
+
+1. Enter the file size and choose its unit: KB, MB, GB or TB, or the binary KiB, MiB, GiB or TiB.
+2. To get the time, enter the connection speed in kbps, Mbps or Gbps, or in kB/s or MB/s if your figure is in bytes.
+3. To get the speed instead, switch to "Speed from time" and enter hours, minutes and seconds.
+4. Read the result, which shows the speed in both bits and bytes per second.
+
+## What it does
+
+- Converts the size to bits, at 8 per byte, and divides by the speed in bits per second.
+- Keeps bits and bytes apart: Mbps is megabits per second, MB/s is megabytes per second, and they differ by a factor of eight.
+- Treats KB, MB, GB and TB as powers of 1000, and KiB, MiB, GiB and TiB as powers of 1024.
+- Writes long times in their three largest units, such as 2 hours 13 minutes 20 seconds, counting a year as 365 days.
+- Gives the theoretical time at a steady speed. It does not measure your connection, and it does not allow for protocol overhead, congestion, Wi-Fi loss or a slow server, so real transfers take longer.
+
+## Example
+
+```
+1 GB at 100 Mbps   →  1 minute 20 seconds  (12.5 MB/s)
+50 GB at 50 Mbps   →  2 hours 13 minutes 20 seconds
+10 GB in 1 hour    →  22.22 Mbps  (2.778 MB/s)
+```
+
+## Privacy
+
+The sums are done in the browser. No request is made, no speed test is run, and nothing is stored.
+
+## FAQ
+
+**How long does it take to download 1 GB?**
+
+At 100 Mbps, 1 GB takes 80 seconds; at 50 Mbps, 2 minutes 40 seconds; at 10 Mbps, 13 minutes 20 seconds. A gigabyte is 8,000 megabits, divided by the speed in megabits per second. These are best cases.
+
+**What is the difference between Mbps and MB/s?**
+
+Mbps is megabits per second and MB/s is megabytes per second. A byte is 8 bits, so 100 Mbps is 12.5 MB/s. Internet providers advertise in Mbps; browsers and download managers usually report MB/s.
+
+**Why is my download slower than the calculated time?**
+
+The calculation assumes the full speed for the whole transfer. In practice some capacity goes to protocol overhead, the line is shared with other devices, Wi-Fi loses packets, and the server may send more slowly than your connection can receive.
+
+**How do I calculate download time by hand?**
+
+Multiply the file size in megabytes by 8 to get megabits, then divide by the speed in Mbps to get seconds. A 700 MB file at 8 Mbps is 700 × 8 ÷ 8 = 700 seconds, or 11 minutes 40 seconds.
 
 # Angle Converter
 
@@ -4331,6 +6003,626 @@ Blur softens the edge of the shadow without changing its overall size much; spre
 
 No. A shadow is painted outside the box but takes no space, so it does not push neighbouring elements or change the element’s size, unlike border or outline with an offset.
 
+# Image Resizer & Cropper
+
+URL: https://xutil.in/image-resizer
+
+Resize an image by pixels or percentage and crop it with a draggable box, then download it as PNG, JPEG or WebP, all in your browser.
+
+## How to use
+
+1. Choose an image or drop it on the page: PNG, JPEG, WebP, GIF, BMP, AVIF or SVG, up to 25 MB.
+2. To crop, drag the box on the preview or pull one of its eight handles. Pick a crop shape (Free, 1:1, 4:3, 16:9 or 9:16) to hold the proportions, or type exact Left, Top, Width and Height values in pixels.
+3. To resize, choose Percentage and set a scale from 1 to 400, or choose Pixels and type a width or height. With Lock aspect ratio ticked the other side follows.
+4. Pick PNG, JPEG or WebP, set the quality for JPEG or WebP, and download. The output dimensions and file size are shown beside the preview.
+
+## What it does
+
+- Crops first, then scales the cropped area. Choosing a crop shape selects the largest centred area of that shape; dragging afterwards keeps the shape.
+- Draws the result on a canvas with high-quality smoothing and re-encodes it. PNG is lossless; JPEG and WebP take a quality from 10% to 100%.
+- JPEG has no transparency, so transparent areas become white. PNG and WebP keep them.
+- Limits the output to 8,192 px per side and 16.7 megapixels, the size every current browser can draw. A larger request is scaled down in proportion and a note says so.
+- Reads a photo the way it displays, with its EXIF rotation applied.
+
+It does not keep metadata or an embedded colour profile, because the image is redrawn. Enlarging cannot add detail that was not in the source. Only the first frame of an animated GIF is used, and files are handled one at a time. If your browser cannot encode WebP, the tool says so instead of saving a different format.
+
+## Example
+
+```
+Source: 4000×3000 JPEG
+Crop shape 16:9   → 4000×2250 at left 0, top 375
+Resize 50%        → 2000×1125
+```
+
+## Privacy
+
+The image is decoded, cropped and encoded by your browser. It is never uploaded, and nothing is stored after you close the tab.
+
+## FAQ
+
+**How do I resize an image without losing quality?**
+
+Make it smaller rather than larger, and save as PNG, which is lossless, or as JPEG or WebP at 90% quality or more. Enlarging always softens an image, because the extra pixels have to be estimated from the ones that exist.
+
+**How do I crop a picture to 16:9?**
+
+Choose the 16:9 crop shape. The crop box jumps to the largest 16:9 area in the middle of the picture; drag it to choose which part to keep, or drag a handle to make it smaller while it holds the shape.
+
+**What is the difference between resizing and cropping an image?**
+
+Cropping cuts away the edges and keeps part of the picture at its original scale. Resizing keeps the whole picture and changes how many pixels it is made of. This tool crops first and then resizes what is left.
+
+**Why is my resized PNG larger than the original JPEG?**
+
+PNG stores every pixel exactly, which takes far more space for photographs than the lossy compression JPEG uses. For photos choose JPEG or WebP as the output format; keep PNG for screenshots, logos and images with transparency.
+
+# EXIF Viewer & Remover
+
+URL: https://xutil.in/exif-viewer
+
+View the EXIF metadata in a photo, including camera, exposure, date and GPS position, and remove it from a JPEG or PNG without re-encoding.
+
+## How to use
+
+1. Choose a photo or drop it on the page: JPEG, PNG, HEIC, AVIF or TIFF, up to 25 MB.
+2. Read the summary: camera, lens, exposure, aperture, ISO, focal length, date taken, software, dimensions and orientation. Open "All tags" for everything else in the file.
+3. If the photo contains GPS coordinates, a notice shows the position it was taken at.
+4. For a JPEG or PNG, download the cleaned copy. The panel shows the original size, the cleaned size and how much was removed.
+
+## What it does
+
+- Reads EXIF, GPS, XMP and IPTC data with the exifr library.
+- Removes metadata by rewriting the file's structure, not by re-compressing it, so the image data is copied byte for byte and the picture is unchanged.
+- From a JPEG it drops every application segment except the JFIF header, the ICC colour profile and the Adobe colour marker. That takes out EXIF, XMP, IPTC, embedded thumbnails and maker data. Comment segments go too, and so does anything stored after the end of the image, such as an embedded preview or the video half of a motion photo.
+- From a PNG it drops the `eXIf`, `tEXt`, `zTXt`, `iTXt` and `tIME` chunks and anything after the end of the image. Other chunks, such as the colour profile and pixel density, are kept.
+- Many cameras store a portrait photo sideways and record the turn in the EXIF Orientation tag. For a JPEG, "Keep the rotation" writes back a 36-byte EXIF block holding only that tag, so the cleaned photo still displays upright. Untick it and the photo displays as stored. A PNG's rotation cannot be kept.
+
+It does not remove metadata from HEIC, AVIF or TIFF files; those can only be read. It does not edit individual tags, and it cannot hide anything visible in the picture itself, such as a street sign or a face.
+
+## Example
+
+```
+IMG_2041.jpg · 3.20 MB
+Camera        Apple iPhone 15
+Exposure      1/250 s
+Date taken    2025-06-14 18:02:11
+GPS position  48.858370° N, 2.294481° E
+
+→ IMG_2041-clean.jpg · 3.17 MB, no EXIF, GPS or XMP
+```
+
+## Privacy
+
+The photo is read and rewritten by your browser. It is never uploaded, which matters for a file that may contain your location.
+
+## FAQ
+
+**How do I remove location data from a photo?**
+
+Open the photo here and download the cleaned copy. The GPS coordinates are stored in the EXIF segment of the file, and removing that segment removes them along with the camera details and timestamps.
+
+**Does removing EXIF data reduce image quality?**
+
+Not with this tool. The compressed image data is copied unchanged and only the metadata blocks around it are left out, so the pixels are identical. Tools that re-save the picture to drop metadata do lose a little quality on a JPEG.
+
+**What information is stored in a photo’s EXIF data?**
+
+Typically the camera make and model, lens, shutter speed, aperture, ISO, focal length, the date and time the photo was taken and the editing software used. Phones and GPS-equipped cameras also record the latitude, longitude and altitude.
+
+**Why is my photo sideways after removing EXIF data?**
+
+The camera saved the pixels turned and relied on the EXIF Orientation tag to display them upright. Removing every tag removes that instruction. Leave "Keep the rotation" ticked to keep that one tag and nothing else.
+
+# SVG to PNG Converter
+
+URL: https://xutil.in/svg-to-png
+
+Convert an SVG to PNG, JPEG or WebP at 1x to 4x or an exact pixel size, with a transparent or coloured background, without uploading it.
+
+## How to use
+
+1. Paste SVG markup into the box, or choose an .svg file (up to 5 MB).
+2. Pick a size: 1×, 2×, 3× or 4× the size the SVG declares, or Custom to type a width and height in pixels.
+3. Choose PNG, JPEG or WebP. Keep the background transparent, or untick it and pick a colour.
+4. Check the preview and download.
+
+## What it does
+
+- Takes the 1× size from the SVG's `width` and `height`. If they are missing or are percentages, it uses the `viewBox`; if there is no `viewBox` either, it uses the browser default of 300×150 and says so.
+- Renders with your browser's own SVG engine at the output size, so edges are sharp at 4× and not an enlarged 1× image.
+- In Custom, Lock aspect ratio makes the height follow the width. With it off, a size of a different shape does not stretch the drawing: it follows the SVG's `preserveAspectRatio`, which by default fits and centres it.
+- Adds the SVG namespace when pasted markup lacks it, which is common for SVG copied out of an HTML page.
+- Limits the output to 8,192 px per side and 16.7 megapixels, and tells you when a request was scaled down.
+- JPEG has no transparency, so it always gets the background colour.
+
+It does not load anything the SVG refers to by URL, such as linked images, web fonts or external stylesheets; browsers block those when an SVG is drawn as an image. Text set in a font that is not installed on your device falls back to another font. Scripts do not run, and an animated SVG is captured as a still. Markup that is not well-formed XML, or that the browser cannot draw, is reported as an error.
+
+## Example
+
+```
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <circle cx="12" cy="12" r="10" fill="#057da0"/>
+</svg>
+
+Size 4× → 96×96 PNG, transparent background
+```
+
+## Privacy
+
+The SVG is parsed and drawn by your browser. Nothing is uploaded, and the markup is not stored.
+
+## FAQ
+
+**How do I convert an SVG to a PNG with a transparent background?**
+
+Paste or open the SVG, choose PNG and leave "Transparent background" ticked. Areas the drawing does not cover stay transparent in the PNG. WebP keeps transparency too; JPEG cannot.
+
+**What size should I export an SVG at?**
+
+Export at the size it will be shown, multiplied by the screen density you need to cover. An icon shown at 24 px wants a 48 px PNG for 2× screens and 72 px for 3×. An SVG scales without loss, so a larger export costs file size, not sharpness.
+
+**Why does my SVG look different after converting it to PNG?**
+
+Usually because it depends on something outside the file. A browser drawing an SVG as an image will not fetch linked images, web fonts or stylesheets, so text falls back to a local font and linked pictures are left out. Convert text to outlines and embed images to avoid it.
+
+**Can I convert an SVG to JPG?**
+
+Yes. Choose JPEG as the output format and pick a background colour, since JPEG cannot store transparency. PNG is the better choice for logos and icons, because JPEG compression blurs sharp edges.
+
+# Colour Palette from Image
+
+URL: https://xutil.in/color-palette-from-image
+
+Extract the 3 to 12 dominant colours of an image as HEX, RGB and HSL, with each colour's share of the picture and CSS or JSON export.
+
+## How to use
+
+1. Choose an image or drop it on the page: PNG, JPEG, WebP, GIF, BMP, AVIF or SVG, up to 25 MB.
+2. Set how many colours you want, from 3 to 12. The palette updates as you move the slider.
+3. Each row shows a swatch, the share of the image that colour stands for, and its HEX, RGB and HSL values. Click a value to copy it.
+4. Copy or download the whole palette as CSS custom properties or as JSON.
+
+## What it does
+
+- Scales the image down so its longest side is at most 200 px, which keeps the work quick and changes the result very little.
+- Groups the pixels with a median-cut style quantiser: all colours start in one box, and the box whose colours vary most is split in two, at the point that separates its halves best, until there are as many boxes as colours requested.
+- Reports each box as the average of its pixels, most common first, with its share of the image. For flat artwork the result is the exact colour; for a photo it is the average of a range of similar shades, so it may not match any single pixel.
+- Ignores pixels that are more than half transparent.
+- Returns fewer colours than asked for when the image has fewer distinct ones.
+
+It does not name colours, build colour harmonies or check contrast. Values are the sRGB numbers your browser decodes, without further colour management.
+
+## Example
+
+```
+Image: a flat graphic that is 60% crimson, 30% blue, 10% white
+
+#DC143C  60%   rgb(220, 20, 60)    hsl(348, 83%, 47%)
+#0000FF  30%   rgb(0, 0, 255)      hsl(240, 100%, 50%)
+#FFFFFF  10%   rgb(255, 255, 255)  hsl(0, 0%, 100%)
+
+:root {
+  --color-1: #DC143C;
+  --color-2: #0000FF;
+  --color-3: #FFFFFF;
+}
+```
+
+## Privacy
+
+The image is read and analysed by your browser. It is never uploaded, and nothing is stored.
+
+## FAQ
+
+**How do I get a colour palette from an image?**
+
+Open the image here and choose how many colours you want. The tool groups similar pixels and lists the dominant colours with their HEX, RGB and HSL codes, ready to copy one at a time or export as CSS variables or JSON.
+
+**How does a palette generator find the dominant colours?**
+
+By colour quantisation. This tool uses a median-cut style method: it puts every pixel colour in one box, repeatedly splits the box with the widest spread of colours, and reports the average colour of each final box together with how many pixels fell into it.
+
+**Why is an extracted colour not exactly a colour in my photo?**
+
+Each palette entry is the average of a group of similar shades, so in a photograph it sits between them. In flat artwork such as a logo, where each area is a single colour, the extracted values are exact.
+
+**How do I use an image palette in CSS?**
+
+Copy the CSS export, which declares the colours as custom properties on :root (--color-1, --color-2 and so on), paste it into your stylesheet, and refer to a colour with var(--color-1).
+
+# Merge PDF
+
+URL: https://xutil.in/merge-pdf
+
+Merge several PDF files into one in your browser: add them, put them in order and download the combined PDF, with nothing uploaded.
+
+## How to use
+
+1. Add PDFs with the button or drop them on the page. You can add several at once, and more later, up to 50 MB each.
+2. Each file is listed with its page count and size. Use the up and down arrows to change the order, or the cross to remove a file.
+3. Press Merge, then download `merged.pdf`.
+
+## What it does
+
+- Copies every page of every file, in list order, into a new PDF. Pages are copied as they are, not re-rendered, so text stays selectable and images keep their resolution.
+- Shows the total page count before you merge and the size of the result after.
+- Reports a password-protected or damaged file by name and leaves it out; the other files are unaffected.
+- Clears the merged file whenever the list changes, so the download always matches the order on screen.
+- Works from the keyboard: the reorder and remove buttons are ordinary buttons, and each move is announced to screen readers.
+
+It does not reorder or delete individual pages within a file; use Split PDF to extract the pages you want first. It does not carry over bookmarks or document properties such as title and author, and fillable form fields may stop being fillable. It does not compress the result, and it cannot open a file that needs a password.
+
+## Example
+
+```
+1  cover-letter.pdf    1 page
+2  cv.pdf              2 pages
+3  references.pdf      1 page
+
+→ merged.pdf · 4 pages
+```
+
+## Privacy
+
+The files are read and combined by your browser with the pdf-lib library. They are never uploaded, and nothing is kept after you close the tab.
+
+## FAQ
+
+**How do I merge PDF files without uploading them?**
+
+Use a tool that does the work in the browser, like this one. The files are opened by JavaScript on your own device and combined there, so they never travel to a server. You can confirm it by turning off your connection after the page loads.
+
+**Does merging PDFs reduce their quality?**
+
+No. The pages are copied into the new file as they are, without being re-rendered or re-compressed, so text, vector graphics and images are identical to the originals.
+
+**Can I merge password-protected PDFs?**
+
+Not here. An encrypted PDF cannot be read without its password, so it is reported by name and skipped. Remove the password in a PDF reader first, using the password you were given, then add the unlocked copy.
+
+**How do I change the order of files when combining PDFs?**
+
+Use the up and down arrows beside each file in the list. The merged PDF follows the list from top to bottom, and the numbers on the left show each file’s position.
+
+# Split PDF
+
+URL: https://xutil.in/split-pdf
+
+Split a PDF in your browser: extract pages with a range such as 1-3, 5, 8- or cut it into one file per page or every N pages.
+
+## How to use
+
+1. Choose a PDF or drop it on the page, up to 50 MB. Its page count is shown.
+2. To pull out particular pages, stay on Extract pages and type the pages you want, for example `1-3, 5, 8-`. Press Extract pages and download the new PDF.
+3. To cut the whole document up, switch to Split into files and set the pages per file: 1 gives one file per page, 5 gives a file for every five pages. Press Split and download each part.
+
+## What it does
+
+- Reads page ranges separated by commas. `4` is one page, `2-6` is a range, `8-` runs to the last page and `-3` starts at the first.
+- Keeps pages in the order you write them, so `3, 1` puts page 3 first. A reversed range such as `5-3` counts down, and a page listed twice is included twice.
+- Checks the expression as you type and names the problem: a page beyond the end of the document, page 0, or text that is not a page or a range.
+- In Split into files, names each part after its pages, such as `report-pages-1-5.pdf`, and lists it with its page count, size and its own download button. The last part holds whatever pages remain.
+- Copies pages as they are, not re-rendered, so text stays selectable and images keep their resolution.
+
+It makes at most 100 files in one split; for a longer document use more pages per file. It does not bundle the parts into a zip, and it does not carry over bookmarks or document properties. It cannot open a password-protected PDF, which is reported by name, as is a damaged one.
+
+## Example
+
+```
+report.pdf · 10 pages
+Pages: 1-3, 5, 8-
+
+→ report-extract.pdf · 7 pages (1, 2, 3, 5, 8, 9, 10)
+```
+
+## Privacy
+
+The PDF is read and split by your browser with the pdf-lib library. It is never uploaded, and nothing is kept after you close the tab.
+
+## FAQ
+
+**How do I extract specific pages from a PDF?**
+
+Open the PDF, type the pages you want separated by commas, such as 2, 5-7, and press Extract pages. The new PDF contains only those pages, in the order you wrote them.
+
+**How do I split a PDF into separate pages?**
+
+Switch to Split into files and leave pages per file at 1. Each page becomes its own PDF with its own download button. A document of more than 100 pages needs a larger number of pages per file.
+
+**What does a page range like 8- mean?**
+
+A range with no end runs to the last page, so 8- on a 10-page document means pages 8, 9 and 10. In the same way -3 means pages 1 to 3.
+
+**Does splitting a PDF make the files smaller?**
+
+Each part is smaller than the whole document, but the parts can add up to more than the original. Fonts and other resources shared between pages have to be copied into every part that uses them.
+
+# Images to PDF
+
+URL: https://xutil.in/images-to-pdf
+
+Turn JPEG, PNG and other images into a PDF with one image per page, choosing page size, orientation and margin, with nothing uploaded.
+
+## How to use
+
+1. Add images with the button or drop them on the page. You can add several at once, and more later, up to 25 MB each.
+2. Each image is listed with a thumbnail and its dimensions. Use the up and down arrows to set the page order, or the cross to remove one.
+3. Choose the page size (A4, US Letter or Fit to image), the orientation (Auto, Portrait or Landscape) and the margin in millimetres.
+4. Press Create PDF, then download `images.pdf`.
+
+## What it does
+
+- Puts one image on each page, centred and scaled to fill the area inside the margin without stretching. Small images are enlarged to fit; large ones are reduced.
+- Auto orientation turns each page to suit its image: landscape for a wide image, portrait for a tall one.
+- Fit to image makes each page the size of its image at 72 pixels per inch, plus the margin, so nothing is scaled.
+- Embeds JPEG and PNG images without re-encoding them, so there is no quality loss. A photo stored sideways with an EXIF rotation is turned upright on the page.
+- Removes EXIF and other metadata from JPEGs before embedding, so a photo's GPS position does not travel inside the PDF.
+- Redraws WebP, GIF, BMP, AVIF and SVG images and stores them as PNG, because a PDF cannot hold those formats directly. That is lossless, but it can make the PDF larger than the original files, and a redrawn image above 16.7 megapixels is scaled down to that size.
+
+It does not put several images on one page, compress images or recognise text in them. Only the first frame of an animated GIF is used. Changing the list or a page setting clears the PDF, so the download always matches what is on screen.
+
+## Example
+
+```
+1  scan-front.jpg   2480×3508
+2  scan-back.jpg    2480×3508
+Page size A4 · Orientation Auto · Margin 10 mm
+
+→ images.pdf · 2 pages, each 210 × 297 mm
+```
+
+## Privacy
+
+The images are read and the PDF is built by your browser with the pdf-lib library. Nothing is uploaded, and nothing is kept after you close the tab.
+
+## FAQ
+
+**How do I convert JPG images to a PDF?**
+
+Add the images in the order you want the pages, choose a page size and press Create PDF. Each image becomes one page. JPEGs are embedded as they are, so the PDF keeps the full quality of the originals.
+
+**How do I combine multiple photos into one PDF?**
+
+Add each photo, then use the arrows beside each one to arrange them. With A4 or US Letter and Auto orientation, portrait and landscape photos each get a page turned the right way.
+
+**Does converting an image to PDF lower its quality?**
+
+Not for JPEG and PNG files here: their image data is placed in the PDF unchanged. Other formats are converted to PNG, which is lossless. The page size only changes how large the image prints, not the pixels stored.
+
+**What page size should I use for scanned documents?**
+
+Use A4 in most of the world and US Letter in the United States and Canada, so the PDF prints at full size. Use Fit to image when the PDF is only for viewing on screen and you want no white border.
+
+# Meta Tag Generator
+
+URL: https://xutil.in/meta-tag-generator
+
+A meta tag generator that turns a title, description, URL and image into the HTML head tags for search engines, Open Graph and Twitter cards.
+
+## How to use
+
+1. Enter the page title and description. The counters show their length against the usual guides of about 60 and 160 characters.
+2. Add the canonical URL, a robots setting, an image URL, the site name and a Twitter or X handle. Any of these can be left blank.
+3. Copy or download the snippet and paste it inside the `<head>` of the page. The two previews give a rough idea of a search result and a shared link.
+
+## What it does
+
+- Writes `<title>`, the description, `<link rel="canonical">` and the robots tag, then the `og:` tags for Open Graph and the `twitter:` tags for the card.
+- Escapes `&`, `<`, `>` and double quotes, so a title such as Tom & Jerry's "Best" cannot break the markup.
+- Folds line breaks in the description into single spaces, and leaves out the tag for any blank field.
+- Uses the `summary_large_image` card when there is an image and `summary` when there is not.
+- Accepts a handle as `name`, `@name` or a profile link, and writes it as `@name`.
+- Checks that the canonical and image URLs are absolute `http` or `https` addresses, and leaves them out until they are.
+- Does not fetch the image or the page, so it cannot confirm that the image exists or is the right size. The previews are approximations: each search engine and network chooses its own layout, and may replace your description.
+
+## Example
+
+```
+Title:        Blue Widgets | Acme
+Description:  Hand-built widgets, shipped in two days.
+Canonical:    https://example.com/widgets
+
+<title>Blue Widgets | Acme</title>
+<meta name="description" content="Hand-built widgets, shipped in two days.">
+<link rel="canonical" href="https://example.com/widgets">
+<meta name="robots" content="index, follow">
+
+<meta property="og:type" content="website">
+<meta property="og:title" content="Blue Widgets | Acme">
+<meta property="og:description" content="Hand-built widgets, shipped in two days.">
+<meta property="og:url" content="https://example.com/widgets">
+
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Blue Widgets | Acme">
+<meta name="twitter:description" content="Hand-built widgets, shipped in two days.">
+```
+
+## Privacy
+
+The tags are built in the browser from what you type. No request is made: the page and the image are never fetched, and nothing is stored.
+
+## FAQ
+
+**What meta tags does a page need for SEO?**
+
+A title, a meta description and a canonical link cover search results. Open Graph tags (og:title, og:description, og:image, og:url) control how the link looks when shared, and twitter:card selects the card style on X. A robots tag is only needed to keep a page out of the index.
+
+**How long should a meta title and description be?**
+
+About 60 characters for the title and about 160 for the description. Search engines cut by pixel width, not by character count, so these are guides: shorter text is usually shown in full, and longer text is likely to end in an ellipsis.
+
+**What size should an Open Graph image be?**
+
+1200 × 630 pixels, a ratio of 1.91:1, suits the large card on most networks. Give it as an absolute https URL: the Open Graph protocol expects a full address, and not every crawler resolves a relative one.
+
+**Do I need both Open Graph and Twitter tags?**
+
+X falls back to og:title, og:description and og:image when the twitter: versions are missing, so the Open Graph set is the one to have. The twitter:card tag is still worth adding, because it chooses between the small summary card and the large image card.
+
+# Robots.txt Generator
+
+URL: https://xutil.in/robots-txt-generator
+
+A robots.txt generator that builds user-agent groups with allow and disallow paths, crawl delay and sitemap lines, with a preset for blocking AI crawlers.
+
+## How to use
+
+1. Start from a preset: allow everything, block everything, or block AI crawlers.
+2. Edit each group. List the user-agents it applies to, then the paths to disallow and any exceptions to allow, one per line. Add a group for crawlers that need different rules.
+3. Add your sitemap URLs, then copy the text or download it as `robots.txt` and place it at the root of the site.
+
+## What it does
+
+- Writes one `User-agent` line per crawler in a group, followed by its `Allow`, `Disallow` and optional `Crawl-delay` lines, with a blank line between groups and the `Sitemap` lines at the end.
+- Writes an empty `Disallow:` for a group with no paths, which permits everything.
+- Adds a leading slash to a path that lacks one, removes the domain from a pasted URL, and percent-encodes spaces and non-ASCII characters. The `*` and `$` pattern characters are kept.
+- The AI preset blocks GPTBot, ChatGPT-User, OAI-SearchBot, ClaudeBot, anthropic-ai, CCBot, Google-Extended, PerplexityBot, Bytespider, Amazonbot, Applebot-Extended, meta-externalagent and cohere-ai, and leaves every other crawler allowed.
+- Leaves out a crawl delay that is not a number and a sitemap that is not an absolute URL, and says so.
+- Does not test rules against your URLs, read your existing file, or check that a sitemap exists. It cannot stop a crawler that ignores robots.txt, and a disallowed page can still be indexed if other sites link to it.
+
+## Example
+
+```
+User-agent: GPTBot
+User-agent: CCBot
+Disallow: /
+
+User-agent: *
+Allow: /admin/help/
+Disallow: /admin/
+
+Sitemap: https://example.com/sitemap.xml
+```
+
+## Privacy
+
+The file is assembled in the browser. No request is made: your paths and sitemap URLs are not sent anywhere or fetched, and nothing is stored.
+
+## FAQ
+
+**How do I block AI crawlers with robots.txt?**
+
+Add a group that names each crawler, such as GPTBot, ClaudeBot, CCBot, Google-Extended and PerplexityBot, followed by Disallow: /. Compliance is voluntary: the operators of these crawlers say they follow the file, but robots.txt cannot enforce anything.
+
+**Where does the robots.txt file go?**
+
+At the root of the host, so that it is served at https://example.com/robots.txt. Crawlers do not look for it in subfolders, and each subdomain needs its own file.
+
+**Does Disallow in robots.txt remove a page from Google?**
+
+No. Disallow stops crawling, not indexing: a blocked URL can still appear in results, without a description, if other pages link to it. To keep a page out of the index, let it be crawled and give it a noindex robots meta tag or header.
+
+**Does Google follow Crawl-delay?**
+
+No. Googlebot ignores the Crawl-delay line and decides its own crawl rate. Some other crawlers, Bingbot among them, read it as the number of seconds to wait between requests.
+
+# Redirect Generator
+
+URL: https://xutil.in/redirect-generator
+
+A redirect generator that turns a list of from and to paths into 301 or 302 rules for Apache .htaccess, Nginx, Vercel, Netlify or an HTML meta refresh.
+
+## How to use
+
+1. Add a row for each redirect: the old path, the new path or full URL, and a status of 301, 302, 307 or 308.
+2. Or switch to "Paste lines" and paste one rule per line, as `/old /new 301`. The status is optional, and `->` goes between paths that contain spaces.
+3. Pick the output format, then copy or download the result. A note under the output says where it belongs.
+
+## What it does
+
+- **Apache:** a `RedirectMatch` line per rule with an anchored, escaped pattern, so `/file.html` matches only that exact path.
+- **Nginx:** an exact-match `location = /old { return 301 /new; }` line per rule, quoted where the path needs it.
+- **Vercel:** a `redirects` array for `vercel.json`, using `permanent` for 308 and 307 and `statusCode` for 301 and 302.
+- **Netlify:** `_redirects` lines. Netlify documents 301 and 302 only, so 307 is written as 302 and 308 as 301, with a comment saying so.
+- **HTML:** a small page per rule with a zero-second meta refresh and a canonical link, for hosts with no redirect support. It sends no status code.
+- Escapes for each target: regex characters for Apache, `$` and quoting for Nginx, path pattern characters for Vercel, and percent-encoding of spaces for Netlify and for every destination.
+- Reports rules it cannot write: a source that is not a path, a source with a query string, an unknown status, a rule that points at itself, and a repeated source.
+- Does not write wildcard or pattern redirects, does not match on query strings or domains, and does not detect chains or loops across rules. The output is not tested against a server, so try one rule after deploying.
+
+## Example
+
+```
+/old-page  /new-page  301
+
+Apache   RedirectMatch 301 "^/old-page$" "/new-page"
+Nginx    location = /old-page { return 301 /new-page; }
+Netlify  /old-page  /new-page  301
+```
+
+## Privacy
+
+The rules are converted in the browser. No request is made, the URLs are not visited, and nothing is stored.
+
+## FAQ
+
+**How do I redirect a URL in .htaccess?**
+
+Add a line such as RedirectMatch 301 "^/old-page$" "/new-page" to the .htaccess file in the site root. It needs mod_alias, which is normally enabled, and the pattern is a regular expression, so dots and other special characters in the path must be escaped.
+
+**What is the difference between a 301 and a 302 redirect?**
+
+301 says the move is permanent, so browsers cache it and search engines replace the old URL with the new one. 302 says it is temporary, so the old URL is kept. 308 and 307 are the same pair, except that the request method is never changed from POST to GET.
+
+**How do I redirect a page in Nginx?**
+
+Inside the server block, add location = /old-page { return 301 /new-page; } and reload Nginx. The equals sign makes it an exact match, so other paths are not affected.
+
+**Is a meta refresh as good as a 301 redirect?**
+
+No. A meta refresh happens in the browser after the page has loaded and sends no redirect status code. Search engines generally treat an instant refresh as a redirect, but a server-side 301 is the clearer signal. Use the HTML version only where the host cannot send redirects.
+
+# UTM Link Builder
+
+URL: https://xutil.in/utm-builder
+
+A UTM link builder that adds utm_source, utm_medium, utm_campaign and other tags to a URL, or splits a tagged link back into its separate fields.
+
+## How to use
+
+1. Paste the page URL. The scheme is optional: `example.com/page` is read as https.
+2. Fill in source, medium and campaign, plus term and content if you use them. Add custom parameters such as `utm_id` when needed.
+3. Copy the tagged URL. To edit a link that is already tagged, paste it and press "Split into fields".
+
+## What it does
+
+- Appends each filled-in value as a query parameter, in the order source, medium, campaign, term, content, then custom parameters.
+- Keeps an existing query string as it was written and puts the new parameters after it, before any `#fragment`.
+- Replaces a parameter that is already in the URL when you set a new value for the same name, so nothing is duplicated.
+- Percent-encodes names and values, so a space becomes `%20` and characters such as `&`, `=` and `#` cannot break the link.
+- Splitting moves the five standard tags into their fields and other `utm_` names into custom parameters, and leaves everything else on the URL.
+- Does not shorten links, does not check that the page exists, and does not enforce a naming scheme. It does not change the case of your values, and analytics tools count Email and email separately.
+
+## Example
+
+```
+https://example.com/pricing?plan=pro#faq
+source: newsletter   medium: email   campaign: spring sale
+
+https://example.com/pricing?plan=pro&utm_source=newsletter&utm_medium=email&utm_campaign=spring%20sale#faq
+```
+
+## Privacy
+
+The link is built in the browser. No request is made, the URL is not visited, and nothing is stored.
+
+## FAQ
+
+**What are UTM parameters?**
+
+Tags added to the end of a link, such as utm_source=newsletter, that tell an analytics tool where a visit came from. The five standard ones are utm_source, utm_medium, utm_campaign, utm_term and utm_content. They do not change the page that loads.
+
+**Which UTM parameters are required?**
+
+Nothing breaks if one is missing, but a link is only useful in reports with utm_source, utm_medium and utm_campaign filled in. utm_term and utm_content are optional: term for a paid search keyword, content to tell apart two links in the same campaign.
+
+**Do UTM parameters go before or after the # in a URL?**
+
+Before. The query string, UTM tags included, has to come before the #fragment. Anything after the # is part of the fragment, which is not sent to the server and is not read as parameters by most analytics tools.
+
+**Are UTM parameters case sensitive?**
+
+Yes. Google Analytics and most other tools treat utm_source=Email and utm_source=email as two different sources. Pick a convention, usually lower case with underscores or hyphens, and keep to it.
+
 # CIDR / Subnet Calculator
 
 URL: https://xutil.in/cidr-calculator
@@ -4679,6 +6971,406 @@ ASCII defines 128 characters, codes 0 to 127, in seven bits. "Extended ASCII" is
 **What are ASCII control characters?**
 
 Codes 0 to 31 and 127. They were designed to control teleprinters: tab (9), line feed (10), carriage return (13), escape (27) and bell (7) are still used; most of the rest, such as Start of Heading or Record Separator, are rare outside legacy data formats.
+
+# Emoji List
+
+URL: https://xutil.in/emoji-list
+
+A searchable emoji list grouped by category: click one to copy it and see its Unicode code points, HTML entity, JavaScript escape and CSS escape.
+
+## How to use
+
+1. Type in the filter: a word from the name (`heart`, `cat face`), a category (`flags`) or a code point (`1F600` or `U+1F600`). You can also paste an emoji to find it.
+2. Click an emoji. It is copied to the clipboard and shown in the Selected panel.
+3. Use the Copy button on a row of the panel for another form, or the Copy button above the rows for all of them at once.
+
+## What it does
+
+| Form | For 😀 | Where it is used |
+| --- | --- | --- |
+| Character | 😀 | Anywhere that accepts Unicode text |
+| Code points | `U+1F600` | Unicode charts, documentation, bug reports |
+| HTML entity | `&#x1F600;` | HTML source, whatever the file encoding |
+| JavaScript | `\u{1F600}` | String literals in ES2015 and later |
+| JSON / UTF-16 | `\uD83D\uDE00` | JSON and older JavaScript; a code point above U+FFFF becomes a surrogate pair |
+| CSS | `\1F600` | The `content` property |
+
+- The list comes from the open-source unicode-emoji-json package: about 1,900 emoji that Unicode recommends for general interchange, in the nine standard groups from Smileys & Emotion to Flags, with their Unicode names.
+- Many emoji are sequences. A flag is two regional indicator letters, a profession joins a person and an object with a zero-width joiner (U+200D), and some characters carry the variation selector U+FE0F. Every form lists all the code points in order.
+- In CSS, put a space after the escape if ordinary text follows it, so the next characters are not read as part of the number.
+
+What it does not do:
+
+- Skin-tone variants are not listed one by one. An emoji that accepts them says so in the panel, and pasting a toned emoji finds its base form.
+- There are no synonyms. The search uses the Unicode names, so look for `grinning` or `smiling` rather than `happy`.
+- It does not draw the emoji. Your system font does, so the newest ones can show as an empty box on an older system, and the same emoji looks different on each platform.
+
+## Example
+
+```
+Filter: technologist, then click 👨‍💻
+
+Character      👨‍💻
+Name           man technologist
+Code points    U+1F468 U+200D U+1F4BB
+HTML entity    &#x1F468;&#x200D;&#x1F4BB;
+JavaScript     \u{1F468}\u{200D}\u{1F4BB}
+JSON / UTF-16  \uD83D\uDC68\u200D\uD83D\uDCBB
+CSS            \1F468\200D\1F4BB
+```
+
+## Privacy
+
+The emoji data is a static file that is part of this site, loaded when the page opens. Searching, selecting and copying happen in the browser; nothing you type or pick is sent anywhere or stored.
+
+## FAQ
+
+**How do I copy and paste an emoji?**
+
+Click the emoji in the list. It is placed on the clipboard as an ordinary character, so you can paste it into any app or field that accepts text.
+
+**What is the Unicode code point of an emoji?**
+
+It is the number Unicode assigns to a character, written as U+ and hexadecimal digits: 😀 is U+1F600. Many emoji are sequences of several code points, such as a flag (two regional indicators) or 👨‍💻 (man, zero-width joiner, laptop).
+
+**How do I use an emoji in HTML or CSS?**
+
+In an HTML file saved as UTF-8 you can paste the character itself; the entity form, such as &#x1F600;, works in any encoding. In CSS, use the escape inside a content value, for example content: "\1F600".
+
+**Why does an emoji show as a box or look different on another device?**
+
+Each operating system draws emoji with its own font, so the same code points look different on Apple, Google, Microsoft and Samsung devices. A system older than the emoji shows a box, or the separate parts of a sequence, instead.
+
+# HTTP Headers
+
+URL: https://xutil.in/http-headers
+
+A searchable list of about 150 HTTP request and response headers with what each one means, an example value, the spec that defines it and deprecation notes.
+
+## How to use
+
+1. Type in the filter: a header name (`cache-control`), a topic (`cors`, `cookie`), a spec (`RFC 9111`) or `deprecated`. Several words narrow the list, in any order.
+2. Use Request or Response to hide headers that only travel the other way. Headers used in both directions stay in both views.
+3. Read the meaning and the example line under it. Copy copies the header name.
+
+## What it does
+
+| Group | Examples |
+| --- | --- |
+| Request and response context | `Host`, `User-Agent`, `Referer`, `Location`, `Retry-After`, `Link` |
+| Representation and content negotiation | `Content-Type`, `Content-Encoding`, `Accept`, `Vary` |
+| Caching, conditional and range requests | `Cache-Control`, `ETag`, `If-None-Match`, `Range` |
+| Authentication and cookies | `Authorization`, `WWW-Authenticate`, `Cookie`, `Set-Cookie` |
+| CORS and security | `Access-Control-Allow-Origin`, `Content-Security-Policy`, `Strict-Transport-Security` |
+| Connection, transfer and proxies | `Connection`, `Transfer-Encoding`, `Forwarded`, `X-Forwarded-For`, `Via` |
+| Client hints and fetch metadata | `Accept-CH`, `Sec-CH-UA`, `Sec-Fetch-Site` |
+| WebSocket and diagnostics | `Sec-WebSocket-Key`, `Server-Timing`, `traceparent` |
+
+- Every row gives the direction (request, response or both), a one-sentence meaning, a realistic example and the defining document: RFC 9110 for HTTP semantics, RFC 9111 for caching, RFC 6265 for cookies, the Fetch and HTML standards, CSP and others, with a section number for the core RFCs.
+- **deprecated** marks headers that still turn up but should not be sent by new code, among them `Pragma`, `Warning`, `X-XSS-Protection`, `Expect-CT`, `Public-Key-Pins` and `Feature-Policy`.
+- **Non-standard** in the Spec column marks headers that no standard defines but that are widely used, such as `X-Forwarded-For` and `X-Request-ID`.
+
+What it does not do:
+
+- It is not the complete IANA field name registry, which is longer. Rare and WebDAV-only headers are left out, as are most vendor-specific ones.
+- It does not list every directive or value a header accepts. One example is shown for each.
+- It does not send a request or inspect the headers of a live site.
+
+## Example
+
+```
+Filter: rfc 9111
+→ Cache-Control   Request and response   public, max-age=31536000, immutable
+→ Expires         Response               Wed, 21 Oct 2015 07:28:00 GMT
+→ Age             Response               3600
+→ Pragma          Request                no-cache        deprecated
+→ Warning         Request and response   110 - "Response is Stale"   deprecated
+```
+
+## Privacy
+
+The table is part of the page. Filtering runs in the browser; no request is made and nothing is stored.
+
+## FAQ
+
+**What is the difference between request and response headers?**
+
+Request headers are sent by the client and describe what it wants and can accept, such as Accept, Authorization and Cookie. Response headers are sent by the server and describe the result, such as Location, Set-Cookie and ETag. A few, including Content-Type and Cache-Control, are used in both.
+
+**Are HTTP header names case sensitive?**
+
+No. Field names are case-insensitive, so Content-Type and content-type are the same header, and HTTP/2 and HTTP/3 always send names in lowercase. Values can be case-sensitive, depending on the header.
+
+**Which HTTP headers are deprecated?**
+
+Pragma (use Cache-Control), Warning, Accept-Charset, Content-MD5 and Digest (replaced by Content-Digest and Repr-Digest), X-XSS-Protection, Expect-CT, Public-Key-Pins, Feature-Policy (now Permissions-Policy), Report-To (now Reporting-Endpoints) and DNT. Type "deprecated" in the filter to list them.
+
+**What does the X- prefix on a header mean?**
+
+It was a convention for experimental or private headers. RFC 6648 retired the convention in 2012 because such headers kept becoming permanent, but many remain in everyday use, including X-Forwarded-For, X-Content-Type-Options and X-Frame-Options.
+
+# Country Codes
+
+URL: https://xutil.in/country-codes
+
+A searchable table of countries with their ISO 3166-1 alpha-2 and alpha-3 codes, dialling code, capital, continent, currency and flag emoji.
+
+## How to use
+
+1. Type in the filter: a name (`India`), an alpha-2 code (`DE`), an alpha-3 code (`GBR`), a dialling code (`+81` or `81`), a capital, a continent or a currency code (`EUR`). An exact code match is listed first.
+2. Click any code to copy it: alpha-2, alpha-3, dialling code or currency.
+
+## What it does
+
+| Column | Contents |
+| --- | --- |
+| Country | Flag emoji, English name and, where it differs, the name in the local language |
+| Alpha-2 | The two-letter ISO 3166-1 code: `IN`, `US`, `GB` |
+| Alpha-3 | The three-letter ISO 3166-1 code: `IND`, `USA`, `GBR` |
+| Dialling code | The international calling code with its plus sign: `+91` |
+| Capital | The capital city in English |
+| Continent | One of Africa, Antarctica, Asia, Europe, North America, Oceania, South America |
+| Currency | The ISO 4217 code or codes: `INR` |
+
+- The rows come from the open-source countries-list package: about 250 countries and territories. Nothing in the table is typed by hand.
+- Territories with their own ISO code are listed separately from the state they belong to, for example Guernsey, Puerto Rico and Hong Kong.
+- A few rows have more than one dialling code or currency; all of them are shown. A dash means the package has no value, as for the capital of Antarctica.
+- Kosovo is listed under `XK`, a user-assigned code that is not part of the official ISO list, and is labelled as such.
+
+What it does not do:
+
+- It has no ISO 3166-1 numeric codes, no ISO 3166-2 subdivision codes, no time zones and no population figures.
+- It does not validate or format phone numbers. The dialling code is the country prefix only.
+- It does not draw the flags. They are emoji, so they depend on your system: Windows has no flag emoji, and Chrome and Edge there show the two letters instead.
+
+## Example
+
+```
+Filter: +81
+→ 🇯🇵 Japan (日本)   JP   JPN   +81   Tokyo   Asia   JPY
+```
+
+## Privacy
+
+The table is part of the page. Filtering and copying run in the browser; no request is made and nothing is stored.
+
+## FAQ
+
+**What is the difference between alpha-2 and alpha-3 country codes?**
+
+Both come from ISO 3166-1 and identify the same countries. Alpha-2 codes have two letters (IN, DE) and are the ones used in locale tags such as en-GB and in most country domains; alpha-3 codes have three letters (IND, DEU) and are easier to recognise at a glance.
+
+**Why is the country code for the United Kingdom GB and not UK?**
+
+ISO 3166-1 assigns GB, from Great Britain, with GBR as the three-letter form. UK is reserved at the request of the United Kingdom and is used for the .uk domain, but it is not the official code.
+
+**What is the country code for India?**
+
+India is IN in alpha-2 and IND in alpha-3. Its dialling code is +91 and its currency code is INR.
+
+**Is the dialling code the same as the ISO country code?**
+
+No. ISO codes are letters assigned by ISO 3166; dialling codes are numbers assigned by the ITU. A dialling code can be shared: +1 covers the United States, Canada and much of the Caribbean, and +7 covers Russia and Kazakhstan.
+
+# Currency Codes
+
+URL: https://xutil.in/currency-codes
+
+A searchable table of ISO 4217 currency codes with the name of each currency, its symbol, the number of decimal places and the countries that use it.
+
+## How to use
+
+1. Type in the filter: a code (`EUR`), part of a name (`dollar`), a symbol (`£`) or a country (`Switzerland`). An exact code match is listed first.
+2. Click a code to copy it.
+
+## What it does
+
+| Column | Contents |
+| --- | --- |
+| Code | The three-letter ISO 4217 code: `USD`, `EUR`, `JPY` |
+| Currency | The English name: US Dollar, Euro, Japanese Yen |
+| Symbol | The short symbol used when formatting in English: `$`, `€`, `¥`. A dash means the currency has no symbol of its own |
+| Decimals | How many decimal places an amount is formatted with: 2 for most, 0 for the yen, 3 for the Kuwaiti dinar |
+| Used in | The countries and territories that list the currency |
+
+- The table is built from your browser's own data. The codes come from `Intl.supportedValuesOf('currency')`, the names from `Intl.DisplayNames`, the symbol and decimals from `Intl.NumberFormat`, and the countries from the open-source countries-list package. Nothing is typed by hand.
+- Because the list is the browser's, it can differ slightly between browsers and versions, and it may keep a code for a while after a country has changed currency.
+- Several currencies share a symbol. The US, Canadian and Australian dollars all show `$`, which is why the code is the safe thing to store.
+- Browsers format a few currencies with fewer decimals than ISO 4217 defines, because the small unit is not used in practice. Where that happens the ISO figure is shown under the browser's: the Iraqi dinar is formatted with none and has three in ISO 4217.
+
+What it does not do:
+
+- It has no exchange rates and does not convert amounts.
+- It does not show the three-digit ISO numeric codes, such as 840 for the US dollar.
+- It does not work in a browser without `Intl.supportedValuesOf`, which browsers have had since early 2022. The page says so there instead of showing a table.
+
+## Example
+
+```
+Filter: chf
+→ CHF   Swiss Franc   —   2   Liechtenstein, Switzerland
+```
+
+## Privacy
+
+The currency data comes from your browser and from a file that is part of the page. Filtering and copying run in the browser; no request is made and nothing is stored.
+
+## FAQ
+
+**What is ISO 4217?**
+
+It is the international standard for currency codes. It gives each currency a three-letter code such as USD, a three-digit number and a count of decimal places. The first two letters are usually the country code and the third the initial of the currency: US plus D for dollar.
+
+**Which currencies have no decimal places?**
+
+In ISO 4217 the Japanese yen (JPY), South Korean won (KRW), Vietnamese dong (VND), Chilean peso (CLP), Icelandic króna (ISK) and the CFA and CFP francs (XAF, XOF, XPF) have none. A few have three, including the Kuwaiti dinar (KWD), Bahraini dinar (BHD) and Omani rial (OMR).
+
+**What is the difference between a currency code and a currency symbol?**
+
+A code identifies exactly one currency: USD, CAD and AUD are different. A symbol is for display and is often shared: all three of those are written with $. Store and exchange the code, and show the symbol to people.
+
+**What do currency codes starting with X mean?**
+
+They are not tied to a single country. XAF and XOF are the two CFA francs, XCD is the East Caribbean dollar, XPF is the CFP franc and XDR is the Special Drawing Right of the IMF. ISO 4217 also has XAU for gold, XTS for testing and XXX for no currency, which a browser may leave out of its list.
+
+# JavaScript Key Code Viewer
+
+URL: https://xutil.in/javascript-keycode
+
+Press any key to see its JavaScript event.key, event.code, keyCode, which, location and modifier state, with a reference table of common key codes.
+
+## How to use
+
+1. Click the capture area, or move to it with Tab. It says "Listening" while it has focus.
+2. Press a key or a combination. The large number is `keyCode`; the list under it has every value with its own Copy button.
+3. Recent keys keeps the last ten presses. Clear empties both.
+4. To leave with the keyboard, press Tab to move on or Escape to let go of the area. Both are shown like any other key, and they still work.
+
+## What it does
+
+| Value | Meaning |
+| --- | --- |
+| `event.key` | What the key produces with the current layout and modifiers: `a`, `A`, `Enter`, `ArrowLeft` |
+| `event.code` | The physical key, whatever the layout: `KeyA`, `Digit1`, `ShiftLeft` |
+| `event.keyCode`, `event.which` | The legacy numbers. Deprecated, and different between browsers for a few keys, but still needed to read old code |
+| `event.location` | 0 standard, 1 left, 2 right, 3 number pad. It tells the two Shift keys apart |
+| Modifiers | Which of `ctrlKey`, `shiftKey`, `altKey` and `metaKey` were true |
+| `event.repeat` | `true` while a key is held down and repeating |
+
+- The values come from the `keydown` event, read only while the capture area has focus. Other keys are stopped from scrolling the page or triggering a browser shortcut while you are in the area.
+- The Common keys table lists `key`, `code` and `keyCode` for the keys people look up most, for a US layout, with the values that differ in Firefox.
+
+What it does not do:
+
+- It does not read `keyup` or `keypress` events, or mouse buttons.
+- It needs a physical keyboard. A phone's on-screen keyboard does not open for the capture area.
+- It cannot see shortcuts the operating system or browser keeps for itself, such as Alt+Tab or Ctrl+W.
+
+## Example
+
+```
+Press Shift + A
+
+event.key                    A
+event.code                   KeyA
+event.keyCode (deprecated)   65
+event.which (deprecated)     65
+event.location               0 (Standard)
+Modifiers                    shiftKey
+event.repeat                 false
+```
+
+## Privacy
+
+Key presses are read only while the capture area has focus. They are shown on the page and kept in memory until you clear them or leave; nothing is sent anywhere or stored.
+
+## FAQ
+
+**What is the difference between event.key and event.code?**
+
+event.key is the meaning of the key and depends on the layout and modifiers; event.code is the physical position. On a French AZERTY keyboard the key labelled A gives key "a" but code "KeyQ". Use key for shortcuts named after a character and code for position-based controls such as WASD.
+
+**Is keyCode deprecated in JavaScript?**
+
+Yes. Both event.keyCode and event.which are deprecated in the UI Events standard, although browsers still support them. New code should use event.key or event.code.
+
+**What is the keyCode for Enter?**
+
+Enter is 13. Other common ones are Backspace 8, Tab 9, Escape 27, Space 32 and the arrow keys 37 to 40 in the order left, up, right, down.
+
+**Why is keyCode 229?**
+
+A keyCode of 229 means an input method editor is processing the key, as happens when typing Chinese, Japanese or Korean and with many on-screen keyboards. The real key is not reported; check event.isComposing and wait for the input event.
+
+# User Agent Parser
+
+URL: https://xutil.in/user-agent-parser
+
+Parse a user-agent string into browser, rendering engine, operating system and device type, starting with the string that your own browser sends.
+
+## How to use
+
+1. The box opens with your browser's own user-agent string, and "Parsed from the string" shows what it says.
+2. Paste any other string, or pick one from Samples. The result updates as you type.
+3. Use mine puts your own string back. Every row has a Copy button.
+4. "Client hints from this browser" shows what `navigator.userAgentData` reports, where the browser has it.
+
+## What it does
+
+| Row | Examples |
+| --- | --- |
+| Browser and version | Chrome 131.0.0.0, Safari 18.1, Firefox 133.0, Googlebot 2.1 |
+| Engine and version | Blink, WebKit 605.1.15, Gecko |
+| Operating system and version | Windows NT 10.0 (10), macOS 10.15.7 (Catalina), iOS 18.1, Android 10 |
+| Platform type | desktop, mobile, tablet, tv or bot, where the string makes it clear |
+| Device vendor and model | Apple iPhone, where the string names one |
+
+- Parsing is done by the open-source bowser library, which matches the string against rules for well-known browsers and crawlers. A client it has no rule for comes back as "Nothing recognised".
+- The client hints panel lists the browser brands, the mobile flag and the platform, plus the platform version, architecture, bitness, model and full version list. Chromium-based browsers such as Chrome and Edge provide these on HTTPS pages; a browser without the API gets a note saying so.
+
+What it does not do:
+
+- It cannot check that the string is true. Any client can send any user-agent, so a string that says Googlebot is not proof of Googlebot.
+- It cannot recover what browsers no longer put in the string. Chrome reports only the major version, Windows 11 still says Windows NT 10.0, a Mac stays at version 10.15, and Chrome on Android gives the model as K. The parsed result repeats those frozen values.
+- It does not detect bots that do not name themselves, and it does not process log files in bulk.
+
+## Example
+
+```
+Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1
+
+Browser            Safari
+Browser version    18.1
+Engine             WebKit
+Engine version     605.1.15
+Operating system   iOS
+OS version         18.1
+Platform type      mobile
+Device vendor      Apple
+Device model       iPhone
+```
+
+## Privacy
+
+Your user-agent string and client hints are read from your own browser and parsed on the page. Nothing you paste is sent to a server, and nothing is stored.
+
+## FAQ
+
+**What is my user agent?**
+
+It is the line of text your browser sends in the User-Agent header of every request, naming the browser, its engine and the operating system. This page shows yours in the box when it opens.
+
+**Why do user agents start with Mozilla/5.0?**
+
+For compatibility. In the 1990s sites sent their better pages only to Netscape, whose code name was Mozilla, so other browsers added the word to get the same pages. The habit stuck, which is also why Chrome mentions Safari and "like Gecko".
+
+**Can a user agent be faked?**
+
+Yes. Browser developer tools, extensions and command-line clients can send any string, so a user-agent must not be used for security decisions. To confirm a crawler such as Googlebot, check the IP address with a reverse DNS lookup.
+
+**Why does my user agent say Windows 10 on Windows 11?**
+
+Browsers froze the platform part of the string to reduce fingerprinting, so Windows 10 and 11 both report Windows NT 10.0. Chromium-based browsers expose the real version through the Sec-CH-UA-Platform-Version client hint instead.
 
 # Palindrome Checker
 

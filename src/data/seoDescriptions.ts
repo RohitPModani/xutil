@@ -13,6 +13,14 @@ import { formatSeo } from './seo/format';
 import { referenceSeo } from './seo/reference';
 import { cryptoSeo } from './seo/crypto';
 import { codegenSeo } from './seo/codegen';
+import { schemaSeo } from './seo/schema';
+import { textopsSeo } from './seo/textops';
+import { keysSeo } from './seo/keys';
+import { lookupSeo } from './seo/lookup';
+import { mediaSeo } from './seo/media';
+import { calculatorsSeo } from './seo/calculators';
+import { webmasterSeo } from './seo/webmaster';
+import { convertSeo } from './seo/convert';
 
 export type { SEODescriptionContent, FAQ } from './seo/types';
 
@@ -32,6 +40,14 @@ const seoDescriptions: Record<string, SEODescriptionContent> = {
   ...referenceSeo,
   ...cryptoSeo,
   ...codegenSeo,
+  ...schemaSeo,
+  ...textopsSeo,
+  ...keysSeo,
+  ...lookupSeo,
+  ...mediaSeo,
+  ...calculatorsSeo,
+  ...webmasterSeo,
+  ...convertSeo,
 };
 
 export default seoDescriptions;

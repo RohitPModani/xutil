@@ -50,8 +50,9 @@ export default function UnitConverter({
 
   const result = useMemo(() => {
     const raw = value.trim();
-    if (!raw || PARTIAL.test(raw)) return { rows: null, copy: '', error: '' };
-    if (!DECIMAL.test(raw)) return { rows: null, copy: '', error: 'Enter a decimal number.' };
+    // PARTIAL also matches finished numbers such as "12", so test DECIMAL first.
+    if (!raw) return { rows: null, copy: '', error: '' };
+    if (!DECIMAL.test(raw)) return { rows: null, copy: '', error: PARTIAL.test(raw) ? '' : 'Enter a decimal number.' };
     const n = Number(raw);
     if (!Number.isFinite(n)) return { rows: null, copy: '', error: 'That number is too large.' };
     if (!allowNonPositive && n <= 0) return { rows: null, copy: '', error: validationMessage };

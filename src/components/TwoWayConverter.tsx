@@ -22,8 +22,12 @@ export interface TwoWayConverterProps {
   accept: string;
   /** Which side the text looks like; null when unsure (defaults to side 0). */
   detect: (input: string) => 0 | 1 | null;
-  /** Converts text from side `from` to the other side. Throw to report an error. */
-  convert: (input: string, from: 0 | 1) => string;
+  /**
+   * Converts text from side `from` to the other side. Throw to report an
+   * error. Return `{ out, note }` to add a remark under the panes about what
+   * the conversion did to the data (a duplicate key dropped, a rule applied).
+   */
+  convert: (input: string, from: 0 | 1) => string | { out: string; note?: string };
   placeholder?: string;
   hint?: string;
   /** Extra controls rendered above the panes (delimiter choice, etc.). */
@@ -51,9 +55,11 @@ export function TwoWayConverter({ id, formats, accept, detect, convert, placehol
     const from: 0 | 1 = mode === 'auto' ? (detect(deferred) ?? 0) : mode;
     const to: 0 | 1 = from === 0 ? 1 : 0;
     try {
-      return { out: convert(deferred, from), from, to, error: '' };
+      const converted = convert(deferred, from);
+      const { out, note = '' }: { out: string; note?: string } = typeof converted === 'string' ? { out: converted } : converted;
+      return { out, note, from, to, error: '' };
     } catch (e) {
-      return { out: '', from, to, error: getErrorMessage(e, 'Could not parse the input.') };
+      return { out: '', note: '', from, to, error: getErrorMessage(e, 'Could not parse the input.') };
     }
   }, [deferred, mode, detect, convert]);
 
@@ -112,6 +118,11 @@ export function TwoWayConverter({ id, formats, accept, detect, convert, placehol
             mime={toFormat?.mime}
           />
         </TwoPane>
+        {result?.note && (
+          <Callout tone="info" className="mt-4">
+            {result.note}
+          </Callout>
+        )}
         {bigInts && (
           <Callout tone="info" className="mt-4">
             {UNSAFE_INTEGER_NOTE}
