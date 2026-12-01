@@ -3,7 +3,8 @@ import ToolPage from '../../components/ToolPage';
 import { ClearButton, EmptyState, Field, Input, KeyValueList, Output, Panel, TwoPane } from '../../ui';
 import { formatMacAddress } from '../../utils/macAddress';
 
-const labels = ['Colon', 'Hyphen', 'Cisco dotted', 'Bare'];
+// Short enough for KeyValueList's 128 px label column at phone width.
+const labels = ['Colon', 'Hyphen', 'Cisco', 'Bare'];
 
 function readAddress(text: string) {
   if (!text.trim()) return null;
@@ -20,8 +21,8 @@ export default function MacAddressFormatter() {
   const info = result?.info;
   const rows = info ? [
     ...info.forms.flatMap(([lower, upper], index) => [
-      { label: `${labels[index]} (lowercase)`, value: lower },
-      { label: `${labels[index]} (uppercase)`, value: upper },
+      { label: `${labels[index]}, lower`, value: lower },
+      { label: `${labels[index]}, upper`, value: upper },
     ]),
     { label: 'Address type', value: info.multicast ? 'Multicast (group)' : 'Unicast', mono: false },
     { label: 'Administration', value: info.locallyAdministered ? 'Locally administered' : 'Globally administered', mono: false },

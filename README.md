@@ -238,7 +238,6 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 
 ### [Network & reference](https://xutil.in/network-reference-tools)
 
-- [MAC Address Formatter](https://xutil.in/mac-address-formatter): Convert a MAC address to colon, hyphen, Cisco dotted or bare form and inspect its flag bits.
 - [CIDR / Subnet Calculator](https://xutil.in/cidr-calculator): Network, broadcast, mask and host count for an IPv4 CIDR block.
 - [Chmod Calculator](https://xutil.in/chmod-calculator): File permissions as octal (755) or symbolic (rwxr-xr-x).
 - [HTTP Status Codes](https://xutil.in/http-status-codes): Every HTTP status code with what it means and when to use it.
@@ -253,6 +252,7 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 - [User Agent Parser](https://xutil.in/user-agent-parser): Read the browser, engine, operating system and device type out of a user-agent string.
 - [IPv6 Subnet Calculator](https://xutil.in/ipv6-subnet-calculator): Range, address count, type and reverse DNS name for an IPv6 prefix, and the subnets inside it.
 - [WireGuard Config Generator](https://xutil.in/wireguard-config-generator): Keys, a server wg0.conf and a config with a QR code for each peer, made in the browser.
+- [MAC Address Formatter](https://xutil.in/mac-address-formatter): Convert a MAC address to colon, hyphen, Cisco dotted or bare form and inspect its flag bits.
 
 ### [Word play](https://xutil.in/word-tools)
 

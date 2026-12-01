@@ -6,7 +6,34 @@ export const referenceSeo: Record<string, SEODescriptionContent> = {
     seo: 'MAC Address Formatter: Colon, Hyphen, Cisco | XUtil',
     body: `Convert a 48-bit MAC address between colon, hyphen, Cisco dotted and bare notation. Both letter cases are available to copy.
 
-Paste an address such as aa:bb:cc:dd:ee:ff. The two least-significant bits of the first byte indicate individual or group addressing, and universal or local administration. Formatting happens in your browser and does not look up a vendor.`,
+## How to use
+
+1. Paste or type an address such as \`aa:bb:cc:dd:ee:ff\`. Upper and lower case both work.
+2. Read the eight forms on the right. Each row has its own copy button, and the panel copies them all at once.
+3. Check the last two rows for the address type and who administers it.
+
+## What it does
+
+- Accepts six colon- or hyphen-separated pairs, three Cisco dotted groups of four digits, or twelve hexadecimal digits with no separator.
+- Writes the address in all four notations, in lower and upper case.
+- Reads the two least significant bits of the first byte: the first says whether the address is unicast or multicast (group), the second whether it is globally or locally administered.
+- Rejects the wrong number of digits, characters outside 0-9 and a-f, and mixed separators.
+- Does not look up the vendor. That needs the IEEE registry, which is too large to ship in the page.
+
+## Example
+
+\`\`\`
+Input:           AA-BB-CC-DD-EE-FF
+Colon, lower:    aa:bb:cc:dd:ee:ff
+Cisco, lower:    aabb.ccdd.eeff
+Bare, upper:     AABBCCDDEEFF
+Address type:    Unicast
+Administration:  Locally administered
+\`\`\`
+
+## Privacy
+
+Everything is worked out in the browser from what you type. No request is made and nothing is stored.`,
     faq: [
       { q: 'Which formats can I paste?', a: 'Use six colon- or hyphen-separated pairs, three Cisco dotted groups of four digits, or twelve hexadecimal digits with no separator.' },
       { q: 'What makes a MAC address a group address?', a: 'The least significant bit of the first byte is set. Broadcast addresses are also group addresses.' },

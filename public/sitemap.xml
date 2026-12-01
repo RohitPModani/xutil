@@ -731,11 +731,6 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://xutil.in/mac-address-formatter</loc>
-    <lastmod>2026-12-01</lastmod>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://xutil.in/cidr-calculator</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
@@ -802,6 +797,11 @@
   </url>
   <url>
     <loc>https://xutil.in/wireguard-config-generator</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/mac-address-formatter</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
   </url>
