@@ -76,7 +76,7 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 ## 🛠️ Available Tools
 
 <!-- tools:start -->
-146 tools in 13 categories. Each links to its page on [xutil.in](https://xutil.in).
+151 tools in 13 categories. Each links to its page on [xutil.in](https://xutil.in).
 
 ### [JSON & data](https://xutil.in/json-tools)
 
@@ -84,8 +84,11 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 - [JSON Diff](https://xutil.in/json-diff): Compare two JSON documents, ignoring key order and formatting.
 - [JSONPath Tester](https://xutil.in/jsonpath-tester): Query JSON with a JSONPath expression.
 - [XML to JSON Converter](https://xutil.in/xml-to-json): Convert between XML and JSON, from text or a file.
+- [JSON to XML Converter](https://xutil.in/json-to-xml): Build an XML document from JSON, with attributes, repeated elements and escaping handled.
 - [YAML to JSON Converter](https://xutil.in/yaml-to-json): Convert between YAML and JSON, from text or a file.
+- [JSON to YAML Converter](https://xutil.in/json-to-yaml): Rewrite JSON as block-style YAML for config files and manifests.
 - [CSV to JSON Converter](https://xutil.in/csv-to-json): Convert between CSV and JSON, from text or a file.
+- [JSON to CSV Converter](https://xutil.in/json-to-csv): Flatten a JSON array of objects into CSV rows, with a delimiter of your choice.
 - [JSON to TypeScript](https://xutil.in/json-to-typescript): Infer TypeScript interfaces from a JSON sample.
 - [JSON to Python Dataclass](https://xutil.in/json-to-python): Infer Python dataclasses from a JSON sample.
 - [JSON to Pydantic Model](https://xutil.in/json-to-pydantic): Infer Pydantic models from a JSON sample.
@@ -110,6 +113,7 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 - [URL Parser](https://xutil.in/url-parser): Break a URL into host, path, query and fragment.
 - [HTML Entities](https://xutil.in/html-entities): Escape &, < and > for HTML, or unescape them.
 - [Base64 Image Encoder](https://xutil.in/image-to-base64): Image to a Base64 data URL for CSS or HTML, or decode one back.
+- [Base64 to Image Converter](https://xutil.in/base64-to-image): Turn a Base64 string or data URL back into an image you can see and download.
 - [Text to Binary / Hex Converter](https://xutil.in/text-to-binary): Text to binary, hex, octal or decimal, and back.
 - [Base Number Converter](https://xutil.in/number-base-converter): Binary, octal, decimal, hex and any base up to 36.
 - [Morse Code Translator](https://xutil.in/morse-code-translator): Text to dots and dashes, and back.
@@ -161,6 +165,7 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 - [HTML to JSX Converter](https://xutil.in/html-to-jsx): Convert an HTML fragment to JSX that compiles in React.
 - [Mermaid Diagram Editor](https://xutil.in/mermaid-diagram-editor): Write Mermaid code, see the diagram as you type and export it as SVG or PNG.
 - [Docker Run to Compose Converter](https://xutil.in/docker-run-to-compose): Turn docker run commands into a Compose file, or a Compose file into docker run commands.
+- [YAML Formatter & Validator](https://xutil.in/yaml-formatter): Check YAML for syntax errors and re-indent it consistently.
 
 ### [Text](https://xutil.in/text-tools)
 

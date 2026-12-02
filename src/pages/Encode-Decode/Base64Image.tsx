@@ -56,8 +56,9 @@ function decodeImage(text: string): { blob: Blob; mime: string; dataUrl: string;
 
 const pct = new Intl.NumberFormat(undefined, { style: 'percent', maximumFractionDigits: 0 });
 
-export default function Base64Image() {
-  const [mode, setMode] = useState<Mode>('encode');
+/** `reverse` is the /base64-to-image page: the same tool, opened on Decode. */
+export default function Base64Image({ reverse = false }: { reverse?: boolean }) {
+  const [mode, setMode] = useState<Mode>(reverse ? 'decode' : 'encode');
   const [file, setFile] = useState<File | null>(null);
   const [dataUrl, setDataUrl] = useState('');
   const [readError, setReadError] = useState('');
@@ -88,7 +89,7 @@ export default function Base64Image() {
   }, [text]);
 
   return (
-    <ToolPage id="base64_image">
+    <ToolPage id={reverse ? 'base64_to_image' : 'base64_image'}>
       <Panel
         title={mode === 'encode' ? 'Image to Base64' : 'Base64 to image'}
         actions={
@@ -156,3 +157,5 @@ export default function Base64Image() {
     </ToolPage>
   );
 }
+
+export const Base64ToImage = () => <Base64Image reverse />;

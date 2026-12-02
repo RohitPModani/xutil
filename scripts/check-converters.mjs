@@ -104,6 +104,27 @@ try {
 }
 check('yaml error has line', threw, 'Line 1, column 1: unexpected end of the stream within a flow collection');
 
+/* ---- YAML formatter ------------------------------------------------------ */
+const { formatYaml } = await load('pages/Text-Utilities/YamlFormatter.tsx', ['formatYaml']);
+const fy = (s, o = {}) => formatYaml(s, { indent: 2, sortKeys: false, ...o }).out;
+check('yaml fmt flow to block', fy('b:   1\na: {x: 1, l: [1,2]}'), 'b: 1\na:\n  x: 1\n  l:\n    - 1\n    - 2\n');
+check('yaml fmt indent 4', fy('a:\n  b:\n    c: 1', { indent: 4 }), 'a:\n    b:\n        c: 1\n');
+check('yaml fmt sort keys', fy('b: 1\na: 2', { sortKeys: true }), 'a: 2\nb: 1\n');
+check('yaml fmt date string stays unquoted, quoted bool stays quoted', fy('d: 2024-01-01\nq: "true"\nt: true'), "d: 2024-01-01\nq: 'true'\nt: true\n");
+check('yaml fmt keeps documents apart', formatYaml('a: 1\n---\nb: 2', { indent: 2, sortKeys: false }), { out: 'a: 1\n---\nb: 2\n', docs: 2 });
+check('yaml fmt merge key and alias survive', fy('base: &b\n  k: 1\nuse:\n  <<: *b'), 'base: &ref_0\n  k: 1\nuse:\n  <<: *ref_0\n');
+const fyError = (s) => {
+  try {
+    fy(s);
+    return '';
+  } catch (e) {
+    return e.message;
+  }
+};
+check('yaml fmt duplicate key is an error', fyError('a: 1\na: 2'), 'Line 2, column 1: duplicated mapping key');
+check('yaml fmt comment only', fyError('# nothing\n'), 'There is no YAML data here, only comments or blank lines.');
+check('yaml fmt explicit null is data', fy('~'), 'null\n');
+
 /* ---- XML ---------------------------------------------------------------- */
 // xmlToJson needs DOMParser, which node lacks: the parser cases are written
 // to an HTML page that reports PASS/FAIL when opened in a browser, e.g.

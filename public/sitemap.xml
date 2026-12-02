@@ -126,12 +126,27 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://xutil.in/json-to-xml</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://xutil.in/yaml-to-json</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://xutil.in/json-to-yaml</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://xutil.in/csv-to-json</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/json-to-csv</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
   </url>
@@ -237,6 +252,11 @@
   </url>
   <url>
     <loc>https://xutil.in/image-to-base64</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/base64-to-image</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
   </url>
@@ -447,6 +467,11 @@
   </url>
   <url>
     <loc>https://xutil.in/docker-run-to-compose</loc>
+    <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/yaml-formatter</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
   </url>
