@@ -1,6 +1,11 @@
 {
   "trailingSlash": false,
   "redirects": [
+    { "source": "/:path*", "has": [ { "type": "host", "value": "www.xutil.in" }
+      ],
+      "destination": "https://xutil.in/:path*",
+      "permanent": true
+    },
     { "source": "/json_validator", "destination": "/json-formatter", "permanent": true },
     { "source": "/json_diff", "destination": "/json-diff", "permanent": true },
     { "source": "/json_path", "destination": "/jsonpath-tester", "permanent": true },
@@ -147,5 +152,13 @@
     { "source": "/pig_latin", "destination": "/pig-latin-translator", "permanent": true },
     { "source": "/numeronym", "destination": "/numeronym-generator", "permanent": true },
     { "source": "/leetspeak", "destination": "/leetspeak-translator", "permanent": true }
+  ],
+  "headers": [
+    { "source": "/assets/(.*)", "headers": [ { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }
+      ]
+    },
+    { "source": "/(.*)", "headers": [ { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
   ]
 }

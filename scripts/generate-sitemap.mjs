@@ -1,6 +1,6 @@
 // Generates public/sitemap.xml and public/llms.txt from the tool registry, so
 // neither can drift out of sync with the actual routes.
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { execSync } from "node:child_process";
 import { SITE_URL, categories, importTs, loadSeo, root, tools } from "./registry.mjs";
@@ -19,6 +19,11 @@ const lastmod = (...files) => {
   }
 };
 
+// The explainer file that holds a tool's entry, so editing one explainer does
+// not stamp today's date on every tool in the sitemap.
+const seoSources = readdirSync(join(root, "src/data/seo")).map((f) => [`src/data/seo/${f}`, readFileSync(join(root, "src/data/seo", f), "utf8")]);
+const seoFile = (key) => seoSources.find(([, src]) => new RegExp(`^\\s*${key}:`, "m").test(src))?.[0] ?? "src/data/seo";
+
 const entry = (loc, date, priority) =>
   `  <url>\n    <loc>${loc}</loc>\n    <lastmod>${date}</lastmod>\n    <priority>${priority}</priority>\n  </url>`;
 
@@ -29,7 +34,7 @@ const xml = [
   ...categories.map((c) => entry(`${SITE_URL}/${c.slug}`, lastmod("src/data/tools.ts", "src/data/seo/categories.ts"), "0.9")),
   ...(guides.length ? [entry(`${SITE_URL}/guides`, lastmod("src/data/guides.ts"), "0.7")] : []),
   ...guides.map((g) => entry(`${SITE_URL}/guides/${g.slug}`, g.updated, "0.7")),
-  ...tools.map((t) => entry(`${SITE_URL}/${t.slug}`, lastmod(t.file, "src/data/seo"), "0.8")),
+  ...tools.map((t) => entry(`${SITE_URL}/${t.slug}`, lastmod(t.file, seoFile(t.seo)), "0.8")),
   "</urlset>",
 ].join("\n");
 
@@ -42,9 +47,11 @@ console.log(`sitemap.xml: ${tools.length + categories.length + 1 + (guides.lengt
 // from the previous slug; add a `was: []` list per tool if that ever happens.
 const vercelPath = join(root, "vercel.json");
 const vercel = JSON.parse(readFileSync(vercelPath, "utf8"));
-vercel.redirects = tools
-  .filter((t) => t.id !== t.slug)
-  .map((t) => ({ source: `/${t.id}`, destination: `/${t.slug}`, permanent: true }));
+vercel.redirects = [
+  // One host: www would otherwise serve a second copy of every page.
+  { source: "/:path*", has: [{ type: "host", value: `www.${new URL(SITE_URL).host}` }], destination: `${SITE_URL}/:path*`, permanent: true },
+  ...tools.filter((t) => t.id !== t.slug).map((t) => ({ source: `/${t.id}`, destination: `/${t.slug}`, permanent: true })),
+];
 // One redirect per line, so the file stays readable and diffs stay small.
 writeFileSync(vercelPath, JSON.stringify(vercel, null, 2).replace(/\{\s+("source": [^}]+?)\s+\}/g, (_, r) => `{ ${r.replace(/\s+/g, " ")} }`) + "\n");
 

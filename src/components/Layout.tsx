@@ -6,10 +6,14 @@ import { Topbar } from './Topbar';
 import { CommandPalette } from './CommandPalette';
 import { RequestToolDialog } from './RequestToolDialog';
 
-/** Mirrors a tool page's shape while its chunk loads, so nothing jumps. */
+/**
+ * Mirrors a tool page's shape while its chunk loads, so nothing jumps. A full
+ * viewport tall, so the footer stays below the fold instead of showing under
+ * the skeleton and then being pushed down by the page (a layout shift).
+ */
 function RouteSkeleton() {
   return (
-    <div className="animate-pulse space-y-5" aria-hidden="true">
+    <div className="min-h-dvh animate-pulse space-y-5" aria-hidden="true">
       <div className="space-y-2">
         <div className="h-6 w-56 rounded bg-surface" />
         <div className="h-4 w-80 max-w-full rounded bg-surface" />

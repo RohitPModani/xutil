@@ -26,6 +26,19 @@ All units convert through radians:
 
 The value must be greater than zero; zero and negative angles show an error. Angles are not reduced to one revolution, so 450° stays 450° (1.25 turns), not 90°.
 
+## Common angles
+
+| Degrees | Radians | Gradians | Turns |
+| --- | --- | --- | --- |
+| 30 | π/6 ≈ 0.5236 | 33.3333 | 1/12 |
+| 45 | π/4 ≈ 0.7854 | 50 | 1/8 |
+| 60 | π/3 ≈ 1.0472 | 66.6667 | 1/6 |
+| 90 | π/2 ≈ 1.5708 | 100 | 1/4 |
+| 180 | π ≈ 3.1416 | 200 | 1/2 |
+| 360 | 2π ≈ 6.2832 | 400 | 1 |
+
+Trigonometric functions in most programming languages take radians, so \`Math.sin(90)\` is not 1. Convert first: \`Math.sin(90 * Math.PI / 180)\`.
+
 ## Example
 
 \`\`\`
@@ -236,6 +249,14 @@ All units convert through hertz (cycles per second):
 
 RPM is treated as one revolution per cycle, so 60 RPM is 1 Hz. The value must be greater than zero. Very small results, such as 1 Hz in gigahertz, round to zero at eight decimal places.
 
+## Where each unit turns up
+
+- **Hertz**: mains electricity (50 Hz or 60 Hz, depending on the country) and display refresh rates such as 60 Hz and 144 Hz.
+- **Kilohertz**: audio. CD audio is sampled at 44.1 kHz, and human hearing tops out near 20 kHz.
+- **Megahertz**: radio. The FM broadcast band runs from 87.5 to 108 MHz.
+- **Gigahertz**: Wi-Fi (2.4 GHz and 5 GHz) and processor clock speeds.
+- **RPM**: engines, fans and disks. A 7 200 RPM hard disk turns 120 times a second, which is 120 Hz.
+
 ## Example
 
 \`\`\`
@@ -332,6 +353,20 @@ All units convert through metres:
 
 These are the exact international definitions (the inch has been defined as 25.4 mm since 1959), so chained conversions do not drift.
 
+## Common conversions
+
+| From | To |
+| --- | --- |
+| 1 inch | 2.54 cm |
+| 1 foot | 30.48 cm |
+| 1 yard | 0.9144 m |
+| 1 metre | 3.28084 ft |
+| 1 mile | 1.609344 km |
+| 1 kilometre | 0.621371 mi |
+| 1 nautical mile | 1.852 km, or 1.15078 mi |
+
+A marathon is 42.195 km, which is 26.219 miles.
+
 ## Example
 
 \`\`\`
@@ -376,6 +411,17 @@ All units convert through watts:
 | foot-pound per second | 1.35581794833 |
 
 Both horsepower definitions are listed because car makers use them interchangeably; the metric figure is about 1.4% smaller. The value must be greater than zero.
+
+## Common conversions
+
+| From | To |
+| --- | --- |
+| 100 hp (imperial) | 74.57 kW |
+| 100 PS (metric hp) | 73.55 kW |
+| 100 kW | 134.1 hp (imperial), or 136 PS |
+| 1 MW | 1 341 hp (imperial) |
+
+Power is a rate, and energy is power multiplied by time: a 1 kW heater running for one hour uses 1 kWh. For joules, calories and kilowatt-hours, use the [Energy Converter](/energy-converter).
 
 ## Example
 

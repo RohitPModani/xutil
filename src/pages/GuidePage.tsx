@@ -3,6 +3,7 @@ import { guides, type Guide } from '../data/guides';
 import { toolById, toolPath } from '../data/tools';
 import { renderMarkdown } from '../utils/markdown';
 import { PageSEO, SITE_URL } from '../components/PageSEO';
+import { ORG } from '../data/site';
 import { ToolCard } from './Home';
 
 const crumb = 'inline-flex h-6 items-center rounded border border-line bg-surface px-2 text-xs font-medium text-muted transition-colors duration-150 hover:border-primary/60 hover:text-ink';
@@ -20,10 +21,12 @@ export function GuidePage({ guide }: { guide: Guide }) {
       headline: guide.title,
       description: guide.description,
       url,
+      mainEntityOfPage: url,
+      datePublished: guide.published,
       dateModified: guide.updated,
       image: `${SITE_URL}/og/${tool.slug}.jpg`,
-      author: { '@type': 'Organization', name: 'XUtil', url: SITE_URL },
-      publisher: { '@type': 'Organization', name: 'XUtil', url: SITE_URL },
+      author: ORG,
+      publisher: ORG,
     },
     {
       '@context': 'https://schema.org',
@@ -82,11 +85,34 @@ export function GuidePage({ guide }: { guide: Guide }) {
 
 const INDEX_DESCRIPTION = 'Short how-to guides for everyday developer tasks, each with the command-line way and a browser tool that does it without uploading anything.';
 
+// Mirrored in scripts/prerender.mjs.
+const INDEX_JSON_LD = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Guides',
+    url: `${SITE_URL}/guides`,
+    description: INDEX_DESCRIPTION,
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: guides.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.title, url: `${SITE_URL}/guides/${g.slug}` })),
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'All tools', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE_URL}/guides` },
+    ],
+  },
+];
+
 /** `/guides`: every guide with its tool. Mirrored in scripts/prerender.mjs. */
 export function GuidesIndex() {
   return (
     <>
-      <PageSEO title="Developer How-To Guides | XUtil" description={INDEX_DESCRIPTION} />
+      <PageSEO title="Developer How-To Guides | XUtil" description={INDEX_DESCRIPTION} jsonLd={INDEX_JSON_LD} />
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Guides</h1>
         <p className="mt-2 max-w-3xl text-muted">{INDEX_DESCRIPTION}</p>

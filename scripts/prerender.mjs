@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { SITE_URL, categories, importTs, loadSeo, root, tools } from "./registry.mjs";
 
+const { ORG } = await importTs("src/data/site.ts");
 const seoByKey = await loadSeo();
 const template = readFileSync(join(root, "dist/index.html"), "utf8");
 
@@ -78,10 +79,8 @@ writeFileSync(
     .replace("</head>", '    <meta data-rh="true" name="robots" content="noindex">\n  </head>')
 );
 
-// Home. Mirrors the title, description and JSON-LD in Home.tsx.
-const homeTitle = "Free Online Developer Tools: JSON, JWT, Base64 | XUtil";
-const homeDescription =
-  "Free developer tools that run in your browser: JWT decoder, JSON formatter, converters, generators. No ads, no tracking, no signup.";
+// Home. Mirrors the JSON-LD in Home.tsx; the copy is shared through src/data/site.ts.
+const { homeTitle, homeDescription, homeAbout, homeFaq } = await importTs("src/data/site.ts");
 writeFileSync(
   join(root, "dist/index.html"),
   page({
@@ -92,10 +91,12 @@ writeFileSync(
       {
         "@context": "https://schema.org",
         "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
         name: "XUtil",
         url: `${SITE_URL}/`,
         description: homeDescription,
-        publisher: { "@type": "Organization", name: "XUtil", url: SITE_URL, sameAs: ["https://github.com/RohitPModani/xutil"] },
+        inLanguage: "en",
+        publisher: ORG,
       },
       {
         "@context": "https://schema.org",
@@ -104,7 +105,7 @@ writeFileSync(
         itemListElement: tools.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.name, url: `${SITE_URL}/${t.slug}` })),
       },
     ],
-    body: `<h1>${tools.length} developer tools, all in your browser</h1><p>Nothing you paste leaves this tab.</p>`,
+    body: `<h1>${tools.length} developer tools, all in your browser</h1><p>Nothing you paste leaves this tab.</p>${homeAbout}<section><h2>Frequently asked questions</h2><dl>${homeFaq.map((f) => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join("")}</dl></section>`,
   })
 );
 
@@ -180,7 +181,27 @@ writeFileSync(
     title: "Developer How-To Guides | XUtil",
     description: guideIndexDescription,
     path: "/guides",
-    jsonLd: [],
+    jsonLd: [
+      {
+        "@context": "https://schema.org",
+        "@type": "CollectionPage",
+        name: "Guides",
+        url: `${SITE_URL}/guides`,
+        description: guideIndexDescription,
+        mainEntity: {
+          "@type": "ItemList",
+          itemListElement: guides.map((g, i) => ({ "@type": "ListItem", position: i + 1, name: g.title, url: `${SITE_URL}/guides/${g.slug}` })),
+        },
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "All tools", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 2, name: "Guides", item: `${SITE_URL}/guides` },
+        ],
+      },
+    ],
     body: `<h1>Guides</h1><p>${esc(guideIndexDescription)}</p><ul>${guides.map((g) => `<li><a href="/guides/${g.slug}">${esc(g.title)}</a>: ${esc(g.description)}</li>`).join("")}</ul>`,
   })
 );
@@ -203,7 +224,7 @@ for (const g of guides) {
       path,
       image: `/og/${tool.slug}.jpg`,
       jsonLd: [
-        { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.description, url, dateModified: g.updated, image: `${SITE_URL}/og/${tool.slug}.jpg`, author: { "@type": "Organization", name: "XUtil", url: SITE_URL }, publisher: { "@type": "Organization", name: "XUtil", url: SITE_URL } },
+        { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.description, url, mainEntityOfPage: url, datePublished: g.published, dateModified: g.updated, image: `${SITE_URL}/og/${tool.slug}.jpg`, author: ORG, publisher: ORG },
         { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
           { "@type": "ListItem", position: 1, name: "All tools", item: `${SITE_URL}/` },
           { "@type": "ListItem", position: 2, name: "Guides", item: `${SITE_URL}/guides` },
@@ -243,7 +264,7 @@ for (const tool of tools) {
       isAccessibleForFree: true,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       browserRequirements: "Runs entirely in the browser; no data is uploaded.",
-      publisher: { "@type": "Organization", name: "XUtil", url: SITE_URL },
+      publisher: ORG,
     },
     {
       "@context": "https://schema.org",

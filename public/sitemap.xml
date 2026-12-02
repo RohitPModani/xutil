@@ -107,67 +107,67 @@
   </url>
   <url>
     <loc>https://xutil.in/json-formatter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/json-diff</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/jsonpath-tester</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/xml-to-json</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/yaml-to-json</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/csv-to-json</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/json-to-typescript</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/json-to-python</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/json-to-pydantic</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/json-to-go</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/json-to-rust</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/json-to-kotlin</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/json-to-csharp</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -212,52 +212,52 @@
   </url>
   <url>
     <loc>https://xutil.in/base64</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/jwt-decoder</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/url-encoder</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/url-parser</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/html-entities</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/image-to-base64</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/text-to-binary</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/number-base-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/morse-code-translator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/caesar-cipher</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -267,37 +267,37 @@
   </url>
   <url>
     <loc>https://xutil.in/password-generator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/hash-generator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/bcrypt-generator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/aes-encryption</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/uuid-generator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/ulid-generator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/random-number-generator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -332,17 +332,17 @@
   </url>
   <url>
     <loc>https://xutil.in/unix-timestamp-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/current-unix-timestamp</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/timezone-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -357,12 +357,12 @@
   </url>
   <url>
     <loc>https://xutil.in/cron-expression-generator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/cron-parser</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -372,37 +372,37 @@
   </url>
   <url>
     <loc>https://xutil.in/sql-formatter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/javascript-beautifier</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/html-formatter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/xml-formatter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/css-minifier</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/html-to-markdown</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/markdown-preview</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -412,7 +412,7 @@
   </url>
   <url>
     <loc>https://xutil.in/regex-cheatsheet</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -452,52 +452,52 @@
   </url>
   <url>
     <loc>https://xutil.in/text-compare</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/case-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/word-counter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/word-frequency-counter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/sort-lines</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/remove-duplicate-lines</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/whitespace-remover</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/reverse-string</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/slug-generator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/lorem-ipsum-generator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -552,122 +552,122 @@
   </url>
   <url>
     <loc>https://xutil.in/angle-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/area-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/bits-to-bytes</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/energy-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/frequency-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/fuel-economy-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/length-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/power-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/pressure-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/speed-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/temperature-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/time-unit-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/volume-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/weight-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/qr-code-generator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/barcode-generator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/barcode-reader</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/color-picker</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/image-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/contrast-checker</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/favicon-generator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/image-compressor</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/css-gradient-generator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/box-shadow-generator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -732,12 +732,12 @@
   </url>
   <url>
     <loc>https://xutil.in/cidr-calculator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/chmod-calculator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-28</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -807,32 +807,32 @@
   </url>
   <url>
     <loc>https://xutil.in/palindrome-checker</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/roman-numeral-converter</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/nato-phonetic-alphabet</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/pig-latin-translator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/numeronym-generator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://xutil.in/leetspeak-translator</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
   </url>
 </urlset>

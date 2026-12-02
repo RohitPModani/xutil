@@ -19,6 +19,8 @@ export interface Guide {
   tool: string;
   /** Other registry ids worth a link at the end. */
   related?: string[];
+  /** ISO date the guide first went live. */
+  published: string;
   /** ISO date the guide was last checked. */
   updated: string;
   /** Markdown, starting with the first `##` section (the intro is `description`). Links to tools use their slug: `/exif-viewer`. */
@@ -34,6 +36,7 @@ export const guides: Guide[] = [
     description: 'Strip the GPS position and other EXIF metadata from a photo before you share it, using phone settings, exiftool or a browser tool.',
     tool: 'exif',
     related: ['image_compressor', 'image_resizer', 'image_converter'],
+    published: '2026-12-01',
     updated: '2026-12-01',
     body: `## The short answer
 
@@ -113,6 +116,7 @@ The [EXIF Viewer & Remover](/exif-viewer) shows a photo's camera, date and GPS d
     description: 'Find the expiry date of an SSL/TLS certificate from the browser padlock, with openssl on the command line, or by decoding the PEM file.',
     tool: 'cert_decoder',
     related: ['key_pair', 'hash', 'unix_utc'],
+    published: '2026-12-01',
     updated: '2026-12-01',
     body: `## The short answer
 
@@ -198,6 +202,7 @@ The [Certificate Decoder](/certificate-decoder) reads a PEM or DER certificate y
     description: 'Turn a curl command, including Copy as cURL from dev tools, into Python requests, fetch or axios code, and know which options do not carry over.',
     tool: 'curl_converter',
     related: ['json_validator', 'http_headers', 'url_parser', 'http_status_codes'],
+    published: '2026-12-01',
     updated: '2026-12-01',
     body: `## The short answer
 
@@ -309,6 +314,7 @@ The [cURL to Code Converter](/curl-converter) turns a pasted curl command, writt
     description: 'Read a JSON Web Token’s header and claims locally with jq, Python, Node or a browser tool, and why decoding a JWT is not the same as verifying it.',
     tool: 'jwt',
     related: ['jwt_encoder', 'base', 'unix_utc'],
+    published: '2026-12-01',
     updated: '2026-12-01',
     body: `## The short answer
 
@@ -389,6 +395,7 @@ The [JWT Decoder](/jwt-decoder) splits a pasted token into its header and payloa
     description: 'Combine several PDFs into one on your own device with macOS Preview, qpdf, pdfunite or a browser tool that never uploads the files.',
     tool: 'pdf_merge',
     related: ['pdf_split', 'images_pdf'],
+    published: '2026-12-01',
     updated: '2026-12-01',
     body: `## The short answer
 
@@ -476,6 +483,7 @@ A shell pattern such as \`*.pdf\` expands in alphabetical order, so \`10.pdf\` c
     description: 'Turn a JSON API response into TypeScript interfaces with quicktype, OpenAPI tooling or a browser tool, and check the fields one sample cannot show.',
     tool: 'json_ts',
     related: ['json_zod', 'json_schema_generator', 'json_validator'],
+    published: '2026-12-01',
     updated: '2026-12-01',
     body: `## The short answer
 

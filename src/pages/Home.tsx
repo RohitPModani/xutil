@@ -6,20 +6,21 @@ import { searchTools } from '../data/search';
 import { clearToolUsage, mostUsedTools } from '../utils/toolUsage';
 import { modKey } from '../utils/platform';
 import { PageSEO, SITE_URL } from '../components/PageSEO';
+import { ORG, homeAbout, homeDescription, homeFaq, homeTitle } from '../data/site';
 import { Signature } from '../components/Signature';
 import { IconButton } from '../ui';
 
 // Mirrored in scripts/prerender.mjs.
-const HOME_DESCRIPTION =
-  'Free developer tools that run in your browser: JWT decoder, JSON formatter, converters, generators. No ads, no tracking, no signup.';
 const HOME_JSON_LD = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
     name: 'XUtil',
     url: `${SITE_URL}/`,
-    description: HOME_DESCRIPTION,
-    publisher: { '@type': 'Organization', name: 'XUtil', url: SITE_URL, sameAs: ['https://github.com/RohitPModani/xutil'] },
+    description: homeDescription,
+    inLanguage: 'en',
+    publisher: ORG,
   },
   {
     '@context': 'https://schema.org',
@@ -82,8 +83,8 @@ export default function Home() {
   return (
     <>
       <PageSEO
-        title="Free Online Developer Tools: JSON, JWT, Base64 | XUtil"
-        description={HOME_DESCRIPTION}
+        title={homeTitle}
+        description={homeDescription}
         jsonLd={HOME_JSON_LD}
       />
 
@@ -199,6 +200,19 @@ export default function Home() {
                 Read the guides
               </Link>
             </p>
+          </section>
+
+          <section className="prose-tool max-w-3xl">
+            <div dangerouslySetInnerHTML={{ __html: homeAbout }} />
+            <h2>Frequently asked questions</h2>
+            <dl>
+              {homeFaq.map((f) => (
+                <div key={f.q}>
+                  <dt className="font-semibold text-ink">{f.q}</dt>
+                  <dd className="mb-3 ml-0">{f.a}</dd>
+                </div>
+              ))}
+            </dl>
           </section>
         </div>
       )}

@@ -8,6 +8,7 @@ import seoDescriptions from '../data/seoDescriptions';
 import { recordToolUse } from '../utils/toolUsage';
 import { renderMarkdown } from '../utils/markdown';
 import { PageSEO, SITE_URL } from './PageSEO';
+import { ORG } from '../data/site';
 import { Signature } from './Signature';
 
 interface ToolPageProps {
@@ -75,7 +76,7 @@ export default function ToolPage({ id, children }: ToolPageProps) {
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       browserRequirements: 'Runs entirely in the browser; no data is uploaded.',
-      publisher: { '@type': 'Organization', name: 'XUtil', url: SITE_URL },
+      publisher: ORG,
     },
     {
       '@context': 'https://schema.org',

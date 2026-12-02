@@ -548,7 +548,7 @@ Conversion runs in the page and no request is made. The saved cities list is sto
   },
   cronConverter: {
     title: 'Cron Converter',
-    seo: 'Cron Converter: English Schedule to Cron Expression | XUtil',
+    seo: 'Cron Expression Generator: Plain English to Cron | XUtil',
     body: `Turn a short English phrase such as "every weekday at 9:30am" into a five-field cron expression. The expression and each field's meaning appear as you type.
 
 ## How to use
