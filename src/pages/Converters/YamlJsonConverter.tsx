@@ -2,24 +2,11 @@ import * as yaml from 'js-yaml';
 import { TwoWayConverter, type Format } from '../../components/TwoWayConverter';
 import { describeJsonError } from '../../utils/json';
 import { looksLikeJson } from '../../utils/text';
+import { loadYamlDocs } from '../../utils/yaml';
 
-/**
- * The core schema keeps `2024-01-01` a string and `0o17` an integer (the
- * default schema turns the first into a Date). A stream of several `---`
- * documents becomes a JSON array.
- */
+/** A stream of several `---` documents becomes a JSON array. */
 function yamlToJson(input: string): string {
-  let docs: unknown[];
-  try {
-    docs = yaml.loadAll(input, null, { schema: yaml.CORE_SCHEMA });
-  } catch (e) {
-    if (e instanceof yaml.YAMLException && e.mark) {
-      // An end-of-stream error is marked one past the last line.
-      const line = Math.min(e.mark.line + 1, input.split('\n').length);
-      throw new Error(`Line ${line}, column ${e.mark.column + 1}: ${e.reason}`);
-    }
-    throw e;
-  }
+  const docs = loadYamlDocs(input);
   return JSON.stringify(docs.length > 1 ? docs : (docs[0] ?? null), null, 2);
 }
 
@@ -50,6 +37,19 @@ const detect = (input: string): 0 | 1 => (looksLikeJson(input) && isJson(input) 
 
 const convert = (input: string, from: 0 | 1) => (from === 1 ? jsonToYaml(input) : yamlToJson(input));
 
-export default function YamlJsonConverter() {
-  return <TwoWayConverter id="yaml_json" formats={FORMATS} accept=".yaml,.yml,.json" detect={detect} convert={convert} placeholder={'name: xutil\ntools:\n  - jwt\n  - yaml'} />;
+/** `reverse` is the /json-to-yaml page: the same converter, opened JSON → YAML. */
+export default function YamlJsonConverter({ reverse = false }: { reverse?: boolean }) {
+  return (
+    <TwoWayConverter
+      id={reverse ? 'json_to_yaml' : 'yaml_json'}
+      reverse={reverse}
+      formats={FORMATS}
+      accept=".yaml,.yml,.json"
+      detect={detect}
+      convert={convert}
+      placeholder={reverse ? '{\n  "name": "xutil",\n  "tools": ["jwt", "yaml"]\n}' : 'name: xutil\ntools:\n  - jwt\n  - yaml'}
+    />
+  );
 }
+
+export const JsonToYaml = () => <YamlJsonConverter reverse />;

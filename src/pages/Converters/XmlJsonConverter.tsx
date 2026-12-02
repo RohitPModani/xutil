@@ -107,6 +107,20 @@ const detect = (input: string): 0 | 1 => (looksLikeJson(input) ? 1 : 0);
 
 const convert = (input: string, from: 0 | 1) => (from === 1 ? jsonToXml(input) : xmlToJson(input));
 
-export default function XmlJsonConverter() {
-  return <TwoWayConverter id="xml_json" formats={FORMATS} accept=".xml,.json" detect={detect} convert={convert} wrapOutput={false} placeholder={'<note id="1">\n  <to>Ada</to>\n  <body>Hello</body>\n</note>'} />;
+/** `reverse` is the /json-to-xml page: the same converter, opened JSON → XML. */
+export default function XmlJsonConverter({ reverse = false }: { reverse?: boolean }) {
+  return (
+    <TwoWayConverter
+      id={reverse ? 'json_to_xml' : 'xml_json'}
+      reverse={reverse}
+      formats={FORMATS}
+      accept=".xml,.json"
+      detect={detect}
+      convert={convert}
+      wrapOutput={false}
+      placeholder={reverse ? '{\n  "note": {\n    "@attributes": { "id": "1" },\n    "to": "Ada",\n    "body": "Hello"\n  }\n}' : '<note id="1">\n  <to>Ada</to>\n  <body>Hello</body>\n</note>'}
+    />
+  );
 }
+
+export const JsonToXml = () => <XmlJsonConverter reverse />;

@@ -87,9 +87,10 @@ const detect = (input: string): 0 | 1 => (looksLikeJson(input) ? 1 : 0);
 /**
  * Nested keys are flattened to `a.b` columns and unflattened on the way
  * back; arrays stay in one cell as JSON text, so a record never multiplies
- * into several rows.
+ * into several rows. `reverse` is the /json-to-csv page: the same converter,
+ * opened JSON → CSV.
  */
-export default function CsvJsonConverter() {
+export default function CsvJsonConverter({ reverse = false }: { reverse?: boolean }) {
   const [delimiter, setDelimiter] = useState('');
   const [dynamicTyping, setDynamicTyping] = useState(false);
 
@@ -100,14 +101,15 @@ export default function CsvJsonConverter() {
 
   return (
     <TwoWayConverter
-      id="csv_json"
+      id={reverse ? 'json_to_csv' : 'csv_json'}
+      reverse={reverse}
       formats={FORMATS}
       accept=".csv,.tsv,.json"
       detect={detect}
       convert={convert}
       wrapOutput={false}
-      placeholder={'id,name,address.city\n1,Ada,London\n2,Grace,Arlington'}
-      hint='Paste CSV (first row is the header) or JSON. Direction is detected automatically; nested keys use "." in column names.'
+      placeholder={reverse ? '[\n  { "id": 1, "name": "Ada", "address": { "city": "London" } },\n  { "id": 2, "name": "Grace", "address": { "city": "Arlington" } }\n]' : 'id,name,address.city\n1,Ada,London\n2,Grace,Arlington'}
+      hint={reverse ? 'Paste a JSON object or an array of objects. Nested keys become "." column names.' : 'Paste CSV (first row is the header) or JSON. Direction is detected automatically; nested keys use "." in column names.'}
       options={
         <>
           <Field label="Delimiter" htmlFor="cj-delimiter" className="w-40">
@@ -124,3 +126,5 @@ export default function CsvJsonConverter() {
     />
   );
 }
+
+export const JsonToCsv = () => <CsvJsonConverter reverse />;

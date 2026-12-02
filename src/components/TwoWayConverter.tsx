@@ -35,6 +35,8 @@ export interface TwoWayConverterProps {
   /** Do not soft-wrap the output (CSV, wide XML). */
   wrapOutput?: boolean;
   maxSizeMB?: number;
+  /** The page for the opposite direction (/json-to-yaml): starts fixed on side 1 → side 0 instead of Auto. */
+  reverse?: boolean;
 }
 
 type Mode = 'auto' | 0 | 1;
@@ -45,9 +47,9 @@ type Mode = 'auto' | 0 | 1;
  * Conversion runs on a deferred copy of the input so typing stays responsive
  * with large documents.
  */
-export function TwoWayConverter({ id, formats, accept, detect, convert, placeholder, hint, options, wrapOutput = true, maxSizeMB = 5 }: TwoWayConverterProps) {
+export function TwoWayConverter({ id, formats, accept, detect, convert, placeholder, hint, options, wrapOutput = true, maxSizeMB = 5, reverse = false }: TwoWayConverterProps) {
   const { text: input, setText, file, fileBase, loadFile, clear } = useSourceText();
-  const [mode, setMode] = useState<Mode>('auto');
+  const [mode, setMode] = useState<Mode>(reverse ? 1 : 'auto');
   const deferred = useDeferredValue(input);
 
   const result = useMemo(() => {
@@ -63,7 +65,16 @@ export function TwoWayConverter({ id, formats, accept, detect, convert, placehol
     }
   }, [deferred, mode, detect, convert]);
 
-  const [a, b] = formats;
+  // The reverse page lists its own direction first.
+  const [a, b] = reverse ? [formats[1], formats[0]] : formats;
+  const sides = reverse ? ['1', '0'] : ['0', '1'];
+  // A page's own hint describes its opening state; after a switch the generic one is accurate.
+  const emptyHint =
+    mode === (reverse ? 1 : 'auto') && hint
+      ? hint
+      : mode === 'auto'
+        ? `Paste ${a.label} or ${b.label}. Direction is detected automatically.`
+        : `Paste ${formats[mode].label} to convert it to ${formats[mode === 0 ? 1 : 0].label}.`;
   const toFormat = result ? formats[result.to] : null;
   const fromFormat = result ? formats[result.from] : null;
   const bigInts = useMemo(() => Boolean(result && !result.error && (fromFormat?.json || toFormat?.json) && hasUnsafeIntegers(fromFormat?.json ? deferred : result.out)), [result, fromFormat, toFormat, deferred]);
@@ -81,8 +92,8 @@ export function TwoWayConverter({ id, formats, accept, detect, convert, placehol
               onChange={(v) => setMode(v === 'auto' ? 'auto' : (Number(v) as 0 | 1))}
               options={[
                 { value: 'auto', label: 'Auto' },
-                { value: '0', label: `${a.label} → ${b.label}` },
-                { value: '1', label: `${b.label} → ${a.label}` },
+                { value: sides[0], label: `${a.label} → ${b.label}` },
+                { value: sides[1], label: `${b.label} → ${a.label}` },
               ]}
             />
             <ClearButton onClick={clear} disabled={!input} />
@@ -95,7 +106,7 @@ export function TwoWayConverter({ id, formats, accept, detect, convert, placehol
             label="Input"
             htmlFor={`${id}-input`}
             error={result?.error}
-            hint={result && !result.error ? `Detected ${fromFormat?.label}; converting to ${toFormat?.label}.` : hint ?? `Paste ${a.label} or ${b.label}. Direction is detected automatically.`}
+            hint={result && !result.error ? (mode === 'auto' ? `Detected ${fromFormat?.label}; converting to ${toFormat?.label}.` : `Converting ${fromFormat?.label} to ${toFormat?.label}.`) : emptyHint}
           >
             <TextArea
               id={`${id}-input`}
