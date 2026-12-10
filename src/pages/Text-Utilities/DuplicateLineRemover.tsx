@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import ToolPage from '../../components/ToolPage';
-import { Checkbox, ClearButton, Field, Output, Panel, Stat, TextArea, Toolbar, TwoPane } from '../../ui';
+import { Checkbox, ClearButton, Field, Output, Panel, Segmented, Stat, TextArea, Toolbar, TwoPane } from '../../ui';
 
 interface Options {
   ignoreCase: boolean;
@@ -11,7 +11,7 @@ interface Options {
 
 function dedupe(input: string, { ignoreCase, trim, keepBlank }: Options) {
   const lines = input.split('\n');
-  const seen = new Set<string>();
+  const seen = new Map<string, { line: string; n: number }>();
   const out: string[] = [];
   let duplicates = 0;
   let blanks = 0;
@@ -23,21 +23,33 @@ function dedupe(input: string, { ignoreCase, trim, keepBlank }: Options) {
     }
     let key = trim ? line.trim() : line;
     if (ignoreCase) key = key.toLowerCase();
-    if (seen.has(key)) {
+    const first = seen.get(key);
+    if (first) {
+      first.n++;
       duplicates++;
       continue;
     }
-    seen.add(key);
+    seen.set(key, { line, n: 1 });
     out.push(line);
   }
-  return { out: out.join('\n'), before: lines.length, after: out.length, duplicates, blanks };
+  const groups = [...seen.values()];
+  const only = (test: (n: number) => boolean) => groups.filter((g) => test(g.n)).map((g) => g.line).join('\n');
+  return { out: out.join('\n'), repeated: only((n) => n > 1), once: only((n) => n === 1), before: lines.length, after: out.length, duplicates, blanks };
 }
+
+const VIEWS = {
+  out: { label: 'Unique lines', file: 'unique-lines.txt' },
+  repeated: { label: 'Repeated lines', file: 'repeated-lines.txt' },
+  once: { label: 'Lines that occur once', file: 'single-lines.txt' },
+};
 
 export default function DuplicateLineRemover() {
   const [input, setInput] = useState('');
   const [ignoreCase, setIgnoreCase] = useState(false);
   const [trim, setTrim] = useState(true);
   const [keepBlank, setKeepBlank] = useState(false);
+
+  const [show, setShow] = useState<keyof typeof VIEWS>('out');
 
   const result = useMemo(() => (input ? dedupe(input, { ignoreCase, trim, keepBlank }) : null), [input, ignoreCase, trim, keepBlank]);
 
@@ -50,15 +62,27 @@ export default function DuplicateLineRemover() {
               id="dedupe-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={'apple\nbanana\napple\ncherry'}
               rows={12}
               autoFocus
             />
           </Field>
-          <Output label="Unique lines" value={result?.out ?? ''} rows={12} fileName="unique-lines.txt" />
+          <Output label={VIEWS[show].label} value={result?.[show] ?? ''} rows={12} fileName={VIEWS[show].file} />
         </TwoPane>
 
         <Toolbar className="mt-4 gap-x-5">
+          <Segmented
+            size="sm"
+            label="Show"
+            value={show}
+            onChange={setShow}
+            options={[
+              { value: 'out', label: 'Unique' },
+              { value: 'repeated', label: 'Repeated only' },
+              { value: 'once', label: 'Once only' },
+            ]}
+          />
           <Checkbox label="Ignore case" checked={ignoreCase} onChange={(e) => setIgnoreCase(e.target.checked)} />
           <Checkbox label="Ignore leading and trailing spaces" checked={trim} onChange={(e) => setTrim(e.target.checked)} />
           <Checkbox label="Keep blank lines" checked={keepBlank} onChange={(e) => setKeepBlank(e.target.checked)} />

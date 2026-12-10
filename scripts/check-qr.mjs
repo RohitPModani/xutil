@@ -1,5 +1,6 @@
 import ts from 'typescript';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 const src = readFileSync('src/pages/Image-Tools/QRCodeGenerator.tsx', 'utf8');
 const start = src.indexOf('type Kind =');
 const end = src.indexOf('const EMPTY');
@@ -29,4 +30,41 @@ for (const [kind, f, want] of cases) {
     console.log('FAIL', kind, JSON.stringify(f), '\n  got ', JSON.stringify(got), '\n  want', JSON.stringify(want));
   }
 }
+// The reader turns the picture by TILTS because ZXing cannot read every upright code: some of these 60 it misses at 0 degrees.
+const require = createRequire(import.meta.url);
+const { BinaryBitmap, DecodeHintType, HybridBinarizer, MultiFormatReader, RGBLuminanceSource } = require('@zxing/library');
+const tilts = JSON.parse(readFileSync('src/pages/Image-Tools/BarcodeReader.tsx', 'utf8').match(/const TILTS = (\[.*?\]);/)[1]);
+const read = (modules, degrees, px = 8, margin = 4) => {
+  const a = (degrees * Math.PI) / 180;
+  const side = (modules.size + 2 * margin) * px;
+  const size = Math.ceil(side * (Math.cos(a) + Math.sin(a)));
+  const grey = new Uint8ClampedArray(size * size).fill(255);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const dx = x + 0.5 - size / 2;
+      const dy = y + 0.5 - size / 2;
+      const col = Math.floor((dx * Math.cos(a) + dy * Math.sin(a) + side / 2) / px) - margin;
+      const row = Math.floor((dy * Math.cos(a) - dx * Math.sin(a) + side / 2) / px) - margin;
+      if (col >= 0 && row >= 0 && col < modules.size && row < modules.size && modules.get(row, col)) grey[y * size + x] = 17;
+    }
+  }
+  try {
+    return new MultiFormatReader().decode(new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(grey, size, size))), new Map([[DecodeHintType.TRY_HARDER, true]])).getText();
+  } catch {
+    return '';
+  }
+};
+let uprightMisses = 0;
+for (let i = 0; i < 60; i++) {
+  const text = `WIFI:T:WPA;S:Network ${i};P:${(i * 7919) ** 2};;`;
+  const { modules } = require('qrcode').create(text, { errorCorrectionLevel: 'M' });
+  const at = tilts.findIndex((t) => read(modules, t) === text);
+  if (at > 0) uprightMisses++;
+  if (at === -1) {
+    bad++;
+    console.log('FAIL the reader misses a clean code at every tilt:', text);
+  }
+}
+console.log(`${uprightMisses} of 60 codes needed a tilt`);
 console.log(bad ? `${bad} failures` : `all ${cases.length} cases pass`);
+process.exit(bad ? 1 : 0);

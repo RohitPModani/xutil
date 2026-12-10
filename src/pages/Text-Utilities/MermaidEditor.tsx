@@ -278,7 +278,7 @@ export default function MermaidEditor() {
               </Select>
             </Field>
             <Field label="Mermaid code" htmlFor="mm-code" error={error ? (error.line ? `Syntax error on line ${error.line}.` : 'The diagram could not be drawn.') : undefined}>
-              <TextArea id="mm-code" value={text} onChange={(e) => setText(e.target.value)} rows={16} autoSize={false} autoFocus placeholder={'flowchart TD\n    A --> B'} />
+              <TextArea id="mm-code" value={text} onChange={(e) => setText(e.target.value)} rows={16} autoSize={false} autoFocus sample placeholder={'flowchart TD\n    A --> B'} />
             </Field>
             {error && (
               <Callout tone="error">

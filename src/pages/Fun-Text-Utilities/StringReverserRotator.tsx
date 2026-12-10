@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import ToolPage from '../../components/ToolPage';
-import { ClearButton, Field, Input, Output, Panel, Segmented, TextArea, TwoPane } from '../../ui';
+import { ClearButton, Field, Input, Output, Panel, Segmented, Select, TextArea, TwoPane } from '../../ui';
 
 type Mode = 'reverse' | 'rotate';
 
@@ -11,7 +11,16 @@ const SegmenterCtor = (Intl as { Segmenter?: new (locale?: string, o?: { granula
 const segmenter = SegmenterCtor ? new SegmenterCtor(undefined, { granularity: 'grapheme' }) : null;
 const graphemes = (s: string): string[] => (segmenter ? [...segmenter.segment(s)].map((g) => g.segment) : [...s]);
 
-const reverse = (s: string) => graphemes(s).reverse().join('');
+const perLine = (s: string, fn: (line: string) => string) => s.split('\n').map(fn).join('\n');
+
+const REVERSALS = {
+  text: { label: 'All the text', run: (s: string) => graphemes(s).reverse().join('') },
+  line: { label: 'Characters in each line', run: (s: string) => perLine(s, (l) => graphemes(l).reverse().join('')) },
+  words: { label: 'Word order in each line', run: (s: string) => perLine(s, (l) => l.split(/(\s+)/).reverse().join('')) },
+  letters: { label: 'Letters in each word', run: (s: string) => s.replace(/\S+/g, (w) => graphemes(w).reverse().join('')) },
+  lines: { label: 'Order of the lines', run: (s: string) => s.split('\n').reverse().join('\n') },
+};
+type Scope = keyof typeof REVERSALS;
 
 function rotate(s: string, n: number): string {
   const chars = graphemes(s);
@@ -24,15 +33,16 @@ function rotate(s: string, n: number): string {
 export default function StringReverserRotator() {
   const [input, setInput] = useState('');
   const [mode, setMode] = useState<Mode>('reverse');
+  const [scope, setScope] = useState<Scope>('text');
   const [rotateBy, setRotateBy] = useState('3');
 
   const rotateError = mode === 'rotate' && (!rotateBy.trim() || !Number.isInteger(Number(rotateBy))) ? 'Enter a whole number.' : '';
 
   const output = useMemo(() => {
     if (!input) return '';
-    if (mode === 'reverse') return reverse(input);
+    if (mode === 'reverse') return REVERSALS[scope].run(input);
     return rotateError ? '' : rotate(input, Number(rotateBy));
-  }, [input, mode, rotateBy, rotateError]);
+  }, [input, mode, scope, rotateBy, rotateError]);
 
   return (
     <ToolPage id="string_reverser_rotator">
@@ -57,8 +67,19 @@ export default function StringReverserRotator() {
         <TwoPane>
           <div className="space-y-4">
             <Field label="Text" htmlFor="srr-input">
-              <TextArea id="srr-input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="hello world" rows={6} autoFocus mono={false} />
+              <TextArea id="srr-input" value={input} onChange={(e) => setInput(e.target.value)} sample placeholder="hello world" rows={6} autoFocus mono={false} />
             </Field>
+            {mode === 'reverse' && (
+              <Field label="What to reverse" htmlFor="srr-scope">
+                <Select id="srr-scope" value={scope} onChange={(e) => setScope(e.target.value as Scope)}>
+                  {Object.entries(REVERSALS).map(([value, r]) => (
+                    <option key={value} value={value}>
+                      {r.label}
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+            )}
             {mode === 'rotate' && (
               <Field label="Rotate by" htmlFor="srr-rotate" hint="Characters moved from the start to the end. Negative rotates the other way." error={rotateError}>
                 <Input id="srr-rotate" type="number" inputMode="numeric" step={1} value={rotateBy} onChange={(e) => setRotateBy(e.target.value)} className="w-32" />

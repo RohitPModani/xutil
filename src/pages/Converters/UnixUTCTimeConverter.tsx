@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import ToolPage from '../../components/ToolPage';
-import { Button, ClearButton, EmptyState, Field, Input, KeyValueList, Output, Panel, TwoPane } from '../../ui';
+import { Button, ClearButton, EmptyState, Field, Input, KeyValueList, Output, Panel, Select, TwoPane } from '../../ui';
+import { relativeTime } from '../../utils/relativeTime';
 
 /* ---- Parsing (pure; exercised by scripts/check-time.mjs) --------------- */
 
@@ -58,38 +59,42 @@ function parseEpoch(raw: string): { date: Date; unit: string } | string {
   return { date, unit };
 }
 
+/** Day of the year and ISO 8601 week, both in UTC. The week belongs to the year that holds its Thursday. */
+function calendarOf(d: Date): { day: number; week: string } {
+  const DAY = 86_400_000;
+  const midnight = Math.floor(d.getTime() / DAY) * DAY;
+  const yearStart = (t: number) => {
+    const x = new Date(t);
+    x.setUTCMonth(0, 1);
+    return x.getTime();
+  };
+  const thursday = midnight + (4 - (new Date(midnight).getUTCDay() || 7)) * DAY;
+  const week = Math.floor((thursday - yearStart(thursday)) / DAY / 7) + 1;
+  return { day: (midnight - yearStart(midnight)) / DAY + 1, week: `${new Date(thursday).getUTCFullYear()}-W${String(week).padStart(2, '0')}` };
+}
+
 /* ---- Page -------------------------------------------------------------- */
 
 const utcFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'long', timeZone: 'UTC' });
-const localFmt = new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'long' });
-const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' });
+const zoneFmt = (timeZone?: string) => new Intl.DateTimeFormat(undefined, { dateStyle: 'full', timeStyle: 'long', timeZone });
 
-const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
-  ['year', 31_536_000],
-  ['month', 2_592_000],
-  ['day', 86_400],
-  ['hour', 3_600],
-  ['minute', 60],
-  ['second', 1],
-];
-
-function relative(date: Date): string {
-  const diff = (date.getTime() - Date.now()) / 1000;
-  const [unit, secs] = UNITS.find(([, s]) => Math.abs(diff) >= s) ?? UNITS[UNITS.length - 1];
-  return rtf.format(Math.round(diff / secs), unit);
-}
-
+/** Every zone this browser knows, or none in the few that cannot list them. */
+const ZONES = (Intl as unknown as { supportedValuesOf?: (key: string) => string[] }).supportedValuesOf?.('timeZone') ?? [];
 const isoUtc = (d: Date) => d.toISOString().replace('T', ' ').replace(/\.\d{3}Z$/, '');
 const nowEpoch = () => String(Math.floor(Date.now() / 1000));
 
-function dateRows(d: Date) {
+function dateRows(d: Date, zone: string) {
+  const { day, week } = calendarOf(d);
   return [
     { label: 'Seconds', value: String(Math.floor(d.getTime() / 1000)) },
     { label: 'Milliseconds', value: String(d.getTime()) },
     { label: 'ISO 8601', value: d.toISOString() },
+    { label: 'RFC 2822', value: d.toUTCString().replace('GMT', '+0000') },
     { label: 'UTC', value: utcFmt.format(d), mono: false },
-    { label: 'Local', value: localFmt.format(d), mono: false },
-    { label: 'Relative', value: relative(d), mono: false },
+    { label: zone || 'Local', value: zoneFmt(zone || undefined).format(d), mono: false },
+    { label: 'Relative', value: relativeTime(d), mono: false },
+    { label: 'Day of year', value: String(day) },
+    { label: 'ISO week', value: week },
   ];
 }
 
@@ -97,6 +102,7 @@ const copyRows = (rows: { label: string; value: string }[]) => rows.map((r) => `
 
 export default function UnixUTCTimeConverter() {
   const [epoch, setEpoch] = useState(nowEpoch);
+  const [zone, setZone] = useState('');
   const [dateText, setDateText] = useState(() => isoUtc(new Date()));
 
   const fromEpoch = useMemo(() => (epoch.trim() ? parseEpoch(epoch.trim()) : null), [epoch]);
@@ -115,8 +121,8 @@ export default function UnixUTCTimeConverter() {
     return () => window.clearInterval(id);
   }, [showing]);
 
-  const epochRows = epochDate ? dateRows(epochDate) : [];
-  const dateRowsOut = dateDate ? dateRows(dateDate) : [];
+  const epochRows = epochDate ? dateRows(epochDate, zone) : [];
+  const dateRowsOut = dateDate ? dateRows(dateDate, zone) : [];
 
   return (
     <ToolPage id="unix_utc">
@@ -132,6 +138,7 @@ export default function UnixUTCTimeConverter() {
         }
       >
         <TwoPane>
+          <div>
           <Field
             label="Epoch"
             htmlFor="ue-epoch"
@@ -148,6 +155,19 @@ export default function UnixUTCTimeConverter() {
               autoFocus
             />
           </Field>
+          {ZONES.length > 0 && (
+            <Field label="Show in time zone" htmlFor="ue-zone" hint="Used by both panels." className="mt-4">
+              <Select id="ue-zone" value={zone} onChange={(e) => setZone(e.target.value)}>
+                <option value="">Your local zone</option>
+                {ZONES.map((z) => (
+                  <option key={z} value={z}>
+                    {z.replace(/_/g, ' ')}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          )}
+          </div>
           <Output label="Date" copyText={copyRows(epochRows)}>
             {epochRows.length > 0 ? <KeyValueList items={epochRows} /> : <EmptyState>Enter a timestamp</EmptyState>}
           </Output>

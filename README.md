@@ -76,11 +76,11 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 ## 🛠️ Available Tools
 
 <!-- tools:start -->
-151 tools in 13 categories. Each links to its page on [xutil.in](https://xutil.in).
+176 tools in 13 categories. Each links to its page on [xutil.in](https://xutil.in).
 
 ### [JSON & data](https://xutil.in/json-tools)
 
-- [JSON Formatter & Validator](https://xutil.in/json-formatter): Validate, pretty-print or minify JSON.
+- [JSON Formatter & Validator](https://xutil.in/json-formatter): Validate, pretty-print or minify JSON without changing a value.
 - [JSON Diff](https://xutil.in/json-diff): Compare two JSON documents, ignoring key order and formatting.
 - [JSONPath Tester](https://xutil.in/jsonpath-tester): Query JSON with a JSONPath expression.
 - [XML to JSON Converter](https://xutil.in/xml-to-json): Convert between XML and JSON, from text or a file.
@@ -104,11 +104,19 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 - [.env to JSON Converter](https://xutil.in/env-to-json): Convert between .env files and JSON, from text or a file.
 - [JSON Schema Generator](https://xutil.in/json-schema-generator): Infer a draft 2020-12 JSON Schema from a JSON sample.
 - [JSON Schema Validator](https://xutil.in/json-schema-validator): Check a JSON document against a JSON Schema and list every error.
+- [JSON Key Sorter](https://xutil.in/json-sort-keys): Sort the keys of every object in a JSON document alphabetically, ascending or descending.
+- [JSON Flattener](https://xutil.in/json-flatten): Flatten nested JSON into one level of path keys such as a.b[0].c.
+- [JSON Unflattener](https://xutil.in/json-unflatten): Turn an object of path keys such as a.b[0].c back into nested JSON objects and arrays.
+- [JSON Viewer](https://xutil.in/json-viewer): Browse JSON as a collapsible tree, search it, and copy the JSONPath of any node.
+- [JSON to SQL Converter](https://xutil.in/json-to-sql): Turn a JSON array of objects into CREATE TABLE and INSERT statements for PostgreSQL, MySQL, SQLite or SQL Server.
+- [CSV to SQL Converter](https://xutil.in/csv-to-sql): Turn CSV with a header row into CREATE TABLE and INSERT statements for PostgreSQL, MySQL, SQLite or SQL Server.
+- [CSV to TSV Converter](https://xutil.in/csv-to-tsv): Convert between CSV and TSV, with fields quoted correctly for each.
+- [CSV Viewer](https://xutil.in/csv-viewer): View CSV as a table you can sort, filter and export.
 
 ### [Encode & decode](https://xutil.in/encode-decode-tools)
 
 - [Base64 Encoder / Decoder](https://xutil.in/base64): Base64, Base32 and Base58 in both directions.
-- [JWT Decoder](https://xutil.in/jwt-decoder): Read a token’s header and payload without sending it anywhere.
+- [JWT Decoder](https://xutil.in/jwt-decoder): Read a token’s header and payload, and check its signature.
 - [URL Encoder / Decoder](https://xutil.in/url-encoder): Percent-encode text for URLs, or decode it back.
 - [URL Parser](https://xutil.in/url-parser): Break a URL into host, path, query and fragment.
 - [HTML Entities](https://xutil.in/html-entities): Escape &, < and > for HTML, or unescape them.
@@ -119,14 +127,16 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 - [Morse Code Translator](https://xutil.in/morse-code-translator): Text to dots and dashes, and back.
 - [ROT13 / Caesar Cipher](https://xutil.in/caesar-cipher): Shift letters by any amount, or ROT13 in one click.
 - [SAML Decoder](https://xutil.in/saml-decoder): Decode a SAMLRequest or SAMLResponse to readable XML, with issuer, NameID, conditions and attributes.
+- [Unicode Inspector](https://xutil.in/unicode-inspector): See the code point, UTF-8 bytes, UTF-16 units, escapes, category, script and block of every character in a text.
+- [Hex Viewer](https://xutil.in/hex-viewer): Open any file and read its bytes as a hex dump with offsets and an ASCII column, a page at a time.
 
 ### [Security & IDs](https://xutil.in/security-tools)
 
 - [Password Generator](https://xutil.in/password-generator): Random passwords with length and character-set controls.
-- [Hash Generator](https://xutil.in/hash-generator): MD5, SHA-1, SHA-256, SHA-384, SHA-512 and HMAC for text or a file.
+- [Hash Generator](https://xutil.in/hash-generator): MD5, SHA-1, SHA-2 and HMAC for text or a file, with a checksum comparison.
 - [Bcrypt Generator](https://xutil.in/bcrypt-generator): Hash a password with bcrypt, or check one against a hash.
 - [AES Encrypt / Decrypt](https://xutil.in/aes-encryption): Encrypt text with a passphrase using AES-256-GCM, or decrypt it.
-- [UUID / GUID Generator](https://xutil.in/uuid-generator): One or many UUIDs, version 4 or 7.
+- [UUID / GUID Generator](https://xutil.in/uuid-generator): Create UUIDs, version 4, 5 or 7, and inspect existing ones.
 - [ULID Generator](https://xutil.in/ulid-generator): Sortable 26-character IDs with a time prefix.
 - [Random Number Generator](https://xutil.in/random-number-generator): Random integers in a range, one or many, with or without repeats.
 - [Certificate Decoder](https://xutil.in/certificate-decoder): Read an X.509 certificate or CSR: subject, issuer, expiry, SANs, key and fingerprints.
@@ -135,6 +145,8 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 - [RSA & SSH Key Generator](https://xutil.in/rsa-key-generator): RSA key pairs, and Ed25519 where the browser supports it, as PEM and OpenSSH files.
 - [Htpasswd Generator](https://xutil.in/htpasswd-generator): Create .htpasswd lines with bcrypt, Apache MD5 or SHA-1, or check a password against one.
 - [Argon2 Hash Generator](https://xutil.in/argon2-hash-generator): Hash a password with Argon2id, Argon2i or Argon2d, or check one against a hash.
+- [Nano ID Generator](https://xutil.in/nanoid-generator): Nano IDs of any length from a preset or custom alphabet, with entropy and collision odds.
+- [Passphrase Generator](https://xutil.in/passphrase-generator): Random-word passphrases of 3 to 12 words, with the entropy shown.
 
 ### [Date & time](https://xutil.in/date-time-tools)
 
@@ -166,18 +178,23 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 - [Mermaid Diagram Editor](https://xutil.in/mermaid-diagram-editor): Write Mermaid code, see the diagram as you type and export it as SVG or PNG.
 - [Docker Run to Compose Converter](https://xutil.in/docker-run-to-compose): Turn docker run commands into a Compose file, or a Compose file into docker run commands.
 - [YAML Formatter & Validator](https://xutil.in/yaml-formatter): Check YAML for syntax errors and re-indent it consistently.
+- [Gitignore Generator](https://xutil.in/gitignore-generator): One .gitignore from templates for languages, frameworks, editors and operating systems.
+- [Semver Calculator](https://xutil.in/semver-calculator): Parse and compare versions, test them against an npm range and see the next bump.
+- [SQL Minifier](https://xutil.in/sql-minifier): Strip comments and collapse whitespace to put SQL on one line, leaving strings and hints intact.
+- [Markdown to HTML Converter](https://xutil.in/markdown-to-html): Convert GitHub Flavoured Markdown to sanitised HTML source, with optional heading ids and a full-document wrapper.
+- [Markdown Table of Contents Generator](https://xutil.in/markdown-toc-generator): Build a nested list of links to the headings of a Markdown file, with GitHub or GitLab anchors.
 
 ### [Text](https://xutil.in/text-tools)
 
 - [Text Compare](https://xutil.in/text-compare): Diff by line, word or character, unified or side by side.
 - [Text Case Converter](https://xutil.in/case-converter): camelCase, snake_case, kebab-case, Title Case and more.
-- [Word and Character Counter](https://xutil.in/word-counter): Characters, words, lines and bytes.
-- [Word Frequency Counter](https://xutil.in/word-frequency-counter): Which words appear most, and how often.
+- [Word and Character Counter](https://xutil.in/word-counter): Characters, words, lines, bytes and reading time.
+- [Word Frequency Counter](https://xutil.in/word-frequency-counter): Which words or phrases appear most, and how often.
 - [Sort Lines](https://xutil.in/sort-lines): Sort lines alphabetically, numerically, by length or reversed.
-- [Duplicate Line Remover](https://xutil.in/remove-duplicate-lines): Keep each line once.
+- [Duplicate Line Remover](https://xutil.in/remove-duplicate-lines): Keep each line once, or list only the repeats.
 - [Whitespace Remover](https://xutil.in/whitespace-remover): Strip line breaks, extra spaces or both.
-- [String Reverser / Rotator](https://xutil.in/reverse-string): Reverse a string or rotate it by n characters.
-- [Slug Generator](https://xutil.in/slug-generator): Turn a title into a URL-safe slug.
+- [String Reverser / Rotator](https://xutil.in/reverse-string): Reverse text by character, word or line, or rotate it.
+- [Slug Generator](https://xutil.in/slug-generator): Turn titles into URL-safe slugs, one per line.
 - [Lorem Ipsum Generator](https://xutil.in/lorem-ipsum-generator): Placeholder paragraphs, sentences or words.
 - [Find and Replace](https://xutil.in/find-and-replace): Replace every match of plain text or a regular expression, with the matches highlighted.
 - [Email and URL Extractor](https://xutil.in/email-extractor): Pull every email address and link out of text, plus IP addresses and phone numbers on request.
@@ -196,7 +213,7 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 ### [Units & measures](https://xutil.in/unit-converters)
 
 - [Angle Converter](https://xutil.in/angle-converter): Degrees, radians, gradians and turns.
-- [Area Converter](https://xutil.in/area-converter): Square metres, feet, acres and hectares.
+- [Area Converter](https://xutil.in/area-converter): Square metres, feet, inches and miles, acres and hectares.
 - [Bits to Bytes Converter](https://xutil.in/bits-to-bytes): Bits, bytes and every prefix up to petabytes.
 - [Energy Converter](https://xutil.in/energy-converter): Joules, calories, kilowatt-hours and BTU.
 - [Frequency Converter](https://xutil.in/frequency-converter): Hertz, kilohertz, megahertz and RPM.
@@ -205,33 +222,39 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 - [Power Converter](https://xutil.in/power-converter): Watts, kilowatts and horsepower.
 - [Pressure Converter](https://xutil.in/pressure-converter): Pascals, bar, PSI and atmospheres.
 - [Speed Converter](https://xutil.in/speed-converter): km/h, mph, knots and metres per second.
-- [Temperature Converter](https://xutil.in/temperature-converter): Celsius, Fahrenheit and Kelvin.
+- [Temperature Converter](https://xutil.in/temperature-converter): Celsius, Fahrenheit, Kelvin and Rankine.
 - [Time Unit Converter](https://xutil.in/time-unit-converter): Seconds, minutes, hours, days and beyond.
-- [Volume Converter](https://xutil.in/volume-converter): Litres, gallons, pints and cubic metres.
-- [Weight Converter](https://xutil.in/weight-converter): Kilograms, pounds, ounces and stone.
+- [Volume Converter](https://xutil.in/volume-converter): Litres, US and imperial gallons, pints, cups and cubic metres.
+- [Weight Converter](https://xutil.in/weight-converter): Kilograms, pounds, ounces, stone and tons.
 
 ### [Images & colour](https://xutil.in/image-tools)
 
 - [QR Code Generator](https://xutil.in/qr-code-generator): QR codes for text, links, Wi-Fi and contacts.
 - [Barcode Generator](https://xutil.in/barcode-generator): EAN, UPC, Code 128 and more as SVG or PNG.
-- [Barcode / QR Reader](https://xutil.in/barcode-reader): Decode a barcode or QR code from an image.
+- [Barcode / QR Reader](https://xutil.in/barcode-reader): Decode a barcode or QR code from an image or the camera.
 - [Color Picker](https://xutil.in/color-picker): Pick a colour and copy it in every format.
-- [Image Converter](https://xutil.in/image-converter): Convert between PNG, JPEG and WebP, and resize on the way.
+- [Image Converter](https://xutil.in/image-converter): Convert one image or a batch between PNG, JPEG and WebP, and resize on the way.
 - [Contrast Checker](https://xutil.in/contrast-checker): Contrast ratio of text on a background, against WCAG AA and AAA.
 - [Favicon Generator](https://xutil.in/favicon-generator): Every favicon size from one image.
-- [Image Compressor](https://xutil.in/image-compressor): Shrink a JPEG, PNG or WebP in the browser.
+- [Image Compressor](https://xutil.in/image-compressor): Shrink one JPEG, PNG or WebP, or a whole batch, in the browser.
 - [Gradient Generator](https://xutil.in/css-gradient-generator): Build a CSS gradient and copy the rule.
 - [Box Shadow Generator](https://xutil.in/box-shadow-generator): Tune a shadow and copy the CSS.
-- [Image Resizer & Cropper](https://xutil.in/image-resizer): Resize by pixels or percentage and crop with a draggable box.
+- [Image Resizer & Cropper](https://xutil.in/image-resizer): Resize one image or a batch by pixels or percentage, and crop a single image with a draggable box.
 - [EXIF Viewer & Remover](https://xutil.in/exif-viewer): Read a photo’s camera, date and GPS data, and strip it without re-encoding.
 - [SVG to PNG Converter](https://xutil.in/svg-to-png): Render an SVG to PNG, JPEG or WebP at any size, with or without a background.
 - [Colour Palette from Image](https://xutil.in/color-palette-from-image): The dominant colours of an image, with their share and CSS or JSON export.
 
 ### [PDF](https://xutil.in/pdf-tools)
 
-- [Merge PDF](https://xutil.in/merge-pdf): Join several PDFs into one, in the order you choose.
+- [Merge PDF](https://xutil.in/merge-pdf): Join several PDFs, or chosen pages of each, into one.
 - [Split PDF](https://xutil.in/split-pdf): Extract pages by range, or split a PDF into one file per page or every N pages.
 - [Images to PDF](https://xutil.in/images-to-pdf): One image per page, with page size, orientation and margin.
+- [Rotate PDF](https://xutil.in/rotate-pdf): Turn every page, or only the pages you list, by 90, 180 or 270 degrees.
+- [Delete PDF Pages](https://xutil.in/delete-pdf-pages): Remove pages from a PDF by number or range, such as 2, 5-7.
+- [Reorder PDF Pages](https://xutil.in/reorder-pdf-pages): Put the pages of a PDF in a new order by moving them in a list, reversing them or typing the order.
+- [Add Page Numbers to PDF](https://xutil.in/add-page-numbers-to-pdf): Draw page numbers at the top or bottom of each page, with a format, a start number and a cover page to skip.
+- [Watermark PDF](https://xutil.in/watermark-pdf): Stamp text such as DRAFT across the pages, centred or tiled, with size, colour, opacity and angle.
+- [Remove PDF Metadata](https://xutil.in/remove-pdf-metadata): See the title, author, dates and producer stored in a PDF, then save a copy without them or its XMP metadata.
 
 ### [Webmaster](https://xutil.in/webmaster-tools)
 
@@ -258,6 +281,8 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 - [IPv6 Subnet Calculator](https://xutil.in/ipv6-subnet-calculator): Range, address count, type and reverse DNS name for an IPv6 prefix, and the subnets inside it.
 - [WireGuard Config Generator](https://xutil.in/wireguard-config-generator): Keys, a server wg0.conf and a config with a QR code for each peer, made in the browser.
 - [MAC Address Formatter](https://xutil.in/mac-address-formatter): Convert a MAC address to colon, hyphen, Cisco dotted or bare form and inspect its flag bits.
+- [CIDR Splitter](https://xutil.in/cidr-splitter): Split an IPv4 block into equal subnets by prefix length or by count, with each network, broadcast and host range.
+- [IP Range to CIDR](https://xutil.in/ip-range-to-cidr): Convert an IPv4 address range into the fewest CIDR blocks that cover it exactly, or a CIDR block into its first and last address.
 
 ### [Word play](https://xutil.in/word-tools)
 

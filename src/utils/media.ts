@@ -121,6 +121,13 @@ export function outputSize(sw: number, sh: number, c: ResizeChoice): Size {
   return { w: Math.max(1, Math.round((h * sw) / sh)), h };
 }
 
+/**
+ * Typed pixel sizes for a batch, where no one image can fill in the other
+ * field. Locked, the side that was typed drives (the width when both were)
+ * and each image works out the other from its own shape.
+ */
+export const batchChoice = (w: string, h: string, lock: boolean): ResizeChoice => ({ mode: 'px', pct: 100, w, h, lock, driver: w.trim() === '' && h.trim() !== '' ? 'h' : 'w' });
+
 /* ---- File signatures --------------------------------------------------- */
 
 const PNG_SIGNATURE = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
@@ -368,7 +375,7 @@ export interface Swatch {
   r: number;
   g: number;
   b: number;
-  /** Fraction of the opaque pixels this colour stands for, 0 to 1. */
+  /** Fraction of the counted pixels this colour stands for, 0 to 1. */
   share: number;
 }
 
@@ -387,14 +394,19 @@ interface Bin {
  * separates its two halves best (the cut with the largest between-group
  * variance, not the plain median, which would slice a large flat area in
  * two). Cuts fall between histogram entries, so one colour is never divided.
- * Mostly transparent pixels are skipped. Returns at most `count` colours,
+ * Pixels under half the opacity of the most opaque one are skipped, so soft
+ * edges do not count but an image that is see-through all over still does.
+ * Returns at most `count` colours,
  * each the mean of its box, most common first.
  */
 export function quantise(data: ArrayLike<number>, count: number): Swatch[] {
   const bins = new Map<number, Bin>();
   let total = 0;
+  let opaque = 0;
+  for (let i = 3; i < data.length; i += 4) opaque = Math.max(opaque, data[i]);
+  if (!opaque) return [];
   for (let i = 0; i + 3 < data.length; i += 4) {
-    if (data[i + 3] < 128) continue;
+    if (data[i + 3] < opaque / 2) continue;
     const r = data[i];
     const g = data[i + 1];
     const b = data[i + 2];

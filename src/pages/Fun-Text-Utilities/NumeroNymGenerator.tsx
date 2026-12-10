@@ -34,7 +34,7 @@ export default function NumeroNymGenerator() {
         <TwoPane>
           <div className="space-y-4">
             <Field label="Text" htmlFor="num-input" hint="Each word becomes first letter, middle count, last letter.">
-              <TextArea id="num-input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="internationalization and accessibility" rows={6} autoFocus mono={false} />
+              <TextArea id="num-input" value={input} onChange={(e) => setInput(e.target.value)} sample placeholder="internationalization and accessibility" rows={6} autoFocus mono={false} />
             </Field>
             <Field label="Shorten words of at least" htmlFor="num-min">
               <Select id="num-min" value={minLength} onChange={(e) => setMinLength(e.target.value)} className="w-40">

@@ -11,9 +11,10 @@ const PY_KEYWORDS = new Set(
   'False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield'.split(' ')
 );
 
-/** `first-name` → `first_name`, `class` → `class_`. Returns the key itself when it is already usable. */
+/** `first-name` → `first_name`, `class` → `class_`, `1st` → `field_1st`. Returns the key itself when it is already usable. */
 export function pyFieldName(key: string): string {
   const name = isIdentifier(key) ? key : snakeCase(key);
+  if (/^\d/.test(name)) return `field_${name}`;
   return PY_KEYWORDS.has(name) ? `${name}_` : name;
 }
 

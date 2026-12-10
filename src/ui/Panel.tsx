@@ -2,6 +2,8 @@ import { useId, type ReactNode } from 'react';
 import { AlertCircle, CheckCircle2, Info } from 'lucide-react';
 import { cn } from './cn';
 import { CopyButton, DownloadButton } from './Actions';
+import { CodeView, MAX_HIGHLIGHT } from './CodeView';
+import { languageOf } from '../utils/highlight';
 
 /* ---- Panel: one job per box -------------------------------------------- */
 
@@ -54,6 +56,8 @@ export interface OutputProps {
   rows?: number;
   mono?: boolean;
   wrap?: boolean;
+  /** Colour and number the lines as this file type, e.g. "json". Taken from `fileName` when omitted. */
+  language?: string;
   id?: string;
   className?: string;
   children?: ReactNode;
@@ -70,6 +74,7 @@ export function Output({
   rows = 6,
   mono = true,
   wrap = true,
+  language = languageOf(fileName),
   id,
   className,
   children,
@@ -79,11 +84,12 @@ export function Output({
   const autoId = useId();
   const controlId = id ?? autoId;
   const labelId = `${controlId}-label`;
+  const coloured = Boolean(!children && language && value && value.length <= MAX_HIGHLIGHT);
 
   return (
     <div className={cn('min-w-0', className)}>
       <div className="mb-1.5 flex min-h-7 items-center justify-between gap-3">
-        {children ? (
+        {children || coloured ? (
           <span id={labelId} className="text-xs font-medium text-muted">
             {label}
           </span>
@@ -102,6 +108,8 @@ export function Output({
         <div role="region" aria-labelledby={labelId} className="rounded-md border border-line bg-surface">
           {children}
         </div>
+      ) : coloured ? (
+        <CodeView value={value ?? ''} language={language} rows={rows} wrap={wrap} labelledBy={labelId} />
       ) : (
         <textarea
           id={controlId}
@@ -137,11 +145,12 @@ export function KeyValueList({ items, className }: { items: KeyValueItem[]; clas
   return (
     <dl className={cn('divide-y divide-line', className)}>
       {items.map((item, i) => (
-        <div key={i} className="flex items-center gap-3 px-3 py-1.5">
+        // Wraps by the list's own width, not the viewport's: in a narrow pane the value drops under its label.
+        <div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 px-3 py-1.5">
           <dt className="w-32 shrink-0 truncate text-xs text-muted sm:w-40" title={typeof item.label === 'string' ? item.label : undefined}>
             {item.label}
           </dt>
-          <dd className={cn('min-w-0 flex-1 break-all text-[13px] text-ink', item.mono !== false && 'font-mono')}>
+          <dd className={cn('min-w-0 flex-[1_1_12rem] break-all text-[13px] text-ink', item.mono !== false && 'font-mono')}>
             {item.value || <span className="text-muted">—</span>}
           </dd>
           <CopyButton text={item.copy ?? item.value} compact />

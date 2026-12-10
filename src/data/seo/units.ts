@@ -66,7 +66,7 @@ Runs in the browser. No request is made, and nothing is stored.`,
   area: {
     title: 'Area Converter',
     seo: 'Area Converter: Square Metres, Acres, Hectares | XUtil',
-    body: `Convert an area between square metres, square kilometres, square feet, square yards, acres and hectares. Enter one value and every other unit is shown at once.
+    body: `Convert an area between square metres, centimetres, kilometres, feet, inches, yards and miles, acres and hectares. Every other unit is shown at once.
 
 ## How to use
 
@@ -80,11 +80,15 @@ All units convert through square metres:
 
 | Unit | Square metres |
 | --- | --- |
+| square millimetre | 0.000001 |
+| square centimetre | 0.0001 |
+| square inch | 0.00064516 |
 | square foot | 0.09290304 |
 | square yard | 0.83612736 |
 | acre | 4 046.8564224 |
 | hectare | 10 000 |
 | square kilometre | 1 000 000 |
+| square mile | 2 589 988.110336 |
 
 These are the exact international definitions (the square foot is 0.3048² m²; the international acre is 43,560 square feet). The value must be greater than zero.
 
@@ -174,7 +178,7 @@ Runs in the browser. No request is made, and nothing is stored.`,
   energy: {
     title: 'Energy Converter',
     seo: 'Energy Converter: Joules, Calories, kWh, BTU | XUtil',
-    body: `Convert energy between joules, kilojoules, calories, kilocalories, watt-hours, kilowatt-hours, electronvolts and BTU. Every other unit is shown as you type.
+    body: `Convert energy between joules, calories, kilocalories, watt-hours, kilowatt-hours, electronvolts, BTU, therms and foot-pounds. See every unit at once.
 
 ## How to use
 
@@ -194,6 +198,9 @@ All units convert through joules:
 | kilowatt-hour | 3 600 000 |
 | BTU (International Table) | 1 055.05585262 |
 | electronvolt | 1.602176634 × 10⁻¹⁹ |
+| megajoule | 1 000 000 |
+| foot-pound | 1.35581794833 |
+| therm (100,000 BTU) | 105 505 585.262 |
 
 The calorie is the thermochemical calorie (exactly 4.184 J), and the BTU is the International Table British thermal unit. The value must be greater than zero.
 
@@ -331,7 +338,7 @@ Runs in the browser. No request is made, and nothing is stored.`,
   length: {
     title: 'Length Converter',
     seo: 'Length Converter: Metres, Feet, Miles, Inches | XUtil',
-    body: `Convert a length between millimetres, centimetres, metres, kilometres, inches, feet, yards, miles and nautical miles, all shown at once as you type.
+    body: `Convert a length between millimetres, centimetres, metres, kilometres, inches, feet, yards, miles, nautical miles and more, all shown at once.
 
 ## How to use
 
@@ -345,6 +352,8 @@ All units convert through metres:
 
 | Unit | Metres |
 | --- | --- |
+| nanometre | 0.000000001 |
+| micrometre | 0.000001 |
 | inch | 0.0254 |
 | foot | 0.3048 |
 | yard | 0.9144 |
@@ -390,7 +399,7 @@ A marathon is 42.195 km, which is 26.219 miles.
   power: {
     title: 'Power Converter',
     seo: 'Power Converter: Watts, Kilowatts, Horsepower | XUtil',
-    body: `Convert power between watts, kilowatts, megawatts, metric and imperial horsepower and foot-pounds per second. Every other unit is shown as you type.
+    body: `Convert power between watts, kilowatts, megawatts, metric and imperial horsepower, BTU per hour and foot-pounds per second, all at once.
 
 ## How to use
 
@@ -409,6 +418,7 @@ All units convert through watts:
 | horsepower (metric, PS) | 735.49875 |
 | horsepower (imperial, mechanical) | 745.69987158 |
 | foot-pound per second | 1.35581794833 |
+| BTU per hour | 0.29307107 |
 
 Both horsepower definitions are listed because car makers use them interchangeably; the metric figure is about 1.4% smaller. The value must be greater than zero.
 
@@ -450,7 +460,7 @@ Runs in the browser. No request is made, and nothing is stored.`,
   pressure: {
     title: 'Pressure Converter',
     seo: 'Pressure Converter: PSI, Bar, Pascal, atm, mmHg | XUtil',
-    body: `Convert pressure between pascals, kilopascals, bar, millibar, atmospheres, psi, mmHg and torr. Enter one value and every other unit is shown at once.
+    body: `Convert pressure between pascals, kilopascals, megapascals, bar, millibar, atmospheres, psi, mmHg, inHg and torr. Every other unit is shown at once.
 
 ## How to use
 
@@ -465,14 +475,16 @@ All units convert through pascals:
 | Unit | Pascals |
 | --- | --- |
 | kilopascal | 1 000 |
-| millibar | 100 |
+| megapascal | 1 000 000 |
+| millibar (the same as a hectopascal) | 100 |
 | bar | 100 000 |
 | standard atmosphere | 101 325 |
 | psi (pound-force per square inch) | 6 894.75729317 |
 | mmHg | 133.322387415 |
-| torr | 133.322387415 |
+| inHg | 3 386.388640341 |
+| torr | 101 325 / 760 |
 
-mmHg and torr share one factor here; the true definitions differ by less than one part in a million. The value must be greater than zero, so this tool converts absolute pressures, not gauge readings relative to atmosphere.
+mmHg and torr differ by about one part in seven million. The value must be greater than zero, so this tool converts absolute pressures, not gauge readings relative to atmosphere.
 
 ## Example
 
@@ -553,12 +565,12 @@ Runs in the browser. No request is made, and nothing is stored.`,
   temperature: {
     title: 'Temperature Converter',
     seo: 'Temperature Converter: Celsius, Fahrenheit, Kelvin | XUtil',
-    body: `Convert a temperature between Celsius, Fahrenheit and Kelvin. Enter one value, including zero or a negative, and the other two scales are shown at once.
+    body: `Convert a temperature between Celsius, Fahrenheit, Kelvin and Rankine. Enter one value, including zero or a negative, to see the other three scales.
 
 ## How to use
 
 1. Type a value and pick its scale. The default is 0 °C.
-2. The other two scales update as you type; each row has its own Copy button, and Copy on the panel copies the whole table.
+2. The other three scales update as you type; each row has its own Copy button, and Copy on the panel copies the whole table.
 3. Results are rounded to eight decimal places and formatted for your locale.
 
 ## Formulas
@@ -569,14 +581,15 @@ Unlike the other unit converters, temperature scales have different zero points,
 | --- | --- |
 | Fahrenheit | (°F − 32) × 5 / 9 |
 | Kelvin | K − 273.15 |
+| Rankine | °R × 5 / 9 − 273.15 |
 
-Then °F = °C × 9 / 5 + 32 and K = °C + 273.15. Zero and negative values are accepted. The tool does not reject values below absolute zero (−273.15 °C, −459.67 °F), so a negative Kelvin result means the input was physically impossible.
+Then °F = °C × 9 / 5 + 32 and K = °C + 273.15. Zero and negative values are accepted. A value below absolute zero (−273.15 °C, −459.67 °F) is reported as an error.
 
 ## Example
 
 \`\`\`
-100 °C → 212 °F · 373.15 K
--40 °C → -40 °F · 233.15 K
+100 °C → 212 °F · 373.15 K · 671.67 °R
+-40 °C → -40 °F · 233.15 K · 419.67 °R
 \`\`\`
 
 ## Privacy
@@ -661,7 +674,7 @@ Runs in the browser. No request is made, and nothing is stored.`,
   volume: {
     title: 'Volume Converter',
     seo: 'Volume Converter: Litres, Gallons, Pints, ml | XUtil',
-    body: `Convert a volume between litres, millilitres, cubic metres, cubic feet, cubic inches and US gallons, quarts, pints and fluid ounces. See every unit at once.
+    body: `Convert a volume between litres, millilitres, cubic metres, cubic feet, cups, spoons, and US and imperial gallons, pints and fluid ounces, all at once.
 
 ## How to use
 
@@ -682,8 +695,14 @@ All units convert through litres:
 | US quart | 0.946352946 |
 | US pint | 0.473176473 |
 | US fluid ounce | 0.0295735295625 |
+| US cup | 0.2365882365 |
+| US tablespoon | 0.01478676478125 |
+| US teaspoon | 0.00492892159375 |
+| imperial gallon | 4.54609 |
+| imperial pint | 0.56826125 |
+| imperial fluid ounce | 0.0284130625 |
 
-The gallon, quart, pint and fluid ounce are US customary units only; imperial (UK) gallons and pints are not included and are about 20% larger. The value must be greater than zero.
+Cups and spoons are US customary sizes; a metric cup is 250 ml and is not listed. Imperial gallons and pints are about 20% larger than the US ones. The value must be greater than zero.
 
 ## Example
 
@@ -705,7 +724,7 @@ Runs in the browser. No request is made, and nothing is stored.`,
       },
       {
         q: 'How many millilitres are in a cup?',
-        a: 'A US customary cup is 236.6 ml (8 US fluid ounces), while a metric cup used in recipes is 250 ml. This converter does not list cups; use fluid ounces or millilitres instead.',
+        a: 'A US customary cup is 236.6 ml (8 US fluid ounces), while a metric cup used in recipes is 250 ml. This converter uses the US cup.',
       },
       {
         q: 'How many litres are in a cubic metre?',
@@ -716,7 +735,7 @@ Runs in the browser. No request is made, and nothing is stored.`,
   weight: {
     title: 'Weight Converter',
     seo: 'Weight Converter: Kilograms, Pounds, Ounces, Stone | XUtil',
-    body: `Convert weight between milligrams, grams, kilograms, metric tonnes, ounces, pounds and stone. Enter one value and every other unit is shown at once as you type.
+    body: `Convert weight between micrograms, grams, kilograms, tonnes, ounces, pounds, stone, carats and US or imperial tons. Every other unit is shown at once.
 
 ## How to use
 
@@ -735,8 +754,11 @@ All units convert through kilograms:
 | ounce (avoirdupois) | 0.028349523125 |
 | pound | 0.45359237 |
 | stone | 6.35029318 |
+| carat | 0.0002 |
+| US (short) ton | 907.18474 |
+| imperial (long) ton | 1 016.0469088 |
 
-The pound has been defined as exactly 0.45359237 kg since 1959; an ounce is 1/16 lb and a stone is 14 lb. The ton listed is the metric tonne (1,000 kg), not the US short ton (907.18 kg) or UK long ton (1,016.05 kg). Troy ounces are not included. The value must be greater than zero.
+The pound has been defined as exactly 0.45359237 kg since 1959; an ounce is 1/16 lb and a stone is 14 lb. A metric ton (tonne) is 1,000 kg, a US short ton is 2,000 lb and an imperial long ton is 2,240 lb. Troy ounces are not included. The value must be greater than zero.
 
 ## Example
 
@@ -758,7 +780,7 @@ Runs in the browser. No request is made, and nothing is stored.`,
       },
       {
         q: 'What is the difference between a ton and a tonne?',
-        a: 'A tonne (metric ton) is 1,000 kg. A US short ton is 2,000 lb (907.18 kg) and a UK long ton is 2,240 lb (1,016.05 kg). This converter uses the metric tonne.',
+        a: 'A tonne (metric ton) is 1,000 kg. A US short ton is 2,000 lb (907.18 kg) and a UK long ton is 2,240 lb (1,016.05 kg). This converter lists all three.',
       },
       {
         q: 'How many grams are in an ounce?',

@@ -46,6 +46,7 @@ export default function EmailExtractor() {
             id="extract-input"
             value={text}
             onChange={(e) => setText(e.target.value)}
+            sample
             placeholder={'Paste an email thread, a log, a web page or a contact list.\nJane <jane@example.com> wrote: see https://example.com/report.'}
             rows={8}
             mono={false}

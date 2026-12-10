@@ -50,5 +50,18 @@ eq('1:1 fails everything', Object.values(table(1)), ['Fail', 'Fail', 'Fail', 'Fa
 eq('4.5 exactly passes AA normal and AAA large', table(4.5)['AA normal text'] + table(4.5)['AAA large text'], 'PassPass');
 eq('7 exactly passes AAA normal', table(7)['AAA normal text'], 'Pass');
 
+// The suggestion also needs the colour helpers, so both files are joined.
+const page = readFileSync('src/pages/Image-Tools/ContrastChecker.tsx', 'utf8');
+const joined = readFileSync('src/utils/color.ts', 'utf8') + page.slice(page.indexOf('type Rgb ='), page.indexOf('function ColorField')) + '\nexport { suggestTextColor, contrastRatio };';
+const S = await import('data:text/javascript,' + encodeURIComponent(ts.transpileModule(joined, { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText));
+eq('#777 on white: the very next grey', S.suggestTextColor(grey, white), '#767676');
+eq('dark grey on black: the first lighter grey that passes', S.suggestTextColor({ r: 0x55, g: 0x55, b: 0x55 }, black), '#757575');
+eq('black on near-black goes lighter and passes', S.contrastRatio(S.hexToRgb(S.suggestTextColor(black, { r: 20, g: 20, b: 20 })), { r: 20, g: 20, b: 20 }) >= 4.5, true);
+for (let g = 0; g < 256; g++) {
+  const bg = { r: g, g, b: g };
+  const hex = S.suggestTextColor(bg, bg);
+  if (!hex || S.contrastRatio(S.hexToRgb(hex), bg) < 4.5) eq(`grey ${g} has a passing suggestion`, hex, 'a passing colour');
+}
+
 console.log(bad ? `${bad} of ${total} checks failed` : `all ${total} checks pass`);
 process.exit(bad ? 1 : 0);

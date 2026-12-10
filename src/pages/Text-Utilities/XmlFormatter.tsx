@@ -83,12 +83,24 @@ function buildTree(tokens: XmlToken[]): XmlNode[] {
 const isBlank = (n: XmlNode) => n.kind === 'text' && !n.raw.trim();
 const hasText = (nodes: XmlNode[]) => nodes.some((n) => (n.kind === 'text' && n.raw.trim()) || (n.kind === 'other' && n.raw.startsWith('<![CDATA[')));
 
-/** Mixed content stays on one line: text keeps its words, whitespace runs collapse to a space. */
-function inline(nodes: XmlNode[]): string {
+/** Whether whitespace inside an element counts: its own `xml:space`, or what it inherits. */
+function keepsSpace(open: string, inherited: boolean): boolean {
+  for (const [, name, value] of open.matchAll(/([^\s=<>/"']+)\s*=\s*("[^"]*"|'[^']*')/g)) {
+    if (name === 'xml:space') return value.slice(1, -1) === 'preserve';
+  }
+  return inherited;
+}
+
+/**
+ * Markup on one line: text keeps its words and whitespace runs collapse to a
+ * space, except under `xml:space="preserve"`, where every character stays.
+ */
+function inline(nodes: XmlNode[], keep = false, dropBlank = false): string {
   return nodes
     .map((n) => {
-      if (n.kind === 'element') return n.open + inline(n.children) + n.close;
-      return n.kind === 'text' ? n.raw.replace(/\s+/g, ' ') : n.raw;
+      if (n.kind === 'element') return n.open + inline(n.children, keepsSpace(n.open, keep), dropBlank) + n.close;
+      if (keep || n.kind !== 'text') return n.raw;
+      return dropBlank && isBlank(n) ? '' : n.raw.replace(/\s+/g, ' ');
     })
     .join('');
 }
@@ -99,6 +111,8 @@ function render(nodes: XmlNode[], indent: string, depth: number, out: string[]) 
     if (isBlank(n)) continue;
     if (n.kind !== 'element') {
       out.push(pad + n.raw.trim());
+    } else if (keepsSpace(n.open, false)) {
+      out.push(pad + n.open + inline(n.children, true) + n.close);
     } else if (!n.children.length || hasText(n.children)) {
       out.push(pad + n.open + inline(n.children).trim() + n.close);
     } else {
@@ -116,10 +130,7 @@ function formatXml(text: string, indent: string): string {
 }
 
 function minifyXml(text: string): string {
-  return tokenizeXml(text)
-    .filter((t) => !isBlank(t))
-    .map((t) => (t.kind === 'text' ? t.raw.replace(/\s+/g, ' ') : t.raw))
-    .join('');
+  return inline(buildTree(tokenizeXml(text)), false, true);
 }
 
 /** The browser's parsererror text, reduced to "Line n, column m: reason". */
@@ -176,6 +187,7 @@ export default function XmlFormatter() {
               id="xml-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={'<note><to>Ada</to><body>Hello</body></note>'}
               rows={12}
               stats

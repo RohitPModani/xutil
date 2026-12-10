@@ -115,15 +115,15 @@ Formatting and minifying run in the browser. No request is made, and nothing is 
   imageConverter: {
     title: 'Image Converter',
     seo: 'Image Converter: PNG to JPG, WebP to PNG, Resize | XUtil',
-    body: `An image converter that turns PNG, JPEG, WebP, GIF, BMP, AVIF or SVG into PNG, JPEG or WebP in the browser, with resizing and a quality slider.
+    body: `An image converter that turns PNG, JPEG, WebP, GIF, BMP, AVIF or SVG into PNG, JPEG or WebP in the browser, one at a time or in a batch, with resizing.
 
 ## How to use
 
-1. Choose an image, up to 25 MB. Its dimensions, type and size appear on the right.
+1. Choose an image, up to 25 MB. Its dimensions, type and size appear on the right. To convert several at once, choose or drop them together, or click Add more.
 2. Pick the output format: PNG (lossless, keeps transparency), JPEG (smallest for photos, no transparency) or WebP (both, where the browser can encode it).
 3. For JPEG and WebP, set the quality; 90% is the default. For JPEG, choose the background colour that fills transparent areas.
 4. Resize with a preset (50%, 25%, 1920, 1280 or 800 wide, fit in 512 or 256) or type a width or height; with the aspect ratio locked, the other side follows.
-5. Download the result. It keeps the original file name with the new extension.
+5. Download the result. It keeps the original file name with the new extension. With several images, a list shows each file's size before and after; download each one from its row or click Download all as ZIP.
 
 ## What it does
 
@@ -132,6 +132,8 @@ Formatting and minifying run in the browser. No request is made, and nothing is 
 - Animated GIFs and animated WebP are converted as their first frame; the output formats here are still images.
 - EXIF metadata, colour profiles and the camera's orientation tag are not carried over; the browser applies the orientation while decoding, so the pixels come out upright.
 - Dimensions are capped at 8192 pixels a side. Some browsers, notably older Safari, cannot encode WebP; the tool says so, and PNG and JPEG still work.
+- With several images, the format, quality, background and resize apply to all of them, one after another, and changing a setting converts the list again. A preset is worked out from each image's own size. With the aspect ratio locked, a typed width or height sets that side for every image and each keeps its own shape; with the lock off, every image is stretched to the typed size. A file the browser cannot read is marked on its own row and the others carry on.
+- The ZIP is built in the browser and stores the files as they are. Results that would share a name, such as \`logo.png\` and \`logo.jpg\` both becoming \`logo.webp\`, are saved in it as \`logo.webp\` and \`logo-2.webp\`.
 
 ## Example
 
@@ -143,7 +145,7 @@ logo.png · 2400×1200 · 1.4 MB
 
 ## Privacy
 
-Decoding, resizing and encoding run in the browser. No request is made, and the image never leaves the device.`,
+Decoding, resizing and encoding run in the browser, and so does building the ZIP of a batch. The images never leave the device.`,
     faq: [
       {
         q: 'How do I convert a PNG to JPG without losing quality?',
@@ -158,8 +160,8 @@ Decoding, resizing and encoding run in the browser. No request is made, and the 
         a: 'WebP files are typically 25 to 35 percent smaller than JPEG at the same visual quality and smaller than PNG for lossless images, and every current browser displays them. JPEG and PNG remain safer for email, older software and print workflows.',
       },
       {
-        q: 'Does converting an image reduce its resolution?',
-        a: 'Not unless you resize. Converting at the original size keeps every pixel; JPEG and lossy WebP reduce the file size by discarding fine detail, not by removing pixels. The resize options are there when you want a smaller image.',
+        q: 'Can I convert several images at once?',
+        a: 'Yes. Choose or drop several files and the chosen format, quality and resize are applied to each one. Every result keeps its original name with the new extension, and Download all as ZIP collects them in an archive built in your browser. Converting at the original size keeps every pixel.',
       },
     ],
   },

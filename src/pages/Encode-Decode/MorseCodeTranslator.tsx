@@ -159,6 +159,7 @@ export default function MorseCodeTranslator() {
               id="morse-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={direction === 'encode' ? 'Hello world' : '.... . .-.. .-.. --- / .-- --- .-. .-.. -..'}
               rows={10}
               stats

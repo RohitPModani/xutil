@@ -1,10 +1,10 @@
 import { useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, GripVertical, X } from 'lucide-react';
 import type { PDFDocument } from 'pdf-lib';
 import ToolPage from '../../components/ToolPage';
-import { Button, Callout, DownloadButton, EmptyState, FileDrop, formatSize, IconButton, Panel, Stat, TwoPane } from '../../ui';
+import { Button, Callout, DownloadButton, EmptyState, FileDrop, formatSize, IconButton, Input, Panel, Stat, TwoPane, cn } from '../../ui';
 import { getErrorMessage } from '../../utils/errors';
-import { loadPdf, mergePdfs, moveItem } from '../../utils/pdf';
+import { loadPdf, mergePdfs, moveItem, pagesOrAll } from '../../utils/pdf';
 import { plural } from '../../utils/text';
 
 interface Item {
@@ -12,8 +12,9 @@ interface Item {
   file: File;
   doc: PDFDocument;
   pages: number;
+  /** Page ranges as typed, e.g. "1-3, 5"; empty means every page. */
+  range: string;
 }
-
 
 export default function PdfMerge() {
   const [items, setItems] = useState<Item[]>([]);
@@ -41,7 +42,7 @@ export default function PdfMerge() {
       const doc = await loadPdf(await file.arrayBuffer());
       // Functional update: the list may have changed while this file was being read.
       version.current++;
-      setItems((list) => [...list, { id: nextId.current++, file, doc, pages: doc.getPageCount() }]);
+      setItems((list) => [...list, { id: nextId.current++, file, doc, pages: doc.getPageCount(), range: '' }]);
       setResult(null);
       setStatus(`Added ${file.name}`);
     } catch (e) {
@@ -63,21 +64,33 @@ export default function PdfMerge() {
     update(moveItem(items, index, to), `${items[index].file.name} moved to position ${to + 1} of ${items.length}`);
   };
 
+  // Where the dragged row started; a ref, because only the drop needs it.
+  const dragFrom = useRef<number | null>(null);
+  const [dragOver, setDragOver] = useState<number | null>(null);
+  const drop = (to: number) => {
+    const from = dragFrom.current;
+    dragFrom.current = null;
+    setDragOver(null);
+    if (from !== null && from !== to) update(moveItem(items, from, to), `${items[from].file.name} moved to position ${to + 1} of ${items.length}`);
+  };
+
+  const selections = items.map((i) => pagesOrAll(i.range, i.pages));
+  const totalPages = selections.reduce((n, s) => n + (s.pages?.length ?? 0), 0);
+  const badRange = selections.some((s) => s.error);
+
   const merge = async () => {
     const mine = version.current;
     setMerging(true);
     setProblem('');
     try {
-      const bytes = await mergePdfs(items.map((i) => i.doc));
-      if (mine === version.current) setResult({ blob: new Blob([bytes], { type: 'application/pdf' }), pages: items.reduce((n, i) => n + i.pages, 0) });
+      const bytes = await mergePdfs(items.map((i) => i.doc), selections.map((s) => s.pages ?? []));
+      if (mine === version.current) setResult({ blob: new Blob([bytes], { type: 'application/pdf' }), pages: totalPages });
     } catch (e) {
       if (mine === version.current) setProblem(`The files could not be merged. ${getErrorMessage(e, '')}`.trim());
     } finally {
       setMerging(false);
     }
   };
-
-  const totalPages = items.reduce((n, i) => n + i.pages, 0);
 
   return (
     <ToolPage id="pdf_merge">
@@ -89,7 +102,37 @@ export default function PdfMerge() {
               {items.length ? (
                 <ol className="divide-y divide-line">
                   {items.map((item, i) => (
-                    <li key={item.id} className="flex items-center gap-2 px-3 py-1.5">
+                    <li
+                      key={item.id}
+                      onDragOver={(e) => {
+                        if (dragFrom.current === null) return;
+                        e.preventDefault();
+                        setDragOver(i);
+                      }}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        drop(i);
+                      }}
+                      className={cn('flex flex-wrap items-center gap-2 px-3 py-1.5', dragOver === i && 'bg-primary/10')}
+                    >
+                      {/* Pointer only; the arrows do the same from a keyboard or a touch screen. */}
+                      <span
+                        draggable
+                        aria-hidden="true"
+                        title="Drag to reorder"
+                        onDragStart={(e) => {
+                          dragFrom.current = i;
+                          e.dataTransfer.effectAllowed = 'move';
+                          e.dataTransfer.setData('text/plain', item.file.name);
+                        }}
+                        onDragEnd={() => {
+                          dragFrom.current = null;
+                          setDragOver(null);
+                        }}
+                        className="hidden cursor-grab text-muted sm:block"
+                      >
+                        <GripVertical className="h-4 w-4" />
+                      </span>
                       <span className="w-5 shrink-0 text-right font-mono text-xs tabular-nums text-muted">{i + 1}</span>
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-mono text-[13px] text-ink" title={item.file.name}>
@@ -109,6 +152,18 @@ export default function PdfMerge() {
                       <IconButton label={`Remove ${item.file.name}`} size="sm" onClick={() => update(items.filter((x) => x.id !== item.id), `Removed ${item.file.name}`)}>
                         <X className="h-4 w-4" aria-hidden="true" />
                       </IconButton>
+                      {item.pages > 1 && (
+                        <div className="w-full pl-7 sm:pl-[3.25rem]">
+                          <Input
+                            aria-label={`Pages to take from ${item.file.name}`}
+                            aria-invalid={selections[i].error ? true : undefined}
+                            value={item.range}
+                            onChange={(e) => update(items.map((x) => (x.id === item.id ? { ...x, range: e.target.value } : x)))}
+                            placeholder={`All ${item.pages} pages, or e.g. 1-${Math.min(3, item.pages)}`}
+                          />
+                          {selections[i].error && <p className="mt-1 text-xs text-danger">{selections[i].error}</p>}
+                        </div>
+                      )}
                     </li>
                   ))}
                 </ol>
@@ -128,12 +183,12 @@ export default function PdfMerge() {
               <Stat label="Merged size" value={result ? formatSize(result.blob.size) : '—'} />
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Button variant={result ? 'secondary' : 'primary'} onClick={merge} loading={merging} disabled={items.length < 2 || adding}>
+              <Button variant={result ? 'secondary' : 'primary'} onClick={merge} loading={merging} disabled={items.length < 2 || adding || badRange}>
                 {items.length < 2 ? 'Merge' : `Merge ${items.length} files`}
               </Button>
               <DownloadButton content={result?.blob ?? ''} fileName="merged.pdf" mime="application/pdf" variant="primary" size="md" label={result ? `Download merged.pdf · ${plural(result.pages, 'page')}` : 'Download'} />
             </div>
-            <p className="text-xs text-muted">{items.length < 2 ? 'Add at least two PDFs. Use the arrows to change their order.' : 'Changing the list clears the merged file; merge again to pick up the new order.'}</p>
+            <p className="text-xs text-muted">{items.length < 2 ? 'Add at least two PDFs. Drag or use the arrows to change their order, and type page ranges to take only some pages.' : 'Changing the list clears the merged file; merge again to pick up the new order.'}</p>
           </div>
         </TwoPane>
         {problem && (

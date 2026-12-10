@@ -114,19 +114,20 @@ Everything is rendered in the browser. No request is made, and nothing is stored
   barcodeReader: {
     title: 'Barcode / QR Reader',
     seo: 'Barcode Reader: Decode a QR or Barcode From an Image | XUtil',
-    body: `A barcode and QR code reader that decodes a photo or screenshot in your browser. Drop an image to see the format and decoded value; no camera, no upload.
+    body: `A barcode and QR code reader that decodes a photo or screenshot in your browser. Drop or paste an image, or use the camera; nothing is uploaded.
 
 ## How to use
 
-1. Choose an image or drop it on the page. JPEG, PNG, WebP, GIF and other browser-readable formats work, up to 10 MB.
+1. Choose an image, drop it on the page or paste a screenshot. JPEG, PNG, WebP, GIF and other browser-readable formats work, up to 10 MB.
 2. The image is scanned as soon as it loads; the format and decoded value appear beside the preview, each with a Copy button.
-3. Drop another image to decode a new code. Choosing a file clears the previous result.
+3. Or press **Use the camera** and hold the code in view. The browser asks for permission first, and the camera stops as soon as a code is read.
+4. Choosing another image, or starting the camera again, clears the previous result.
 
 ## What it supports
 
 - Decodes with the ZXing ("Zebra Crossing") multi-format reader, which covers QR Code, Data Matrix, Aztec, PDF417, EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, ITF and Codabar.
 - Returns the first code it finds. If an image contains several codes, crop it to the one you want.
-- Works from a still image only. It does not use the camera, so take a photo with your phone first and then open it here.
+- Camera pictures are read in the page frame by frame. They are not recorded or sent anywhere.
 - Does not open or follow the decoded value; a URL is shown as text for you to check before visiting.
 
 If nothing is found, the error suggests a sharper, larger or better-lit picture. Blur, low contrast, glare and a missing quiet zone around the code are the usual causes.
@@ -145,7 +146,7 @@ The image is decoded in the browser from a local object URL. No request is made,
     faq: [
       {
         q: 'How do I read a QR code from a screenshot?',
-        a: 'Save the screenshot and open it in a browser-based decoder such as this one. The code is located and decoded in the page, so the screenshot does not need to be uploaded anywhere.',
+        a: 'Copy the screenshot and paste it here, or save it and open the file. The code is located and decoded in the page, so the screenshot does not need to be uploaded anywhere.',
       },
       {
         q: 'Why does the reader not find a barcode in my photo?',
@@ -160,18 +161,19 @@ The image is decoded in the browser from a local object URL. No request is made,
   colorPicker: {
     title: 'Colour Picker',
     seo: 'Colour Picker: Convert HEX, RGB, HSL, HSV and CMYK | XUtil',
-    body: `A colour picker that converts between HEX, RGB, HSL, HSV and CMYK. Pick with the swatch or type a hex, rgb() or hsl() value and copy each format.
+    body: `A colour picker that converts a colour to HEX, RGB, HSL, OKLCH, HSV and CMYK. Pick with the swatch or type a hex, rgb() or hsl() value and copy each format.
 
 ## How to use
 
 1. Click the swatch to open your browser's native colour picker, or type a colour such as #2563EB, #25E, rgb(37, 99, 235) or hsl(221, 83%, 53%).
-2. The HEX, RGB, HSL, HSV and CMYK values update as you type, each with a Copy button; Copy on the panel copies all five lines.
-3. The large swatch beneath the input shows the colour at full size.
+2. In Chrome and Edge on a computer, **From screen** takes the colour of any pixel, including outside the browser window.
+3. The HEX, RGB, HSL, OKLCH, HSV and CMYK values update as you type, each with a Copy button; Copy on the panel copies all six lines.
+4. The large swatch beneath the input shows the colour at full size.
 
 ## What it supports
 
 - Input: #RGB, #RRGGBB, #RRGGBBAA, rgb(), rgba(), hsl() or hsla(). Alpha is accepted but dropped from the output.
-- Output: HEX in upper case, \`rgb(r, g, b)\` with values 0 to 255, \`hsl(h, s%, l%)\` and \`hsv(h, s%, v%)\` with hue in degrees and percentages rounded to whole numbers, and \`cmyk(c%, m%, y%, k%)\`.
+- Output: HEX in upper case, \`rgb(r, g, b)\` with values 0 to 255, \`hsl(h, s%, l%)\` and \`hsv(h, s%, v%)\` with hue in degrees and percentages rounded to whole numbers, \`cmyk(c%, m%, y%, k%)\`, and CSS \`oklch(l% c h)\`, whose lightness matches what the eye sees.
 - Default colour: #2563EB.
 
 The tool does not pick colours from an uploaded image, build palettes or check contrast ratios.
@@ -182,6 +184,7 @@ The tool does not pick colours from an uploaded image, build palettes or check c
 #2563EB
 → rgb(37, 99, 235)
 → hsl(221, 83%, 53%)
+→ oklch(54.6% 0.215 262.9)
 → hsv(221, 84%, 92%)
 → cmyk(84%, 58%, 0%, 8%)
 \`\`\`
@@ -259,22 +262,23 @@ Resizing uses a canvas in the browser. No request is made, and nothing is stored
   imageCompressor: {
     title: 'Image Compressor',
     seo: 'Image Compressor: Shrink a JPEG, PNG or WebP | XUtil',
-    body: `An image compressor that shrinks a JPEG, PNG or WebP in your browser. Pick the output format, quality and maximum size, compare file sizes and download.
+    body: `An image compressor that shrinks one JPEG, PNG or WebP, or a whole batch, in your browser. Pick the format, quality and maximum size, then download.
 
 ## How to use
 
-1. Choose an image or drop it on the page, up to 10 MB.
-2. Pick the output format (it defaults to the input's), move the quality slider and set the longest side. The image is recompressed as you change them, and the Original, Compressed and Saved figures update.
-3. Compare the two previews and click Download. The file is saved as \`<name>-compressed.jpg\`, \`.png\` or \`.webp\`.
+1. Choose an image or drop it on the page, up to 10 MB. To compress several at once, choose or drop them together, or click Add more; each can be up to 10 MB.
+2. Pick the output format (it defaults to the first image's), move the quality slider and set the longest side. The image is recompressed as you change them, and the Original, Compressed and Saved figures update. With several images the same settings apply to all of them, and a list shows each file's original size, new size and percentage saved, with the totals underneath.
+3. Compare the two previews and click Download. The file is saved as \`<name>-compressed.jpg\`, \`.png\` or \`.webp\`. With several images, download each one from its row or click Download all as ZIP.
 
 ## Options
 
 - Quality: 10% to 100% in 5% steps, default 80%. Lower is smaller; around 70 to 85% is usually hard to tell from the original.
-- Longest side: default 1920 px, from 16 to 8192. Images larger than this are scaled down proportionally; smaller images are never enlarged.
+- Longest side: empty by default, which keeps the original size (up to 8192 px). Type a number from 16 to 8192 and images larger than that are scaled down proportionally; smaller images are never enlarged.
 - Output format: JPEG, PNG or WebP. JPEG has no transparency, so transparent areas become white; PNG is lossless and ignores the quality setting. If the result is larger than the original, the page says so.
 - Metadata such as EXIF orientation, location and camera details is not copied to the output.
+- Several images: they are compressed one after another while a progress line counts them, and changing a setting recompresses the whole list. A file the browser cannot read is marked on its own row and the others carry on. The ZIP is built in the browser and stores the files as they are, since they are already compressed. Two results with the same name are saved in it as \`photo-compressed.jpg\` and \`photo-compressed-2.jpg\`.
 
-The tool does not batch-process folders or crop.
+The side-by-side previews are shown for a single image only. The tool takes files, not folders, and it does not crop.
 
 ## Example
 
@@ -288,7 +292,7 @@ The exact size depends on the picture's detail; smooth images compress further t
 
 ## Privacy
 
-Compression uses a canvas in the browser. The image is never uploaded, no request is made, and nothing is stored.`,
+Compression uses a canvas in the browser, and the ZIP of a batch is put together there too. The images are never uploaded, and nothing is stored.`,
     faq: [
       {
         q: 'What JPEG quality should I use for the web?',
@@ -299,8 +303,8 @@ Compression uses a canvas in the browser. The image is never uploaded, no reques
         a: 'JPEG is lossy, so some detail is discarded every time an image is encoded, and re-saving a JPEG repeatedly compounds the loss. Compress once from the best source you have, and keep the original.',
       },
       {
-        q: 'Why is a PNG so much larger than a JPEG of the same photo?',
-        a: 'PNG is lossless and stores every pixel exactly, which suits flat graphics and screenshots but not photographs full of fine gradation. JPEG discards detail the eye barely notices, so a photo is typically 5 to 10 times smaller as a JPEG.',
+        q: 'How do I compress several images at once?',
+        a: 'Choose or drop them together. The format, quality and longest side apply to every image, a list shows how much each one saved, and Download all as ZIP gives you the results in one archive that is built in your browser, not on a server.',
       },
       {
         q: 'Is it safe to compress private photos online?',
@@ -310,12 +314,12 @@ Compression uses a canvas in the browser. The image is never uploaded, no reques
   },
   gradientGenerator: {
     title: 'Gradient Generator',
-    seo: 'CSS Gradient Generator: Linear and Radial | XUtil',
-    body: `A CSS gradient generator for linear and radial gradients with two to ten colour stops. Set the direction and stops, preview it and copy the background rule.
+    seo: 'CSS Gradient Generator: Linear, Radial, Conic | XUtil',
+    body: `A CSS gradient generator for linear, radial and conic gradients with two to ten colour stops. Set the direction, preview it and copy the CSS.
 
 ## How to use
 
-1. Switch between Linear and Radial. Linear offers a direction (to right, to left, to bottom, to top, to bottom right, or a custom angle in degrees); radial offers the centre point (centre, top, bottom, left or right).
+1. Switch between Linear, Radial and Conic. Linear offers a direction (to right, to left, to bottom, to top, to bottom right, or a custom angle in degrees); radial offers the centre point (centre, top, bottom, left or right); conic offers the same centre points and a start angle.
 2. Set each stop's colour and its position as a percentage. Add stop inserts a white stop in the middle of the widest gap, up to ten; a stop can be removed while more than two remain.
 3. The preview and the CSS update as you edit. Copy the rule, or download it as gradient.css.
 
@@ -326,7 +330,9 @@ Compression uses a canvas in the browser. The image is never uploaded, no reques
 - Radial gradients are always circular (\`circle at <position>\`).
 - Default: linear, to right, #FF0000 at 0% to #0000FF at 100%.
 
-The tool does not produce conic or repeating gradients.
+- Conic gradients turn clockwise from the start angle, where 0 points up. For a smooth wheel, give the first and last stops the same colour.
+
+The tool does not produce repeating gradients.
 
 ## Example
 

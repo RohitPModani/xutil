@@ -54,6 +54,7 @@ export default function TextCaseConverter() {
               id="case-input"
               value={text}
               onChange={(e) => setText(e.target.value)}
+              sample
               placeholder="hello world from xutil"
               rows={6}
               mono={false}

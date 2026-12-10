@@ -4,7 +4,7 @@ import ToolPage from '../../components/ToolPage';
 import { Button, ClearButton, ColorInput, Field, IconButton, Input, Output, Panel, Segmented, Select, TwoPane } from '../../ui';
 import { isHex } from '../../utils/color';
 
-type Kind = 'linear' | 'radial';
+type Kind = 'linear' | 'radial' | 'conic';
 interface Stop {
   color: string;
   /** Raw text while typing; clamped to 0 to 100 on blur and when building the CSS. */
@@ -12,6 +12,13 @@ interface Stop {
 }
 
 const ANGLE = 'angle';
+const CENTRES = [
+  { value: 'center', label: 'Centre' },
+  { value: 'top', label: 'Top' },
+  { value: 'bottom', label: 'Bottom' },
+  { value: 'left', label: 'Left' },
+  { value: 'right', label: 'Right' },
+];
 const DIRECTIONS: Record<Kind, { value: string; label: string }[]> = {
   linear: [
     { value: 'to right', label: 'To right' },
@@ -21,13 +28,8 @@ const DIRECTIONS: Record<Kind, { value: string; label: string }[]> = {
     { value: 'to bottom right', label: 'To bottom right' },
     { value: ANGLE, label: 'Custom angle' },
   ],
-  radial: [
-    { value: 'center', label: 'Centre' },
-    { value: 'top', label: 'Top' },
-    { value: 'bottom', label: 'Bottom' },
-    { value: 'left', label: 'Left' },
-    { value: 'right', label: 'Right' },
-  ],
+  radial: CENTRES,
+  conic: CENTRES,
 };
 
 const DEFAULT_STOPS: Stop[] = [
@@ -46,6 +48,7 @@ export default function GradientGenerator() {
   const switchKind = (k: Kind) => {
     setKind(k);
     setDirection(k === 'linear' ? 'to right' : 'center');
+    setAngle(k === 'conic' ? '0' : '90');
   };
   const update = (i: number, patch: Partial<Stop>) => setStops((s) => s.map((st, j) => (j === i ? { ...st, ...patch } : st)));
   // A new stop goes into the middle of the widest gap, so it never lands on an existing one.
@@ -71,8 +74,14 @@ export default function GradientGenerator() {
     .sort((a, b) => pos(a) - pos(b))
     .map((s) => `${s.color} ${pos(s)}%`)
     .join(', ');
-  const dir = direction === ANGLE ? `${Number(angle) || 0}deg` : direction;
-  const gradient = kind === 'linear' ? `linear-gradient(${dir}, ${stopList})` : `radial-gradient(circle at ${dir}, ${stopList})`;
+  const degrees = `${Number(angle) || 0}deg`;
+  const gradient =
+    kind === 'linear'
+      ? `linear-gradient(${direction === ANGLE ? degrees : direction}, ${stopList})`
+      : kind === 'radial'
+        ? `radial-gradient(circle at ${direction}, ${stopList})`
+        : `conic-gradient(from ${degrees} at ${direction}, ${stopList})`;
+  const hasAngle = direction === ANGLE || kind === 'conic';
   const css = bad === -1 ? `background: ${gradient};` : '';
 
   return (
@@ -89,6 +98,7 @@ export default function GradientGenerator() {
               options={[
                 { value: 'linear', label: 'Linear' },
                 { value: 'radial', label: 'Radial' },
+                { value: 'conic', label: 'Conic' },
               ]}
             />
             <ClearButton label="Reset" onClick={reset} />
@@ -98,7 +108,7 @@ export default function GradientGenerator() {
         <TwoPane>
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
-              <Field label={kind === 'linear' ? 'Direction' : 'Centre'} htmlFor="gg-direction" className={direction === ANGLE ? undefined : 'col-span-2'}>
+              <Field label={kind === 'linear' ? 'Direction' : 'Centre'} htmlFor="gg-direction" className={hasAngle ? undefined : 'col-span-2'}>
                 <Select id="gg-direction" value={direction} onChange={(e) => setDirection(e.target.value)} autoFocus>
                   {DIRECTIONS[kind].map((d) => (
                     <option key={d.value} value={d.value}>
@@ -107,8 +117,8 @@ export default function GradientGenerator() {
                   ))}
                 </Select>
               </Field>
-              {direction === ANGLE && (
-                <Field label="Angle (deg)" htmlFor="gg-angle" hint="0 points up; 90 points right.">
+              {hasAngle && (
+                <Field label={kind === 'conic' ? 'Start angle (deg)' : 'Angle (deg)'} htmlFor="gg-angle" hint="0 points up; 90 points right.">
                   <Input id="gg-angle" type="number" step={1} inputMode="numeric" value={angle} onChange={(e) => setAngle(e.target.value)} onBlur={() => setAngle(String(Number(angle) || 0))} />
                 </Field>
               )}

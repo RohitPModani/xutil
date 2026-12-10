@@ -21,6 +21,15 @@ function countChars(text: string) {
   return n;
 }
 
+/** Words as a reader sees them: letters and digits, with inner apostrophes and hyphens. */
+const uniqueWords = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) ?? []).size;
+
+// Adult averages: 238 words a minute silently (Brysbaert, 2019), about 150 aloud.
+const duration = (words: number, perMinute: number) => {
+  const s = Math.round((words / perMinute) * 60);
+  return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min${s % 60 ? ` ${s % 60} s` : ''}`;
+};
+
 const CHAR_LABEL = segmenter ? 'Characters (graphemes)' : 'Characters (code points)';
 
 export default function StringCounter() {
@@ -34,9 +43,13 @@ export default function StringCounter() {
       { label: 'UTF-16 units', value: text.length },
       { label: 'Bytes (UTF-8)', value: new TextEncoder().encode(text).length },
       { label: 'Words', value: words.length },
-      { label: 'Unique words', value: new Set(words).size },
+      { label: 'Unique words', value: uniqueWords(text) },
       { label: 'Lines', value: text ? text.split('\n').length : 0 },
       { label: 'Sentences', value: text.split(/[.!?]+(?=\s|$)/).filter((s) => s.trim()).length },
+      { label: 'Paragraphs', value: text.split(/\n\s*\n/).filter((p) => p.trim()).length },
+      { label: 'Longest line', value: text.split('\n').reduce((n, l) => Math.max(n, l.length), 0) },
+      { label: 'Reading time', value: duration(words.length, 238) },
+      { label: 'Speaking time', value: duration(words.length, 150) },
     ];
   }, [text]);
 
@@ -48,6 +61,7 @@ export default function StringCounter() {
             id="count-input"
             value={text}
             onChange={(e) => setText(e.target.value)}
+            sample={'The quick brown fox jumps over the lazy dog. It took 0.3 seconds!\n\nThen the dog woke up, and the fox was gone. \u{1F98A}'}
             placeholder="Paste or type anything. Counts update as you go."
             rows={8}
             mono={false}
@@ -57,11 +71,11 @@ export default function StringCounter() {
         </Field>
         <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {stats.map((s) => (
-            <Stat key={s.label} label={s.label} value={fmt.format(s.value)} />
+            <Stat key={s.label} label={s.label} value={typeof s.value === 'number' ? fmt.format(s.value) : s.value} />
           ))}
         </div>
         <span className="sr-only" aria-live="polite">
-          {text ? `${fmt.format(stats[4].value)} words, ${fmt.format(stats[0].value)} characters` : ''}
+          {text ? `${fmt.format(Number(stats[4].value))} words, ${fmt.format(Number(stats[0].value))} characters` : ''}
         </span>
       </Panel>
     </ToolPage>

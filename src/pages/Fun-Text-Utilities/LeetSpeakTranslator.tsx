@@ -131,7 +131,7 @@ export default function LeetSpeakTranslator() {
       >
         <TwoPane>
           <Field label="Input" htmlFor="leet-input" hint={dir ? (dir === 'encode' ? 'Substitutions are picked at random. Shuffle for another take.' : 'Reading leet back to plain text. Some symbols are ambiguous.') : 'Plain text or leetspeak.'}>
-            <TextArea id="leet-input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="elite hacker" rows={6} autoFocus mono={false} />
+            <TextArea id="leet-input" value={input} onChange={(e) => setInput(e.target.value)} sample placeholder="elite hacker" rows={6} autoFocus mono={false} />
           </Field>
           <Output
             label={dir === 'decode' ? 'Text' : 'Leetspeak'}

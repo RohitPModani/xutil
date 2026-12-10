@@ -2,18 +2,31 @@ import { JsonTypePage } from '../../components/JsonTypePage';
 import { pyFieldName, pyImports, pyType } from '../../utils/jsonPythonUtils';
 import { collectObjects, type Schema } from '../../utils/jsonSchema';
 
+function pydanticFieldName(key: string): string {
+  const name = pyFieldName(key);
+  return name.startsWith('_') ? pyFieldName(name.replace(/^_+/, '') || 'field') : name;
+}
+
 /**
  * One `BaseModel` per object, dependencies first. Keys missing from some
  * array items become `Optional[T] = None`; a key that is not a Python
- * identifier is renamed with `Field(alias=...)` so the JSON still loads.
+ * identifier, or that starts with an underscore (Pydantic v2 makes those
+ * private and ignores the JSON value), is renamed with `Field(alias=...)` so
+ * the JSON still loads.
  * No validators: Pydantic parses ISO dates and datetimes on its own.
  */
 function emitPydantic(schema: Schema): string {
   const used = new Set<string>();
   let needsField = false;
   const classes = collectObjects(schema).map((obj) => {
+    // Keys that need no renaming claim their names first, so `_id` next to `id` becomes `id_`.
+    const taken = new Set(obj.fields.map((f) => f.key).filter((key) => pydanticFieldName(key) === key));
     const lines = obj.fields.map((f) => {
-      const name = pyFieldName(f.key);
+      let name = pydanticFieldName(f.key);
+      if (name !== f.key) {
+        while (taken.has(name)) name += '_';
+        taken.add(name);
+      }
       let type = pyType(f.schema, used);
       if (f.optional && !type.startsWith('Optional[')) {
         used.add('Optional');

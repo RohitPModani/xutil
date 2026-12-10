@@ -117,6 +117,7 @@ export default function JsonSchemaGenerator() {
               id="jsg-input"
               value={input}
               onChange={(e) => setText(e.target.value)}
+              sample
               placeholder={'{\n  "id": 1,\n  "name": "Ada",\n  "joined": "2024-01-31",\n  "tags": ["admin"]\n}'}
               rows={12}
               stats

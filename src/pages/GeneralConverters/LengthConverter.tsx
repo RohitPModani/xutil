@@ -1,7 +1,7 @@
 import UnitConverter from './UnitConverter';
 import { linearConvert } from '../../utils/units';
 
-type LengthUnit = 'mm' | 'cm' | 'm' | 'km' | 'inch' | 'ft' | 'yd' | 'mi' | 'nm';
+type LengthUnit = 'mm' | 'cm' | 'm' | 'km' | 'inch' | 'ft' | 'yd' | 'mi' | 'nm' | 'um' | 'nanometer';
 
 const UNITS: { value: LengthUnit; label: string }[] = [
   { value: 'mm', label: 'Millimeters (mm)' },
@@ -13,6 +13,8 @@ const UNITS: { value: LengthUnit; label: string }[] = [
   { value: 'yd', label: 'Yards (yd)' },
   { value: 'mi', label: 'Miles (mi)' },
   { value: 'nm', label: 'Nautical Miles (nmi)' },
+  { value: 'um', label: 'Micrometers (µm)' },
+  { value: 'nanometer', label: 'Nanometers (nm)' },
 ];
 
 // 1959 international yard: 1 in = 25.4 mm exactly.
@@ -26,6 +28,8 @@ const UNIT_TO_METERS: Record<LengthUnit, number> = {
   yd: 0.9144,
   mi: 1609.344,
   nm: 1852,
+  um: 1e-6,
+  nanometer: 1e-9,
 };
 
 export default function LengthConverter() {

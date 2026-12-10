@@ -21,6 +21,8 @@ export default {
         'on-primary': 'rgb(var(--on-primary) / <alpha-value>)',
         danger: 'rgb(var(--danger) / <alpha-value>)',
         success: 'rgb(var(--success) / <alpha-value>)',
+        'code-number': 'rgb(var(--code-number) / <alpha-value>)',
+        'code-keyword': 'rgb(var(--code-keyword) / <alpha-value>)',
       },
       transitionTimingFunction: {
         out: 'var(--ease-out)',

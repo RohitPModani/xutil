@@ -70,6 +70,7 @@ export default function CurlConverter() {
               id="curl-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={"curl https://api.example.com/users \\\n  -H 'Content-Type: application/json' \\\n  -d '{\"name\":\"Ada\"}'"}
               rows={12}
               stats

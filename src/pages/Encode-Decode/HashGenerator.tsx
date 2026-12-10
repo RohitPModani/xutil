@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import ToolPage from '../../components/ToolPage';
-import { Callout, ClearButton, Field, FileDrop, Input, KeyValueList, Output, Panel, TextArea, TwoPane, cn } from '../../ui';
+import { Callout, ClearButton, Field, FileDrop, Input, KeyValueList, Output, Panel, Segmented, TextArea, TwoPane, cn } from '../../ui';
 import useDebounce from '../../hooks/useDebounce';
 
 const ALGORITHMS = ['MD5', 'SHA-1', 'SHA-256', 'SHA-384', 'SHA-512'] as const;
@@ -67,7 +67,21 @@ async function digest(algorithm: Algorithm, data: Uint8Array, key: Uint8Array | 
   return hex(new Uint8Array(await crypto.subtle.sign('HMAC', k, data)));
 }
 
+// compare:start
+const toBase64 = (hexText: string) => btoa(hexText.replace(/../g, (b) => String.fromCharCode(parseInt(b, 16))));
+
+/** The algorithm whose digest equals `expected`, written as hex or Base64, with or without a `sha256:` or `sha256-` prefix. */
+function findMatch(expected: string, hashes: Record<string, string>): string | undefined {
+  // A checksum line ("<hash>  file.zip") carries the file name after the hash.
+  // "SHA256 (file.zip) = <hash>" is the BSD and OpenSSL form.
+  const value = expected.trim().replace(/^.*\)\s*=\s*/, '').replace(/^(?:md5|sha-?\d+)\s*[:=-]\s*/i, '').split(/\s/)[0];
+  return Object.keys(hashes).find((a) => hashes[a] === value.toLowerCase() || toBase64(hashes[a]) === value);
+}
+// compare:end
+
 export default function HashGenerator() {
+  const [format, setFormat] = useState<'hex' | 'HEX' | 'base64'>('hex');
+  const [expected, setExpected] = useState('');
   const [input, setInput] = useState('');
   const [key, setKey] = useState('');
   const [file, setFile] = useState<File | null>(null);
@@ -105,18 +119,21 @@ export default function HashGenerator() {
 
   const pending = busy || debounced !== input || debouncedKey !== key;
   const name = (a: Algorithm) => (debouncedKey ? `HMAC-${a}` : a);
-  const items = ALGORITHMS.map((a) => ({ label: name(a), value: hashes?.[a] ?? '' }));
-  const all = hashes ? ALGORITHMS.map((a) => `${name(a)}: ${hashes[a]}`).join('\n') : '';
+  const show = (h: string) => (format === 'base64' ? toBase64(h) : format === 'HEX' ? h.toUpperCase() : h);
+  const match = expected.trim() && hashes && !pending ? findMatch(expected, hashes) ?? '' : null;
+  const items = ALGORITHMS.map((a) => ({ label: name(a), value: show(hashes?.[a] ?? '') }));
+  const all = hashes ? ALGORITHMS.map((a) => `${name(a)}: ${show(hashes[a])}`).join('\n') : '';
 
   const clear = () => {
     setInput('');
     setKey('');
+    setExpected('');
     setFile(null);
   };
 
   return (
     <ToolPage id="hash">
-      <Panel title="Hash" actions={<ClearButton onClick={clear} disabled={!input && !key && !file} />}>
+      <Panel title="Hash" actions={<ClearButton onClick={clear} disabled={!input && !key && !file && !expected} />}>
         <TwoPane>
           <div className="space-y-4">
             <Field label="Text" htmlFor="hash-input" hint={file ? 'Ignored while a file is chosen.' : 'Hashed locally as UTF-8. Whitespace counts.'}>
@@ -124,6 +141,7 @@ export default function HashGenerator() {
                 id="hash-input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
+                sample
                 placeholder="The quick brown fox"
                 rows={8}
                 stats
@@ -136,11 +154,32 @@ export default function HashGenerator() {
               <Input id="hash-key" value={key} onChange={(e) => setKey(e.target.value)} placeholder="secret" />
             </Field>
           </div>
-          <Output label={file ? `Digests of ${file.name}` : 'Digests'} copyText={all} fileName="hashes.txt">
-            <div aria-busy={pending || undefined} className={cn('transition-opacity duration-150', pending && 'opacity-50')}>
-              <KeyValueList items={items} />
-            </div>
-          </Output>
+          <div className="min-w-0 space-y-4">
+            <Field label="Output">
+              <Segmented
+                size="sm"
+                label="Output"
+                value={format}
+                onChange={setFormat}
+                options={[
+                  { value: 'hex', label: 'hex' },
+                  { value: 'HEX', label: 'HEX' },
+                  { value: 'base64', label: 'Base64' },
+                ]}
+              />
+            </Field>
+            <Output label={file ? `Digests of ${file.name}` : 'Digests'} copyText={all} fileName="hashes.txt">
+              <div aria-busy={pending || undefined} className={cn('transition-opacity duration-150', pending && 'opacity-50')}>
+                <KeyValueList items={items} />
+              </div>
+            </Output>
+            <Field label="Expected hash" htmlFor="hash-expected" hint="Optional. Paste a published checksum, in hex or Base64, to compare.">
+              <Input id="hash-expected" value={expected} onChange={(e) => setExpected(e.target.value)} placeholder="d41d8cd98f00b204e9800998ecf8427e" autoComplete="off" />
+            </Field>
+            {match !== null && (
+              <Callout tone={match ? 'success' : 'error'}>{match ? `Matches the ${name(match as Algorithm)} digest.` : 'Does not match any of these digests.'}</Callout>
+            )}
+          </div>
         </TwoPane>
         {error && (
           <Callout tone="error" className="mt-4">

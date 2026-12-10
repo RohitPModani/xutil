@@ -109,6 +109,7 @@ export default function SortLines() {
               id="sort-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={'banana\napple\ncherry'}
               rows={12}
               stats

@@ -107,6 +107,8 @@ eq('email: dots, digits, underscore, hyphen', emails('first.last_99-x@my-host.ex
 eq('email: sentence full stop is not part of it', emails('Mail jane@example.com.'), ['jane@example.com']);
 eq('email: angle brackets and mailto', emails('Jane <jane@example.com>, <a href="mailto:bob@example.org">'), ['jane@example.com', 'bob@example.org']);
 eq('email: quotes, brackets and commas around it', emails("('a@example.com'),[b@example.com];c@example.com"), ['a@example.com', 'b@example.com', 'c@example.com']);
+eq("email: apostrophe in the name", emails("o'neil@ex.com, Mary.O'Brien-Lee@example.com"), ["o'neil@ex.com", "Mary.O'Brien-Lee@example.com"]);
+eq('email: quoted, also around an apostrophe or after a prefix', emails("'a@example.com' 'o'neil@example.com' b'c@example.com' x='d@example.com'"), ['a@example.com', "o'neil@example.com", 'c@example.com', 'd@example.com']);
 eq('email: internationalised', emails('señor@españa.example, 用户@例子.中国'), ['señor@españa.example', '用户@例子.中国']);
 eq('email: punycode TLD', emails('info@xn--80ak6aa92e.xn--p1ai'), ['info@xn--80ak6aa92e.xn--p1ai']);
 eq('email: no TLD, one-letter TLD, numeric TLD', emails('root@localhost a@b.c x@1.2.3.4'), []);
@@ -145,6 +147,7 @@ eq('url: followed by CJK punctuation', urls('访问https://example.com/路径。
 eq('url: curly quotes', urls('“https://example.com/a”'), ['https://example.com/a']);
 eq('url: de-duplicated exactly, case kept', urls('https://example.com/A https://example.com/a https://example.com/A', { dedupe: true }), ['https://example.com/A', 'https://example.com/a']);
 eq('trimUrl: stacked punctuation', trimUrl('https://example.com/a).",'.replace('"', '')), 'https://example.com/a');
+eq('a long run of apostrophes finishes quickly', extract(`${"a'".repeat(200_000)} x@example.com`, all).emails, ['x@example.com']);
 eq('a long token without separators finishes quickly', extract(`${'A1b2_'.repeat(200_000)} x@example.com`, all).emails, ['x@example.com']);
 
 eq('ip: found', ips('from 192.168.1.10 to 10.0.0.1:8080, mask 255.255.255.0/24.'), ['192.168.1.10', '10.0.0.1', '255.255.255.0']);

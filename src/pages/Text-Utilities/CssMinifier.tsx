@@ -220,6 +220,7 @@ export default function CssMinifier() {
               id="css-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={'.card {\n  color: #333;\n  margin: 0 auto;\n}'}
               rows={12}
               stats

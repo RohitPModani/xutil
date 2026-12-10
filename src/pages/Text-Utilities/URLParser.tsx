@@ -10,6 +10,16 @@ const decode = (s: string) => {
   }
 };
 
+/** Query parameters as an object; a repeated key collects its values in an array. */
+function queryToJson(params: { label: string; value: string }[]): string {
+  const out = new Map<string, string | string[]>();
+  for (const { label, value } of params) {
+    const had = out.get(label);
+    out.set(label, had === undefined ? value : [had, value].flat());
+  }
+  return JSON.stringify(Object.fromEntries(out), null, 2);
+}
+
 export default function URLParser() {
   const [input, setInput] = useState('');
 
@@ -63,6 +73,9 @@ export default function URLParser() {
               {result.params.length > 0 ? <KeyValueList items={result.params} /> : <EmptyState>No query parameters</EmptyState>}
             </Output>
           </TwoPane>
+        )}
+        {result && result.params.length > 0 && (
+          <Output className="mt-4" label="Query as JSON" value={queryToJson(result.params)} rows={4} fileName="query.json" mime="application/json" />
         )}
       </Panel>
     </ToolPage>

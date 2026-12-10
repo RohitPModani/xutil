@@ -88,6 +88,7 @@ export default function URLEncoderDecoder() {
               id="url-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={direction === 'encode' ? 'q=hello world&lang=en' : 'q%3Dhello%20world%26lang%3Den'}
               rows={10}
               stats

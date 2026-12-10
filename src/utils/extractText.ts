@@ -25,9 +25,10 @@ const L = '\\p{L}\\p{N}';
 
 /* ---- Emails ---------------------------------------------------------------- */
 
-const LOCAL = `[${L}_%+-]+(?:\\.[${L}_%+-]+)*`;
+// An apostrophe counts only between two characters of the name, as in o'neil@; around an address it is a quote mark.
+const LOCAL = `[${L}_%+-]+(?:[.'][${L}_%+-]+)*`;
 const LABEL = `[${L}](?:[${L}-]*[${L}])?`;
-const EMAIL = new RegExp(`(?<![${L}._%+-])${LOCAL}@(?:${LABEL}\\.)+(?:xn--[a-z0-9-]*[a-z0-9]|\\p{L}{2,})(?![${L}])`, 'giu');
+const EMAIL = new RegExp(`(?<![${L}._%+-]|[${L}_%+-]')${LOCAL}@(?:${LABEL}\\.)+(?:xn--[a-z0-9-]*[a-z0-9]|\\p{L}{2,})(?![${L}])`, 'giu');
 
 /** `https://user:pass@host.example` has the shape of an email at `pass@host.example`; it is not one. */
 const USERINFO = /[a-z][a-z0-9+.-]*:\/\/[^\s/?#@]*$/i;
@@ -38,7 +39,9 @@ function findEmails(text: string): string[] {
     const start = m.index ?? 0;
     const before = text[start - 1];
     if ((before === ':' || before === '/') && USERINFO.test(text.slice(Math.max(0, start - 200), start))) continue;
-    out.push(m[0]);
+    // b'jane@example.com' is a quoted address with a prefix: its closing quote pairs with the apostrophe inside the match.
+    const quoted = text[start + m[0].length] === "'" && before !== "'";
+    out.push(quoted ? m[0].slice(m[0].indexOf("'") + 1) : m[0]);
   }
   return out;
 }

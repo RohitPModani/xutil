@@ -94,13 +94,14 @@ export default function JsonSchemaValidator() {
               rows={10}
               stats
               autoFocus
+              sample
               placeholder={'{\n  "type": "object",\n  "properties": { "id": { "type": "integer" } },\n  "required": ["id"]\n}'}
               autoSize={schema.text.length < 200_000}
             />
             <FileDrop className="mt-2" accept=".json,application/json" label="Load a file" file={schema.file} onFile={schema.loadFile} onClear={schema.clear} />
           </Field>
           <Field label={doc.file ? `Document · ${doc.file.name}` : 'Document'} htmlFor="jsv-doc" error={sideDoc.error || undefined}>
-            <TextArea id="jsv-doc" value={doc.text} onChange={(e) => doc.setText(e.target.value)} rows={10} stats placeholder={'{\n  "id": "42"\n}'} autoSize={doc.text.length < 200_000} />
+            <TextArea id="jsv-doc" value={doc.text} onChange={(e) => doc.setText(e.target.value)} rows={10} stats sample placeholder={'{\n  "id": "42"\n}'} autoSize={doc.text.length < 200_000} />
             <FileDrop className="mt-2" accept=".json,application/json" label="Load a file" file={doc.file} onFile={doc.loadFile} onClear={doc.clear} />
           </Field>
         </TwoPane>

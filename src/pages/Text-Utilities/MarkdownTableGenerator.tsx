@@ -80,6 +80,7 @@ export default function MarkdownTableGenerator() {
               id="mdt-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={'name,role,city\nAda,Engineer,London\nGrace,Admiral,Arlington'}
               rows={12}
               autoFocus

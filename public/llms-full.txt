@@ -1,26 +1,27 @@
 # XUtil: full tool documentation
 
-> 151 free developer tools that run entirely in the browser. Index: https://xutil.in/llms.txt
+> 176 free developer tools that run entirely in the browser. Index: https://xutil.in/llms.txt
 
 # JSON Formatter & Validator
 
 URL: https://xutil.in/json-formatter
 
-A JSON formatter and validator checks that text is valid JSON, names the line of the first error, and prints it with 2 or 4 spaces or minified.
+A JSON formatter and validator checks that text is valid JSON, names the line of the first error, and prints it indented or minified without changing a value.
 
 ## How to use
 
 1. Paste JSON, or load a `.json` or `.txt` file of up to 5 MB by choosing it or dropping it on the page. Validation runs as you type.
-2. Pick the output: 2 spaces (default), 4 spaces or Minify.
-3. Read the status line. Valid JSON reports the top-level shape, for example "3 keys" or "12 items". Invalid JSON shows the parser's message and, when the browser reports a position, the line number.
+2. Pick the output: 2 spaces (default), 4 spaces, Tab or Minify.
+3. Read the status line. Valid JSON reports the top-level shape, for example "3 keys" or "12 items". Invalid JSON shows the line and column of the first error, and **Go to error** puts the cursor there. If comments or trailing commas are the only problem, **Remove them** fixes the text.
 4. Copy the result or Download it as `.json`, named after the loaded file when there is one.
 
 ## What it supports
 
 - Parses with the browser's `JSON.parse`, so it follows RFC 8259 exactly: double-quoted keys, no trailing commas, no comments, no single quotes.
-- Re-serialises with `JSON.stringify`, which removes all original whitespace and prints keys in their original order. Numbers are printed as JavaScript numbers, so `1.0` becomes `1` and integers above 2^53 lose precision.
-- The error line is taken from the parser message; some browsers only report a position, which is converted to a line, and some report neither.
-- Does not sort keys, fix errors or check the document against a JSON Schema.
+- Changes only the space between values. Integers above 2^53, `1.0`, `1e3`, escapes such as `\u00e9` and the order of keys come out exactly as they went in.
+- Names any key that is repeated within one object. That is legal JSON, but most parsers keep only the last value.
+- Numbers the lines and colours the output, up to 60,000 characters; longer output is plain text. Copying never includes the line numbers.
+- Does not sort keys (use [JSON Sort Keys](/json-sort-keys)), repair other errors or check the document against a JSON Schema.
 
 ## Example
 
@@ -56,7 +57,7 @@ No. The JSON specification has no comment syntax, so a parser rejects // and /* 
 
 **Why did a large number change after formatting?**
 
-JavaScript stores numbers as 64-bit floats, so integers above 9,007,199,254,740,991 (2^53 − 1) cannot be represented exactly and are rounded when the JSON is parsed and re-printed. Keep such values as strings if precision matters.
+JavaScript stores numbers as 64-bit floats, so integers above 9,007,199,254,740,991 (2^53 − 1) are rounded by any tool that parses the JSON and prints it again. This formatter copies the digits as they are, but your own code may still round them. Keep such values as strings if precision matters.
 
 # JSON Diff
 
@@ -673,7 +674,7 @@ Generate Pydantic models from a JSON sample. Paste JSON and BaseModel classes ap
 - A list becomes `List[T]`, mixed types `List[Union[...]]` (`int` and `float` together collapse to `float`), and an empty list `List[Any]`.
 - A nested object becomes its own `BaseModel` subclass named after its path, for example `RootAddress` or `RootUserAddress`, listed before the model that uses it. An empty object becomes a model with `pass`.
 - A list of objects is typed from all its items: a key missing from some items becomes `Optional[T] = None`.
-- A key that is not a valid Python identifier is renamed to snake_case and kept as an alias, for example `first_name: str = Field(alias="first-name")`, so the JSON still loads with `model_validate`.
+- A key that is not a valid Python identifier is renamed to snake_case and kept as an alias, for example `first_name: str = Field(alias="first-name")`, so the JSON still loads with `model_validate`. A key that starts with an underscore, such as `_id`, is renamed the same way, because Pydantic v2 treats those names as private.
 - The header imports only what the models use. No constraints are added.
 
 ## Example
@@ -1565,6 +1566,537 @@ JSON Schema allows properties that the schema does not mention. Add "additionalP
 
 It depends on the validator: since draft 2019-09 the specification treats format as an annotation unless assertion is switched on. This tool does check the formats it knows, such as date-time, email and uuid, and ignores the rest.
 
+# JSON Key Sorter
+
+URL: https://xutil.in/json-sort-keys
+
+Sort the keys of a JSON document alphabetically at every level, A to Z or Z to A, and get it back indented or minified. Arrays keep their order.
+
+## How to use
+
+1. Paste JSON, or load a `.json` or `.txt` file of up to 5 MB with the file picker or by dropping it on the page.
+2. Choose **A → Z** or **Z → A**, and tick **Ignore case** if capitals and lower-case letters should sort together.
+3. Pick the indent: 2 spaces, 4 spaces, a tab, or minified on one line.
+4. Copy the result, or Download it as `.json` named after the loaded file.
+
+## What it does
+
+- Sorts the keys of every object, however deeply nested, including objects that sit inside arrays.
+- Leaves arrays in the order they came in. An array is an ordered list, so reordering it would change the data.
+- Compares keys character by character in Unicode order, which puts digits first, then capitals, then lower-case letters: `"Zed"` comes before `"apple"`. With **Ignore case**, `"apple"` comes before `"Zed"`, and two keys that differ only in case stay next to each other.
+- Sorts number-like keys as text, so `"10"` comes before `"9"`.
+- Says what is wrong, with the line number where the browser gives one, if the input is not valid JSON.
+
+## What it does not do
+
+- It does not sort array items, and it does not sort by value.
+- It reads strict JSON only: comments and trailing commas are errors.
+- Numbers are rewritten in their shortest form, so `1.0` becomes `1` and `1e3` becomes `1000`. Integers above 2^53 are rounded by the browser, and the page says so when it sees one.
+- If an object repeats a key, only the last value is kept.
+
+## Example
+
+```
+{"name": "xutil", "id": 7, "meta": {"z": 1, "a": 2}, "tags": ["b", "a"]}
+→
+{
+  "id": 7,
+  "meta": {
+    "a": 2,
+    "z": 1
+  },
+  "name": "xutil",
+  "tags": [
+    "b",
+    "a"
+  ]
+}
+```
+
+## Privacy
+
+Sorting runs in the page. A loaded file is read locally, no request is made, and nothing is stored.
+
+## FAQ
+
+**How do I sort JSON keys alphabetically?**
+
+Parse the JSON, sort the keys of each object, and write it back. This page does that for every nested object as you type. On the command line, jq -S . file.json does the same, and in Python json.dumps(data, sort_keys=True) does.
+
+**Does sorting the keys change what the JSON means?**
+
+No. The JSON specification describes an object as an unordered set of name and value pairs, so two objects with the same pairs in a different order are the same data. Arrays are ordered, which is why this tool leaves them alone.
+
+**Why would I sort JSON keys?**
+
+Sorted keys make two versions of a file line up in a diff, keep generated config files stable in version control, and give the same text for the same data, which matters when the text is hashed, signed or used as a cache key.
+
+**Why does "10" come before "9" after sorting?**
+
+Keys are strings, and strings are compared one character at a time: "1" comes before "9", so "10" comes before "9". This tool does not offer a numeric key order.
+
+# JSON Flattener
+
+URL: https://xutil.in/json-flatten
+
+Flatten nested JSON into a single-level object whose keys are full paths such as `user.roles[0]`, with a choice of delimiter and of array index style.
+
+## How to use
+
+1. Paste a JSON object or array, or load a `.json` or `.txt` file of up to 5 MB.
+2. Choose the **Delimiter** that joins the path: dot, slash, underscore, two underscores or colon.
+3. Choose how **Array indexes** are written: in brackets (`a[0]`) or joined with the delimiter (`a.0`).
+4. Copy the flat object, or Download it as `.json`. Switch **Direction** to Unflatten to go the other way.
+
+## What it does
+
+- Every string, number, boolean and null gets one key that spells out the path to it. Keys appear in the order the values appear in the document.
+- Arrays are flattened too, including arrays inside arrays (`matrix[1][0]`). A top-level array gives keys that start with the index, such as `[0].id`.
+- An empty object or empty array is kept as a value (`"meta": {}`), so unflattening gives back the same document.
+- If a key in the input already contains the delimiter, or looks like an array index, a note says so, because the flat keys can then no longer be turned back reliably.
+
+## What it does not do
+
+- It does not escape a delimiter that occurs inside a key. Pick a delimiter that your keys do not use. If two paths end up with the same flat key, the later value wins.
+- A document that is a single value, such as `42`, has nothing to flatten and is refused.
+- The output is always indented with 2 spaces. Integers above 2^53 are rounded by the browser, and the page says so when it sees one.
+
+## Example
+
+```
+{
+  "user": { "name": "Ada", "roles": ["admin", "dev"] },
+  "active": true
+}
+→
+{
+  "user.name": "Ada",
+  "user.roles[0]": "admin",
+  "user.roles[1]": "dev",
+  "active": true
+}
+```
+
+## Privacy
+
+Flattening runs in the page. A loaded file is read locally, no request is made, and nothing is stored.
+
+## FAQ
+
+**How do I flatten a nested JSON object?**
+
+Walk the object and, for every value that is not itself an object or array, write one key made of the names on the way down, joined by a delimiter. {"a": {"b": 1}} becomes {"a.b": 1}. This page does it in the browser as you paste.
+
+**What is dot notation in JSON?**
+
+It is a way of writing the path to a nested value as one string, with a dot between each level: user.address.city. Array items are written either as user.roles[0] or as user.roles.0. Dot notation is common in configuration systems, MongoDB queries and spreadsheet exports.
+
+**How are arrays flattened?**
+
+Each item gets its own key that ends in its index. With brackets, {"tags": ["a", "b"]} becomes {"tags[0]": "a", "tags[1]": "b"}; with the delimiter style it becomes {"tags.0": "a", "tags.1": "b"}.
+
+**What if my JSON keys already contain dots?**
+
+Then a flat key such as a.b is ambiguous: it could be one key or two levels. The page tells you when this happens. Choose another delimiter, such as a slash or two underscores, that none of your keys contain.
+
+# JSON Unflattener
+
+URL: https://xutil.in/json-unflatten
+
+Unflatten a JSON object whose keys are paths, such as `user.roles[0]`, back into nested objects and arrays. Conflicting and unsafe keys are reported.
+
+## How to use
+
+1. Paste one flat JSON object, or load a `.json` or `.txt` file of up to 5 MB.
+2. Set **Delimiter** and **Array indexes** to match how the keys were written: `a.b[0]` is a dot with brackets, `a.b.0` is a dot with the delimiter style.
+3. Copy the nested JSON, or Download it as `.json`. Switch **Direction** to Flatten to go the other way.
+
+## What it does
+
+- Splits each key on the delimiter and builds an object for each name on the path.
+- With brackets, `[0]` after a name makes an array. With the delimiter style, any part that is a whole number makes an array, so `items.0.name` becomes `{"items": [{"name": …}]}`.
+- An array index that never gets a value is filled with `null`: `{"a[1]": "x"}` gives `{"a": [null, "x"]}`.
+- A value that is already an object or array is kept as it is.
+- Stops with a message naming the key when two keys cannot both be true, for example `"a": 1` together with `"a.b": 2`, or `"a[0]"` together with `"a.b"`.
+- Refuses any key with `__proto__` in its path. Other names, such as `constructor`, become ordinary keys and cannot alter anything outside the result.
+
+## What it does not do
+
+- It cannot tell whether a number in a path was meant as a key or as an index. With the delimiter style it is always an index; with brackets, `a.0` is always the key `"0"`.
+- Number-like object keys are listed first and in numeric order, because that is how JavaScript orders them.
+- An index that would leave more than 100,000 empty slots is refused instead of producing a huge array.
+
+## Example
+
+```
+{
+  "user.name": "Ada",
+  "user.roles[0]": "admin",
+  "user.roles[1]": "dev",
+  "active": true
+}
+→
+{
+  "user": {
+    "name": "Ada",
+    "roles": [
+      "admin",
+      "dev"
+    ]
+  },
+  "active": true
+}
+```
+
+## Privacy
+
+Unflattening runs in the page. A loaded file is read locally, no request is made, and nothing is stored.
+
+## FAQ
+
+**How do I convert dot notation keys back to nested JSON?**
+
+Split each key on the dot, create an object for every part except the last, and put the value under the last part. {"a.b": 1, "a.c": 2} becomes {"a": {"b": 1, "c": 2}}. This page does that in the browser, including array indexes.
+
+**How do I unflatten keys like items.0.name into an array?**
+
+Set Array indexes to the delimiter style. Every part of a path that is a whole number is then treated as an array index, so items.0.name and items.1.name become an array of two objects under items.
+
+**Why is a key containing __proto__ rejected?**
+
+In JavaScript, writing to __proto__ can change the behaviour of every object in a program. This is called prototype pollution. The result of this tool is meant to be pasted into other code, so a path that uses that name is refused rather than passed on.
+
+**What does it mean when two keys clash?**
+
+One key says a path holds a plain value and another says the same path has children, for example "a": 1 and "a.b": 2. Both cannot be true in one JSON document, so remove or rename one of them.
+
+# JSON Viewer
+
+URL: https://xutil.in/json-viewer
+
+View JSON as a collapsible tree: expand and collapse nodes, search keys and values, and click any key to copy its JSONPath. Works on files of a few MB.
+
+## How to use
+
+1. Paste JSON, or load a `.json` or `.txt` file of up to 5 MB. The tree opens with its top two levels expanded.
+2. Click the arrow beside a node to open or close it, or use **Expand all** and **Collapse all**.
+3. Click a key or an array index to copy the JSONPath of that node, for example `$.users[0].email`. The path also appears in the box above the tree.
+4. Type in **Search keys and values** to show only the nodes that contain the text, with their parents.
+
+## What it does
+
+- Draws one row per key or array item. Strings, numbers, booleans and null each have their own colour, and every object and array shows how many keys or items it holds, whether it is open or closed.
+- Writes paths in JSONPath form: `.name` for plain names, `['first name']` for names with spaces, dots or other punctuation, and `[0]` for array items.
+- Search ignores case and looks for the text anywhere in a key or a value. Matches are highlighted and counted. A node that was matched by its key alone is listed closed, and can be opened to see everything under it.
+- Stays responsive on large documents by drawing the first 1,000 rows and adding 1,000 more each time you ask. A value longer than 300 characters is cut short on screen.
+- Says what is wrong, with the line number where the browser gives one, if the input is not valid JSON.
+
+## What it does not do
+
+- It is a viewer: values cannot be edited, and the JSON is not reformatted. Use the [JSON Formatter](/json-formatter) for that.
+- It does not run JSONPath queries. Paste a copied path into the [JSONPath Tester](/jsonpath-tester) to do that.
+- Search is plain text, not a regular expression, and it does not look at array index numbers.
+- It reads strict JSON only: comments and trailing commas are errors.
+
+## Example
+
+```
+{"users": [{"first name": "Ada", "email": "ada@example.com"}]}
+
+Clicking "email" copies       $.users[0].email
+Clicking "first name" copies  $.users[0]['first name']
+```
+
+## Privacy
+
+The JSON is parsed and drawn in the page. A loaded file is read locally, no request is made, and nothing is stored.
+
+## FAQ
+
+**How do I view a large JSON file in the browser?**
+
+Load it into a tree viewer that only draws what is open. This page takes files of up to 5 MB, opens the top two levels, and draws 1,000 rows at a time, so the tab does not freeze on a long array.
+
+**How do I find the JSONPath of a value?**
+
+Open the tree down to the value and click its key. The path from the root, such as $.store.books[2].title, is copied to the clipboard and shown above the tree.
+
+**How do I search inside a JSON file?**
+
+Type the text into the search box. The tree is reduced to the keys and values that contain it, together with the objects and arrays they sit in, and each match is highlighted. The search ignores case.
+
+**Is it safe to paste an API response into an online JSON viewer?**
+
+It depends on whether the viewer uploads it. This one does not: parsing and drawing happen in your browser and no request is made. It is still good practice to remove tokens and passwords before pasting data anywhere.
+
+# JSON to SQL Converter
+
+URL: https://xutil.in/json-to-sql
+
+Convert a JSON array of objects into a `CREATE TABLE` statement and `INSERT` statements for PostgreSQL, MySQL, SQLite or SQL Server, with types inferred.
+
+## How to use
+
+1. Paste a JSON array of objects, or load a `.json` or `.txt` file of up to 5 MB. Each object is a row and each key a column.
+2. Enter the **Table name**. A name such as `public.users` is quoted as a schema and a table.
+3. Choose the **Dialect**, whether to **Include CREATE TABLE**, and **One INSERT** for all rows or **One per row**.
+4. Copy the SQL, or Download it as a `.sql` file.
+
+## What it does
+
+- Columns are every key found in any object, in the order first seen. A row without a key gets `NULL`.
+- Types are inferred per column: whole numbers are `INTEGER` (`INT` in MySQL and SQL Server), or `BIGINT` beyond 32 bits; other numbers are `DOUBLE PRECISION`, `DOUBLE`, `REAL` or `FLOAT`; true and false are `BOOLEAN`, `BIT` in SQL Server and `INTEGER` 1 and 0 in SQLite; everything else is `TEXT`, or `NVARCHAR(MAX)` in SQL Server.
+- A nested object or array is written as JSON text into a `JSONB` column in PostgreSQL, `JSON` in MySQL, and a text column in SQLite and SQL Server.
+- A column that mixes types, such as numbers and strings, becomes text and its numbers are quoted.
+- Identifiers are quoted for the dialect: double quotes for PostgreSQL and SQLite, backticks for MySQL, square brackets for SQL Server.
+- In string values a single quote is doubled. MySQL also has its backslashes doubled, and SQL Server strings get the `N` prefix so that non-ASCII text survives.
+- **One INSERT** is split into statements of 1,000 rows, the most SQL Server allows in one `VALUES` list.
+
+## What it does not do
+
+- It does not add a primary key, `NOT NULL`, lengths or indexes. Edit the `CREATE TABLE` to add them.
+- Dates and times are not detected; they stay text.
+- Nested objects are not spread into their own columns. Run the [JSON Flatten](/json-flatten) tool first if you want that.
+- It does not connect to a database or run the SQL.
+- The MySQL output assumes the default mode, in which a backslash is an escape character.
+
+## Example
+
+```
+[
+  { "id": 1, "name": "Ada", "active": true },
+  { "id": 2, "name": "O'Brien", "active": false }
+]
+→
+CREATE TABLE "my_table" (
+  "id" INTEGER,
+  "name" TEXT,
+  "active" BOOLEAN
+);
+
+INSERT INTO "my_table" ("id", "name", "active") VALUES
+  (1, 'Ada', TRUE),
+  (2, 'O''Brien', FALSE);
+```
+
+## Privacy
+
+The SQL is generated in the page. A loaded file is read locally, no request is made, and nothing is stored.
+
+## FAQ
+
+**How do I convert JSON to SQL INSERT statements?**
+
+Take the keys of the objects as column names and write one row of values per object, quoting strings and writing missing values as NULL. This page does that for an array of objects and adds a matching CREATE TABLE if you want one.
+
+**How do I escape a single quote in a SQL string?**
+
+Write it twice. The name O'Brien is written 'O''Brien' in PostgreSQL, MySQL, SQLite and SQL Server alike. This tool doubles every single quote in a value, so a quote can never end the string early.
+
+**What column type should hold a JSON object?**
+
+PostgreSQL has JSONB and MySQL has JSON, both of which check and index the content. SQLite and SQL Server have no separate JSON column type in most versions in use, so the JSON is stored as text there and read with their JSON functions.
+
+**Can I insert many rows with one INSERT statement?**
+
+Yes. All four databases accept INSERT INTO t (a, b) VALUES (1, 2), (3, 4). SQL Server limits one VALUES list to 1,000 rows, so this tool starts a new statement every 1,000 rows.
+
+# CSV to SQL Converter
+
+URL: https://xutil.in/csv-to-sql
+
+Convert CSV into a `CREATE TABLE` statement and `INSERT` statements for PostgreSQL, MySQL, SQLite or SQL Server, using the header row as column names.
+
+## How to use
+
+1. Paste CSV, or load a `.csv`, `.tsv` or `.txt` file of up to 5 MB. The first row must hold the column names.
+2. Enter the **Table name**. A name such as `public.users` is quoted as a schema and a table.
+3. Choose the **Dialect**, whether to **Include CREATE TABLE**, and **One INSERT** for all rows or **One per row**.
+4. Leave **Infer numbers and booleans** ticked to get typed columns, or untick it to make every column text.
+5. Copy the SQL, or Download it as a `.sql` file.
+
+## What it does
+
+- Detects the delimiter (comma, semicolon, tab or pipe) and reads quoted fields, including ones that contain the delimiter, line breaks or doubled quotes.
+- An empty cell becomes `NULL`. A row with fewer cells than the header is padded with `NULL`. Blank lines are skipped.
+- A column in which every cell is a plain number becomes `INTEGER`, `BIGINT` or a floating-point type; a column of only `true` and `false` becomes a boolean; every other column is text.
+- A number with leading zeros, a plus sign, an exponent or more than 15 significant digits keeps its column as text, so postcodes, phone numbers and long identifiers are never altered.
+- A blank header is named `column_3` after its position, and a repeated header gets `_2`, `_3`.
+- Identifiers are quoted for the dialect, and a single quote inside a value is doubled. MySQL also has its backslashes doubled, and SQL Server strings get the `N` prefix.
+- **One INSERT** is split into statements of 1,000 rows, the most SQL Server allows in one `VALUES` list.
+
+## What it does not do
+
+- CSV cannot tell an empty string from a missing value, so both become `NULL`. The word `NULL` in a cell is inserted as that text.
+- Dates and times are not detected; they stay text.
+- It does not add a primary key, `NOT NULL`, lengths or indexes, and it does not connect to a database or run the SQL.
+- The MySQL output assumes the default mode, in which a backslash is an escape character.
+
+## Example
+
+```
+id,name,zip,active
+1,"Smith, John",01234,true
+2,O'Brien,,false
+→
+CREATE TABLE "my_table" (
+  "id" INTEGER,
+  "name" TEXT,
+  "zip" TEXT,
+  "active" BOOLEAN
+);
+
+INSERT INTO "my_table" ("id", "name", "zip", "active") VALUES
+  (1, 'Smith, John', '01234', TRUE),
+  (2, 'O''Brien', NULL, FALSE);
+```
+
+## Privacy
+
+The CSV is parsed and the SQL generated in the page. A loaded file is read locally, no request is made, and nothing is stored.
+
+## FAQ
+
+**How do I import a CSV file into a SQL database?**
+
+Either use the bulk loader of the database, such as COPY in PostgreSQL, LOAD DATA INFILE in MySQL or .import in the sqlite3 shell, or turn the rows into INSERT statements and run those. This page does the second, which works anywhere you can run SQL.
+
+**How do I turn CSV rows into INSERT statements?**
+
+Use the header row as the column list and write each line as one tuple of values, quoting text and doubling any single quote in it. Paste the CSV here, set the table name and dialect, and copy the result.
+
+**Why are ZIP codes and phone numbers kept as text?**
+
+Because 01234 stored as a number becomes 1234. A column is only typed as a number when every cell is a plain number without leading zeros, so values that are really labels keep every character.
+
+**Do empty CSV cells become NULL or empty strings?**
+
+NULL. A CSV file has no way to mark the difference, and NULL is the safer reading for numeric and boolean columns. If you need empty strings, replace NULL in the text columns after generating the SQL.
+
+# CSV to TSV Converter
+
+URL: https://xutil.in/csv-to-tsv
+
+Convert CSV to TSV or TSV to CSV. Fields that contain tabs, commas, quotes or line breaks are quoted correctly for the format they are written in.
+
+## How to use
+
+1. Paste CSV or TSV, or load a `.csv`, `.tsv`, `.tab` or `.txt` file of up to 5 MB.
+2. The direction is detected: a tab in the first line means TSV, anything else is read as CSV. Use **Direction** to set it yourself.
+3. If the CSV side uses semicolons or pipes, choose that under **CSV delimiter**. Left on Detect, CSV input has its delimiter detected and CSV output is written with commas.
+4. Copy the result, or Download it as `.tsv` or `.csv` named after the loaded file.
+
+## What it does
+
+- Reads the input as a table, honouring quoted fields, and writes every cell back with the other delimiter.
+- A field is wrapped in double quotes when it contains the new delimiter, a double quote, a line break, or a space at its start or end. Double quotes inside it are doubled. This is the quoting rule of RFC 4180, applied to tabs as well as commas.
+- Quotes that are no longer needed are dropped: `"Smith, John"` in CSV is written without quotes in TSV.
+- Line endings are written as a single line feed and blank lines are kept.
+- An unclosed quote is reported with the number of the row it is in.
+
+## What it does not do
+
+- It does not write backslash escapes such as `\t` and `\n`. Some tools, PostgreSQL `COPY` in text format among them, expect those rather than quotes; use their CSV mode with a tab delimiter to read this output.
+- It does not change character encoding, trim cells or alter values.
+- The file is not checked for rows of different lengths; they are passed through as they are.
+
+## Example
+
+```
+id,name,note
+1,Ada,"likes tea, not coffee"
+2,Grace,"said ""hello"""
+→
+id	name	note
+1	Ada	likes tea, not coffee
+2	Grace	"said ""hello"""
+```
+
+## Privacy
+
+The conversion runs in the page. A loaded file is read locally, no request is made, and nothing is stored.
+
+## FAQ
+
+**What is the difference between CSV and TSV?**
+
+Only the character between fields: a comma in CSV, a tab in TSV. TSV needs quoting less often, because text rarely contains tabs, which makes it convenient for pasting into spreadsheets and for data with many commas.
+
+**How do I convert a CSV file to TSV?**
+
+Parse it as CSV and write the cells back separated by tabs. Replacing every comma with a tab is not enough, because commas inside quoted fields are data. This page parses the quoting properly; so does csvformat -T from csvkit on the command line.
+
+**What happens to a field that contains a tab or a line break?**
+
+It is wrapped in double quotes in the TSV output, the same way a field with a comma is quoted in CSV. Excel, LibreOffice, Google Sheets and most CSV libraries read that form.
+
+**Can I convert semicolon-separated CSV to TSV?**
+
+Yes. Semicolons are detected in most files; if yours is read as a single column, choose Semicolon under CSV delimiter.
+
+# CSV Viewer
+
+URL: https://xutil.in/csv-viewer
+
+Open or paste a CSV file and see it as a table. Click a header to sort, type to filter the rows, and export what you see as a new CSV file.
+
+## How to use
+
+1. Paste CSV, or load a `.csv`, `.tsv`, `.tab` or `.txt` file of up to 5 MB. Untick **First row is a header** if the file has no column names.
+2. Click a column header to sort by it. Click again for descending order, and a third time to return to the order in the file.
+3. Type in **Filter rows** to keep only the rows that contain the text in any column.
+4. Use **Copy CSV** or **Download CSV** to take the rows as currently filtered and sorted.
+
+## What it does
+
+- Detects the delimiter (comma, semicolon, tab or pipe) and says which it found, next to the row and column counts.
+- Sorting is numeric-aware: numbers are ordered by value and come before text, text is ordered ignoring case with numbers inside it compared as numbers (`file2` before `file10`), and empty cells go last in both directions.
+- The filter ignores case and matches text anywhere in a cell.
+- Draws the first 500 rows and adds 500 more each time you ask, so a large file does not freeze the page. Sorting, filtering and export always use every row.
+- A blank header is named after its position, such as `column_3`, a repeated header gets `_2`, and short rows are padded with empty cells.
+- The export is comma-separated with fields quoted where needed.
+
+## What it does not do
+
+- Cells cannot be edited, and columns cannot be hidden or reordered.
+- There are no per-column filters and no regular expressions.
+- Dates are sorted as text. Dates written year first, such as `2026-03-09`, still come out in order; `09/03/2026` does not.
+- A long cell is cut short on screen; hover over it to read the whole value.
+
+## Example
+
+```
+name,team,score
+Ada,blue,92
+Grace,red,105
+Linus,blue,8
+
+Click "score":       8, 92, 105  (by value, not 105, 8, 92)
+Filter "blue":       Ada and Linus remain; the count reads "2 of 3 rows"
+```
+
+## Privacy
+
+The file is parsed and drawn in the page. It is read locally, no request is made, and nothing is stored.
+
+## FAQ
+
+**How do I open a CSV file without Excel?**
+
+A CSV file is plain text, so any tool that understands the format can show it. Drop the file on this page and it is drawn as a table in the browser, with nothing to install and nothing uploaded.
+
+**How do I sort a CSV file by a column?**
+
+Load it here and click the header of the column. Numbers are sorted by value rather than as text, and a second click reverses the order. Download CSV then saves the rows in the sorted order.
+
+**How do I filter rows in a CSV file?**
+
+Type the text you are looking for into the filter box. Rows that contain it in any column stay and the rest are hidden. Download CSV saves only the rows that are left.
+
+**Why does my CSV open in a single column in Excel?**
+
+Excel splits on the list separator from the regional settings of the computer, which is a semicolon in many European locales, so a comma-separated file lands in one column. This viewer detects the delimiter from the file itself.
+
 # Base64 Encoder / Decoder
 
 URL: https://xutil.in/base64
@@ -1633,13 +2165,15 @@ A JWT decoder splits a JSON Web Token into its header, payload and signature and
 1. Paste the token. The header and payload decode as you type; nothing to click.
 2. Read the registered claims (issuer, subject, audience, issued-at, expiry) in the list, each with a Copy button. Timestamps are shown in your local time next to the raw Unix value.
 3. Check the status line: it says whether the token has expired (`exp`) or is not yet valid (`nbf`), based on your clock, and warns when the header says `alg: none`.
-4. Copy either part, or download the payload as JSON.
+4. To check the signature, enter the shared secret or the public key under **Check the signature**.
+5. Copy either part, or download the payload as JSON.
 
 ## What it does and does not do
 
 - Decodes any token in the compact `header.payload.signature` form, including base64url without padding. A leading `Bearer ` prefix is ignored, so an Authorization header value can be pasted as is.
-- Shows the signature string but **does not verify it**. Verification needs the issuer's secret or public key, which a browser tool should never hold. Treat the decoded claims as unverified input.
-- Works with any algorithm (HS256, RS256, ES256 and so on), since decoding does not depend on the algorithm.
+- Verifies HS256, HS384 and HS512 signatures with the shared secret (plain text or Base64), and RS256 and ES256 with a public key as PEM or JWK. The check runs in the page with WebCrypto; the key is not sent anywhere.
+- Until you enter a key, the claims are **unverified**: anyone can write a token that says anything.
+- Decodes tokens signed with any other algorithm too, but cannot check those signatures. It does not decrypt encrypted tokens (JWE).
 
 ## Example
 
@@ -1665,7 +2199,7 @@ A JWT is signed, not encrypted. The header and payload are base64url-encoded JSO
 
 **Does this tool verify the signature?**
 
-No. It shows the signature but cannot check it, because verification requires the signing secret or public key. Use your server-side library (jsonwebtoken, jose, PyJWT) to verify.
+Yes, once you enter the key: the shared secret for HS256, HS384 and HS512, or the public key for RS256 and ES256. Without a key it only decodes. This is for debugging; your server must still verify every token with a library such as jsonwebtoken, jose or PyJWT.
 
 **What do iat, exp and nbf mean?**
 
@@ -1727,7 +2261,8 @@ A URL parser breaks a URL into protocol, origin, hostname, port, path, query and
 1. Paste a full URL including the scheme, for example `https://`. Parsing happens as you type.
 2. Read the parts on the left: protocol, origin, hostname, port, path, query and fragment, plus username and password when the URL contains them.
 3. Read the query parameters on the right, one row per key with its percent-decoded value.
-4. Copy any single value with its row button, or Copy on either panel to get all rows as `label: value` lines.
+4. Below them, **Query as JSON** gives the parameters as one object, with the values of a repeated key in an array.
+5. Copy any single value with its row button, or Copy on either panel to get all rows as `label: value` lines.
 
 ## What it supports
 
@@ -2187,6 +2722,121 @@ A SAML response holds personal data and, until its NotOnOrAfter time a few minut
 
 NotOnOrAfter is the instant at which the assertion stops being valid; a service provider must reject it at or after that time. Together with NotBefore it forms the validity window, which identity providers usually keep to a few minutes to limit replay.
 
+# Unicode Inspector
+
+URL: https://xutil.in/unicode-inspector
+
+Paste text and see each character's code point, UTF-8 bytes, UTF-16 units, escapes, category, script and block, grouped by grapheme cluster.
+
+## How to use
+
+1. Type or paste text. The four totals update as you type: graphemes, code points, UTF-16 units and UTF-8 bytes.
+2. Read the table. Each row is one code point, and a character made of several code points spans several rows.
+3. To look up a code point, type it as `U+1F600`, `\u{1F600}` or `\uD83D\uDE00`. Several can be separated by spaces or commas. Untick the box under the input if you want that notation inspected as plain text.
+4. Copy takes the table as tab-separated text.
+
+## What it does
+
+- For each code point: `U+XXXX`, the decimal value, the UTF-8 bytes and UTF-16 code units in hex, the numeric HTML entity, and the JavaScript and CSS escapes.
+- General category (such as `Lu`, uppercase letter) and script come from your browser's own Unicode data, so they are as current as the browser.
+- The Unicode block comes from a built-in table of about 150 of the main blocks. A code point outside them is marked as not in the table.
+- Groups code points into grapheme clusters, the units a reader sees as one character, using `Intl.Segmenter`. In a browser without it, each code point is listed on its own and the page says so.
+- Lists the first 500 code points of long text. The totals always cover all of it, up to 200,000 characters.
+
+## What it does not do
+
+- **Character names are not shown.** Names such as "LATIN SMALL LETTER E WITH ACUTE" need the Unicode name database, which is not bundled with this page.
+- Scripts are named for 40 common ones. Any other script is reported as Other.
+- It does not hunt for hidden characters. To find and remove zero-width spaces and direction controls in a long text, use the Invisible Character Detector.
+- No normalisation: the text is shown as it was pasted, so a precomposed é and an e followed by a combining accent look the same but list differently.
+
+## Example
+
+```
+é   U+00E9    UTF-8 C3 A9          UTF-16 00E9         &#xE9;      \u00E9
+😀  U+1F600   UTF-8 F0 9F 98 80    UTF-16 D83D DE00    &#x1F600;   \u{1F600}
+```
+
+## Privacy
+
+Everything is worked out in the page. The text you paste is not sent anywhere and nothing is stored.
+
+## FAQ
+
+**How do I find the Unicode code point of a character?**
+
+Paste the character into the box. The table shows its code point as U+ followed by hex digits, with the decimal value, the UTF-8 bytes and the escapes for HTML, JavaScript and CSS beside it.
+
+**Why does one emoji count as several characters?**
+
+Many emoji are sequences. A person at a laptop is three code points: a woman, a zero width joiner and a laptop. Emoji above U+FFFF also take two UTF-16 units each, so the length a program reports can be 5 or more for what a reader sees as one character.
+
+**What is the difference between UTF-8 and UTF-16?**
+
+Both encode the same code points. UTF-8 uses one to four bytes per code point and keeps ASCII as single bytes, which is why files and the web use it. UTF-16 uses one or two 16-bit units and is what JavaScript, Java and Windows use for strings in memory.
+
+**How do I type a character from its U+ code?**
+
+Enter the code here as U+ and the hex digits, for example U+00E9, and the page shows the character so you can copy it. In HTML you can write it as &#xE9; and in JavaScript as \u00E9.
+
+# Hex Viewer
+
+URL: https://xutil.in/hex-viewer
+
+A hex viewer that opens any file in your browser and shows its bytes as a classic hex dump: offsets, hex in groups of eight, and an ASCII column.
+
+## How to use
+
+1. Open a file with the picker or drop it on the page, or paste text to see its UTF-8 bytes.
+2. Read the size and the detected file type beside it, then the dump below.
+3. Change the layout if you like: 8, 16 or 32 bytes per row, offsets in hex or decimal, and hex digits in lower or upper case.
+4. Move through the file with Previous and Next, or type an offset such as `4096` or `0x1000` and press Go.
+5. Copy takes the rows on show. Download all saves the whole dump as a text file.
+
+## What it does
+
+- Each row has the offset of its first byte, the bytes in hex, and the same bytes as text between bars, with `.` for anything that is not printable ASCII. At 16 bytes per row the layout matches `hexdump -C`.
+- Reads only the part of the file that is on show, 64 rows at a time, so a file of several gigabytes opens as quickly as a small one. Files up to 4,096 MB are accepted.
+- Names the file type from the signature in its first bytes: PNG, JPEG, GIF, WebP, PDF, ZIP, GZIP, ELF, Mach-O, Windows executables with an MZ header, and Java class files.
+- Download all is offered for data up to 1 MB, because the dump is about five times the size of the data.
+
+## What it does not do
+
+- It is a viewer, not an editor: bytes cannot be changed or saved back.
+- There is no search for a byte sequence or a string.
+- The text column is ASCII only. Bytes of UTF-8 or UTF-16 text beyond ASCII appear as dots.
+- Type detection looks at the first bytes and nothing else. ZIP-based formats such as DOCX, XLSX and JAR are reported as ZIP, and a file with no known signature is reported as having none.
+
+## Example
+
+```
+00000000  48 65 6c 6c 6f 2c 20 77  6f 72 6c 64 0a 00 01 02  |Hello, world....|
+00000010  ff 7f 7e 20 41 42 43 44  45 46 47 48 49 4a 4b 4c  |..~ ABCDEFGHIJKL|
+00000020  4d 4e 4f 50                                       |MNOP|
+```
+
+## Privacy
+
+The file is read by your browser from your own disk. It is not uploaded, and nothing is kept once you close or clear the page.
+
+## FAQ
+
+**How do I view a file in hex without installing anything?**
+
+Open it in a browser-based hex viewer such as this one: choose the file and its bytes are shown as a hex dump, read locally and not uploaded. On macOS and Linux the commands hexdump -C and xxd do the same in a terminal.
+
+**What do the columns of a hex dump mean?**
+
+The first column is the offset, the position in the file of the first byte on that row. The middle shows each byte as two hex digits. The last column shows the same bytes as text, with a dot for any byte that is not a printable ASCII character.
+
+**How can I tell what type a file really is?**
+
+Most formats begin with a fixed signature, often called magic bytes. A PNG starts with 89 50 4E 47, a PDF with %PDF-, a ZIP with PK and a JPEG with FF D8 FF. Looking at the first row of a hex dump tells you the type whatever the file is named.
+
+**Can a browser hex viewer open a very large file?**
+
+Yes, if it reads the file in pieces. This page reads only the rows on show, so opening a file of several gigabytes takes no longer than a small one. Downloading the whole dump as text is limited to 1 MB of data.
+
 # Password Generator
 
 URL: https://xutil.in/password-generator
@@ -2198,15 +2848,17 @@ A random password generator that builds passwords of 8 to 128 characters from th
 1. A 16-character password using all four character sets is generated when the page opens. Press Copy to take it, or New for another.
 2. Drag the **Length** slider from 8 to 128. A new password is generated each time the length changes.
 3. Untick any of **Lowercase**, **Uppercase**, **Numbers** or **Symbols** you cannot use. At least one set must stay ticked.
-4. Read the strength label (Weak, Medium, Strong, Very strong) under the password.
+4. Tick **No look-alikes** to leave out characters that are easy to misread: 0, O, o, 1, l, I and |.
+5. Set **How many** to get 5, 10, 25 or 50 passwords at once, one per line, to copy or download.
+6. Read the strength label (Weak, Medium, Strong, Very strong) under the password. It applies to each one.
 
 ## Options
 
-- Character sets: `a–z`, `A–Z`, `0–9` and the symbols `!@#$%^&*()_+-=[]{}|;:,.<>?`. Custom or excluded characters are not supported.
+- Character sets: `a–z`, `A–Z`, `0–9` and the symbols `!@#$%^&*()_+-=[]{}|;:,.<>?`. Beyond the look-alikes, you cannot add or exclude particular characters.
 - Every chosen set contributes at least one character, so a password with Numbers ticked always contains a digit.
 - Randomness comes from `crypto.getRandomValues` with rejection sampling, so every character in the pool is equally likely; `Math.random` is never used.
 - The strength meter shows entropy in bits, length × log2(pool size): under 40 is Weak, 40 to 59 Medium, 60 to 79 Strong, and 80 or more Very strong. It does not check dictionaries or breach lists.
-- There is no pronounceable or passphrase mode.
+- For words instead of characters, use the [Passphrase Generator](/passphrase-generator).
 
 ## Example
 
@@ -2244,7 +2896,8 @@ A hash generator that computes MD5, SHA-1, SHA-256, SHA-384 and SHA-512 digests 
 1. Type or paste text, or choose a file. All five digests update about 150 ms after you stop typing and are dimmed while they are being recomputed; there is no button to press. The empty string has a digest too.
 2. Enter an **HMAC key** to turn every row into an HMAC with that key instead of a plain digest.
 3. Each algorithm has its own Copy button. Copy on the panel copies all five, and Download saves them as `hashes.txt`.
-4. Press Clear to start again.
+4. To check a download, paste its published checksum into **Expected hash**. The page names the algorithm that matches, or says that none does.
+5. Press Clear to start again.
 
 ## What it supports
 
@@ -2257,7 +2910,8 @@ A hash generator that computes MD5, SHA-1, SHA-256, SHA-384 and SHA-512 digests 
 | SHA-512 | 512 bits, 128 hex characters | SHA-2 family, faster on 64-bit CPUs |
 
 - Input is hashed as UTF-8 bytes, so `é` hashes as two bytes and whitespace and line breaks count.
-- Output is lowercase hexadecimal.
+- Output is lowercase hexadecimal, uppercase hexadecimal or Base64.
+- An expected hash can be hex in either case or Base64, with or without a prefix such as `sha256:` or `sha384-`, or a whole checksum line with a file name after the hash.
 - A file is hashed as its exact bytes; the text box is ignored while a file is chosen. Files up to 50 MB.
 - Not supported: SHA-3, BLAKE2, CRC32, or keys given as hex rather than text.
 - A hash is one-way: the tool cannot reverse a digest back to its text.
@@ -2411,13 +3065,15 @@ The command openssl enc writes a Salted__ header and derives its key with its ow
 
 URL: https://xutil.in/uuid-generator
 
-A UUID generator that creates version 4 (random) or version 7 (time-ordered) identifiers in your browser, one at a time or in bulk up to 1000.
+A UUID generator that creates version 4 (random) or version 7 (time-ordered) identifiers in your browser, alone or up to 1000 at once, plus name-based v5.
 
 ## How to use
 
 1. Pick **v4 random** or **v7 time-ordered**. A fresh UUID appears straight away and again whenever you change a setting; press New for another.
 2. Tick **Uppercase** or **Braces** to change the formatting, for example `{3F2A9C1E-…}` for Windows registry and .NET code.
 3. In the Bulk panel enter how many you need (1 to 1000). The list updates as you type and has Copy and Download buttons (`uuids-v4.txt` or `uuids-v7.txt`).
+4. For a repeatable ID, use **From a name (v5)**: pick a namespace (DNS, URL, OID, X.500 or your own UUID) and type a name.
+5. Paste any UUID into **Inspect** to see its version and variant, and the creation time when it is version 1, 6 or 7.
 
 ## Options
 
@@ -2425,9 +3081,10 @@ A UUID generator that creates version 4 (random) or version 7 (time-ordered) ide
 | --- | --- | --- |
 | v4 | 122 random bits from `crypto.getRandomValues` | You want an unguessable ID with no ordering |
 | v7 | 48-bit Unix millisecond timestamp, then 74 random bits (RFC 9562) | IDs will be a database primary key and should sort by creation time |
+| v5 | SHA-1 of a namespace UUID and a name | The same input must always give the same ID |
 
 - Output is the canonical 36-character `8-4-4-4-12` form, lowercase unless Uppercase is ticked. UUID and GUID (the Microsoft name) are the same thing.
-- Not supported: v1 (MAC address based), v3 and v5 (name-based hashing of a namespace), or the Nil UUID.
+- It does not create v1 or v6 (time and node) or v3 (MD5 of a name) UUIDs, though Inspect reads all of them, along with the Nil and Max UUIDs.
 
 ## Example
 
@@ -2469,7 +3126,7 @@ A ULID generator that creates Universally Unique Lexicographically Sortable Iden
 
 1. A fresh ULID is shown when the page opens. Press Copy to take it, or New for another.
 2. In the Bulk panel enter how many you need (1 to 1000). The list updates as you type and has Copy and Download (`ulids.txt`) buttons.
-3. To find out when an existing ULID was made, paste it into **Decode timestamp**. The creation time appears as local time, ISO 8601 and Unix milliseconds.
+3. To find out when an existing ULID was made, paste it into **Decode**. The creation time appears as local time, ISO 8601 and Unix milliseconds, with the same 128 bits written as a UUID for databases that have a UUID column.
 
 ## What a ULID is
 
@@ -2935,6 +3592,119 @@ It is a PHC string: the variant, the version (19 is Argon2 1.3), the memory in K
 
 For new systems, yes. Argon2id needs a configurable amount of memory, which makes GPU and ASIC attacks expensive, while bcrypt uses a fixed 4 KiB. OWASP lists Argon2id first and keeps bcrypt for legacy systems.
 
+# Nano ID Generator
+
+URL: https://xutil.in/nanoid-generator
+
+A Nano ID generator with a choice of length and alphabet, bulk output, and the entropy and collision odds for the settings you pick.
+
+## How to use
+
+1. A 21-character ID is generated when the page opens. Press **New** for another, or Copy it.
+2. Set the length from 1 to 128 and choose an alphabet: URL-safe, no look-alikes, lowercase, hex, numbers or custom.
+3. For a custom alphabet, type the characters to draw from. Each one may appear once.
+4. Under **Bulk**, enter a count of up to 1,000, then copy or download the list.
+
+## What it does
+
+- IDs are built from `crypto.getRandomValues`, the browser's cryptographic random source. `Math.random` is never used.
+- The default matches the Nano ID library: 21 characters from `A-Z a-z 0-9 _ -`. That is 126 bits, close to the 122 random bits of a UUID v4, in 15 fewer characters.
+- Each random byte is masked to the smallest power of two that covers the alphabet, and a value past the end of the alphabet is discarded and drawn again. Taking a remainder instead would make some characters more likely; this method does not.
+- **No look-alikes** has 49 characters and leaves out 0, 1, 2, 5, I, O, S, Z, l, o, s, u and v. **Lowercase** is a to z and the digits.
+- Entropy is the length times log2 of the alphabet size. The collision figure is the number of IDs you can generate before the chance that any two are equal reaches 1%, by the birthday approximation.
+- A custom alphabet is rejected, with the reason, if a character repeats, if it has fewer than 2 or more than 256 characters, or if it contains whitespace.
+
+## What it does not do
+
+- It does not check IDs against your database and cannot promise uniqueness. Collisions are only very unlikely at the sizes shown.
+- IDs are not sortable and carry no timestamp. Use a ULID or a UUID v7 when order matters.
+- The collision figure is an estimate. It assumes every ID is generated the same way from a good random source.
+
+## Example
+
+```
+Length 21, URL-safe   V1StGXR8_Z5jdHi6B-myT   126 bits
+Length 10, numbers    4193870265              33.2 bits
+```
+
+## Privacy
+
+IDs are generated in your browser from its own random source. Nothing is sent anywhere or stored.
+
+## FAQ
+
+**How long should a Nano ID be?**
+
+The default of 21 characters gives 126 bits, and about 1.3 × 10^18 IDs are needed before a collision has a 1% chance. Shorter IDs suit smaller sets: compare the collision figure on the page with the number of IDs you expect to create.
+
+**What is the difference between Nano ID and UUID?**
+
+Both are random identifiers of similar strength. A UUID v4 has 122 random bits in a fixed 36-character format; a default Nano ID has 126 bits in 21 URL-safe characters, and its length and alphabet can be changed.
+
+**Are Nano IDs safe to use in URLs?**
+
+Yes with the default alphabet, which uses only letters, digits, the underscore and the hyphen. None of them needs percent-encoding in a path or query string.
+
+**Can two Nano IDs be the same?**
+
+In principle yes, because they are random, but at 21 characters it is extremely unlikely. If a duplicate would cause harm, keep a unique constraint in the database as well.
+
+# Passphrase Generator
+
+URL: https://xutil.in/passphrase-generator
+
+A passphrase generator that picks random words from a 2,048-word list, with a choice of length, separator, capitals and a digit, and shows the entropy.
+
+## How to use
+
+1. A six-word passphrase is generated when the page opens. Press **New** for another, or Copy it.
+2. Set the number of words from 3 to 12 and choose a separator: hyphen, space, full stop, underscore or none.
+3. Tick **Capitalise each word** or **Append a digit** if a site insists on an upper-case letter or a number.
+4. Under **Bulk**, enter a count of up to 100, then copy or download the list.
+
+## What it does
+
+- Words come from the BIP39 English word list: 2,048 common words of three to eight letters, each one recognisable from its first four letters.
+- Each word is chosen with `crypto.getRandomValues` and rejection sampling, so every word is equally likely. `Math.random` is never used.
+- Each word adds 11 bits of entropy, the log2 of 2,048. Six words give 66 bits, eight give 88 and twelve give 132. The digit adds about 3.3 bits.
+- Capitals and separators are applied the same way every time, so they add no entropy. They are there for password rules and readability.
+
+## What it does not do
+
+- **These are not wallet seed phrases.** A BIP39 mnemonic carries a checksum; these phrases have none, because every word is picked independently. Do not use them to create or restore a cryptocurrency wallet.
+- It does not store, sync or remember passphrases. Keep the one you choose in a password manager.
+- The entropy figure describes a phrase generated here and used unchanged. It says nothing about a phrase you edit by hand.
+- With no separator and no capitals, a few pairs of words run together into another word on the list (car and pet, carpet), so the real figure is very slightly lower than shown.
+
+## Example
+
+```
+6 words, hyphen               ribbon-decade-voyage-swim-pencil-orbit   66 bits
+4 words, capitals and digit   Lunar-Mango-Thrive-Canal8                47.3 bits
+```
+
+## Privacy
+
+Passphrases are generated in your browser from its own random source. Nothing is sent anywhere or stored.
+
+## FAQ
+
+**How many words should a passphrase have?**
+
+Six words from this list give 66 bits, which is a sound choice for most accounts. For a password manager or disk encryption, where an attacker may be able to guess offline, seven or eight words (77 or 88 bits) leave a wider margin.
+
+**Is a passphrase more secure than a password?**
+
+Strength comes from entropy, not from the form. Six random words from this list have 66 bits, about the same as a 10-character random password of letters, digits and symbols, and are easier to type and remember.
+
+**Can I use a generated passphrase as a crypto wallet seed phrase?**
+
+No. The words come from the BIP39 list, but a wallet seed phrase also encodes a checksum, and these phrases do not. Create a seed phrase only in the wallet itself.
+
+**Does adding a number or capital letter make a passphrase stronger?**
+
+A random digit adds about 3.3 bits, and capitalising every word adds nothing because it is not random. One more word adds 11 bits, so that is the better way to strengthen it.
+
 # Unix Timestamp Converter
 
 URL: https://xutil.in/unix-timestamp-converter
@@ -2945,14 +3715,15 @@ Convert a Unix timestamp to a readable UTC and local date, or a date to epoch se
 
 1. In "Epoch to date", type a timestamp. The unit is guessed from the size: below 1e11 is seconds, then milliseconds, from 1e14 microseconds and from 1e17 nanoseconds; the hint says which was assumed.
 2. In "Date to epoch", type a date as ISO 8601 (`2025-05-01T13:57:00Z`) or as `YYYY-MM-DD HH:mm:ss`. A date with no zone is treated as UTC.
-3. Both panels show the result as you type: seconds, milliseconds, ISO 8601, the full UTC date, the same instant in your local zone, and a relative phrase such as "in 3 days". Each row has a Copy button, and Now fills in the current time.
+3. Both panels show the result as you type: seconds, milliseconds, ISO 8601, the full UTC date, the same instant in your local zone, and a relative phrase such as "in 3 days". Rows for RFC 2822 (the format of email headers), the day of the year and the ISO 8601 week follow. Each row has a Copy button, and Now fills in the current time.
+4. Pick a zone under **Show in time zone** to replace the local row with that zone in both panels.
 
 ## What it supports
 
 - Positive and negative timestamps (dates before 1970), and decimal seconds.
 - Any instant JavaScript's `Date` can hold: about 271,000 years either side of 1970.
 - Date parsing is strict: `YYYY-MM-DD`, optionally followed by `HH:mm`, `HH:mm:ss` or `HH:mm:ss.sss` after a `T` or a space, then an optional `Z` or offset such as `+05:30`. Impossible dates such as `2025-02-30` or `24:00` are rejected rather than rolled over, and other formats such as `01/05/2025` are rejected.
-- The UTC and local rows are formatted for your browser locale. The relative row counts a month as 30 days and a year as 365.
+- The UTC and local rows are formatted for your browser locale. The day of the year and the ISO week are worked out in UTC. The relative row counts a month as 30 days and a year as 365.
 - Milliseconds are preserved in the ISO row and the milliseconds row; the seconds row is the floor.
 
 ## Example
@@ -3561,7 +4332,8 @@ An XML formatter checks that a document is well-formed, then pretty-prints it wi
 - Pretty-prints one element per line, nested elements indented one level deeper. An element that contains text, or text mixed with inline elements, stays on one line with its whitespace runs collapsed to a single space.
 - Keeps the markup as written: attribute order and quote style, the XML declaration, DOCTYPE, comments, processing instructions, CDATA sections and entity references such as `&amp;` are all preserved, not rewritten.
 - Minify removes whitespace-only text between elements and collapses runs of whitespace inside text to one space. Comments and CDATA are kept.
-- Does not validate against a DTD or XML Schema, and does not treat `xml:space="preserve"` specially.
+- Leaves the content of an element marked `xml:space="preserve"` exactly as written, in both modes.
+- Does not validate against a DTD or XML Schema.
 
 ## Example
 
@@ -3590,7 +4362,7 @@ An element was closed with a different name than it was opened with, or a tag in
 
 **Is whitespace significant in XML?**
 
-Whitespace inside text content is passed to the application as-is, so it can matter. Whitespace between elements is usually ignored by consumers, which is why pretty-printing and minifying are safe for most documents. Documents that rely on exact spacing should not be reformatted.
+Whitespace inside text content is passed to the application as-is, so it can matter. Whitespace between elements is usually ignored by consumers, which is why pretty-printing and minifying are safe for most documents. An element marked xml:space="preserve" keeps its spacing here; other documents that rely on exact spacing should not be reformatted.
 
 **What is a CDATA section?**
 
@@ -3760,7 +4532,7 @@ A regex tester runs a JavaScript regular expression against sample text, highlig
 
 1. Type the pattern without surrounding slashes, for example `\d+` rather than `/\d+/`.
 2. Tick the flags you need. Only g (global) is on by default; without it, only the first match is shown.
-3. Paste the test text. Matches are highlighted in place and counted as you type.
+3. Paste the test text, or press **Try an example** to fill every field. Matches are highlighted in place and counted as you type; neighbouring matches alternate between two colours so you can see where one ends.
 4. Copy to get all matched strings, one per line. Below the highlighted text, "Groups and positions" lists every match with its numbered and named groups and character offsets, and "Replaced" shows the test text after `String.replace` with the "Replace with" field. A syntax error in the pattern is shown under it.
 
 ## What it supports
@@ -4367,6 +5139,328 @@ A formatter that parses YAML into data and writes it back has nowhere to keep co
 
 The same key appears twice in one mapping, for example two "image:" lines under the same service. The YAML specification requires keys to be unique, and parsers that tolerate duplicates silently keep only one of the values, so it is reported as an error. Remove or rename one of the keys.
 
+# Gitignore Generator
+
+URL: https://xutil.in/gitignore-generator
+
+A .gitignore generator that combines templates for languages, frameworks, editors and operating systems into one file with duplicate lines removed.
+
+## How to use
+
+1. Type in the search box to narrow the list, for example `python`, `intellij` or `macos`. Names and common aliases both match.
+2. Tick every template that applies to the project: usually one or two languages, the framework, your editor and your operating system.
+3. Copy the result, or Download it and save it as `.gitignore` in the root of the repository. If the browser saves the file without the leading dot, rename it.
+
+## What it does
+
+- There are 25 templates: Node, Python, Java, Go, Rust, C and C++, C# and .NET, Ruby, PHP, Swift and Xcode, Kotlin and Android, Dart and Flutter, React with Next.js and Vite, Django, Laravel, Rails, Terraform, Unity, VS Code, JetBrains, Vim, macOS, Windows, Linux, and dotenv and secrets.
+- Each template becomes a section with a `# ---- Name ----` comment above it. Sections come out in a fixed order, so the same choice always gives the same file.
+- A pattern that an earlier section already lists is left out of the later ones, and the page says how many lines were left out. The first copy stays where it was, so a `!` exception still comes after the pattern it overrides.
+- The templates are part of the page. Nothing is downloaded when you tick a box, and the page works offline once it has loaded.
+
+## What it does not do
+
+- The templates are short and conventional, not exhaustive. They cover build output, dependency folders, caches, logs and per-user editor files; add project-specific paths by hand.
+- It does not untrack files. A file that Git already tracks stays tracked after you ignore it, until you run `git rm --cached <file>`.
+- The secrets template is a safety net, not protection. A key that was committed once is still in the history and should be revoked.
+- It does not read your repository, so it cannot tell which templates you need.
+
+## Example
+
+Ticking Node and macOS gives a file that starts each section like this:
+
+```
+# ---- Node ----
+node_modules/
+npm-debug.log*
+…
+
+# ---- macOS ----
+.DS_Store
+.AppleDouble
+…
+```
+
+## Privacy
+
+The templates are bundled with the page and combined in your browser. No request is made and nothing is stored.
+
+## FAQ
+
+**How do I create a .gitignore file?**
+
+Create a text file named .gitignore in the root of the repository and put one pattern on each line, such as node_modules/ or *.log. This page writes the file from templates; download it, check it and commit it.
+
+**Why is Git still tracking a file that is in .gitignore?**
+
+A .gitignore only affects files Git is not tracking yet. Run git rm --cached on the file, commit the change, and the pattern takes effect from then on.
+
+**Should I ignore the .idea or .vscode folder?**
+
+It depends on whether the team shares editor settings. The JetBrains template ignores only per-user files such as workspace.xml, and the VS Code template ignores the folder except settings.json, tasks.json, launch.json and extensions.json. Replace either with a single .idea/ or .vscode/ line to ignore everything.
+
+**Should .DS_Store and editor files go in the project .gitignore?**
+
+Either place works. Listing them in the project file protects every contributor; a personal global ignore file, set with git config --global core.excludesFile, keeps the project file shorter.
+
+# Semver Calculator
+
+URL: https://xutil.in/semver-calculator
+
+A semver calculator that parses a version, tests versions against an npm range such as ^1.2.3, compares two versions and shows the next bump.
+
+## How to use
+
+1. **Parse and bump**: enter a version to see its major, minor, patch, prerelease and build parts, and the next major, minor, patch and prerelease versions. Add a prerelease identifier such as `beta` to get `1.2.4-beta.0` instead of `1.2.4-0`.
+2. **Test a range**: enter a range and a list of versions, one per line. Each version is marked as satisfying the range or not, the highest match is named, and the range is shown in comparator form.
+3. **Compare**: enter two versions to see which is higher and at which level they differ.
+
+## What it does
+
+- Every answer comes from node-semver, the library npm uses, so ranges behave as they do in `package.json`.
+- A caret range allows changes that do not touch the left-most non-zero number: `^1.2.3` is `>=1.2.3 <2.0.0-0`, `^0.2.3` is `>=0.2.3 <0.3.0-0` and `^0.0.3` is `>=0.0.3 <0.0.4-0`. Below 1.0.0 a caret is therefore much narrower, because a `0.x` minor release is treated as breaking.
+- A tilde range allows patch releases when a minor version is given: `~1.2.3` is `>=1.2.3 <1.3.0-0`, and `~1.2` is the same starting from `1.2.0`. With only a major version, `~1` allows any `1.x`.
+- Hyphen ranges (`1.2.3 - 2.3.4`), x-ranges (`1.2.x`, `*`), comparator sets (`>=1 <2`) and alternatives joined with `||` are accepted.
+- A prerelease such as `1.3.0-beta.1` satisfies a range only when a comparator with the same major, minor and patch also has a prerelease tag. Tick **Let prereleases match** to lift that rule, as the `includePrerelease` option does.
+- Comparison follows semver precedence: numeric parts compare as numbers, so `1.10.0` is higher than `1.9.3`; a prerelease is lower than its release; build metadata after `+` is ignored.
+- A leading `v` or `=` is accepted and removed. Upper bounds end in `-0` so that prereleases of the next version are excluded, and a lower bound of `>=0.0.0` is left out because every version meets it.
+
+## What it does not do
+
+- It does not look anything up in the npm registry. It tests the versions you list, not the versions a package has published.
+- It does not read `package.json` or lock files, and it knows nothing about dist-tags such as `latest`.
+- Other ecosystems differ. Cargo, Composer and Bundler have their own range syntax and their own caret and tilde rules; results here follow node-semver, as used by npm.
+
+## Example
+
+```
+Range     ^0.2.3
+Expanded  >=0.2.3 <0.3.0-0
+
+0.2.3   satisfies
+0.2.9   satisfies
+0.3.0   does not satisfy
+```
+
+## Privacy
+
+Versions and ranges are evaluated in the page. Nothing is sent anywhere or stored.
+
+## FAQ
+
+**What is the difference between ^ and ~ in package.json?**
+
+A caret allows any release that keeps the left-most non-zero number, so ^1.2.3 accepts 1.2.3 up to, but not including, 2.0.0. A tilde with a minor version allows patch releases only, so ~1.2.3 accepts 1.2.3 up to, but not including, 1.3.0.
+
+**What does ^0.2.3 mean in npm?**
+
+It means >=0.2.3 <0.3.0. For versions below 1.0.0 the caret locks the minor number, because a 0.x minor release may contain breaking changes. ^0.0.3 is narrower still and matches 0.0.3 only.
+
+**Why does a prerelease version not satisfy my semver range?**
+
+node-semver only lets a prerelease match when the range names a prerelease of the same major.minor.patch, so 1.3.0-beta.1 does not satisfy ^1.2.3. Tick the include-prereleases option on this page to see the result without that rule.
+
+**Is 1.10.0 higher than 1.9.0 in semver?**
+
+Yes. Each part is compared as a number, not as text, so minor version 10 is higher than minor version 9.
+
+# SQL Minifier
+
+URL: https://xutil.in/sql-minifier
+
+An SQL minifier that removes comments and collapses whitespace to put a query on one line, without changing strings, quoted names or hints.
+
+## How to use
+
+1. Paste SQL, or load a `.sql` file.
+2. Choose **One line**, or **One line per statement** to start a new line after each `;`.
+3. Leave **Keep optimiser hints** ticked unless you want `/*+ … */` and `/*! … */` removed as well. Tick **MySQL rules** for MySQL and MariaDB scripts.
+4. Copy the result or Download it. The line under the output shows how many characters were saved.
+
+## What it does
+
+- Removes `--` line comments and `/* */` block comments, and replaces each run of spaces, tabs and line breaks with one space.
+- Copies these through exactly as written: single-quoted strings with `''` escapes, PostgreSQL `E'…'` strings with backslash escapes, dollar-quoted bodies (`$$…$$` and `$tag$…$tag$`), double-quoted and backtick names, and `[bracketed]` names.
+- Drops the space next to a comma or semicolon, after `(` and before `)`. Every other gap keeps one space, so two tokens that were apart never join: `a - -b` cannot turn into `a --b`, which would start a comment.
+- Keeps optimiser hints such as `/*+ INDEX(t idx) */` and MySQL conditional comments such as `/*!40101 … */` by default, because the database reads them.
+- Block comments nest, as they do in standard SQL, PostgreSQL and SQL Server.
+- With **MySQL rules** on, `#` starts a comment, `--` starts one only when a space follows, backslash escapes apply in every string, comments do not nest, and `$$` is not a quote.
+- A string, quoted name or comment that is never closed is reported with its line number instead of being guessed at.
+
+## What it does not do
+
+- It does not parse SQL, rename anything, change keyword case or rewrite the query.
+- Spaces around operators are kept. So is the space before `(`, because MySQL reads `count (` and `count(` differently.
+- When two string constants are separated only by a line break, that break is kept: PostgreSQL and standard SQL join such strings only across a new line. The output then has more than one line.
+- Client commands that depend on line breaks, such as `GO`, `DELIMITER` and psql backslash commands, are not SQL and will not work once joined to other lines. Minify each batch separately.
+- A `[` directly after a name or `)` is read as an array subscript, not as a bracketed name. Hints that are kept are not minified inside.
+
+## Example
+
+```
+SELECT u.id,   -- primary key
+       u.name
+FROM users u   /* active only */
+WHERE u.note = 'a -- b'
+→
+SELECT u.id,u.name FROM users u WHERE u.note = 'a -- b'
+```
+
+## Privacy
+
+The SQL is scanned in the page. A loaded file is read locally, no request is made, and nothing is stored.
+
+## FAQ
+
+**How do I put an SQL query on one line?**
+
+Paste it here with One line selected. Comments are removed and every line break and run of spaces becomes a single space, while the contents of strings and quoted names stay as they were.
+
+**Does minifying SQL make a query run faster?**
+
+No. The database parses both forms into the same plan. Minifying helps when SQL has to fit in a log line, a JSON string, a configuration value or a command-line argument.
+
+**Is it safe to remove comments from SQL?**
+
+Ordinary comments can go. Optimiser hints written as /*+ … */ and MySQL conditional comments written as /*! … */ change how the statement runs, so this page keeps them unless you untick the option.
+
+**Why are some spaces left in the minified SQL?**
+
+Only spaces that are safe in every dialect are removed: those beside commas and semicolons and inside parentheses. Removing others can join two tokens into a different one, for example two minus signs into a comment marker.
+
+# Markdown to HTML Converter
+
+URL: https://xutil.in/markdown-to-html
+
+Convert Markdown to HTML source in your browser, with GitHub Flavoured Markdown, sanitising, optional heading ids and a rendered preview.
+
+## How to use
+
+1. Paste Markdown, or load a `.md` file with the picker or by dropping it on the page.
+2. The HTML source appears on the right. Switch to **Preview** to see it rendered.
+3. Set the options: sanitise the HTML (on by default), add an id to each heading, and wrap the result as a complete HTML document.
+4. Copy the HTML, or Download it as an `.html` file named after the loaded file.
+
+## What it does
+
+- Converts with the marked library in GitHub Flavoured Markdown mode: tables, task lists, strikethrough, fenced code blocks and bare URLs turned into links.
+- **Sanitise** passes the HTML through DOMPurify, which removes `<script>`, event handler attributes such as `onerror`, `javascript:` links and embedded frames. `<style>` and `<form>` tags are removed as well.
+- The preview is always sanitised, whether or not the option is ticked.
+- **Heading ids** use GitHub's rules, so `## Getting Started` becomes `<h2 id="getting-started">` and a repeated heading gets `-1`, `-2`. They match the links made by the Markdown Table of Contents Generator.
+- **Complete document** adds a doctype, `<html>`, a UTF-8 charset, a viewport tag and a `<title>` taken from the first heading, or from the loaded file's name when there is none.
+
+## What it does not do
+
+- No CSS is added. The output is plain HTML and takes on the styles of the page you put it in.
+- No syntax highlighting: a code block keeps its language as a class, such as `language-js`, for a highlighter to use.
+- A single line break stays a line break in the source, not a `<br>`, as in standard Markdown.
+- Footnotes, maths, emoji shortcodes and YAML front matter are not understood and are converted as ordinary text.
+- With sanitising off, raw HTML in the Markdown is copied through as written, scripts included.
+
+## Example
+
+```
+## Tasks
+
+- [x] Write the *draft*
+- [ ] Publish
+→
+<h2>Tasks</h2>
+<ul>
+<li><input checked="" disabled="" type="checkbox"> Write the <em>draft</em></li>
+<li><input disabled="" type="checkbox"> Publish</li>
+</ul>
+```
+
+## Privacy
+
+The conversion runs in the page. Your Markdown and any file you load stay on your device, and nothing is stored.
+
+## FAQ
+
+**How do I convert Markdown to HTML?**
+
+Run it through a Markdown parser. Paste the Markdown here and the HTML source appears beside it, ready to copy or download. On the command line, pandoc file.md -o file.html does the same.
+
+**Is it safe to put HTML converted from Markdown on a web page?**
+
+Only if it is sanitised or you wrote the Markdown yourself. Markdown allows raw HTML, so a script tag or an onerror attribute in the source ends up in the output. Sanitising removes those, and it is on by default here.
+
+**Does Markdown to HTML conversion support tables and task lists?**
+
+Those belong to GitHub Flavoured Markdown, not the original Markdown, so it depends on the converter. This one supports GFM tables, task lists, strikethrough and automatic links.
+
+**How do I link to a heading in the converted HTML?**
+
+The heading needs an id. Tick "Add an id to each heading" and each one gets an id made from its text, such as getting-started, which you can link to as #getting-started.
+
+# Markdown Table of Contents Generator
+
+URL: https://xutil.in/markdown-toc-generator
+
+Generate a table of contents for a Markdown file: a nested list of links to its headings, with anchors built the way GitHub or GitLab builds them.
+
+## How to use
+
+1. Paste the Markdown, or load a `.md` file.
+2. Choose the top and deepest heading levels to include, bullets or numbers, the indent, and whether the anchors are for GitHub or GitLab.
+3. Copy the list and paste it into the document, or Download it.
+4. To have it placed for you, put `<!-- toc -->` and `<!-- tocstop -->` on their own lines where the list should go. The **Updated document** box then holds the whole file with the list between the markers, replacing whatever was there.
+
+## What it does
+
+- Reads headings written with hashes, with or without closing hashes, and Setext headings underlined with `===` or `---`.
+- Ignores lines that start with `#` inside fenced code blocks, both backtick and tilde fences, and inside indented code.
+- Strips emphasis, code marks, images and link targets from each heading, so the link text is plain.
+- **GitHub anchors**: lower case, punctuation and symbols removed except hyphens and underscores, each space turned into a hyphen, and `-1`, `-2` added when a heading repeats.
+- **GitLab anchors** follow the rules in GitLab's Markdown documentation: the same, but runs of hyphens become one hyphen and an anchor that is only digits gets an `anchor-` prefix.
+- Nests by heading level. A skipped level, such as an h3 straight under an h1, is indented once. Numbered lists nest by at least 3 spaces, which Markdown needs.
+
+## What it does not do
+
+- Headings inside block quotes and list items are not listed, though they still count when repeated headings are numbered, as they do on the site.
+- Headings written as HTML tags, such as `<h2>`, are not read.
+- Emoji shortcodes such as `:smile:` are treated as the text they are typed as, so the anchor of a heading that uses one may differ from the site's.
+- It does not check the links against a rendered page. Other renderers build anchors differently.
+
+## Example
+
+```
+# Project
+## Install
+## Usage
+### Options
+## Install
+→
+- [Project](#project)
+  - [Install](#install)
+  - [Usage](#usage)
+    - [Options](#options)
+  - [Install](#install-1)
+```
+
+## Privacy
+
+The headings are read and the list is built in the page. Your document is not sent anywhere and nothing is stored.
+
+## FAQ
+
+**How do I add a table of contents to a README on GitHub?**
+
+Add a list of links to the headings, each pointing at the heading's anchor, for example - [Install](#install). Paste the README here to get that list. GitHub also shows an outline button above a rendered file, but that does not put a list in the document.
+
+**How does GitHub turn a heading into an anchor link?**
+
+It lower-cases the heading text, removes punctuation and symbols other than hyphens and underscores, and replaces each space with a hyphen. "Getting Started (v2)" becomes #getting-started-v2. Letters in any script are kept.
+
+**What happens when two headings have the same text?**
+
+The first keeps the plain anchor and later ones get a number: #install, then #install-1, then #install-2. The generated list uses the same numbering, so each link goes to the right heading.
+
+**Why is a heading missing from the table of contents?**
+
+It is probably outside the chosen levels, which default to h1 to h3, or it sits inside a code block, a block quote or a list item. A line such as #tag with no space after the hash is not a heading either.
+
 # Text Compare
 
 URL: https://xutil.in/text-compare
@@ -4387,7 +5481,7 @@ A text compare tool shows the differences between two texts as you type, by line
 - Word and character modes show one merged text with removed segments struck through in red and added segments in green.
 - Limits: 10,000 lines per side in line mode, 100,000 characters per side in word and character modes, 2 MB per loaded file.
 - The copied and downloaded patch is a unified diff named after the loaded files (or `original` and `changed`), which `git apply` and `patch` understand.
-- Identical texts are reported as identical, taking the ignore options into account.
+- Identical texts are reported as identical, taking the ignore options into account. When only one text ends with a line break, line mode says which.
 
 ## Example
 
@@ -4491,12 +5585,12 @@ Also called SCREAMING_SNAKE_CASE, it is the convention for constants and environ
 
 URL: https://xutil.in/word-counter
 
-A string counter reports characters with and without spaces, UTF-8 bytes, words, unique words, lines and sentences. Counts update as you type.
+A string counter reports characters with and without spaces, UTF-8 bytes, words, lines, sentences, paragraphs and reading time as you type.
 
 ## How to use
 
 1. Type or paste the text.
-2. Read the seven counts in the grid; they update on every keystroke.
+2. Read the counts in the grid; they update on every keystroke.
 3. Use Clear to start again.
 
 ## What it counts
@@ -4508,14 +5602,18 @@ A string counter reports characters with and without spaces, UTF-8 bytes, words,
 | Without spaces | Characters that are not whitespace |
 | Bytes (UTF-8) | Length of the text encoded as UTF-8 |
 | Words | Runs of non-whitespace separated by spaces, tabs or newlines |
-| Unique words | Distinct words, case-sensitive and including attached punctuation |
+| Unique words | Distinct words, ignoring case and the punctuation around them |
 | Lines | Newline characters plus one; empty text is 0 |
 | Sentences | Segments ending in `.`, `!` or `?` followed by a space or the end |
+| Paragraphs | Blocks of text separated by a blank line |
+| Longest line | UTF-16 units in the longest line, for limits such as 72 characters in a commit message |
+| Reading time | Words divided by 238 a minute, the average for adults reading silently in English |
+| Speaking time | Words divided by 150 a minute, an ordinary speaking pace |
 
 - An emoji such as 😀 counts as 1 character, 2 UTF-16 units and 4 bytes; "é" counts as 1 character and 2 bytes.
-- "Hello," and "Hello" are different unique words; punctuation is not stripped.
+- "Hello," and "hello" are one unique word.
 - "e.g. this" counts as two sentences, because the splitter does not know abbreviations.
-- Does not count paragraphs, syllables or reading time.
+- Does not count syllables or score readability.
 
 ## Example
 
@@ -4551,30 +5649,33 @@ JavaScript strings are UTF-16, and characters above U+FFFF, which includes most 
 
 URL: https://xutil.in/word-frequency-counter
 
-A word frequency counter lists every distinct word in a text with how many times it appears, most frequent first, along with the total and unique word counts.
+A word frequency counter lists every word in a text, or every two- or three-word phrase, with its count and share of the total, most frequent first.
 
 ## How to use
 
-1. Paste the text. Counts update as you type; the Words and Unique totals sit above the list.
-2. Tick Ignore case (on by default) to count "The" and "the" together, and Ignore common words to drop stop words such as "the", "and" and "is".
-3. Each row has a Copy button for the word. Copy on the panel copies the whole list as tab-separated text, and Download saves it as word-frequency.tsv.
+1. Paste the text. Counts update as you type; the Counted and Unique totals sit above the list.
+2. Choose Words, 2-word phrases or 3-word phrases.
+3. Tick Ignore case (on by default) to count "The" and "the" together, and Ignore common words to drop stop words such as "the", "and" and "is".
+4. Each row has a Copy button for the word. Copy on the panel copies the whole list as tab-separated text, and Download saves it as word-frequency.tsv.
 
 ## How words are counted
 
-- A word is a run of letters, digits and underscores. Apostrophes and hyphens split words, so "don't" counts as "don" and "t".
+- A word is a run of letters or digits in any script. An apostrophe inside a word keeps it whole, so "don't" is one word; a hyphen splits it.
+- A phrase never crosses the end of a sentence or a line. With Ignore common words on, phrases that start or end with a common word are left out.
+- The percentage is the share of everything counted.
 - Rows are sorted by count, highest first, then alphabetically for ties.
 - The stop-word list has 41 common English words (a, an, and, are, as, at, be, but, by, for, from, has, he, in, is, it, its, of, on, or, that, the, this, to, was, were, will, with, you, your, i, we, they, not, no, so, if, then, than, there, their). It is English-only and cannot be edited.
-- Words is the total counted after any stop words are removed; Unique is the number of rows.
+- Counted is the total after any stop words are removed; Unique is the number of rows.
 
 ## Example
 
 ```
 This is fun, this is great
-→ Words 6 · Unique 4
-is     2
-this   2
-fun    1
-great  1
+→ Counted 6 · Unique 4
+is     2 · 33.3%
+this   2 · 33.3%
+fun    1 · 16.7%
+great  1 · 16.7%
 ```
 
 ## Privacy
@@ -4591,9 +5692,9 @@ Very common function words such as "the", "and", "of" and "is" that carry little
 
 Word count is the total number of words including repeats; unique count is how many different words there are. "The cat and the dog" has 5 words but 4 unique words. The ratio of the two is a rough measure of vocabulary richness.
 
-**Why does the counter split words at apostrophes?**
+**What are two- and three-word phrases useful for?**
 
-It matches words with the regular expression \b\w+\b, which treats only letters, digits and underscores as word characters. A contraction like "it's" therefore appears as "it" and "s"; the same happens to hyphenated terms.
+They show which expressions a text leans on, which single words hide. Writers use them to find overused phrases, and SEO work uses them to see whether a page covers the terms people search for.
 
 # Sort Lines
 
@@ -4651,13 +5752,14 @@ Tick "Remove duplicates" with any order. The first copy of each line is kept and
 
 URL: https://xutil.in/remove-duplicate-lines
 
-A duplicate line remover keeps the first occurrence of every line and drops the repeats, with options to ignore case or spaces and keep blank lines.
+A duplicate line remover keeps the first occurrence of every line and drops the repeats, or shows only the lines that repeat, with options for case and spaces.
 
 ## How to use
 
 1. Paste the lines. The unique lines appear on the right as you type.
-2. Adjust the options: "Ignore case" and "Keep blank lines" are off by default, "Ignore leading and trailing spaces" is on.
-3. Read the counts of lines in, lines out and removed, then Copy or Download `unique-lines.txt`.
+2. Choose what to show: **Unique** keeps the first copy of every line, **Repeated only** lists each line that occurs more than once, and **Once only** lists those that never repeat.
+3. Adjust the options: "Ignore case" and "Keep blank lines" are off by default, "Ignore leading and trailing spaces" is on.
+4. Read the counts of lines in, lines out and removed, then Copy or Download the result.
 
 ## Options
 
@@ -4765,21 +5867,21 @@ A string reverser flips text so the last character comes first; the rotator move
 
 ## How to use
 
-1. Choose Reverse or Rotate with the switch at the top of the panel.
+1. Choose Reverse or Rotate with the switch at the top of the panel. For Reverse, also choose what to reverse: all the text, the characters in each line, the order of the words, the letters in each word, or the order of the lines.
 2. Type or paste the text. The output updates as you type and has a Copy button.
-3. In Rotate mode, set Rotate by: a whole number from −100 to 100. Positive moves characters from the start to the end; negative moves them from the end to the start.
+3. In Rotate mode, set Rotate by: a whole number. Positive moves characters from the start to the end; negative moves them from the end to the start.
 
 ## What it does
 
-- Reversal works on Unicode code points, so emoji and accented characters stay intact rather than splitting into broken bytes. Combining marks (an accent typed as a separate character) will still move away from their base letter.
+- Reversal works on whole characters as you see them, so emoji, flags and combining accents stay intact in browsers with `Intl.Segmenter`.
 - Rotation wraps around: rotating a 5-character string by 7 is the same as rotating by 2.
-- Line breaks and spaces are ordinary characters and are reversed or rotated with everything else.
-- Only whole strings are handled; there is no word-by-word or line-by-line reversal.
+- With All the text, and in Rotate, line breaks and spaces are ordinary characters and move with everything else. The other choices keep each line, or each space, in its place.
 
 ## Example
 
 ```
 hello world  → reverse   → dlrow olleh
+hello world  → words     → world hello
 hello world  → rotate 3  → lo worldhel
 ```
 
@@ -4799,7 +5901,7 @@ A rotation (or circular shift) moves characters off one end and back onto the ot
 
 **Why does reversed text with emoji sometimes look wrong?**
 
-Some emoji are several code points joined by zero-width joiners (a family or a flag, for example). Reversing the code points reverses those sequences too, which can turn one emoji into several.
+Some emoji are several code points joined by zero-width joiners (a family or a flag, for example). Code that reverses code points breaks those sequences and can turn one emoji into several. This tool reverses whole characters, so they survive.
 
 # Slug Generator
 
@@ -4809,7 +5911,7 @@ A slug generator turns a title into a URL-safe slug. Accents are stripped, punct
 
 ## How to use
 
-1. Type or paste the title (up to 1,000 characters). The slug updates as you type.
+1. Type or paste a title, or a list with one title on each line (up to 50,000 characters). Each line becomes its own slug as you type.
 2. Choose a separator: hyphen (default), underscore, dot or none.
 3. Choose the case: lowercase (default), UPPERCASE or Keep, which leaves the original capitalisation.
 4. Copy the slug from the output.
@@ -4978,7 +6080,7 @@ An email and URL extractor pulls every email address and link out of pasted text
 
 ## What it does
 
-- **Emails**: a name made of letters, digits and `_ % + -` with single dots inside it, an @, and a domain with at least one dot and a top-level domain of two or more letters. Plus tags, subdomains and internationalised addresses are recognised, and a full stop that ends a sentence is left out. Quoted names and rarer characters such as `!` or an apostrophe are not picked up.
+- **Emails**: a name made of letters, digits and `_ % + -` with single dots or apostrophes inside it (`o'neil@example.com`), an @, and a domain with at least one dot and a top-level domain of two or more letters. Plus tags, subdomains and internationalised addresses are recognised, and a full stop that ends a sentence is left out. Quoted names and rarer characters such as `!` or an apostrophe are not picked up.
 - An address inside a link's query string is listed. The `user:password@host` part of a URL is not mistaken for an address.
 - **URLs**: anything that starts with a scheme and `://` (https, ftp, s3, file and so on) or with `www.`. Bare domains such as example.com and `mailto:` links are not listed as URLs.
 - A URL ends at whitespace, a quotation mark or an angle bracket. Trailing sentence punctuation is dropped, and so is a closing bracket unless the URL contains the opening one, which keeps Wikipedia-style links such as `/wiki/Rust_(programming_language)` whole.
@@ -5536,7 +6638,7 @@ A gradian (also called a gon or grade) divides a right angle into 100 parts, so 
 
 URL: https://xutil.in/area-converter
 
-Convert an area between square metres, square kilometres, square feet, square yards, acres and hectares. Enter one value and every other unit is shown at once.
+Convert an area between square metres, centimetres, kilometres, feet, inches, yards and miles, acres and hectares. Every other unit is shown at once.
 
 ## How to use
 
@@ -5550,11 +6652,15 @@ All units convert through square metres:
 
 | Unit | Square metres |
 | --- | --- |
+| square millimetre | 0.000001 |
+| square centimetre | 0.0001 |
+| square inch | 0.00064516 |
 | square foot | 0.09290304 |
 | square yard | 0.83612736 |
 | acre | 4 046.8564224 |
 | hectare | 10 000 |
 | square kilometre | 1 000 000 |
+| square mile | 2 589 988.110336 |
 
 These are the exact international definitions (the square foot is 0.3048² m²; the international acre is 43,560 square feet). The value must be greater than zero.
 
@@ -5646,7 +6752,7 @@ The drive holds 1,000,000,000,000 bytes, but the operating system divides by 1,0
 
 URL: https://xutil.in/energy-converter
 
-Convert energy between joules, kilojoules, calories, kilocalories, watt-hours, kilowatt-hours, electronvolts and BTU. Every other unit is shown as you type.
+Convert energy between joules, calories, kilocalories, watt-hours, kilowatt-hours, electronvolts, BTU, therms and foot-pounds. See every unit at once.
 
 ## How to use
 
@@ -5666,6 +6772,9 @@ All units convert through joules:
 | kilowatt-hour | 3 600 000 |
 | BTU (International Table) | 1 055.05585262 |
 | electronvolt | 1.602176634 × 10⁻¹⁹ |
+| megajoule | 1 000 000 |
+| foot-pound | 1.35581794833 |
+| therm (100,000 BTU) | 105 505 585.262 |
 
 The calorie is the thermochemical calorie (exactly 4.184 J), and the BTU is the International Table British thermal unit. The value must be greater than zero.
 
@@ -5806,7 +6915,7 @@ Yes. L/100 km measures fuel used per distance, so 5 L/100 km is more economical 
 
 URL: https://xutil.in/length-converter
 
-Convert a length between millimetres, centimetres, metres, kilometres, inches, feet, yards, miles and nautical miles, all shown at once as you type.
+Convert a length between millimetres, centimetres, metres, kilometres, inches, feet, yards, miles, nautical miles and more, all shown at once.
 
 ## How to use
 
@@ -5820,6 +6929,8 @@ All units convert through metres:
 
 | Unit | Metres |
 | --- | --- |
+| nanometre | 0.000000001 |
+| micrometre | 0.000001 |
 | inch | 0.0254 |
 | foot | 0.3048 |
 | yard | 0.9144 |
@@ -5866,7 +6977,7 @@ Divide by 2.54. One inch is exactly 2.54 centimetres, so 100 cm is 39.37 inches.
 
 URL: https://xutil.in/power-converter
 
-Convert power between watts, kilowatts, megawatts, metric and imperial horsepower and foot-pounds per second. Every other unit is shown as you type.
+Convert power between watts, kilowatts, megawatts, metric and imperial horsepower, BTU per hour and foot-pounds per second, all at once.
 
 ## How to use
 
@@ -5885,6 +6996,7 @@ All units convert through watts:
 | horsepower (metric, PS) | 735.49875 |
 | horsepower (imperial, mechanical) | 745.69987158 |
 | foot-pound per second | 1.35581794833 |
+| BTU per hour | 0.29307107 |
 
 Both horsepower definitions are listed because car makers use them interchangeably; the metric figure is about 1.4% smaller. The value must be greater than zero.
 
@@ -5927,7 +7039,7 @@ Multiply by 1.341 for imperial horsepower or 1.36 for metric. A 150 kW engine is
 
 URL: https://xutil.in/pressure-converter
 
-Convert pressure between pascals, kilopascals, bar, millibar, atmospheres, psi, mmHg and torr. Enter one value and every other unit is shown at once.
+Convert pressure between pascals, kilopascals, megapascals, bar, millibar, atmospheres, psi, mmHg, inHg and torr. Every other unit is shown at once.
 
 ## How to use
 
@@ -5942,14 +7054,16 @@ All units convert through pascals:
 | Unit | Pascals |
 | --- | --- |
 | kilopascal | 1 000 |
-| millibar | 100 |
+| megapascal | 1 000 000 |
+| millibar (the same as a hectopascal) | 100 |
 | bar | 100 000 |
 | standard atmosphere | 101 325 |
 | psi (pound-force per square inch) | 6 894.75729317 |
 | mmHg | 133.322387415 |
-| torr | 133.322387415 |
+| inHg | 3 386.388640341 |
+| torr | 101 325 / 760 |
 
-mmHg and torr share one factor here; the true definitions differ by less than one part in a million. The value must be greater than zero, so this tool converts absolute pressures, not gauge readings relative to atmosphere.
+mmHg and torr differ by about one part in seven million. The value must be greater than zero, so this tool converts absolute pressures, not gauge readings relative to atmosphere.
 
 ## Example
 
@@ -6032,12 +7146,12 @@ Multiply by 3.6, since there are 3,600 seconds in an hour and 1,000 metres in a 
 
 URL: https://xutil.in/temperature-converter
 
-Convert a temperature between Celsius, Fahrenheit and Kelvin. Enter one value, including zero or a negative, and the other two scales are shown at once.
+Convert a temperature between Celsius, Fahrenheit, Kelvin and Rankine. Enter one value, including zero or a negative, to see the other three scales.
 
 ## How to use
 
 1. Type a value and pick its scale. The default is 0 °C.
-2. The other two scales update as you type; each row has its own Copy button, and Copy on the panel copies the whole table.
+2. The other three scales update as you type; each row has its own Copy button, and Copy on the panel copies the whole table.
 3. Results are rounded to eight decimal places and formatted for your locale.
 
 ## Formulas
@@ -6048,14 +7162,15 @@ Unlike the other unit converters, temperature scales have different zero points,
 | --- | --- |
 | Fahrenheit | (°F − 32) × 5 / 9 |
 | Kelvin | K − 273.15 |
+| Rankine | °R × 5 / 9 − 273.15 |
 
-Then °F = °C × 9 / 5 + 32 and K = °C + 273.15. Zero and negative values are accepted. The tool does not reject values below absolute zero (−273.15 °C, −459.67 °F), so a negative Kelvin result means the input was physically impossible.
+Then °F = °C × 9 / 5 + 32 and K = °C + 273.15. Zero and negative values are accepted. A value below absolute zero (−273.15 °C, −459.67 °F) is reported as an error.
 
 ## Example
 
 ```
-100 °C → 212 °F · 373.15 K
--40 °C → -40 °F · 233.15 K
+100 °C → 212 °F · 373.15 K · 671.67 °R
+-40 °C → -40 °F · 233.15 K · 419.67 °R
 ```
 
 ## Privacy
@@ -6142,7 +7257,7 @@ A millisecond is one thousandth of a second (10⁻³ s) and a microsecond is one
 
 URL: https://xutil.in/volume-converter
 
-Convert a volume between litres, millilitres, cubic metres, cubic feet, cubic inches and US gallons, quarts, pints and fluid ounces. See every unit at once.
+Convert a volume between litres, millilitres, cubic metres, cubic feet, cups, spoons, and US and imperial gallons, pints and fluid ounces, all at once.
 
 ## How to use
 
@@ -6163,8 +7278,14 @@ All units convert through litres:
 | US quart | 0.946352946 |
 | US pint | 0.473176473 |
 | US fluid ounce | 0.0295735295625 |
+| US cup | 0.2365882365 |
+| US tablespoon | 0.01478676478125 |
+| US teaspoon | 0.00492892159375 |
+| imperial gallon | 4.54609 |
+| imperial pint | 0.56826125 |
+| imperial fluid ounce | 0.0284130625 |
 
-The gallon, quart, pint and fluid ounce are US customary units only; imperial (UK) gallons and pints are not included and are about 20% larger. The value must be greater than zero.
+Cups and spoons are US customary sizes; a metric cup is 250 ml and is not listed. Imperial gallons and pints are about 20% larger than the US ones. The value must be greater than zero.
 
 ## Example
 
@@ -6188,7 +7309,7 @@ A US pint is 473 ml (16 US fluid ounces) and an imperial pint is 568 ml (20 impe
 
 **How many millilitres are in a cup?**
 
-A US customary cup is 236.6 ml (8 US fluid ounces), while a metric cup used in recipes is 250 ml. This converter does not list cups; use fluid ounces or millilitres instead.
+A US customary cup is 236.6 ml (8 US fluid ounces), while a metric cup used in recipes is 250 ml. This converter uses the US cup.
 
 **How many litres are in a cubic metre?**
 
@@ -6198,7 +7319,7 @@ Exactly 1,000 litres. A litre is one cubic decimetre, so a 1 m × 1 m × 1 m box
 
 URL: https://xutil.in/weight-converter
 
-Convert weight between milligrams, grams, kilograms, metric tonnes, ounces, pounds and stone. Enter one value and every other unit is shown at once as you type.
+Convert weight between micrograms, grams, kilograms, tonnes, ounces, pounds, stone, carats and US or imperial tons. Every other unit is shown at once.
 
 ## How to use
 
@@ -6217,8 +7338,11 @@ All units convert through kilograms:
 | ounce (avoirdupois) | 0.028349523125 |
 | pound | 0.45359237 |
 | stone | 6.35029318 |
+| carat | 0.0002 |
+| US (short) ton | 907.18474 |
+| imperial (long) ton | 1 016.0469088 |
 
-The pound has been defined as exactly 0.45359237 kg since 1959; an ounce is 1/16 lb and a stone is 14 lb. The ton listed is the metric tonne (1,000 kg), not the US short ton (907.18 kg) or UK long ton (1,016.05 kg). Troy ounces are not included. The value must be greater than zero.
+The pound has been defined as exactly 0.45359237 kg since 1959; an ounce is 1/16 lb and a stone is 14 lb. A metric ton (tonne) is 1,000 kg, a US short ton is 2,000 lb and an imperial long ton is 2,240 lb. Troy ounces are not included. The value must be greater than zero.
 
 ## Example
 
@@ -6242,7 +7366,7 @@ About 2.20462 pounds. One pound is exactly 0.45359237 kg, so 10 kg is 22.05 lb a
 
 **What is the difference between a ton and a tonne?**
 
-A tonne (metric ton) is 1,000 kg. A US short ton is 2,000 lb (907.18 kg) and a UK long ton is 2,240 lb (1,016.05 kg). This converter uses the metric tonne.
+A tonne (metric ton) is 1,000 kg. A US short ton is 2,000 lb (907.18 kg) and a UK long ton is 2,240 lb (1,016.05 kg). This converter lists all three.
 
 **How many grams are in an ounce?**
 
@@ -6364,19 +7488,20 @@ The image is a valid barcode, but the number inside it must be licensed from GS1
 
 URL: https://xutil.in/barcode-reader
 
-A barcode and QR code reader that decodes a photo or screenshot in your browser. Drop an image to see the format and decoded value; no camera, no upload.
+A barcode and QR code reader that decodes a photo or screenshot in your browser. Drop or paste an image, or use the camera; nothing is uploaded.
 
 ## How to use
 
-1. Choose an image or drop it on the page. JPEG, PNG, WebP, GIF and other browser-readable formats work, up to 10 MB.
+1. Choose an image, drop it on the page or paste a screenshot. JPEG, PNG, WebP, GIF and other browser-readable formats work, up to 10 MB.
 2. The image is scanned as soon as it loads; the format and decoded value appear beside the preview, each with a Copy button.
-3. Drop another image to decode a new code. Choosing a file clears the previous result.
+3. Or press **Use the camera** and hold the code in view. The browser asks for permission first, and the camera stops as soon as a code is read.
+4. Choosing another image, or starting the camera again, clears the previous result.
 
 ## What it supports
 
 - Decodes with the ZXing ("Zebra Crossing") multi-format reader, which covers QR Code, Data Matrix, Aztec, PDF417, EAN-13, EAN-8, UPC-A, UPC-E, Code 128, Code 39, Code 93, ITF and Codabar.
 - Returns the first code it finds. If an image contains several codes, crop it to the one you want.
-- Works from a still image only. It does not use the camera, so take a photo with your phone first and then open it here.
+- Camera pictures are read in the page frame by frame. They are not recorded or sent anywhere.
 - Does not open or follow the decoded value; a URL is shown as text for you to check before visiting.
 
 If nothing is found, the error suggests a sharper, larger or better-lit picture. Blur, low contrast, glare and a missing quiet zone around the code are the usual causes.
@@ -6397,7 +7522,7 @@ The image is decoded in the browser from a local object URL. No request is made,
 
 **How do I read a QR code from a screenshot?**
 
-Save the screenshot and open it in a browser-based decoder such as this one. The code is located and decoded in the page, so the screenshot does not need to be uploaded anywhere.
+Copy the screenshot and paste it here, or save it and open the file. The code is located and decoded in the page, so the screenshot does not need to be uploaded anywhere.
 
 **Why does the reader not find a barcode in my photo?**
 
@@ -6411,18 +7536,19 @@ Decoding is safe; the risk is in what the value points to. This reader shows the
 
 URL: https://xutil.in/color-picker
 
-A colour picker that converts between HEX, RGB, HSL, HSV and CMYK. Pick with the swatch or type a hex, rgb() or hsl() value and copy each format.
+A colour picker that converts a colour to HEX, RGB, HSL, OKLCH, HSV and CMYK. Pick with the swatch or type a hex, rgb() or hsl() value and copy each format.
 
 ## How to use
 
 1. Click the swatch to open your browser's native colour picker, or type a colour such as #2563EB, #25E, rgb(37, 99, 235) or hsl(221, 83%, 53%).
-2. The HEX, RGB, HSL, HSV and CMYK values update as you type, each with a Copy button; Copy on the panel copies all five lines.
-3. The large swatch beneath the input shows the colour at full size.
+2. In Chrome and Edge on a computer, **From screen** takes the colour of any pixel, including outside the browser window.
+3. The HEX, RGB, HSL, OKLCH, HSV and CMYK values update as you type, each with a Copy button; Copy on the panel copies all six lines.
+4. The large swatch beneath the input shows the colour at full size.
 
 ## What it supports
 
 - Input: #RGB, #RRGGBB, #RRGGBBAA, rgb(), rgba(), hsl() or hsla(). Alpha is accepted but dropped from the output.
-- Output: HEX in upper case, `rgb(r, g, b)` with values 0 to 255, `hsl(h, s%, l%)` and `hsv(h, s%, v%)` with hue in degrees and percentages rounded to whole numbers, and `cmyk(c%, m%, y%, k%)`.
+- Output: HEX in upper case, `rgb(r, g, b)` with values 0 to 255, `hsl(h, s%, l%)` and `hsv(h, s%, v%)` with hue in degrees and percentages rounded to whole numbers, `cmyk(c%, m%, y%, k%)`, and CSS `oklch(l% c h)`, whose lightness matches what the eye sees.
 - Default colour: #2563EB.
 
 The tool does not pick colours from an uploaded image, build palettes or check contrast ratios.
@@ -6433,6 +7559,7 @@ The tool does not pick colours from an uploaded image, build palettes or check c
 #2563EB
 → rgb(37, 99, 235)
 → hsl(221, 83%, 53%)
+→ oklch(54.6% 0.215 262.9)
 → hsv(221, 84%, 92%)
 → cmyk(84%, 58%, 0%, 8%)
 ```
@@ -6459,15 +7586,15 @@ Hue, saturation and lightness are rounded to whole numbers for display, and a wh
 
 URL: https://xutil.in/image-converter
 
-An image converter that turns PNG, JPEG, WebP, GIF, BMP, AVIF or SVG into PNG, JPEG or WebP in the browser, with resizing and a quality slider.
+An image converter that turns PNG, JPEG, WebP, GIF, BMP, AVIF or SVG into PNG, JPEG or WebP in the browser, one at a time or in a batch, with resizing.
 
 ## How to use
 
-1. Choose an image, up to 25 MB. Its dimensions, type and size appear on the right.
+1. Choose an image, up to 25 MB. Its dimensions, type and size appear on the right. To convert several at once, choose or drop them together, or click Add more.
 2. Pick the output format: PNG (lossless, keeps transparency), JPEG (smallest for photos, no transparency) or WebP (both, where the browser can encode it).
 3. For JPEG and WebP, set the quality; 90% is the default. For JPEG, choose the background colour that fills transparent areas.
 4. Resize with a preset (50%, 25%, 1920, 1280 or 800 wide, fit in 512 or 256) or type a width or height; with the aspect ratio locked, the other side follows.
-5. Download the result. It keeps the original file name with the new extension.
+5. Download the result. It keeps the original file name with the new extension. With several images, a list shows each file's size before and after; download each one from its row or click Download all as ZIP.
 
 ## What it does
 
@@ -6476,6 +7603,8 @@ An image converter that turns PNG, JPEG, WebP, GIF, BMP, AVIF or SVG into PNG, J
 - Animated GIFs and animated WebP are converted as their first frame; the output formats here are still images.
 - EXIF metadata, colour profiles and the camera's orientation tag are not carried over; the browser applies the orientation while decoding, so the pixels come out upright.
 - Dimensions are capped at 8192 pixels a side. Some browsers, notably older Safari, cannot encode WebP; the tool says so, and PNG and JPEG still work.
+- With several images, the format, quality, background and resize apply to all of them, one after another, and changing a setting converts the list again. A preset is worked out from each image's own size. With the aspect ratio locked, a typed width or height sets that side for every image and each keeps its own shape; with the lock off, every image is stretched to the typed size. A file the browser cannot read is marked on its own row and the others carry on.
+- The ZIP is built in the browser and stores the files as they are. Results that would share a name, such as `logo.png` and `logo.jpg` both becoming `logo.webp`, are saved in it as `logo.webp` and `logo-2.webp`.
 
 ## Example
 
@@ -6487,7 +7616,7 @@ logo.png · 2400×1200 · 1.4 MB
 
 ## Privacy
 
-Decoding, resizing and encoding run in the browser. No request is made, and the image never leaves the device.
+Decoding, resizing and encoding run in the browser, and so does building the ZIP of a batch. The images never leave the device.
 
 ## FAQ
 
@@ -6503,9 +7632,9 @@ JPEG cannot store transparency, so transparent pixels have to become a solid col
 
 WebP files are typically 25 to 35 percent smaller than JPEG at the same visual quality and smaller than PNG for lossless images, and every current browser displays them. JPEG and PNG remain safer for email, older software and print workflows.
 
-**Does converting an image reduce its resolution?**
+**Can I convert several images at once?**
 
-Not unless you resize. Converting at the original size keeps every pixel; JPEG and lossy WebP reduce the file size by discarding fine detail, not by removing pixels. The resize options are there when you want a smaller image.
+Yes. Choose or drop several files and the chosen format, quality and resize are applied to each one. Every result keeps its original name with the new extension, and Download all as ZIP collects them in an archive built in your browser. Converting at the original size keeps every pixel.
 
 # Contrast Checker
 
@@ -6614,22 +7743,23 @@ The browser is scaling an icon that is the wrong size, or the source image had f
 
 URL: https://xutil.in/image-compressor
 
-An image compressor that shrinks a JPEG, PNG or WebP in your browser. Pick the output format, quality and maximum size, compare file sizes and download.
+An image compressor that shrinks one JPEG, PNG or WebP, or a whole batch, in your browser. Pick the format, quality and maximum size, then download.
 
 ## How to use
 
-1. Choose an image or drop it on the page, up to 10 MB.
-2. Pick the output format (it defaults to the input's), move the quality slider and set the longest side. The image is recompressed as you change them, and the Original, Compressed and Saved figures update.
-3. Compare the two previews and click Download. The file is saved as `<name>-compressed.jpg`, `.png` or `.webp`.
+1. Choose an image or drop it on the page, up to 10 MB. To compress several at once, choose or drop them together, or click Add more; each can be up to 10 MB.
+2. Pick the output format (it defaults to the first image's), move the quality slider and set the longest side. The image is recompressed as you change them, and the Original, Compressed and Saved figures update. With several images the same settings apply to all of them, and a list shows each file's original size, new size and percentage saved, with the totals underneath.
+3. Compare the two previews and click Download. The file is saved as `<name>-compressed.jpg`, `.png` or `.webp`. With several images, download each one from its row or click Download all as ZIP.
 
 ## Options
 
 - Quality: 10% to 100% in 5% steps, default 80%. Lower is smaller; around 70 to 85% is usually hard to tell from the original.
-- Longest side: default 1920 px, from 16 to 8192. Images larger than this are scaled down proportionally; smaller images are never enlarged.
+- Longest side: empty by default, which keeps the original size (up to 8192 px). Type a number from 16 to 8192 and images larger than that are scaled down proportionally; smaller images are never enlarged.
 - Output format: JPEG, PNG or WebP. JPEG has no transparency, so transparent areas become white; PNG is lossless and ignores the quality setting. If the result is larger than the original, the page says so.
 - Metadata such as EXIF orientation, location and camera details is not copied to the output.
+- Several images: they are compressed one after another while a progress line counts them, and changing a setting recompresses the whole list. A file the browser cannot read is marked on its own row and the others carry on. The ZIP is built in the browser and stores the files as they are, since they are already compressed. Two results with the same name are saved in it as `photo-compressed.jpg` and `photo-compressed-2.jpg`.
 
-The tool does not batch-process folders or crop.
+The side-by-side previews are shown for a single image only. The tool takes files, not folders, and it does not crop.
 
 ## Example
 
@@ -6643,7 +7773,7 @@ The exact size depends on the picture's detail; smooth images compress further t
 
 ## Privacy
 
-Compression uses a canvas in the browser. The image is never uploaded, no request is made, and nothing is stored.
+Compression uses a canvas in the browser, and the ZIP of a batch is put together there too. The images are never uploaded, and nothing is stored.
 
 ## FAQ
 
@@ -6655,9 +7785,9 @@ Between 70% and 85% is the usual range. Below 70% blocking and ringing artefacts
 
 JPEG is lossy, so some detail is discarded every time an image is encoded, and re-saving a JPEG repeatedly compounds the loss. Compress once from the best source you have, and keep the original.
 
-**Why is a PNG so much larger than a JPEG of the same photo?**
+**How do I compress several images at once?**
 
-PNG is lossless and stores every pixel exactly, which suits flat graphics and screenshots but not photographs full of fine gradation. JPEG discards detail the eye barely notices, so a photo is typically 5 to 10 times smaller as a JPEG.
+Choose or drop them together. The format, quality and longest side apply to every image, a list shows how much each one saved, and Download all as ZIP gives you the results in one archive that is built in your browser, not on a server.
 
 **Is it safe to compress private photos online?**
 
@@ -6667,11 +7797,11 @@ Only with a tool that works locally. This one reads the file in your browser and
 
 URL: https://xutil.in/css-gradient-generator
 
-A CSS gradient generator for linear and radial gradients with two to ten colour stops. Set the direction and stops, preview it and copy the background rule.
+A CSS gradient generator for linear, radial and conic gradients with two to ten colour stops. Set the direction, preview it and copy the CSS.
 
 ## How to use
 
-1. Switch between Linear and Radial. Linear offers a direction (to right, to left, to bottom, to top, to bottom right, or a custom angle in degrees); radial offers the centre point (centre, top, bottom, left or right).
+1. Switch between Linear, Radial and Conic. Linear offers a direction (to right, to left, to bottom, to top, to bottom right, or a custom angle in degrees); radial offers the centre point (centre, top, bottom, left or right); conic offers the same centre points and a start angle.
 2. Set each stop's colour and its position as a percentage. Add stop inserts a white stop in the middle of the widest gap, up to ten; a stop can be removed while more than two remain.
 3. The preview and the CSS update as you edit. Copy the rule, or download it as gradient.css.
 
@@ -6682,7 +7812,9 @@ A CSS gradient generator for linear and radial gradients with two to ten colour 
 - Radial gradients are always circular (`circle at <position>`).
 - Default: linear, to right, #FF0000 at 0% to #0000FF at 100%.
 
-The tool does not produce conic or repeating gradients.
+- Conic gradients turn clockwise from the start angle, where 0 points up. For a smooth wheel, give the first and last stops the same colour.
+
+The tool does not produce repeating gradients.
 
 ## Example
 
@@ -6768,14 +7900,15 @@ No. A shadow is painted outside the box but takes no space, so it does not push 
 
 URL: https://xutil.in/image-resizer
 
-Resize an image by pixels or percentage and crop it with a draggable box, then download it as PNG, JPEG or WebP, all in your browser.
+Resize one image or a batch by pixels or percentage, crop with a draggable box, and download as PNG, JPEG or WebP, all in your browser.
 
 ## How to use
 
-1. Choose an image or drop it on the page: PNG, JPEG, WebP, GIF, BMP, AVIF or SVG, up to 25 MB.
+1. Choose an image or drop it on the page: PNG, JPEG, WebP, GIF, BMP, AVIF or SVG, up to 25 MB. To resize several at once, choose or drop them together, or click Add more.
 2. To crop, drag the box on the preview or pull one of its eight handles. Pick a crop shape (Free, 1:1, 4:3, 16:9 or 9:16) to hold the proportions, or type exact Left, Top, Width and Height values in pixels.
 3. To resize, choose Percentage and set a scale from 1 to 400, or choose Pixels and type a width or height. With Lock aspect ratio ticked the other side follows.
 4. Pick PNG, JPEG or WebP, set the quality for JPEG or WebP, and download. The output dimensions and file size are shown beside the preview.
+5. With several images, a list shows each one's new dimensions and its size before and after. Download each from its row, or click Download all as ZIP.
 
 ## What it does
 
@@ -6784,8 +7917,12 @@ Resize an image by pixels or percentage and crop it with a draggable box, then d
 - JPEG has no transparency, so transparent areas become white. PNG and WebP keep them.
 - Limits the output to 8,192 px per side and 16.7 megapixels, the size every current browser can draw. A larger request is scaled down in proportion and a note says so.
 - Reads a photo the way it displays, with its EXIF rotation applied.
+- With several images, applies the same percentage or pixel size, format and quality to each, one after another. Each image keeps its own aspect ratio while the lock is on: the side you type sets the size and the other follows the image. A file the browser cannot read is marked on its own row and the others carry on.
+- Builds the ZIP in the browser and stores the files as they are. Results that would share a name are saved in it with `-2`, `-3` and so on added.
 
-It does not keep metadata or an embedded colour profile, because the image is redrawn. Enlarging cannot add detail that was not in the source. Only the first frame of an animated GIF is used, and files are handled one at a time. If your browser cannot encode WebP, the tool says so instead of saving a different format.
+A batch cannot be cropped: one crop box cannot suit images of different sizes, so cropping is switched off while several images are loaded and each is resized whole. Load an image on its own to crop it.
+
+It does not keep metadata or an embedded colour profile, because the image is redrawn. Enlarging cannot add detail that was not in the source. Only the first frame of an animated GIF is used. If your browser cannot encode WebP, the tool says so instead of saving a different format.
 
 ## Example
 
@@ -6797,7 +7934,7 @@ Resize 50%        → 2000×1125
 
 ## Privacy
 
-The image is decoded, cropped and encoded by your browser. It is never uploaded, and nothing is stored after you close the tab.
+The image is decoded, cropped and encoded by your browser, and the ZIP of a batch is put together there too. Nothing is uploaded, and nothing is stored after you close the tab.
 
 ## FAQ
 
@@ -6813,9 +7950,9 @@ Choose the 16:9 crop shape. The crop box jumps to the largest 16:9 area in the m
 
 Cropping cuts away the edges and keeps part of the picture at its original scale. Resizing keeps the whole picture and changes how many pixels it is made of. This tool crops first and then resizes what is left.
 
-**Why is my resized PNG larger than the original JPEG?**
+**Can I resize several images at once?**
 
-PNG stores every pixel exactly, which takes far more space for photographs than the lossy compression JPEG uses. For photos choose JPEG or WebP as the output format; keep PNG for screenshots, logos and images with transparency.
+Yes. Choose or drop several images and the percentage or pixel size is applied to each, keeping every image's own aspect ratio. Cropping is off for a batch, because one crop box cannot fit pictures of different sizes. Download the results one by one, or as a ZIP built in your browser.
 
 # EXIF Viewer & Remover
 
@@ -6948,7 +8085,7 @@ Extract the 3 to 12 dominant colours of an image as HEX, RGB and HSL, with each 
 - Scales the image down so its longest side is at most 200 px, which keeps the work quick and changes the result very little.
 - Groups the pixels with a median-cut style quantiser: all colours start in one box, and the box whose colours vary most is split in two, at the point that separates its halves best, until there are as many boxes as colours requested.
 - Reports each box as the average of its pixels, most common first, with its share of the image. For flat artwork the result is the exact colour; for a photo it is the average of a range of similar shades, so it may not match any single pixel.
-- Ignores pixels that are more than half transparent.
+- Ignores pixels less than half as opaque as the most opaque one, so soft edges do not add colours. An image that is see-through all over still gives its colours, without their transparency.
 - Returns fewer colours than asked for when the image has fewer distinct ones.
 
 It does not name colours, build colour harmonies or check contrast. Values are the sRGB numbers your browser decodes, without further colour management.
@@ -7000,18 +8137,19 @@ Merge several PDF files into one in your browser: add them, put them in order an
 ## How to use
 
 1. Add PDFs with the button or drop them on the page. You can add several at once, and more later, up to 50 MB each.
-2. Each file is listed with its page count and size. Use the up and down arrows to change the order, or the cross to remove a file.
-3. Press Merge, then download `merged.pdf`.
+2. Each file is listed with its page count and size. Drag a file by its handle or use the up and down arrows to change the order, and use the cross to remove it.
+3. To take only some pages of a file, type them under its name, for example `1-3, 5` or `8-`. Leave the box empty for every page.
+4. Press Merge, then download `merged.pdf`.
 
 ## What it does
 
-- Copies every page of every file, in list order, into a new PDF. Pages are copied as they are, not re-rendered, so text stays selectable and images keep their resolution.
+- Copies the pages you chose from each file, in list order, into a new PDF. Pages follow the order you type them, so `5-1` reverses them and a page named twice appears twice. Pages are copied as they are, not re-rendered, so text stays selectable and images keep their resolution.
 - Shows the total page count before you merge and the size of the result after.
 - Reports a password-protected or damaged file by name and leaves it out; the other files are unaffected.
 - Clears the merged file whenever the list changes, so the download always matches the order on screen.
 - Works from the keyboard: the reorder and remove buttons are ordinary buttons, and each move is announced to screen readers.
 
-It does not reorder or delete individual pages within a file; use Split PDF to extract the pages you want first. It does not carry over bookmarks or document properties such as title and author, and fillable form fields may stop being fillable. It does not compress the result, and it cannot open a file that needs a password.
+It does not carry over bookmarks or document properties such as title and author, and fillable form fields may stop being fillable. It does not compress the result, and it cannot open a file that needs a password.
 
 ## Example
 
@@ -7153,6 +8291,339 @@ Not for JPEG and PNG files here: their image data is placed in the PDF unchanged
 **What page size should I use for scanned documents?**
 
 Use A4 in most of the world and US Letter in the United States and Canada, so the PDF prints at full size. Use Fit to image when the PDF is only for viewing on screen and you want no white border.
+
+# Rotate PDF
+
+URL: https://xutil.in/rotate-pdf
+
+Rotate every page of a PDF, or only the pages you list, by 90, 180 or 270 degrees in your browser. The file is not uploaded or re-rendered.
+
+## How to use
+
+1. Choose a PDF or drop it on the page, up to 50 MB. Its page count and size are shown.
+2. Pick the turn: 90°, 180° or 270°, measured clockwise. 270° is a quarter turn anticlockwise.
+3. Leave Pages empty to turn every page, or list the ones to turn, for example `1-3, 5, 8-`.
+4. Press Rotate and download the copy, named after the original with `-rotated` added.
+
+## What it does
+
+- Changes each page's rotation setting. The page contents are not redrawn, so text stays selectable and images keep their resolution.
+- Adds the turn to whatever rotation a page already has. A page stored at 90° that you turn by 90° ends at 180°, and four quarter turns bring it back to where it began.
+- Reads page ranges separated by commas: `4` is one page, `2-6` a range, `8-` runs to the last page and `-3` starts at the first. A page named twice is turned once.
+- Checks the pages as you type and names the problem, such as a page beyond the end of the document.
+- Keeps bookmarks, links, form fields and document properties, because the file is edited and saved, not rebuilt.
+
+It turns pages in quarter turns only, so it cannot straighten a scan that is a few degrees off. It shows no preview of the pages; check the result in your PDF reader. A digital signature in the file will no longer validate after the change. It cannot open a password-protected PDF, which is reported by name, as is a damaged one.
+
+## Example
+
+```
+scan.pdf · 6 pages, pages 2 and 5 scanned sideways
+Turn clockwise by: 90°
+Pages: 2, 5
+
+→ scan-rotated.pdf · 6 pages, pages 2 and 5 upright
+```
+
+## Privacy
+
+The PDF is read and rewritten by your browser with the pdf-lib library. It is never uploaded, and nothing is kept after you close the tab.
+
+## FAQ
+
+**How do I rotate a PDF and save it permanently?**
+
+Open the PDF here, choose 90°, 180° or 270°, press Rotate and download the copy. The rotation is written into the file, so it opens the right way up in any reader, unlike the temporary rotate view in most PDF viewers.
+
+**How do I rotate only one page of a PDF?**
+
+Type that page number in the Pages field, for example 3, or several such as 2, 5-7. Only those pages are turned; the rest are left as they are.
+
+**Does rotating a PDF reduce its quality?**
+
+No. Only the rotation setting of each page changes. The text, vector graphics and images on the page are not redrawn or re-compressed.
+
+**How do I rotate a PDF anticlockwise?**
+
+Choose 270°. Turns are measured clockwise, so 270° clockwise is the same as 90° anticlockwise.
+
+# Delete PDF Pages
+
+URL: https://xutil.in/delete-pdf-pages
+
+Delete pages from a PDF in your browser: list them as 2, 5-7 and download a copy without them. The file is opened on your device and never uploaded.
+
+## How to use
+
+1. Choose a PDF or drop it on the page, up to 50 MB. Its page count and size are shown.
+2. Type the pages to delete, separated by commas, for example `2, 5-7`. The line under the field says how many pages will go and how many will stay.
+3. Press Delete and download the copy, named after the original with `-pages-deleted` added.
+
+## What it does
+
+- Reads page ranges separated by commas: `4` is one page, `2-6` a range, `8-` runs to the last page and `-3` starts at the first. The order does not matter, and naming a page twice changes nothing.
+- Checks the list as you type and names the problem: a page beyond the end of the document, page 0, or text that is not a page or a range.
+- Refuses a list that covers every page, because a PDF needs at least one page.
+- Builds a new PDF from the pages you keep. The deleted pages are left out of the file, not hidden in it, even when a page you keep links to one of them. Fonts and images that a kept page also uses stay, because that page needs them.
+- Copies the kept pages as they are, not re-rendered, so text stays selectable and images keep their resolution.
+
+It shows no thumbnails, so find the page numbers in your PDF reader first. Because the result is a new document, it does not carry over bookmarks or document properties such as title and author, links that pointed to a deleted page stop working, and fillable form fields may stop being fillable. It cannot open a password-protected PDF, which is reported by name, as is a damaged one.
+
+## Example
+
+```
+report.pdf · 10 pages
+Pages to delete: 2, 5-7
+
+→ report-pages-deleted.pdf · 6 pages (1, 3, 4, 8, 9, 10)
+```
+
+## Privacy
+
+The PDF is read and rewritten by your browser with the pdf-lib library. It is never uploaded, and nothing is kept after you close the tab.
+
+## FAQ
+
+**How do I delete pages from a PDF without Adobe Acrobat?**
+
+Open the PDF here, type the page numbers to remove, such as 2, 5-7, and press Delete. The work is done by your browser, so no software has to be installed and the file is not uploaded.
+
+**How do I remove a blank page from a PDF?**
+
+Find the blank page’s number in your PDF reader, type it in the Pages to delete field and download the copy. To remove several, separate them with commas.
+
+**Are deleted PDF pages really gone from the file?**
+
+Yes. The new file is built only from the pages you keep, so the deleted pages are not stored in it. Shared resources such as a font or a logo used on a kept page remain, and the document’s text on other pages is not searched or edited.
+
+**Can I delete all the pages except a few?**
+
+You can list everything else, but it is quicker to use Split PDF and extract the pages you want to keep. This tool will not delete every page, since a PDF must have at least one.
+
+# Reorder PDF Pages
+
+URL: https://xutil.in/reorder-pdf-pages
+
+Put the pages of a PDF in a new order in your browser: move them up and down a list, reverse them or type the order, with nothing uploaded.
+
+## How to use
+
+1. Choose a PDF or drop it on the page, up to 50 MB. Every page is listed by its number in the original.
+2. Move a page with the up and down arrows on its row, or type the position it should have in the box on the row and press Enter.
+3. Or type a whole order, for example `3, 1, 2, 5-9`, and press Apply typed order. Reverse order flips the list, and Reset puts it back.
+4. Press Save new order and download the copy, named after the original with `-reordered` added.
+
+## What it does
+
+- Lists the pages in the order they will be written. Each row has move up, move down and a position box, all of which work from the keyboard and on a touch screen, and each move is announced to screen readers.
+- Reads a typed order with the same ranges as the other PDF tools: `5-9` is pages 5 to 9, `9-5` counts down, `8-` runs to the last page. Each page may appear once; a page listed twice is reported.
+- Drops pages that a typed order leaves out, but only after you tick a box that names them. Until then the order is not applied.
+- Clears the new file whenever the order changes, so the download always matches the list on screen.
+- Copies pages as they are, not re-rendered, so text stays selectable and images keep their resolution, and each page keeps its own rotation.
+
+It shows no thumbnails and has no drag and drop: pages are identified by number, so note the numbers in your PDF reader first. Because the result is a new document, it does not carry over bookmarks or document properties such as title and author, and fillable form fields may stop being fillable. A very long document makes a very long list. It cannot open a password-protected PDF, which is reported by name, as is a damaged one.
+
+## Example
+
+```
+handout.pdf · 9 pages
+Type an order: 3, 1, 2, 5-9
+☑ Drop 1 page not in this order: 4
+
+→ handout-reordered.pdf · 8 pages (3, 1, 2, 5, 6, 7, 8, 9)
+```
+
+## Privacy
+
+The PDF is read and rewritten by your browser with the pdf-lib library. It is never uploaded, and nothing is kept after you close the tab.
+
+## FAQ
+
+**How do I rearrange pages in a PDF for free?**
+
+Open the PDF here, move the pages in the list with the arrows or by typing a position, then press Save new order. It runs in your browser with no account and no upload.
+
+**How do I move one page to the front of a PDF?**
+
+Find the page’s row, type 1 in its position box and press Enter. The page moves to the top of the list and the others shift down by one.
+
+**How do I reverse the page order of a PDF?**
+
+Press Reverse order, then Save new order. The last page becomes the first, which is useful for a stack scanned back to front.
+
+**What happens to pages I leave out of the order?**
+
+They are dropped from the new file, but only if you confirm it. When a typed order misses pages, a tick box lists them, and the order is not applied until you tick it.
+
+# Add Page Numbers to PDF
+
+URL: https://xutil.in/add-page-numbers-to-pdf
+
+Add page numbers to a PDF in your browser: choose the corner, the format, the start number and the first page to number, with nothing uploaded.
+
+## How to use
+
+1. Choose a PDF or drop it on the page, up to 50 MB. Its page count and size are shown.
+2. Pick a position (top or bottom; left, centre or right) and a format: `1`, `1 / N`, `Page 1` or `Page 1 of N`.
+3. Set the start number, and the first page to number if a cover or contents page should be skipped. A line under the fields shows what the first and last numbers will read.
+4. Adjust the font size and the margin from the edge of the page, press Add page numbers and download the copy, named after the original with `-numbered` added.
+
+## What it does
+
+- Draws the number on each page in black Helvetica, from 6 to 48 pt, with a margin of 0 to 50 mm from the edge.
+- Starts at the page you choose and counts from the start number you give. Pages before it get no number. N is the number on the last page, so with a skipped cover a 12-page file ends at `11 / 11`.
+- Places the number on the page as it is displayed. A page stored sideways or upside down, or one whose visible area does not start at the corner of the sheet, still gets its number upright in the corner you chose.
+- Draws the numbers as real text on top of the page, leaving the existing contents as they are, so text stays selectable and images keep their resolution.
+- Keeps bookmarks, links, form fields and document properties, because the file is edited and saved, not rebuilt.
+
+It does not detect numbers that are already printed on the pages, move anything out of the way, or remove numbers afterwards; keep the original. It offers one typeface and colour, Arabic numerals only, and the same position on every page, so no Roman numerals and no alternating left and right for double-sided printing. It shows no preview. A digital signature in the file will no longer validate after the change. It cannot open a password-protected PDF, which is reported by name, as is a damaged one.
+
+## Example
+
+```
+thesis.pdf · 12 pages
+Position: Bottom centre      Format: Page 1 of N
+Start number: 1              First page to number: 2
+
+→ thesis-numbered.pdf
+  page 1   (no number)
+  page 2   Page 1 of 11
+  page 12  Page 11 of 11
+```
+
+## Privacy
+
+The PDF is read and rewritten by your browser with the pdf-lib library. It is never uploaded, and nothing is kept after you close the tab.
+
+## FAQ
+
+**How do I add page numbers to a PDF without Acrobat?**
+
+Open the PDF here, choose where the numbers go and how they read, and press Add page numbers. Your browser draws the numbers and gives you a new file; nothing is installed or uploaded.
+
+**How do I start page numbering on page 2 of a PDF?**
+
+Set First page to number to 2. The cover gets no number and page 2 is numbered with the start number, which is 1 unless you change it. Set the start number to 2 if the cover should still count.
+
+**How do I add "Page 1 of 10" to a PDF?**
+
+Choose the format Page 1 of N. N is worked out for you as the number on the last page, so it stays right when you skip a cover or change the start number.
+
+**Can I remove page numbers after adding them?**
+
+Not with this tool. The numbers become part of each page, so keep the original file and run it again with different settings if you change your mind.
+
+# Watermark PDF
+
+URL: https://xutil.in/watermark-pdf
+
+Stamp a text watermark such as DRAFT across the pages of a PDF in your browser, centred or tiled, with your own size, colour, opacity and angle.
+
+## How to use
+
+1. Choose a PDF or drop it on the page, up to 50 MB. Its page count and size are shown.
+2. Type the text, and choose Centred for one stamp in the middle of each page or Tiled to repeat it across the whole page.
+3. Set the font size, rotation, opacity and colour. The rotation starts at 45 degrees, which runs the text from bottom left to top right.
+4. Leave Pages empty to stamp every page, or list the ones to stamp, for example `1, 3-5`. Press Add watermark and download the copy, named after the original with `-watermarked` added.
+
+## What it does
+
+- Draws the text in Helvetica on top of each chosen page, from 8 to 200 pt, at 5 to 100 % opacity and any angle from -90 to 90 degrees.
+- Centres the stamp on the page as it is displayed, so a page stored sideways or with an offset visible area is stamped the same way as the rest. Tiled repeats the text in staggered rows that cover the page.
+- Checks the text as you type. The fonts built into PDF cover Western European letters, digits and common punctuation only, so text with other characters, such as Chinese, Cyrillic or emoji, is reported with the characters named and no file is made.
+- Leaves the existing page contents as they are, so text stays selectable and images keep their resolution.
+- Keeps bookmarks, links, form fields and document properties, because the file is edited and saved, not rebuilt.
+
+It stamps text only, not a logo or other image, in one typeface. The stamp goes over the page contents, not behind them, so use a low opacity to keep the page readable. It is ordinary page content that anyone with a PDF editor can remove, so it marks a document but does not protect it. It shows no preview. A digital signature in the file will no longer validate after the change. It cannot open a password-protected PDF, which is reported by name, as is a damaged one.
+
+## Example
+
+```
+contract.pdf · 8 pages
+Text: DRAFT        Layout: Centred
+Font size: 60 pt   Rotation: 45   Opacity: 30 %   Colour: #808080
+
+→ contract-watermarked.pdf · a grey DRAFT across the middle of all 8 pages
+```
+
+## Privacy
+
+The PDF is read and rewritten by your browser with the pdf-lib library. It is never uploaded, and nothing is kept after you close the tab.
+
+## FAQ
+
+**How do I add a watermark to a PDF for free?**
+
+Open the PDF here, type the watermark text, adjust the size, colour, opacity and angle, and press Add watermark. It runs in your browser with no account, and the file is not uploaded.
+
+**How do I put a DRAFT or CONFIDENTIAL stamp on every page of a PDF?**
+
+Type the word in the Text field and leave Pages empty. Every page is stamped. Choose Tiled if the word should repeat across the page instead of appearing once in the middle.
+
+**Can a text watermark be removed from a PDF?**
+
+Yes, by someone with a PDF editor. A watermark added this way is normal page content, which discourages casual reuse but is not a security feature.
+
+**Why can I not use Chinese, Arabic or emoji in the watermark?**
+
+The tool uses a font built into every PDF reader, which only covers Western European characters. Other scripts would need a font file embedded in the PDF, which this tool does not do.
+
+# Remove PDF Metadata
+
+URL: https://xutil.in/remove-pdf-metadata
+
+See the title, author, dates and software recorded in a PDF, then download a copy with those properties and its XMP metadata removed, in your browser.
+
+## How to use
+
+1. Choose a PDF or drop it on the page, up to 50 MB.
+2. Read what the file holds now: title, author, subject, keywords, creator, producer, the creation and modification dates, and whether it has XMP metadata.
+3. Press Remove metadata and download the copy, named after the original with `-no-metadata` added. Open it here again to confirm that every field is empty.
+
+## What it does
+
+- Shows the document properties the file stores, including the producer and dates, without changing them on the way in. Dates are shown in UTC.
+- Deletes the whole document information dictionary: title, author, subject, keywords, creator, producer, both dates and any custom fields an application added.
+- Deletes the XMP metadata stream from the document catalog, and from any page, image or other object that carries one of its own.
+- Deletes the file identifier, a fingerprint that lets software recognise two copies of the same document.
+- Writes a new file without the removed data. It is deleted, not merely unlinked, and the tool does not add a producer line of its own.
+
+It removes metadata, not content. The text and images on the pages are untouched, so names in the body, headers or footers stay. Comments and other annotations (which can record their author), form entries, bookmarks, attached files, scripts, hidden layers and the EXIF data inside embedded photographs are all kept. It does not rebuild the file from nothing either: data that earlier edits left behind unreferenced is copied across as it is. For a document that must not leak anything, treat this as one step, not a guarantee. A digital signature in the file will no longer validate after the change. It cannot open a password-protected PDF, which is reported by name, as is a damaged one.
+
+## Example
+
+```
+Title         Q3 board pack (final v7)
+Author        J. Okafor
+Creator       Microsoft Word
+Producer      Adobe PDF Library 17.0
+Created       2025-09-30 16:42:10 UTC
+XMP metadata  Present
+
+→ board-pack-no-metadata.pdf · every field empty, XMP metadata none
+```
+
+## Privacy
+
+The PDF is read and rewritten by your browser with the pdf-lib library. It is never uploaded, and nothing is kept after you close the tab.
+
+## FAQ
+
+**How do I remove the author name from a PDF?**
+
+Open the PDF here and press Remove metadata. The copy has no author, title or other document properties and no XMP metadata. An author name typed on the pages themselves, or attached to a comment, is content and is not removed.
+
+**What metadata does a PDF file contain?**
+
+Usually a title, author, subject and keywords, the application that created the document, the software that produced the PDF, and creation and modification dates. Many files repeat these in an XMP block, which can also hold extra details such as an editing history.
+
+**Does removing PDF metadata remove hidden information?**
+
+Only the document properties, XMP metadata and file identifier. Comments, form entries, attachments, hidden layers and data inside embedded images stay, so check those separately before sharing a sensitive document.
+
+**How can I check a PDF’s metadata without uploading it?**
+
+Open it here. The properties are read by your browser and listed on the page, and the file never leaves your device. You do not have to remove anything to look.
 
 # Meta Tag Generator
 
@@ -8349,6 +9820,137 @@ The least significant bit of the first byte is set. Broadcast addresses are also
 **What does locally administered mean?**
 
 The second least significant bit of the first byte is set. It marks local administration rather than universal administration; it does not identify a manufacturer.
+
+# CIDR Splitter
+
+URL: https://xutil.in/cidr-splitter
+
+Split an IPv4 CIDR block into equal subnets, by new prefix length or by how many you need, and list each network, broadcast and host range.
+
+## How to use
+
+1. Enter the block to divide, such as `10.0.0.0/16`.
+2. Choose **Prefix length** and enter the size of the pieces (`20` for /20s), or choose **Number of subnets** and enter how many you need.
+3. Read the table: one row per subnet with its CIDR, network address, broadcast address, first and last usable host and the number of usable hosts.
+4. Use Copy for the table as tab-separated text, which pastes into a spreadsheet, or CSV to download `subnets.csv`.
+
+## What it does
+
+- Divides the block into subnets of one size. Going from /16 to /20 gives 16 subnets of 4,096 addresses each.
+- A number of subnets is rounded up to the next power of two, because a block can only be halved. Asking for 6 gives 8, and a note says so.
+- Usable hosts leave out the network and broadcast addresses. A /31 is treated as a point-to-point link with both addresses usable (RFC 3021), and a /32 as one host. For those two sizes the Broadcast column is only the last address of the block.
+- An address inside a block, such as `10.0.5.9/16`, is read as the block it belongs to, and a note names it.
+- The table stops at 1,024 rows. The line under it always gives the true number of subnets, and Copy and CSV hold the rows that are listed.
+
+## What it does not do
+
+- IPv6. The IPv6 subnet calculator on this site splits IPv6 networks.
+- Subnets of different sizes from one block (VLSM). Every piece is the same size.
+- Anything on your network. It is arithmetic on the numbers you type.
+
+## Example
+
+```
+192.168.1.0/24 split into /26
+
+192.168.1.0/26    hosts 192.168.1.1   to 192.168.1.62    broadcast 192.168.1.63
+192.168.1.64/26   hosts 192.168.1.65  to 192.168.1.126   broadcast 192.168.1.127
+192.168.1.128/26  hosts 192.168.1.129 to 192.168.1.190   broadcast 192.168.1.191
+192.168.1.192/26  hosts 192.168.1.193 to 192.168.1.254   broadcast 192.168.1.255
+```
+
+## Privacy
+
+The calculation runs in the page. The addresses you enter are not sent anywhere and nothing is stored.
+
+## FAQ
+
+**How do I split a /24 into 4 subnets?**
+
+Add two bits to the prefix: four subnets need two more bits, so a /24 becomes four /26 blocks of 64 addresses each, with 62 usable hosts. For 192.168.1.0/24 they start at .0, .64, .128 and .192.
+
+**How many subnets do I get when I change the prefix length?**
+
+Two to the power of the difference. Going from /16 to /20 is four more bits, so 16 subnets. Going from /24 to /27 is three more bits, so 8 subnets of 32 addresses each.
+
+**What if I need a number of subnets that is not a power of two?**
+
+Round up. A block can only be cut in half, then in half again, so the possible counts are 2, 4, 8, 16 and so on. If you need 6 subnets you split into 8 and keep two spare.
+
+**Why does a /31 have two usable hosts and not zero?**
+
+RFC 3021 allows a /31 on a point-to-point link, where there is no need for a network or broadcast address, so both addresses are given to the two ends. A /32 is a single address, used for one host or a loopback.
+
+# IP Range to CIDR
+
+URL: https://xutil.in/ip-range-to-cidr
+
+Convert an IPv4 address range into the shortest list of CIDR blocks that covers it exactly, or expand CIDR blocks into their first and last address.
+
+## How to use
+
+1. For one range, stay on **Start and end** and enter the first and last address. You can also paste a whole range such as `10.0.0.5 - 10.0.0.20` into the first field.
+2. For several, switch to **List of ranges** and paste one range per line. The two addresses can be separated by a hyphen, a comma, a space or the word `to`.
+3. To go the other way, switch to **CIDR to range** and paste one block per line.
+4. Copy the result, or Download it as a text file.
+
+## What it does
+
+- Finds the fewest CIDR blocks that together cover every address from the start to the end, and no address outside it. Both ends are included.
+- Works across the whole IPv4 space: `0.0.0.0 - 255.255.255.255` gives `0.0.0.0/0`.
+- A line with a single address is a range of one and gives a /32.
+- In the other direction, each block becomes `first - last`. A block written with host bits set, such as `10.0.0.9/24`, is read as the block it sits in.
+- The line under the result counts the blocks and the addresses they cover.
+- Errors say what to change: which line, which part is not a number from 0 to 255, or that the end is below the start.
+
+## What it does not do
+
+- IPv6 ranges.
+- Merging. Each line of a list is converted on its own, so two ranges that touch or overlap are not combined into one block.
+- More than 2,000 lines at a time.
+
+## Example
+
+```
+192.168.0.1 - 192.168.0.254
+→
+192.168.0.1/32
+192.168.0.2/31
+192.168.0.4/30
+192.168.0.8/29
+192.168.0.16/28
+192.168.0.32/27
+192.168.0.64/26
+192.168.0.128/26
+192.168.0.192/27
+192.168.0.224/28
+192.168.0.240/29
+192.168.0.248/30
+192.168.0.252/31
+192.168.0.254/32
+```
+
+## Privacy
+
+The conversion runs in the page. The addresses you paste are not sent anywhere and nothing is stored.
+
+## FAQ
+
+**How do I convert an IP range to CIDR notation?**
+
+Start at the first address and take the largest block that begins there and does not run past the end, then repeat from the next address until the range is used up. This page does that for you: enter the start and end and it lists the blocks.
+
+**Why does one IP range turn into several CIDR blocks?**
+
+A CIDR block must hold a power-of-two number of addresses and start on a multiple of its own size. Most ranges do not fit that shape, so they are written as a list of blocks. 192.168.0.1 to 192.168.0.254 needs 14 blocks, while 192.168.0.0 to 192.168.0.255 is one /24.
+
+**How do I find the first and last IP address of a CIDR block?**
+
+The first address has every host bit set to 0 and the last has every host bit set to 1. For 10.0.0.0/22 that is 10.0.0.0 to 10.0.3.255. The CIDR to range view on this page does it for a list of blocks.
+
+**Can a firewall rule take a range that is not a CIDR block?**
+
+Some can, but many firewalls, cloud security groups and routing tables accept only CIDR blocks. In that case convert the range to its list of blocks and add one rule per block.
 
 # Palindrome Checker
 

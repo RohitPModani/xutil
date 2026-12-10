@@ -169,7 +169,7 @@ const pemDer = (pem) => Buffer.from(pemBody(pem), 'base64');
 
 /* ---- JWT ----------------------------------------------------------------- */
 {
-  const { signJwt, verifyJwt, secretBytes } = await load('src/pages/Encode-Decode/JwtEncoder.tsx', 'jwt', ['signJwt', 'verifyJwt', 'secretBytes']);
+  const { signJwt, verifyJwt, secretBytes } = await load('src/utils/jwt.ts', 'jwt', ['signJwt', 'verifyJwt', 'secretBytes']);
 
   // The jwt.io default token: HS256, secret "your-256-bit-secret".
   const JWT_IO = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c';

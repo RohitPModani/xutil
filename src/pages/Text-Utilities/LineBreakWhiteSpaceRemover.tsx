@@ -30,6 +30,7 @@ export default function LineBreakWhiteSpaceRemover() {
               id="ws-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={'First line\n\n   second   line\t with tabs'}
               rows={12}
               autoFocus

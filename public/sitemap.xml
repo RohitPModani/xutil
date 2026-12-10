@@ -226,6 +226,46 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://xutil.in/json-sort-keys</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/json-flatten</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/json-unflatten</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/json-viewer</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/json-to-sql</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/csv-to-sql</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/csv-to-tsv</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/csv-viewer</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://xutil.in/base64</loc>
     <lastmod>2026-10-12</lastmod>
     <priority>0.8</priority>
@@ -283,6 +323,16 @@
   <url>
     <loc>https://xutil.in/saml-decoder</loc>
     <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/unicode-inspector</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/hex-viewer</loc>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -348,6 +398,16 @@
   <url>
     <loc>https://xutil.in/argon2-hash-generator</loc>
     <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/nanoid-generator</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/passphrase-generator</loc>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -473,6 +533,31 @@
   <url>
     <loc>https://xutil.in/yaml-formatter</loc>
     <lastmod>2026-12-02</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/gitignore-generator</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/semver-calculator</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/sql-minifier</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/markdown-to-html</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/markdown-toc-generator</loc>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -731,6 +816,36 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://xutil.in/rotate-pdf</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/delete-pdf-pages</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/reorder-pdf-pages</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/add-page-numbers-to-pdf</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/watermark-pdf</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/remove-pdf-metadata</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
     <loc>https://xutil.in/meta-tag-generator</loc>
     <lastmod>2026-12-01</lastmod>
     <priority>0.8</priority>
@@ -828,6 +943,16 @@
   <url>
     <loc>https://xutil.in/mac-address-formatter</loc>
     <lastmod>2026-12-01</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/cidr-splitter</loc>
+    <lastmod>2026-12-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://xutil.in/ip-range-to-cidr</loc>
+    <lastmod>2026-12-10</lastmod>
     <priority>0.8</priority>
   </url>
   <url>

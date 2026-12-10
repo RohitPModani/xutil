@@ -70,6 +70,7 @@ export function JsonTypePage({ id, nameLabel, nameHint, defaultName, outputLabel
               id={`${id}-input`}
               value={input}
               onChange={(e) => setText(e.target.value)}
+              sample
               placeholder={placeholder}
               rows={12}
               stats

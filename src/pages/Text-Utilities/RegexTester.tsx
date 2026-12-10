@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { BookOpen } from 'lucide-react';
 import ToolPage from '../../components/ToolPage';
-import { Callout, Checkbox, ClearButton, Field, Input, Output, Panel, Stat, TextArea, Toolbar } from '../../ui';
+import { Button, Callout, Checkbox, ClearButton, Field, Input, Output, Panel, Stat, TextArea, Toolbar, cn } from '../../ui';
 import { getErrorMessage } from '../../utils/errors';
 import useDebounce from '../../hooks/useDebounce';
 import { useWorkerTask } from '../../hooks/useWorkerTask';
@@ -22,14 +22,20 @@ const FLAGS = [
 
 const createWorker = () => new Worker(new URL('../../workers/regex.worker.ts', import.meta.url), { type: 'module' });
 
-/** The test text with each match wrapped in <mark>. */
+const EXAMPLE = {
+  pattern: String.raw`(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})`,
+  text: 'Released 2024-05-01, patched 2024-06-17.\nNext review: 2025-01-09.',
+  replacement: '$<day>/$<month>/$<year>',
+};
+
+/** The test text with each match wrapped in <mark>. Neighbours alternate so touching matches stay apart. */
 function highlight(text: string, matches: RegexMatch[]): ReactNode[] {
   const out: ReactNode[] = [];
   let cursor = 0;
   matches.forEach((m, i) => {
     if (m.start > cursor) out.push(text.slice(cursor, m.start));
     out.push(
-      <mark key={i} className="rounded-sm bg-primary/20 text-ink">
+      <mark key={i} className={cn('rounded-sm text-ink', i % 2 ? 'bg-success/30' : 'bg-primary/25')}>
         {m.text}
       </mark>
     );
@@ -95,6 +101,19 @@ export default function RegexTester() {
               <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
               Cheatsheet
             </Link>
+            {!pattern && !text && (
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  setPattern(EXAMPLE.pattern);
+                  setText(EXAMPLE.text);
+                  setReplacement(EXAMPLE.replacement);
+                }}
+              >
+                Try an example
+              </Button>
+            )}
             <ClearButton
               onClick={() => {
                 setPattern('');

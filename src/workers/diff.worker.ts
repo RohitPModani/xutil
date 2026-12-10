@@ -47,6 +47,8 @@ export interface DiffResponse {
   removed: number;
   same: number;
   hunks: number;
+  /** Line mode: the one side that ends with a line break when the other does not. Not counted as a changed line. */
+  finalNewline?: 'a' | 'b';
 }
 
 /** Lines longer than this are not word-diffed; the line diff alone is enough. */
@@ -60,7 +62,11 @@ function pair(removed: DiffRow, added: DiffRow, ignoreCase: boolean) {
   added.parts = words.filter((w) => !w.removed).map((w) => ({ text: w.value, changed: Boolean(w.added) }));
 }
 
+/** Ends the text with a line break, so a missing final one is not reported as a changed line. */
+const closeLastLine = (s: string) => (s && !s.endsWith('\n') ? s + '\n' : s);
+
 function lineDiff(a: string, b: string, ignoreWhitespace: boolean, ignoreCase: boolean): DiffResponse {
+  const finalNewline = !ignoreWhitespace && a && b && a.endsWith('\n') !== b.endsWith('\n') ? (a.endsWith('\n') ? 'a' : 'b') : undefined;
   const rows: DiffRow[] = [];
   let added = 0;
   let removed = 0;
@@ -71,7 +77,7 @@ function lineDiff(a: string, b: string, ignoreWhitespace: boolean, ignoreCase: b
   let inHunk = false;
   let lastRemoved: DiffRow[] = [];
 
-  for (const part of diffLines(a, b, { ignoreWhitespace, ignoreCase })) {
+  for (const part of diffLines(closeLastLine(a), closeLastLine(b), { ignoreWhitespace, ignoreCase })) {
     const kind: Kind = part.added ? 'added' : part.removed ? 'removed' : 'same';
     const lines = part.value.replace(/\n$/, '').split('\n');
     if (kind === 'same') {
@@ -97,7 +103,7 @@ function lineDiff(a: string, b: string, ignoreWhitespace: boolean, ignoreCase: b
     }
     rows.push(...block);
   }
-  return { mode: 'lines', rows, inline: [], added, removed, same, hunks };
+  return { mode: 'lines', rows, inline: [], added, removed, same, hunks, ...(finalNewline && { finalNewline }) };
 }
 
 function inlineDiff(a: string, b: string, mode: 'words' | 'chars', ignoreWhitespace: boolean, ignoreCase: boolean): DiffResponse {

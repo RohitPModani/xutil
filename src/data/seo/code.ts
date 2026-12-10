@@ -78,7 +78,8 @@ Formatting runs in the browser. No request is made, and nothing is stored.`,
 - Pretty-prints one element per line, nested elements indented one level deeper. An element that contains text, or text mixed with inline elements, stays on one line with its whitespace runs collapsed to a single space.
 - Keeps the markup as written: attribute order and quote style, the XML declaration, DOCTYPE, comments, processing instructions, CDATA sections and entity references such as \`&amp;\` are all preserved, not rewritten.
 - Minify removes whitespace-only text between elements and collapses runs of whitespace inside text to one space. Comments and CDATA are kept.
-- Does not validate against a DTD or XML Schema, and does not treat \`xml:space="preserve"\` specially.
+- Leaves the content of an element marked \`xml:space="preserve"\` exactly as written, in both modes.
+- Does not validate against a DTD or XML Schema.
 
 ## Example
 
@@ -105,7 +106,7 @@ Parsing and formatting run in the browser. No request is made, and nothing is st
       },
       {
         q: 'Is whitespace significant in XML?',
-        a: 'Whitespace inside text content is passed to the application as-is, so it can matter. Whitespace between elements is usually ignored by consumers, which is why pretty-printing and minifying are safe for most documents. Documents that rely on exact spacing should not be reformatted.',
+        a: 'Whitespace inside text content is passed to the application as-is, so it can matter. Whitespace between elements is usually ignored by consumers, which is why pretty-printing and minifying are safe for most documents. An element marked xml:space="preserve" keeps its spacing here; other documents that rely on exact spacing should not be reformatted.',
       },
       {
         q: 'What is a CDATA section?',

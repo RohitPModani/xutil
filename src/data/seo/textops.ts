@@ -76,7 +76,7 @@ The search runs in a Web Worker inside the browser. No request is made with the 
 
 ## What it does
 
-- **Emails**: a name made of letters, digits and \`_ % + -\` with single dots inside it, an @, and a domain with at least one dot and a top-level domain of two or more letters. Plus tags, subdomains and internationalised addresses are recognised, and a full stop that ends a sentence is left out. Quoted names and rarer characters such as \`!\` or an apostrophe are not picked up.
+- **Emails**: a name made of letters, digits and \`_ % + -\` with single dots or apostrophes inside it (\`o'neil@example.com\`), an @, and a domain with at least one dot and a top-level domain of two or more letters. Plus tags, subdomains and internationalised addresses are recognised, and a full stop that ends a sentence is left out. Quoted names and rarer characters such as \`!\` or an apostrophe are not picked up.
 - An address inside a link's query string is listed. The \`user:password@host\` part of a URL is not mistaken for an address.
 - **URLs**: anything that starts with a scheme and \`://\` (https, ftp, s3, file and so on) or with \`www.\`. Bare domains such as example.com and \`mailto:\` links are not listed as URLs.
 - A URL ends at whitespace, a quotation mark or an angle bracket. Trailing sentence punctuation is dropped, and so is a closing bracket unless the URL contains the opening one, which keeps Wikipedia-style links such as \`/wiki/Rust_(programming_language)\` whole.

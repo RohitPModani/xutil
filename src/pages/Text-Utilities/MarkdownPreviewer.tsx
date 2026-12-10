@@ -32,6 +32,7 @@ export default function MarkdownPreviewer() {
               id="md-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={'# Heading\n\nSome **bold** text and a [link](https://example.com).'}
               rows={14}
               autoFocus

@@ -9,7 +9,10 @@ import { matchesAccept } from './accept';
 export interface FileDropProps {
   accept: string;
   onFile: (file: File) => void;
-  /** Accept several files at once. Each accepted file is passed, in order, to this instead of `onFile`. */
+  /**
+   * Accept several files at once. Each accepted file is passed, in order, to this instead of `onFile`.
+   * When `file` is also set, an "Add more" button sits beside the chosen file's name.
+   */
   onFiles?: (files: File[]) => void;
   onClear?: () => void;
   /** Controlled value. Pass `null` to clear the chip from outside. */
@@ -119,6 +122,12 @@ export function FileDrop({ accept, onFile, onFiles, onClear, file: controlled, l
               {file.name}
               <span className="ml-2 text-muted">{formatSize(file.size)}</span>
             </span>
+            {/* Only a caller that takes several files and still shows one as chosen gets this; no other caller is affected. */}
+            {onFiles && (
+              <Button size="sm" disabled={disabled} onClick={() => inputRef.current?.click()} icon={<FileUp className="h-3.5 w-3.5" aria-hidden="true" />}>
+                Add more
+              </Button>
+            )}
             <IconButton label="Remove file" size="sm" onClick={clear} disabled={disabled}>
               <X className="h-4 w-4" aria-hidden="true" />
             </IconButton>

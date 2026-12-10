@@ -3,7 +3,7 @@ import { ArrowLeftRight } from 'lucide-react';
 import ToolPage from '../../components/ToolPage';
 import { Button, Callout, Field, Input, Panel, TwoPane } from '../../ui';
 import { cn } from '../../ui/cn';
-import { hexToRgb, parseColor, rgbToHsl } from '../../utils/color';
+import { hexToRgb, parseColor, rgbToHslExact } from '../../utils/color';
 
 type Rgb = { r: number; g: number; b: number };
 
@@ -35,12 +35,12 @@ function wcagVerdicts(ratio: number) {
 
 /** Same hue and saturation, lightness stepped away from the background until AA normal text passes. */
 function suggestTextColor(text: Rgb, bg: Rgb): string | null {
-  const { h, s, l } = rgbToHsl(text.r, text.g, text.b);
+  const { h, s, l } = rgbToHslExact(text.r, text.g, text.b);
   const darker = relativeLuminance(bg) > 0.18;
-  for (let step = 1; step <= 100; step++) {
-    const nl = darker ? l - step : l + step;
-    if (nl < 0 || nl > 100) return null;
-    const hex = parseColor(`hsl(${h}, ${s}%, ${nl}%)`);
+  // One 8-bit level is 0.39% of lightness, so steps of 0.1% cannot skip a shade.
+  for (let step = 1; step <= 1000; step++) {
+    const nl = Math.min(100, Math.max(0, darker ? l - step / 10 : l + step / 10));
+    const hex = parseColor(`hsl(${h.toFixed(4)}, ${s.toFixed(4)}%, ${nl.toFixed(4)}%)`);
     if (hex && contrastRatio(hexToRgb(hex), bg) >= 4.5) return hex;
   }
   return null;

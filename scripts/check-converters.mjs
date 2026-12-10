@@ -220,5 +220,13 @@ check('empty class gets pass (py)', emitDataclasses(empty).includes('class RootA
 check('null → Optional[Any], imports Any', emitPydantic(empty), 'from pydantic import BaseModel\nfrom typing import Any, List, Optional\n\nclass RootA(BaseModel):\n    pass\n\nclass Root(BaseModel):\n    a: RootA\n    n: Optional[Any]\n    l: List[Any]\n');
 check('ts empty', emitTypescript(empty), 'interface RootA {\n}\n\ninterface Root {\n  a: RootA;\n  n: null;\n  l: any[];\n}');
 
+const priv = inferSchema(parseJsonSample('{"_id": 1, "id": 2, "_p": 3, "__": 4, "_class": 5, "_1": 6, "1st": 7, "_x": 8, "x_": 9}'), 'Root');
+check(
+  'pydantic: no private names, no clashes, no leading digits',
+  emitPydantic(priv),
+  'from pydantic import BaseModel, Field\n\nclass Root(BaseModel):\n    id_: int = Field(alias="_id")\n    id: int\n    p: int = Field(alias="_p")\n    field: int = Field(alias="__")\n    class_: int = Field(alias="_class")\n    field_1: int = Field(alias="_1")\n    field_1st: int = Field(alias="1st")\n    x: int = Field(alias="_x")\n    x_: int\n'
+);
+check('dataclass keeps underscores', emitDataclasses(inferSchema(parseJsonSample('{"_p": 1}'), 'Root')).includes('    _p: int'), true);
+
 console.log(bad ? `${bad} failures` : 'all cases pass');
 process.exit(bad ? 1 : 0);

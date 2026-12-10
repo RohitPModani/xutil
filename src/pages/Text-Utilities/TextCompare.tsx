@@ -19,9 +19,6 @@ const TEXT_FILES = '.txt,.md,.json,.csv,.tsv,.xml,.yaml,.yml,.toml,.ini,.env,.lo
 
 const createWorker = () => new Worker(new URL('../../workers/diff.worker.ts', import.meta.url), { type: 'module' });
 
-/** A missing final newline is not a changed line. */
-const normalise = (s: string) => (s && !s.endsWith('\n') ? s + '\n' : s);
-
 type View = 'unified' | 'split';
 
 const KIND = {
@@ -144,7 +141,7 @@ export default function TextCompare() {
 
   const request = useMemo<DiffRequest | null>(() => {
     if (!a && !b) return null;
-    return mode === 'lines' ? { a: normalise(a), b: normalise(b), mode, ignoreWhitespace, ignoreCase } : { a, b, mode, ignoreWhitespace, ignoreCase };
+    return { a, b, mode, ignoreWhitespace, ignoreCase };
   }, [a, b, mode, ignoreWhitespace, ignoreCase]);
   const debounced = useDebounce(request, 300);
 
@@ -166,7 +163,9 @@ export default function TextCompare() {
   }, [debounced, tooBig, run]);
 
   const result = task.result;
-  const identical = Boolean(result && debounced && result.hunks === 0);
+  const sameLines = Boolean(result && debounced && result.hunks === 0);
+  const identical = sameLines && !result?.finalNewline;
+  const newlineNote = result?.finalNewline ? `${result.finalNewline === 'a' ? 'Only the original' : 'Only the changed text'} ends with a line break.` : '';
 
   const items = useMemo(() => (result?.mode === 'lines' ? fold(result.rows, showUnchanged, expanded) : []), [result, showUnchanged, expanded]);
   const visibleItems = showAll ? items : items.slice(0, MAX_ROWS);
@@ -176,7 +175,7 @@ export default function TextCompare() {
   // The unified patch is only built when someone asks for it.
   const patch = () =>
     debounced
-      ? createTwoFilesPatch(fileA?.name ?? 'original', fileB?.name ?? 'changed', normalise(a), normalise(b), undefined, undefined, { ignoreWhitespace, ignoreCase })
+      ? createTwoFilesPatch(fileA?.name ?? 'original', fileB?.name ?? 'changed', a, b, undefined, undefined, { ignoreWhitespace, ignoreCase })
       : '';
 
   const goTo = (hunk: number) => {
@@ -270,7 +269,7 @@ export default function TextCompare() {
           </Callout>
         )}
         <span className="sr-only" aria-live="polite">
-          {task.busy ? 'Comparing' : identical ? 'The texts are identical' : result ? `${result.hunks} changes: ${result.added} added, ${result.removed} removed` : ''}
+          {task.busy ? 'Comparing' : identical ? 'The texts are identical' : sameLines ? `Every line matches. ${newlineNote}` : result ? `${result.hunks} changes: ${result.added} added, ${result.removed} removed. ${newlineNote}` : ''}
         </span>
 
         {identical && (
@@ -279,7 +278,14 @@ export default function TextCompare() {
           </Callout>
         )}
 
-        {result && debounced && !identical && (
+        {newlineNote && (
+          <Callout tone="info" className="mt-4">
+            {sameLines && 'Every line matches, but the texts are not identical. '}
+            {newlineNote}
+          </Callout>
+        )}
+
+        {result && debounced && !sameLines && (
           <div className="mt-4 space-y-3">
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div className="grid grid-cols-3 gap-3 sm:w-auto sm:min-w-[22rem]">

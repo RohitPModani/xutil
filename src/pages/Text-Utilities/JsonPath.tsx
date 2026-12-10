@@ -238,6 +238,7 @@ export default function JsonPath() {
               id="jp-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={'{"store": {"books": [{"author": "Austen"}, {"author": "Eco"}]}}'}
               rows={14}
               stats

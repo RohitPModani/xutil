@@ -57,21 +57,21 @@ Runs in the browser. No request is made, and nothing is stored.`,
 
 ## How to use
 
-1. Choose Reverse or Rotate with the switch at the top of the panel.
+1. Choose Reverse or Rotate with the switch at the top of the panel. For Reverse, also choose what to reverse: all the text, the characters in each line, the order of the words, the letters in each word, or the order of the lines.
 2. Type or paste the text. The output updates as you type and has a Copy button.
-3. In Rotate mode, set Rotate by: a whole number from −100 to 100. Positive moves characters from the start to the end; negative moves them from the end to the start.
+3. In Rotate mode, set Rotate by: a whole number. Positive moves characters from the start to the end; negative moves them from the end to the start.
 
 ## What it does
 
-- Reversal works on Unicode code points, so emoji and accented characters stay intact rather than splitting into broken bytes. Combining marks (an accent typed as a separate character) will still move away from their base letter.
+- Reversal works on whole characters as you see them, so emoji, flags and combining accents stay intact in browsers with \`Intl.Segmenter\`.
 - Rotation wraps around: rotating a 5-character string by 7 is the same as rotating by 2.
-- Line breaks and spaces are ordinary characters and are reversed or rotated with everything else.
-- Only whole strings are handled; there is no word-by-word or line-by-line reversal.
+- With All the text, and in Rotate, line breaks and spaces are ordinary characters and move with everything else. The other choices keep each line, or each space, in its place.
 
 ## Example
 
 \`\`\`
 hello world  → reverse   → dlrow olleh
+hello world  → words     → world hello
 hello world  → rotate 3  → lo worldhel
 \`\`\`
 
@@ -89,7 +89,7 @@ Runs in the browser. No request is made, and nothing is stored.`,
       },
       {
         q: 'Why does reversed text with emoji sometimes look wrong?',
-        a: 'Some emoji are several code points joined by zero-width joiners (a family or a flag, for example). Reversing the code points reverses those sequences too, which can turn one emoji into several.',
+        a: 'Some emoji are several code points joined by zero-width joiners (a family or a flag, for example). Code that reverses code points breaks those sequences and can turn one emoji into several. This tool reverses whole characters, so they survive.',
       },
     ],
   },
@@ -320,30 +320,33 @@ Runs in the browser. No request is made, and nothing is stored.`,
   wordFrequencyCounter: {
     title: 'Word Frequency Counter',
     seo: 'Word Frequency Counter: Most Used Words in Text | XUtil',
-    body: `A word frequency counter lists every distinct word in a text with how many times it appears, most frequent first, along with the total and unique word counts.
+    body: `A word frequency counter lists every word in a text, or every two- or three-word phrase, with its count and share of the total, most frequent first.
 
 ## How to use
 
-1. Paste the text. Counts update as you type; the Words and Unique totals sit above the list.
-2. Tick Ignore case (on by default) to count "The" and "the" together, and Ignore common words to drop stop words such as "the", "and" and "is".
-3. Each row has a Copy button for the word. Copy on the panel copies the whole list as tab-separated text, and Download saves it as word-frequency.tsv.
+1. Paste the text. Counts update as you type; the Counted and Unique totals sit above the list.
+2. Choose Words, 2-word phrases or 3-word phrases.
+3. Tick Ignore case (on by default) to count "The" and "the" together, and Ignore common words to drop stop words such as "the", "and" and "is".
+4. Each row has a Copy button for the word. Copy on the panel copies the whole list as tab-separated text, and Download saves it as word-frequency.tsv.
 
 ## How words are counted
 
-- A word is a run of letters, digits and underscores. Apostrophes and hyphens split words, so "don't" counts as "don" and "t".
+- A word is a run of letters or digits in any script. An apostrophe inside a word keeps it whole, so "don't" is one word; a hyphen splits it.
+- A phrase never crosses the end of a sentence or a line. With Ignore common words on, phrases that start or end with a common word are left out.
+- The percentage is the share of everything counted.
 - Rows are sorted by count, highest first, then alphabetically for ties.
 - The stop-word list has 41 common English words (a, an, and, are, as, at, be, but, by, for, from, has, he, in, is, it, its, of, on, or, that, the, this, to, was, were, will, with, you, your, i, we, they, not, no, so, if, then, than, there, their). It is English-only and cannot be edited.
-- Words is the total counted after any stop words are removed; Unique is the number of rows.
+- Counted is the total after any stop words are removed; Unique is the number of rows.
 
 ## Example
 
 \`\`\`
 This is fun, this is great
-→ Words 6 · Unique 4
-is     2
-this   2
-fun    1
-great  1
+→ Counted 6 · Unique 4
+is     2 · 33.3%
+this   2 · 33.3%
+fun    1 · 16.7%
+great  1 · 16.7%
 \`\`\`
 
 ## Privacy
@@ -359,8 +362,8 @@ Runs in the browser. No request is made, and nothing is stored.`,
         a: 'Word count is the total number of words including repeats; unique count is how many different words there are. "The cat and the dog" has 5 words but 4 unique words. The ratio of the two is a rough measure of vocabulary richness.',
       },
       {
-        q: 'Why does the counter split words at apostrophes?',
-        a: 'It matches words with the regular expression \\b\\w+\\b, which treats only letters, digits and underscores as word characters. A contraction like "it\'s" therefore appears as "it" and "s"; the same happens to hyphenated terms.',
+        q: 'What are two- and three-word phrases useful for?',
+        a: 'They show which expressions a text leans on, which single words hide. Writers use them to find overused phrases, and SEO work uses them to see whether a page covers the terms people search for.',
       },
     ],
   },

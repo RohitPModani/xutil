@@ -2,8 +2,8 @@ import ts from 'typescript';
 import { readFileSync } from 'node:fs';
 const src = readFileSync('src/pages/Converters/UnixUTCTimeConverter.tsx', 'utf8');
 const start = src.indexOf('/* ---- Parsing'); const end = src.indexOf('/* ---- Page');
-const js = ts.transpileModule(src.slice(start, end) + '\nexport { parseDate, parseEpoch };', { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText;
-const { parseDate, parseEpoch } = await import('data:text/javascript,' + encodeURIComponent(js));
+const js = ts.transpileModule(src.slice(start, end) + '\nexport { parseDate, parseEpoch, calendarOf };', { compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2020 } }).outputText;
+const { parseDate, parseEpoch, calendarOf } = await import('data:text/javascript,' + encodeURIComponent(js));
 
 // Dates: expected ISO string, or 'error' when the input must be rejected.
 const dates = {
@@ -47,5 +47,17 @@ for (const [i, want] of Object.entries(epochs)) {
   const r = parseEpoch(i); const got = typeof r === 'string' ? 'error' : [r.unit, r.date.toISOString()];
   if (JSON.stringify(got) !== JSON.stringify(want)) fail(i, JSON.stringify(got), JSON.stringify(want));
 }
-const total = Object.keys(dates).length + Object.keys(epochs).length;
+// ISO weeks around a year end (2005-01-01 is the ISO 8601 textbook case) and days of a leap year.
+const calendar = {
+  '2005-01-01': [1, '2004-W53'],
+  '2008-12-29': [364, '2009-W01'],
+  '2024-12-31': [366, '2025-W01'],
+  '2026-06-10': [161, '2026-W24'],
+  '1969-12-31': [365, '1970-W01'],
+};
+for (const [i, want] of Object.entries(calendar)) {
+  const { day, week } = calendarOf(parseDate(i));
+  if (day !== want[0] || week !== want[1]) fail(i, [day, week], want);
+}
+const total = Object.keys(dates).length + Object.keys(epochs).length + Object.keys(calendar).length;
 console.log(bad ? `${bad} failures` : `all ${total} cases pass`);

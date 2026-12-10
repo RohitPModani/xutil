@@ -303,7 +303,7 @@ Inference runs in the page. No request is made and nothing is stored.`,
 - A list becomes \`List[T]\`, mixed types \`List[Union[...]]\` (\`int\` and \`float\` together collapse to \`float\`), and an empty list \`List[Any]\`.
 - A nested object becomes its own \`BaseModel\` subclass named after its path, for example \`RootAddress\` or \`RootUserAddress\`, listed before the model that uses it. An empty object becomes a model with \`pass\`.
 - A list of objects is typed from all its items: a key missing from some items becomes \`Optional[T] = None\`.
-- A key that is not a valid Python identifier is renamed to snake_case and kept as an alias, for example \`first_name: str = Field(alias="first-name")\`, so the JSON still loads with \`model_validate\`.
+- A key that is not a valid Python identifier is renamed to snake_case and kept as an alias, for example \`first_name: str = Field(alias="first-name")\`, so the JSON still loads with \`model_validate\`. A key that starts with an underscore, such as \`_id\`, is renamed the same way, because Pydantic v2 treats those names as private.
 - The header imports only what the models use. No constraints are added.
 
 ## Example
@@ -452,14 +452,15 @@ Conversion runs in the page. No request is made and nothing is stored.`,
 
 1. In "Epoch to date", type a timestamp. The unit is guessed from the size: below 1e11 is seconds, then milliseconds, from 1e14 microseconds and from 1e17 nanoseconds; the hint says which was assumed.
 2. In "Date to epoch", type a date as ISO 8601 (\`2025-05-01T13:57:00Z\`) or as \`YYYY-MM-DD HH:mm:ss\`. A date with no zone is treated as UTC.
-3. Both panels show the result as you type: seconds, milliseconds, ISO 8601, the full UTC date, the same instant in your local zone, and a relative phrase such as "in 3 days". Each row has a Copy button, and Now fills in the current time.
+3. Both panels show the result as you type: seconds, milliseconds, ISO 8601, the full UTC date, the same instant in your local zone, and a relative phrase such as "in 3 days". Rows for RFC 2822 (the format of email headers), the day of the year and the ISO 8601 week follow. Each row has a Copy button, and Now fills in the current time.
+4. Pick a zone under **Show in time zone** to replace the local row with that zone in both panels.
 
 ## What it supports
 
 - Positive and negative timestamps (dates before 1970), and decimal seconds.
 - Any instant JavaScript's \`Date\` can hold: about 271,000 years either side of 1970.
 - Date parsing is strict: \`YYYY-MM-DD\`, optionally followed by \`HH:mm\`, \`HH:mm:ss\` or \`HH:mm:ss.sss\` after a \`T\` or a space, then an optional \`Z\` or offset such as \`+05:30\`. Impossible dates such as \`2025-02-30\` or \`24:00\` are rejected rather than rolled over, and other formats such as \`01/05/2025\` are rejected.
-- The UTC and local rows are formatted for your browser locale. The relative row counts a month as 30 days and a year as 365.
+- The UTC and local rows are formatted for your browser locale. The day of the year and the ISO week are worked out in UTC. The relative row counts a month as 30 days and a year as 365.
 - Milliseconds are preserved in the ISO row and the milliseconds row; the seconds row is the floor.
 
 ## Example

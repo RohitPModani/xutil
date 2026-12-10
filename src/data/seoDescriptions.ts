@@ -25,6 +25,10 @@ import { requested1Seo } from './seo/requested1';
 import { requested3Seo } from './seo/requested3';
 import { requested2Seo } from './seo/requested2';
 import { communitySeo } from './seo/community';
+import { dataToolsSeo } from './seo/dataTools';
+import { pdfPagesSeo } from './seo/pdfPages';
+import { devGeneratorsSeo } from './seo/devGenerators';
+import { inspectorsSeo } from './seo/inspectors';
 
 export type { SEODescriptionContent, FAQ } from './seo/types';
 
@@ -56,6 +60,10 @@ const seoDescriptions: Record<string, SEODescriptionContent> = {
   ...requested3Seo,
   ...requested2Seo,
   ...communitySeo,
+  ...dataToolsSeo,
+  ...pdfPagesSeo,
+  ...devGeneratorsSeo,
+  ...inspectorsSeo,
 };
 
 export default seoDescriptions;

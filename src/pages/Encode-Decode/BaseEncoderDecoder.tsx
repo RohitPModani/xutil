@@ -179,6 +179,7 @@ export default function BaseEncoderDecoder() {
               id="base-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample={direction === 'encode'}
               placeholder={direction === 'encode' ? 'Hello, world' : 'SGVsbG8sIHdvcmxk'}
               rows={10}
               stats

@@ -33,9 +33,10 @@ export default function SlugGenerator() {
   const [separator, setSeparator] = useState('-');
   const [kase, setKase] = useState<Case>('lower');
 
-  const slug = useMemo(() => slugify(text, separator, kase), [text, separator, kase]);
+  // One slug per line, blank lines kept, so a pasted list lines up with its slugs.
+  const slug = useMemo(() => text.split('\n').map((l) => slugify(l, separator, kase)).join('\n'), [text, separator, kase]);
   const error =
-    text.trim() !== '' && slug === ''
+    text.trim() !== '' && slug.trim() === ''
       ? /\p{L}/u.test(text)
         ? 'Slugs keep only Latin letters and digits; this text has none, so nothing is left. Other scripts are not transliterated.'
         : 'Nothing is left after removing punctuation. Use letters or digits.'
@@ -44,15 +45,16 @@ export default function SlugGenerator() {
   return (
     <ToolPage id="slug">
       <Panel title="Slug" actions={<ClearButton onClick={() => setText('')} disabled={!text} />}>
-        <Field label="Text" htmlFor="slug-input" hint="Accents are stripped; punctuation is dropped." error={error}>
+        <Field label="Text" htmlFor="slug-input" hint="One slug per line. Accents are stripped; punctuation is dropped." error={error}>
           <TextArea
             id="slug-input"
             value={text}
             onChange={(e) => setText(e.target.value)}
+            sample
             placeholder="Hello World, this is a test"
             rows={3}
             mono={false}
-            maxLength={1000}
+            maxLength={50_000}
             autoFocus
           />
         </Field>
@@ -81,7 +83,7 @@ export default function SlugGenerator() {
           </Field>
         </div>
 
-        <Output className="mt-4" label="Slug" value={slug} rows={2} />
+        <Output className="mt-4" label={text.includes('\n') ? 'Slugs' : 'Slug'} value={slug.trim() && slug} rows={2} />
       </Panel>
     </ToolPage>
   );

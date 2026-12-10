@@ -4,14 +4,15 @@ export const mediaSeo: Record<string, SEODescriptionContent> = {
   imageResizer: {
     title: 'Image Resizer & Cropper',
     seo: 'Image Resizer and Cropper: PNG, JPEG, WebP | XUtil',
-    body: `Resize an image by pixels or percentage and crop it with a draggable box, then download it as PNG, JPEG or WebP, all in your browser.
+    body: `Resize one image or a batch by pixels or percentage, crop with a draggable box, and download as PNG, JPEG or WebP, all in your browser.
 
 ## How to use
 
-1. Choose an image or drop it on the page: PNG, JPEG, WebP, GIF, BMP, AVIF or SVG, up to 25 MB.
+1. Choose an image or drop it on the page: PNG, JPEG, WebP, GIF, BMP, AVIF or SVG, up to 25 MB. To resize several at once, choose or drop them together, or click Add more.
 2. To crop, drag the box on the preview or pull one of its eight handles. Pick a crop shape (Free, 1:1, 4:3, 16:9 or 9:16) to hold the proportions, or type exact Left, Top, Width and Height values in pixels.
 3. To resize, choose Percentage and set a scale from 1 to 400, or choose Pixels and type a width or height. With Lock aspect ratio ticked the other side follows.
 4. Pick PNG, JPEG or WebP, set the quality for JPEG or WebP, and download. The output dimensions and file size are shown beside the preview.
+5. With several images, a list shows each one's new dimensions and its size before and after. Download each from its row, or click Download all as ZIP.
 
 ## What it does
 
@@ -20,8 +21,12 @@ export const mediaSeo: Record<string, SEODescriptionContent> = {
 - JPEG has no transparency, so transparent areas become white. PNG and WebP keep them.
 - Limits the output to 8,192 px per side and 16.7 megapixels, the size every current browser can draw. A larger request is scaled down in proportion and a note says so.
 - Reads a photo the way it displays, with its EXIF rotation applied.
+- With several images, applies the same percentage or pixel size, format and quality to each, one after another. Each image keeps its own aspect ratio while the lock is on: the side you type sets the size and the other follows the image. A file the browser cannot read is marked on its own row and the others carry on.
+- Builds the ZIP in the browser and stores the files as they are. Results that would share a name are saved in it with \`-2\`, \`-3\` and so on added.
 
-It does not keep metadata or an embedded colour profile, because the image is redrawn. Enlarging cannot add detail that was not in the source. Only the first frame of an animated GIF is used, and files are handled one at a time. If your browser cannot encode WebP, the tool says so instead of saving a different format.
+A batch cannot be cropped: one crop box cannot suit images of different sizes, so cropping is switched off while several images are loaded and each is resized whole. Load an image on its own to crop it.
+
+It does not keep metadata or an embedded colour profile, because the image is redrawn. Enlarging cannot add detail that was not in the source. Only the first frame of an animated GIF is used. If your browser cannot encode WebP, the tool says so instead of saving a different format.
 
 ## Example
 
@@ -33,7 +38,7 @@ Resize 50%        → 2000×1125
 
 ## Privacy
 
-The image is decoded, cropped and encoded by your browser. It is never uploaded, and nothing is stored after you close the tab.`,
+The image is decoded, cropped and encoded by your browser, and the ZIP of a batch is put together there too. Nothing is uploaded, and nothing is stored after you close the tab.`,
     faq: [
       {
         q: 'How do I resize an image without losing quality?',
@@ -48,8 +53,8 @@ The image is decoded, cropped and encoded by your browser. It is never uploaded,
         a: 'Cropping cuts away the edges and keeps part of the picture at its original scale. Resizing keeps the whole picture and changes how many pixels it is made of. This tool crops first and then resizes what is left.',
       },
       {
-        q: 'Why is my resized PNG larger than the original JPEG?',
-        a: 'PNG stores every pixel exactly, which takes far more space for photographs than the lossy compression JPEG uses. For photos choose JPEG or WebP as the output format; keep PNG for screenshots, logos and images with transparency.',
+        q: 'Can I resize several images at once?',
+        a: 'Yes. Choose or drop several images and the percentage or pixel size is applied to each, keeping every image\'s own aspect ratio. Cropping is off for a batch, because one crop box cannot fit pictures of different sizes. Download the results one by one, or as a ZIP built in your browser.',
       },
     ],
   },
@@ -181,7 +186,7 @@ The SVG is parsed and drawn by your browser. Nothing is uploaded, and the markup
 - Scales the image down so its longest side is at most 200 px, which keeps the work quick and changes the result very little.
 - Groups the pixels with a median-cut style quantiser: all colours start in one box, and the box whose colours vary most is split in two, at the point that separates its halves best, until there are as many boxes as colours requested.
 - Reports each box as the average of its pixels, most common first, with its share of the image. For flat artwork the result is the exact colour; for a photo it is the average of a range of similar shades, so it may not match any single pixel.
-- Ignores pixels that are more than half transparent.
+- Ignores pixels less than half as opaque as the most opaque one, so soft edges do not add colours. An image that is see-through all over still gives its colours, without their transparency.
 - Returns fewer colours than asked for when the image has fewer distinct ones.
 
 It does not name colours, build colour harmonies or check contrast. Values are the sRGB numbers your browser decodes, without further colour management.
@@ -232,18 +237,19 @@ The image is read and analysed by your browser. It is never uploaded, and nothin
 ## How to use
 
 1. Add PDFs with the button or drop them on the page. You can add several at once, and more later, up to 50 MB each.
-2. Each file is listed with its page count and size. Use the up and down arrows to change the order, or the cross to remove a file.
-3. Press Merge, then download \`merged.pdf\`.
+2. Each file is listed with its page count and size. Drag a file by its handle or use the up and down arrows to change the order, and use the cross to remove it.
+3. To take only some pages of a file, type them under its name, for example \`1-3, 5\` or \`8-\`. Leave the box empty for every page.
+4. Press Merge, then download \`merged.pdf\`.
 
 ## What it does
 
-- Copies every page of every file, in list order, into a new PDF. Pages are copied as they are, not re-rendered, so text stays selectable and images keep their resolution.
+- Copies the pages you chose from each file, in list order, into a new PDF. Pages follow the order you type them, so \`5-1\` reverses them and a page named twice appears twice. Pages are copied as they are, not re-rendered, so text stays selectable and images keep their resolution.
 - Shows the total page count before you merge and the size of the result after.
 - Reports a password-protected or damaged file by name and leaves it out; the other files are unaffected.
 - Clears the merged file whenever the list changes, so the download always matches the order on screen.
 - Works from the keyboard: the reorder and remove buttons are ordinary buttons, and each move is announced to screen readers.
 
-It does not reorder or delete individual pages within a file; use Split PDF to extract the pages you want first. It does not carry over bookmarks or document properties such as title and author, and fillable form fields may stop being fillable. It does not compress the result, and it cannot open a file that needs a password.
+It does not carry over bookmarks or document properties such as title and author, and fillable form fields may stop being fillable. It does not compress the result, and it cannot open a file that needs a password.
 
 ## Example
 

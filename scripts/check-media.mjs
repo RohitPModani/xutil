@@ -298,6 +298,8 @@ const flat = rgba([[600, 220, 20, 60, 255], [300, 0, 0, 255, 255], [100, 255, 25
 eq('quantise: three flat colours, most common first', M.quantise(flat, 3).map((s) => [hex(s), s.share]), [['#dc143c', 0.6], ['#0000ff', 0.3], ['#ffffff', 0.1]]);
 eq('quantise: asking for 8 of 3 colours returns 3', M.quantise(flat, 8).map(hex), ['#dc143c', '#0000ff', '#ffffff']);
 eq('quantise: asking for 1 averages everything', M.quantise(rgba([[1, 0, 0, 0, 255], [1, 255, 255, 255, 255]]), 1).map(hex), ['#808080']);
+eq('quantise: an image at 50% opacity still has its colour', M.quantise(rgba([[10, 255, 0, 0, 127]]), 5).map((s) => [hex(s), s.share]), [['#ff0000', 1]]);
+eq('quantise: soft edges of an opaque image do not count', M.quantise(rgba([[9, 255, 0, 0, 255], [1, 0, 0, 255, 127]]), 5).map(hex), ['#ff0000']);
 eq('quantise: only transparent pixels gives nothing', M.quantise(rgba([[10, 9, 9, 9, 0]]), 5), []);
 // Two noisy clusters, dark blue (75%) and orange (25%): each must come back as one colour near its centre.
 let seed = 7;
@@ -395,6 +397,7 @@ eq('loadPdf: page counts', [a.getPageCount(), b.getPageCount()], [2, 3]);
 const merged = await P.mergePdfs([b, a]);
 eq('merge: starts with %PDF-', Buffer.from(merged.subarray(0, 5)).toString('latin1'), '%PDF-');
 eq('merge: 5 pages in the order given', await pageSizes(merged), [[400, 500], [410, 510], [420, 520], [200, 300], [210, 310]]);
+eq('merge: chosen pages', (await pageSizes(await P.mergePdfs([a, a], [[1], [1, 1]]))).length, 3);
 eq('merge: the same file twice', (await pageSizes(await P.mergePdfs([a, a]))).length, 4);
 eq('merge: the sources are not changed', [a.getPageCount(), b.getPageCount()], [2, 3]);
 

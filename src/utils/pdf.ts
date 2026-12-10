@@ -1,9 +1,23 @@
 /**
- * PDF helpers shared by Merge PDF, Split PDF and Images to PDF. The parsing
- * and layout functions are pure; the rest only needs pdf-lib, so
- * `scripts/check-media.mjs` runs all of it in Node.
+ * PDF helpers shared by the PDF tools. The parsing and layout functions are
+ * pure; the rest only needs pdf-lib, so `scripts/check-media.mjs` and
+ * `scripts/check-pdf-pages.mjs` run all of it in Node. Keep this file free of
+ * relative imports: the checks load it on its own.
  */
-import { PDFDocument, degrees } from 'pdf-lib';
+import {
+  PDFDict,
+  PDFDocument,
+  PDFHexString,
+  PDFName,
+  PDFRef,
+  PDFStream,
+  PDFString,
+  StandardFontEmbedder,
+  StandardFonts,
+  degrees,
+  rgb,
+  type PDFPage,
+} from 'pdf-lib';
 
 /** `[a, b, c]` with the item at `from` moved to `to`; unchanged when either index is out of range. */
 export function moveItem<T>(list: T[], from: number, to: number): T[] {
@@ -62,11 +76,15 @@ export const pageSpan = (pages: number[]) => (pages.length > 1 ? `${pages[0]}-${
 
 /* ---- Reading and writing ----------------------------------------------- */
 
-/** Opens a PDF, turning pdf-lib's errors into a sentence that can follow a file name. */
-export async function loadPdf(bytes: Uint8Array | ArrayBuffer): Promise<PDFDocument> {
+/**
+ * Opens a PDF, turning pdf-lib's errors into a sentence that can follow a file name.
+ * pdf-lib stamps its own Producer and modification date on anything it opens;
+ * `keepMetadata` stops that, for tools that show or preserve the original values.
+ */
+export async function loadPdf(bytes: Uint8Array | ArrayBuffer, keepMetadata = false): Promise<PDFDocument> {
   let doc: PDFDocument;
   try {
-    doc = await PDFDocument.load(bytes);
+    doc = await PDFDocument.load(bytes, { updateMetadata: !keepMetadata });
   } catch (e) {
     const encrypted = e instanceof Error && /encrypted/i.test(e.message);
     throw new Error(encrypted ? 'is password-protected. Remove the password first.' : 'could not be read as a PDF. It may be damaged.');
@@ -89,11 +107,12 @@ export async function extractPages(source: PDFDocument, pages: number[]): Promis
   return out.save();
 }
 
-/** Every page of every document, in order, as one PDF. */
-export async function mergePdfs(sources: PDFDocument[]): Promise<Uint8Array> {
+/** Every document in order as one PDF: all its pages, or the 1-based `pages[i]` of document i, in that order. */
+export async function mergePdfs(sources: PDFDocument[], pages: number[][] = []): Promise<Uint8Array> {
   const out = await PDFDocument.create();
-  for (const source of sources) {
-    for (const page of await out.copyPages(source, source.getPageIndices())) out.addPage(page);
+  for (const [i, source] of sources.entries()) {
+    const wanted = pages[i]?.map((p) => p - 1) ?? source.getPageIndices();
+    for (const page of await out.copyPages(source, wanted)) out.addPage(page);
   }
   return out.save();
 }
@@ -193,6 +212,302 @@ export async function imagesToPdf(images: PdfImage[], size: PageSizeName, orient
     const layout = layoutImagePage(w, h, size, orientation, margin);
     const { rotate, ...at } = placeImage(layout, turn);
     doc.addPage([layout.pageW, layout.pageH]).drawImage(embedded, { ...at, rotate: degrees(rotate) });
+  }
+  return doc.save();
+}
+
+/* ---- Page tools: rotate, delete, reorder -------------------------------- */
+
+const allPages = (pageCount: number) => Array.from({ length: pageCount }, (_, i) => i + 1);
+
+/** As `parsePageRanges`, but an empty expression means every page. */
+export const pagesOrAll = (expression: string, pageCount: number): PageSelection => (expression.trim() ? parsePageRanges(expression, pageCount) : { pages: allPages(pageCount) });
+
+/** A page's /Rotate as 0, 90, 180 or 270, whatever multiple of 90 the file stores (450, -90). Inherited values count. */
+export const pageRotation = (page: PDFPage) => (((Math.round(page.getRotation().angle / 90) * 90) % 360) + 360) % 360;
+
+/** Turns the given 1-based pages clockwise by `by` degrees, on top of any rotation they already have. */
+export async function rotatePdf(bytes: Uint8Array, pages: number[], by: number): Promise<Uint8Array> {
+  const doc = await loadPdf(bytes, true);
+  // A page named twice is still turned once.
+  for (const p of new Set(pages)) {
+    const page = doc.getPage(p - 1);
+    page.setRotation(degrees((pageRotation(page) + by) % 360));
+  }
+  return doc.save();
+}
+
+/** The pages left after removing `remove`, in document order. Removing every page is an error. */
+export function pagesToKeep(remove: number[], pageCount: number): PageSelection {
+  const gone = new Set(remove);
+  const pages = allPages(pageCount).filter((p) => !gone.has(p));
+  return pages.length ? { pages } : { error: 'That would delete every page, and a PDF needs at least one. Leave at least one page out of the list.' };
+}
+
+export type PageOrder = { pages: number[]; missing: number[]; error?: undefined } | { pages?: undefined; missing?: undefined; error: string };
+
+/** A typed page order such as `3, 1, 2, 5-9`: each page at most once. `missing` lists the pages it leaves out. */
+export function parsePageOrder(expression: string, pageCount: number): PageOrder {
+  const parsed = parsePageRanges(expression, pageCount);
+  if (parsed.error !== undefined) return { error: parsed.error };
+  const seen = new Set<number>();
+  for (const p of parsed.pages) {
+    if (seen.has(p)) return { error: `Page ${p} is listed more than once. List each page once.` };
+    seen.add(p);
+  }
+  return { pages: parsed.pages, missing: allPages(pageCount).filter((p) => !seen.has(p)) };
+}
+
+/**
+ * A new PDF holding only the given 1-based pages, in that order. The pages
+ * are copied into a fresh document, so what is dropped is not in the file at all.
+ */
+export async function keepPages(bytes: Uint8Array, pages: number[]): Promise<Uint8Array> {
+  const doc = await loadPdf(bytes, true);
+  const kept = new Set(pages);
+  // A link or form field on a kept page can point at a dropped one, and copying follows
+  // the reference. Emptying the dropped pages first means none of their content travels.
+  doc.getPages().forEach((page, i) => {
+    if (!kept.has(i + 1)) for (const key of page.node.keys()) page.node.delete(key);
+  });
+  return extractPages(doc, pages);
+}
+
+/* ---- Drawing on existing pages ------------------------------------------ */
+
+export interface PageFrame {
+  /** Size of the visible page as a reader shows it, after rotation. */
+  width: number;
+  height: number;
+  /** The page's own rotation; text drawn with this many degrees reads upright. */
+  rotation: number;
+  /** A point measured from the bottom-left of the page as displayed, in the page's own coordinates. */
+  at: (x: number, y: number) => { x: number; y: number };
+}
+
+/**
+ * The visible page (its crop box, which defaults to the media box) as the
+ * reader sees it. Drawing coordinates do not follow /Rotate or start at 0, 0
+ * when the box does not, so anything placed "bottom right" has to go through here.
+ */
+export function pageFrame(page: PDFPage): PageFrame {
+  const box = page.getCropBox();
+  // Some files give the corners the other way round.
+  const x0 = Math.min(box.x, box.x + box.width);
+  const y0 = Math.min(box.y, box.y + box.height);
+  const w = Math.abs(box.width);
+  const h = Math.abs(box.height);
+  const rotation = pageRotation(page);
+  const turned = rotation % 180 !== 0;
+  const at = (x: number, y: number) =>
+    rotation === 90 ? { x: x0 + w - y, y: y0 + x } : rotation === 180 ? { x: x0 + w - x, y: y0 + h - y } : rotation === 270 ? { x: x0 + y, y: y0 + h - x } : { x: x0 + x, y: y0 + y };
+  return { width: turned ? h : w, height: turned ? w : h, rotation, at };
+}
+
+// pdf-lib wraps a page's existing content in q ... Q before the first thing drawn on it, so a
+// scale or clip the page leaves in force does not move what is drawn here.
+
+/** Helvetica's capital-letter height as a fraction of the font size. */
+const CAP_HEIGHT = 0.718;
+
+/* ---- Page numbers -------------------------------------------------------- */
+
+export type NumberPosition = 'top-left' | 'top-centre' | 'top-right' | 'bottom-left' | 'bottom-centre' | 'bottom-right';
+export type NumberFormat = 'n' | 'n-of' | 'page-n' | 'page-n-of';
+
+export interface PageNumberOptions {
+  position: NumberPosition;
+  format: NumberFormat;
+  /** The number drawn on the first numbered page. */
+  start: number;
+  /** 1-based page that gets the first number; earlier pages get none. */
+  firstPage: number;
+  /** Font size and margin, in points. */
+  size: number;
+  margin: number;
+}
+
+/**
+ * The text for each page, `null` where none is drawn. N in `1 / N` is the
+ * number on the last page, so it follows `start` and `firstPage`.
+ */
+export function pageNumberLabels(pageCount: number, { format, start, firstPage }: Pick<PageNumberOptions, 'format' | 'start' | 'firstPage'>): (string | null)[] {
+  const last = start + pageCount - firstPage;
+  return allPages(pageCount).map((p) => {
+    if (p < firstPage) return null;
+    const n = start + p - firstPage;
+    return format === 'n' ? `${n}` : format === 'n-of' ? `${n} / ${last}` : format === 'page-n' ? `Page ${n}` : `Page ${n} of ${last}`;
+  });
+}
+
+/** Draws a number on each page from `firstPage` on, in black Helvetica. */
+export async function addPageNumbers(bytes: Uint8Array, options: PageNumberOptions): Promise<Uint8Array> {
+  const doc = await loadPdf(bytes, true);
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const labels = pageNumberLabels(doc.getPageCount(), options);
+  const { position, size, margin } = options;
+  doc.getPages().forEach((page, i) => {
+    const text = labels[i];
+    if (text === null) return;
+    const frame = pageFrame(page);
+    const textWidth = font.widthOfTextAtSize(text, size);
+    const x = position.endsWith('left') ? margin : position.endsWith('right') ? frame.width - margin - textWidth : (frame.width - textWidth) / 2;
+    // At the top the margin is measured to the top of the digits; at the bottom, to the baseline.
+    const y = position.startsWith('top') ? frame.height - margin - size * CAP_HEIGHT : margin;
+    page.drawText(text, { ...frame.at(x, y), size, font, color: rgb(0, 0, 0), rotate: degrees(frame.rotation) });
+  });
+  return doc.save();
+}
+
+/* ---- Watermark ----------------------------------------------------------- */
+
+export interface WatermarkOptions {
+  text: string;
+  /** 1-based pages to stamp. */
+  pages: number[];
+  /** Font size in points. */
+  size: number;
+  /** Red, green and blue, each 0 to 1. */
+  color: [number, number, number];
+  /** 0 (invisible) to 1 (solid). */
+  opacity: number;
+  /** Degrees anticlockwise from horizontal, as the page is displayed. */
+  angle: number;
+  layout: 'centre' | 'tile';
+}
+
+/**
+ * Why `text` cannot be stamped, or '' when it can. The built-in PDF fonts
+ * only cover the WinAnsi set (Western European Latin), and pdf-lib throws on
+ * anything else, so this is checked first.
+ */
+export function watermarkTextError(text: string): string {
+  if (!text.trim()) return 'Enter the text to stamp.';
+  // pdf-lib's embedder is typed against its font package's own enum, which has the same names.
+  const { encoding } = StandardFontEmbedder.for(StandardFonts.Helvetica as string as Parameters<typeof StandardFontEmbedder.for>[0]);
+  const bad = [...new Set(text)].filter((c) => !encoding.canEncodeUnicodeCodePoint(c.codePointAt(0) ?? 0));
+  if (!bad.length) return '';
+  return `The built-in font cannot draw ${bad.slice(0, 5).map((c) => `"${c}"`).join(', ')}${bad.length > 5 ? ' and others' : ''}. Use Western European letters, digits and common punctuation.`;
+}
+
+/** Stamps `text` in Helvetica over the given pages: once in the middle, or repeated across the page. */
+export async function watermarkPdf(bytes: Uint8Array, options: WatermarkOptions): Promise<Uint8Array> {
+  const problem = watermarkTextError(options.text);
+  if (problem) throw new Error(problem);
+  const doc = await loadPdf(bytes, true);
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const { text, size, opacity, angle, layout } = options;
+  const color = rgb(...options.color);
+  const textWidth = font.widthOfTextAtSize(text, size);
+  const radians = (angle * Math.PI) / 180;
+  // Unit vectors along the text and across it.
+  const [ux, uy] = [Math.cos(radians), Math.sin(radians)];
+  const [vx, vy] = [-uy, ux];
+  const stepX = textWidth + 3 * size;
+  const stepY = 5 * size;
+
+  for (const p of new Set(options.pages)) {
+    const page = doc.getPage(p - 1);
+    const frame = pageFrame(page);
+    /** Draws the text with its middle at (cx, cy) on the displayed page. */
+    const stamp = (cx: number, cy: number) => {
+      const x = cx - (ux * textWidth) / 2 - (vx * size * CAP_HEIGHT) / 2;
+      const y = cy - (uy * textWidth) / 2 - (vy * size * CAP_HEIGHT) / 2;
+      page.drawText(text, { ...frame.at(x, y), size, font, color, opacity, rotate: degrees(angle + frame.rotation) });
+    };
+    const [midX, midY] = [frame.width / 2, frame.height / 2];
+    if (layout === 'centre') {
+      stamp(midX, midY);
+      continue;
+    }
+    // A grid turned with the text and centred on the page, every other row shifted half a step.
+    // ponytail: one drawText per copy; small text on a very large page makes a few hundred. Draw one Form XObject and repeat it if files get too big.
+    const reach = Math.hypot(frame.width, frame.height) / 2;
+    const cols = Math.ceil(reach / stepX) + 1;
+    const rows = Math.ceil(reach / stepY);
+    const slack = textWidth / 2 + size;
+    for (let row = -rows; row <= rows; row++) {
+      for (let col = -cols; col <= cols; col++) {
+        const along = col * stepX + (row % 2 ? stepX / 2 : 0);
+        const cx = midX + ux * along + vx * row * stepY;
+        const cy = midY + uy * along + vy * row * stepY;
+        if (cx < -slack || cy < -slack || cx > frame.width + slack || cy > frame.height + slack) continue;
+        stamp(cx, cy);
+      }
+    }
+  }
+  return doc.save();
+}
+
+/* ---- Metadata ------------------------------------------------------------ */
+
+export interface PdfMetadata {
+  title: string;
+  author: string;
+  subject: string;
+  keywords: string;
+  creator: string;
+  producer: string;
+  created: string;
+  modified: string;
+  /** True when the catalog carries an XMP metadata stream. */
+  xmp: boolean;
+}
+
+const METADATA = PDFName.of('Metadata');
+
+/** The Info dictionary's standard fields, '' where one is not set. Open the document with `keepMetadata`, or Producer and the modification date are pdf-lib's. */
+export function readMetadata(doc: PDFDocument): PdfMetadata {
+  const info = doc.context.lookup(doc.context.trailerInfo.Info);
+  const value = (key: string) => {
+    const v = info instanceof PDFDict ? info.lookup(PDFName.of(key)) : undefined;
+    return v instanceof PDFString || v instanceof PDFHexString ? v : undefined;
+  };
+  const text = (key: string) => value(key)?.decodeText() ?? '';
+  const date = (key: string) => {
+    const v = value(key);
+    if (!v) return '';
+    try {
+      return v.decodeDate().toISOString().replace('T', ' ').replace(/\.\d+Z$/, ' UTC');
+    } catch {
+      // Not a PDF date: show what the file says.
+      return v.decodeText();
+    }
+  };
+  return {
+    title: text('Title'),
+    author: text('Author'),
+    subject: text('Subject'),
+    keywords: text('Keywords'),
+    creator: text('Creator'),
+    producer: text('Producer'),
+    created: date('CreationDate'),
+    modified: date('ModDate'),
+    xmp: doc.catalog.has(METADATA),
+  };
+}
+
+/**
+ * A copy without the Info dictionary (title, author, dates, producer and any
+ * custom fields), without XMP metadata streams, and without the file
+ * identifier. The objects themselves are deleted, not just unlinked: pdf-lib
+ * writes every object it holds, referenced or not.
+ */
+export async function removeMetadata(bytes: Uint8Array): Promise<Uint8Array> {
+  const doc = await loadPdf(bytes, true);
+  const { context } = doc;
+  const info = context.trailerInfo.Info;
+  if (info instanceof PDFRef) context.delete(info);
+  context.trailerInfo.Info = undefined;
+  context.trailerInfo.ID = undefined;
+  // XMP: the catalog's stream, and any that a page, image or font carries.
+  // ponytail: no sweep for objects that earlier edits left unreferenced (an old Info dictionary under another number, say); the explainer says so. Walk the graph from the catalog and delete the rest if that is ever wanted.
+  for (const [, object] of context.enumerateIndirectObjects()) {
+    const dict = object instanceof PDFDict ? object : object instanceof PDFStream ? object.dict : undefined;
+    const target = dict?.get(METADATA);
+    if (!dict || !target) continue;
+    if (target instanceof PDFRef) context.delete(target);
+    dict.delete(METADATA);
   }
   return doc.save();
 }

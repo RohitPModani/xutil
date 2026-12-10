@@ -67,6 +67,7 @@ export default function JsFormatter() {
               id="js-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={'function add(a,b){return a+b}const x={a:1,b:[2,3]}'}
               rows={12}
               stats

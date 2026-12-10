@@ -70,6 +70,7 @@ export default function HTMLEntities() {
               id="html-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={direction === 'encode' ? '<a href="/">Tom & Jerry</a>' : '&lt;a href=&quot;/&quot;&gt;Tom &amp; Jerry&lt;/a&gt;'}
               rows={10}
               stats

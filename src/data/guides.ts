@@ -368,7 +368,7 @@ JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))
 
 ## Do it in your browser
 
-The [JWT Decoder](/jwt-decoder) splits a pasted token into its header and payload as you type, lists the registered claims with their dates in local time, says whether \`exp\` has passed or \`nbf\` is still ahead by your clock, and warns about \`alg: none\`. It ignores a leading \`Bearer \` and decodes UTF-8 correctly. Decoding happens in the page with no request. It does not verify the signature; the [JWT Encoder & Verifier](/jwt-encoder) checks a token against a secret or public key when you need that.`,
+The [JWT Decoder](/jwt-decoder) splits a pasted token into its header and payload as you type, lists the registered claims with their dates in local time, says whether \`exp\` has passed or \`nbf\` is still ahead by your clock, and warns about \`alg: none\`. It ignores a leading \`Bearer \` and decodes UTF-8 correctly. Decoding happens in the page with no request. Enter the secret or public key and it also checks an HS256, HS384, HS512, RS256 or ES256 signature.`,
     faq: [
       {
         q: 'Is it safe to paste a JWT into an online decoder?',

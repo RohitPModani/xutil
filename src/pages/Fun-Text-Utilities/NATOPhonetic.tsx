@@ -92,7 +92,7 @@ export default function NATOPhonetic() {
             hint={dir ? (dir === 'encode' ? 'Spelling out as code words.' : 'Reading code words back to text.') : 'Letters, digits and spaces, or a list of code words.'}
             error={result?.error}
           >
-            <TextArea id="nato-input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="XUTIL or X-ray Uniform Tango India Lima" rows={6} autoFocus mono={false} />
+            <TextArea id="nato-input" value={input} onChange={(e) => setInput(e.target.value)} sample="XUTIL 2026" placeholder="XUTIL or X-ray Uniform Tango India Lima" rows={6} autoFocus mono={false} />
           </Field>
           <Output label={dir === 'decode' ? 'Text' : 'Code words'} value={result?.out ?? ''} rows={6} mono={false} />
         </TwoPane>

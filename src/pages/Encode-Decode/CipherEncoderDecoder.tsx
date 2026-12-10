@@ -72,6 +72,7 @@ export default function CipherEncoderDecoder() {
               id="cipher-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder="Attack at dawn"
               rows={10}
               stats

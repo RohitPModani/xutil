@@ -1,14 +1,16 @@
 import { useDeferredValue, useMemo, useState } from 'react';
+import { plural } from '../../utils/text';
 import ToolPage from '../../components/ToolPage';
-import { Callout, ClearButton, Field, FileDrop, Output, Panel, Segmented, TextArea, TwoPane } from '../../ui';
-import { describeJsonError, hasUnsafeIntegers, UNSAFE_INTEGER_NOTE } from '../../utils/json';
+import { Button, Callout, ClearButton, Field, FileDrop, Output, Panel, Segmented, TextArea, TwoPane } from '../../ui';
+import { describeJsonError, formatJson, relaxJson } from '../../utils/json';
 import { useSourceText } from '../../hooks/useSourceText';
 
-type Indent = '2' | '4' | 'min';
+const INDENTS = { '2': '  ', '4': '    ', tab: '\t', min: '' };
+type Indent = keyof typeof INDENTS;
 
 const describe = (v: unknown) => {
-  if (Array.isArray(v)) return `${v.length.toLocaleString()} items`;
-  if (v && typeof v === 'object') return `${Object.keys(v).length.toLocaleString()} keys`;
+  if (Array.isArray(v)) return plural(v.length, 'item');
+  if (v && typeof v === 'object') return plural(Object.keys(v).length, 'key');
   return typeof v;
 };
 
@@ -20,11 +22,16 @@ export default function JSONValidator() {
   const result = useMemo(() => {
     if (!deferred.trim()) return null;
     try {
-      const parsed: unknown = JSON.parse(deferred);
-      const out = indent === 'min' ? JSON.stringify(parsed) : JSON.stringify(parsed, null, Number(indent));
-      return { out, summary: describe(parsed), error: '', unsafe: hasUnsafeIntegers(deferred) };
+      const summary = describe(JSON.parse(deferred));
+      return { ...formatJson(deferred, INDENTS[indent]), summary, error: '', fixed: '' };
     } catch (e) {
-      return { out: '', summary: '', error: describeJsonError(e, deferred), unsafe: false };
+      let fixed = relaxJson(deferred);
+      try {
+        JSON.parse(fixed);
+      } catch {
+        fixed = '';
+      }
+      return { out: '', duplicates: [], summary: '', error: describeJsonError(e, deferred), fixed };
     }
   }, [deferred, indent]);
 
@@ -42,6 +49,7 @@ export default function JSONValidator() {
               options={[
                 { value: '2', label: '2 spaces' },
                 { value: '4', label: '4 spaces' },
+                { value: 'tab', label: 'Tab' },
                 { value: 'min', label: 'Minify' },
               ]}
             />
@@ -55,6 +63,7 @@ export default function JSONValidator() {
               id="json-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={'{"name": "xutil", "tools": 42}'}
               rows={12}
               stats
@@ -78,9 +87,20 @@ export default function JSONValidator() {
             Valid JSON · {result.summary}
           </Callout>
         )}
-        {result?.unsafe && (
+        {result?.fixed && (
           <Callout tone="info" className="mt-4">
-            {UNSAFE_INTEGER_NOTE}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span>Comments or trailing commas are the only problem here.</span>
+              <Button size="sm" onClick={() => setInput(result.fixed)}>
+                Remove them
+              </Button>
+            </div>
+          </Callout>
+        )}
+        {result && result.duplicates.length > 0 && (
+          <Callout tone="info" className="mt-4">
+            {result.duplicates.length === 1 ? 'A key is' : 'Some keys are'} repeated within one object: <span className="font-mono">{result.duplicates.slice(0, 5).join(', ')}</span>
+            {result.duplicates.length > 5 && ` and ${result.duplicates.length - 5} more`}. The text is kept as it is, but most parsers use only the last value.
           </Callout>
         )}
       </Panel>

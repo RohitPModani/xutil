@@ -57,7 +57,7 @@ Generation runs in the browser. No request is made, and nothing is stored.`,
 
 ## How to use
 
-1. Type or paste the title (up to 1,000 characters). The slug updates as you type.
+1. Type or paste a title, or a list with one title on each line (up to 50,000 characters). Each line becomes its own slug as you type.
 2. Choose a separator: hyphen (default), underscore, dot or none.
 3. Choose the case: lowercase (default), UPPERCASE or Keep, which leaves the original capitalisation.
 4. Copy the slug from the output.
@@ -118,7 +118,7 @@ The slug is built in the browser. No request is made, and nothing is stored.`,
 - Word and character modes show one merged text with removed segments struck through in red and added segments in green.
 - Limits: 10,000 lines per side in line mode, 100,000 characters per side in word and character modes, 2 MB per loaded file.
 - The copied and downloaded patch is a unified diff named after the loaded files (or \`original\` and \`changed\`), which \`git apply\` and \`patch\` understand.
-- Identical texts are reported as identical, taking the ignore options into account.
+- Identical texts are reported as identical, taking the ignore options into account. When only one text ends with a line break, line mode says which.
 
 ## Example
 
@@ -167,7 +167,8 @@ The comparison runs in the browser. No request is made, and nothing is stored.`,
 1. Paste a full URL including the scheme, for example \`https://\`. Parsing happens as you type.
 2. Read the parts on the left: protocol, origin, hostname, port, path, query and fragment, plus username and password when the URL contains them.
 3. Read the query parameters on the right, one row per key with its percent-decoded value.
-4. Copy any single value with its row button, or Copy on either panel to get all rows as \`label: value\` lines.
+4. Below them, **Query as JSON** gives the parameters as one object, with the values of a repeated key in an array.
+5. Copy any single value with its row button, or Copy on either panel to get all rows as \`label: value\` lines.
 
 ## What it supports
 
@@ -216,21 +217,22 @@ Parsing runs in the browser. No request is made to the URL or anywhere else, and
   jsonValidator: {
     title: 'JSON Formatter & Validator',
     seo: 'JSON Formatter & Validator: Pretty-Print or Minify | XUtil',
-    body: `A JSON formatter and validator checks that text is valid JSON, names the line of the first error, and prints it with 2 or 4 spaces or minified.
+    body: `A JSON formatter and validator checks that text is valid JSON, names the line of the first error, and prints it indented or minified without changing a value.
 
 ## How to use
 
 1. Paste JSON, or load a \`.json\` or \`.txt\` file of up to 5 MB by choosing it or dropping it on the page. Validation runs as you type.
-2. Pick the output: 2 spaces (default), 4 spaces or Minify.
-3. Read the status line. Valid JSON reports the top-level shape, for example "3 keys" or "12 items". Invalid JSON shows the parser's message and, when the browser reports a position, the line number.
+2. Pick the output: 2 spaces (default), 4 spaces, Tab or Minify.
+3. Read the status line. Valid JSON reports the top-level shape, for example "3 keys" or "12 items". Invalid JSON shows the line and column of the first error, and **Go to error** puts the cursor there. If comments or trailing commas are the only problem, **Remove them** fixes the text.
 4. Copy the result or Download it as \`.json\`, named after the loaded file when there is one.
 
 ## What it supports
 
 - Parses with the browser's \`JSON.parse\`, so it follows RFC 8259 exactly: double-quoted keys, no trailing commas, no comments, no single quotes.
-- Re-serialises with \`JSON.stringify\`, which removes all original whitespace and prints keys in their original order. Numbers are printed as JavaScript numbers, so \`1.0\` becomes \`1\` and integers above 2^53 lose precision.
-- The error line is taken from the parser message; some browsers only report a position, which is converted to a line, and some report neither.
-- Does not sort keys, fix errors or check the document against a JSON Schema.
+- Changes only the space between values. Integers above 2^53, \`1.0\`, \`1e3\`, escapes such as \`\\u00e9\` and the order of keys come out exactly as they went in.
+- Names any key that is repeated within one object. That is legal JSON, but most parsers keep only the last value.
+- Numbers the lines and colours the output, up to 60,000 characters; longer output is plain text. Copying never includes the line numbers.
+- Does not sort keys (use [JSON Sort Keys](/json-sort-keys)), repair other errors or check the document against a JSON Schema.
 
 ## Example
 
@@ -264,7 +266,7 @@ Parsing and formatting run in the browser. No request is made, and nothing is st
       },
       {
         q: 'Why did a large number change after formatting?',
-        a: 'JavaScript stores numbers as 64-bit floats, so integers above 9,007,199,254,740,991 (2^53 − 1) cannot be represented exactly and are rounded when the JSON is parsed and re-printed. Keep such values as strings if precision matters.',
+        a: 'JavaScript stores numbers as 64-bit floats, so integers above 9,007,199,254,740,991 (2^53 − 1) are rounded by any tool that parses the JSON and prints it again. This formatter copies the digits as they are, but your own code may still round them. Keep such values as strings if precision matters.',
       },
     ],
   },
@@ -434,13 +436,14 @@ Cleaning runs in the browser. No request is made, and nothing is stored.`,
   duplicateLineRemover: {
     title: 'Duplicate Line Remover',
     seo: 'Duplicate Line Remover: Keep Each Line Once | XUtil',
-    body: `A duplicate line remover keeps the first occurrence of every line and drops the repeats, with options to ignore case or spaces and keep blank lines.
+    body: `A duplicate line remover keeps the first occurrence of every line and drops the repeats, or shows only the lines that repeat, with options for case and spaces.
 
 ## How to use
 
 1. Paste the lines. The unique lines appear on the right as you type.
-2. Adjust the options: "Ignore case" and "Keep blank lines" are off by default, "Ignore leading and trailing spaces" is on.
-3. Read the counts of lines in, lines out and removed, then Copy or Download \`unique-lines.txt\`.
+2. Choose what to show: **Unique** keeps the first copy of every line, **Repeated only** lists each line that occurs more than once, and **Once only** lists those that never repeat.
+3. Adjust the options: "Ignore case" and "Keep blank lines" are off by default, "Ignore leading and trailing spaces" is on.
+4. Read the counts of lines in, lines out and removed, then Copy or Download the result.
 
 ## Options
 
@@ -490,12 +493,12 @@ Deduplication runs in the browser. No request is made, and nothing is stored.`,
   stringCounter: {
     title: 'String Counter',
     seo: 'Word Counter: Count Words, Characters, Lines, Bytes | XUtil',
-    body: `A string counter reports characters with and without spaces, UTF-8 bytes, words, unique words, lines and sentences. Counts update as you type.
+    body: `A string counter reports characters with and without spaces, UTF-8 bytes, words, lines, sentences, paragraphs and reading time as you type.
 
 ## How to use
 
 1. Type or paste the text.
-2. Read the seven counts in the grid; they update on every keystroke.
+2. Read the counts in the grid; they update on every keystroke.
 3. Use Clear to start again.
 
 ## What it counts
@@ -507,14 +510,18 @@ Deduplication runs in the browser. No request is made, and nothing is stored.`,
 | Without spaces | Characters that are not whitespace |
 | Bytes (UTF-8) | Length of the text encoded as UTF-8 |
 | Words | Runs of non-whitespace separated by spaces, tabs or newlines |
-| Unique words | Distinct words, case-sensitive and including attached punctuation |
+| Unique words | Distinct words, ignoring case and the punctuation around them |
 | Lines | Newline characters plus one; empty text is 0 |
 | Sentences | Segments ending in \`.\`, \`!\` or \`?\` followed by a space or the end |
+| Paragraphs | Blocks of text separated by a blank line |
+| Longest line | UTF-16 units in the longest line, for limits such as 72 characters in a commit message |
+| Reading time | Words divided by 238 a minute, the average for adults reading silently in English |
+| Speaking time | Words divided by 150 a minute, an ordinary speaking pace |
 
 - An emoji such as 😀 counts as 1 character, 2 UTF-16 units and 4 bytes; "é" counts as 1 character and 2 bytes.
-- "Hello," and "Hello" are different unique words; punctuation is not stripped.
+- "Hello," and "hello" are one unique word.
 - "e.g. this" counts as two sentences, because the splitter does not know abbreviations.
-- Does not count paragraphs, syllables or reading time.
+- Does not count syllables or score readability.
 
 ## Example
 
@@ -555,7 +562,7 @@ Counting runs in the browser. No request is made, and nothing is stored.`,
 
 1. Type the pattern without surrounding slashes, for example \`\\d+\` rather than \`/\\d+/\`.
 2. Tick the flags you need. Only g (global) is on by default; without it, only the first match is shown.
-3. Paste the test text. Matches are highlighted in place and counted as you type.
+3. Paste the test text, or press **Try an example** to fill every field. Matches are highlighted in place and counted as you type; neighbouring matches alternate between two colours so you can see where one ends.
 4. Copy to get all matched strings, one per line. Below the highlighted text, "Groups and positions" lists every match with its numbered and named groups and character offsets, and "Replaced" shows the test text after \`String.replace\` with the "Replace with" field. A syntax error in the pattern is shown under it.
 
 ## What it supports

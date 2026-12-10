@@ -20,7 +20,7 @@ export default function PalindromeChecker() {
       <Panel title="Check" actions={<ClearButton onClick={() => setInput('')} disabled={!input} />}>
         <TwoPane>
           <Field label="Text" htmlFor="pal-input" hint="Case, accents, spaces and punctuation are ignored.">
-            <TextArea id="pal-input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="A man, a plan, a canal: Panama" rows={6} autoFocus mono={false} />
+            <TextArea id="pal-input" value={input} onChange={(e) => setInput(e.target.value)} sample placeholder="A man, a plan, a canal: Panama" rows={6} autoFocus mono={false} />
           </Field>
           <Output label="Normalised" value={result?.normalised ?? ''} placeholder="Letters and digits only" rows={6} />
         </TwoPane>

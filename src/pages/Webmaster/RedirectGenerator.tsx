@@ -275,7 +275,7 @@ export default function RedirectGenerator() {
               </>
             ) : (
               <Field label="One redirect per line" htmlFor="redirect-lines" hint="from, to and an optional status (301 if left out). Use -> between paths that contain spaces.">
-                <TextArea id="redirect-lines" rows={8} value={text} onChange={(e) => setText(e.target.value)} placeholder={'/old-page /new-page 301\n/blog/2019 https://example.com/archive 308\n/my page -> /my-page 302'} />
+                <TextArea id="redirect-lines" rows={8} value={text} onChange={(e) => setText(e.target.value)} sample placeholder={'/old-page /new-page 301\n/blog/2019 https://example.com/archive 308\n/my page -> /my-page 302'} />
               </Field>
             )}
           </div>

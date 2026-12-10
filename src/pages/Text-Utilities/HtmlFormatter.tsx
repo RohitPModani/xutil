@@ -134,6 +134,7 @@ export default function HtmlFormatter() {
               id="html-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={'<ul><li><a href="/">Home</a></li><li>About</li></ul>'}
               rows={12}
               stats

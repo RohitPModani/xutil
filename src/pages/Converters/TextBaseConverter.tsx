@@ -133,6 +133,7 @@ export default function TextBaseConverter() {
                 id="tb-input"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
+                sample={mode === 'encode' || base === '2'}
                 placeholder={mode === 'encode' ? 'Hello' : '1001000 1100101 1101100 1101100 1101111'}
                 rows={6}
                 mono={mode === 'decode'}

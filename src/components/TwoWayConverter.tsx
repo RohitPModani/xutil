@@ -112,6 +112,8 @@ export function TwoWayConverter({ id, formats, accept, detect, convert, placehol
               id={`${id}-input`}
               value={input}
               onChange={(e) => setText(e.target.value)}
+              // The placeholder is written for the page's opening direction.
+              sample={mode === (reverse ? 1 : 'auto') || mode === (reverse ? 1 : 0)}
               placeholder={placeholder}
               rows={12}
               stats

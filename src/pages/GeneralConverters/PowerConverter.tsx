@@ -1,7 +1,7 @@
 import UnitConverter from './UnitConverter';
 import { linearConvert } from '../../utils/units';
 
-type PowerUnit = 'w' | 'kw' | 'hp_metric' | 'hp_imperial' | 'mw' | 'ft_lb_s';
+type PowerUnit = 'w' | 'kw' | 'hp_metric' | 'hp_imperial' | 'mw' | 'ft_lb_s' | 'btu_h';
 
 const UNITS: { value: PowerUnit; label: string }[] = [
   { value: 'w', label: 'Watts (W)' },
@@ -10,6 +10,7 @@ const UNITS: { value: PowerUnit; label: string }[] = [
   { value: 'hp_imperial', label: 'Imperial horsepower (hp)' },
   { value: 'mw', label: 'Megawatts (MW)' },
   { value: 'ft_lb_s', label: 'Foot-pounds per second (ft·lbf/s)' },
+  { value: 'btu_h', label: 'BTU per hour (BTU/h)' },
 ];
 
 // 1 ft·lbf/s = 0.3048 m × 0.45359237 kg × 9.80665 m/s²; imperial hp = 550 of
@@ -22,6 +23,7 @@ const UNIT_TO_WATTS: Record<PowerUnit, number> = {
   hp_imperial: 550 * FT_LBF_S,
   mw: 1e6,
   ft_lb_s: FT_LBF_S,
+  btu_h: 1055.05585262 / 3600,
 };
 
 export default function PowerConverter() {

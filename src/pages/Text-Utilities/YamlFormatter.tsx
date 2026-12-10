@@ -77,6 +77,7 @@ export default function YamlFormatter() {
               id="yaml-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={'server: {host: localhost, port: 8080}\ntags: [a, b]'}
               rows={12}
               stats

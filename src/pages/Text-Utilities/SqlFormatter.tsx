@@ -87,6 +87,7 @@ export default function SqlFormatter() {
               id="sql-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder="select id, name from users where active = 1 order by name"
               rows={12}
               stats

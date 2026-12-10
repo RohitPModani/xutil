@@ -70,6 +70,7 @@ export default function InvisibleCharacterDetector() {
             id="invisible-input"
             value={text}
             onChange={(e) => setText(e.target.value)}
+            sample={'pass\u200Bword\u00A0= "hunter2"\u202E # caf\u00E9\uFEFF'}
             placeholder="Paste text that behaves oddly: a string that will not match, code that will not compile, a username that looks the same but is not."
             rows={6}
             autoFocus

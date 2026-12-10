@@ -23,6 +23,8 @@
     --on-primary: 255 255 255;
     --danger: 189 76 89;
     --success: 27 122 78;
+    --code-number: 150 80 0;
+    --code-keyword: 125 60 170;
     --ease-out: cubic-bezier(0.2, 0, 0, 1);
     color-scheme: light;
   }
@@ -40,6 +42,8 @@
     --on-primary: 255 255 255;
     --danger: 234 117 127;
     --success: 79 196 139;
+    --code-number: 229 172 96;
+    --code-keyword: 196 160 240;
     color-scheme: dark;
   }
 
@@ -139,6 +143,29 @@
     to {
       transform: translateX(0);
     }
+  }
+
+  /* Output with line numbers. The number is generated content, so it is never
+     selected or copied; the hanging indent keeps wrapped lines clear of it. */
+  .code-view {
+    counter-reset: line;
+  }
+
+  .code-line {
+    display: block;
+    padding-left: calc(var(--gutter) + 1.75rem);
+  }
+
+  .code-line::before {
+    counter-increment: line;
+    content: counter(line);
+    display: inline-block;
+    width: calc(var(--gutter) + 0.75rem);
+    margin-left: calc(-1 * (var(--gutter) + 1.75rem));
+    margin-right: 1rem;
+    text-align: right;
+    color: rgb(var(--muted) / 0.75);
+    user-select: none;
   }
 
   /* Form control base. Border is the boundary, so it uses the 3:1 control

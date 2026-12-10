@@ -103,5 +103,26 @@ for (const s of ['', 'The quick brown fox', 'a'.repeat(55), 'a'.repeat(56), 'a'.
 }
 check('hmac-md5', hex(hmacMd5(enc('key'), enc('The quick brown fox jumps over the lazy dog'))), '80070713463e7749b90c2dc24911e275');
 
+// ---- Comparing with a published hash -------------------------------------
+const { findMatch } = await load('src/pages/Encode-Decode/HashGenerator.tsx', '// compare:start', '// compare:end', 'findMatch');
+const sha = (a, e) => createHash(a).update('abc').digest(e);
+const digests = { MD5: sha('md5', 'hex'), 'SHA-256': sha('sha256', 'hex'), 'SHA-384': sha('sha384', 'hex') };
+check('hash match: upper-case hex', findMatch(sha('md5', 'hex').toUpperCase(), digests), 'MD5');
+check('hash match: prefix', findMatch(`sha256:${sha('sha256', 'hex')}`, digests), 'SHA-256');
+check('hash match: SRI', findMatch(`sha384-${sha('sha384', 'base64')}`, digests), 'SHA-384');
+check('hash match: checksum line', findMatch(`${sha('sha256', 'hex')}  file.zip`, digests), 'SHA-256');
+check('hash match: BSD line', findMatch(`SHA256 (file.zip) = ${sha('sha256', 'hex')}`, digests), 'SHA-256');
+check('hash match: wrong hash', findMatch('abc', digests), undefined);
+
+// ---- UUID inspection (the RFC 9562 appendix A vectors share one instant) ---
+const { inspectUuid } = await load('src/pages/Encode-Decode/GuidGenerator.tsx', '// inspect:start', '// inspect:end', 'inspectUuid');
+for (const id of ['C232AB00-9414-11EC-B3C8-9F6BDECED846', '1EC9414C-232A-6B00-B3C8-9F6BDECED846', '{017F22E2-79B0-7CC3-98C4-DC0C0C07398F}']) {
+  check(`uuid time of ${id}`, inspectUuid(id)?.time?.toISOString(), '2022-02-22T19:22:22.000Z');
+}
+check('uuid v4 version', inspectUuid('919108f752d143209bacf847db4148a8')?.version, '4 (random)');
+check('uuid v4 has no time', inspectUuid('919108f7-52d1-4320-9bac-f847db4148a8')?.time, null);
+check('uuid nil', inspectUuid('00000000-0000-0000-0000-000000000000')?.version, 'Nil UUID, all zeros');
+check('uuid too short', inspectUuid('017f22e2'), null);
+
 console.log(bad ? `${bad} of ${total} checks failed` : `all ${total} checks pass`);
 process.exit(bad ? 1 : 0);

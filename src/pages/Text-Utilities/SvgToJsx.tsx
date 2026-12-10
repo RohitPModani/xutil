@@ -51,6 +51,7 @@ export default function SvgToJsx() {
               id="svg-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-width="2" class="icon">\n  <path d="M5 12h14" stroke-linecap="round"/>\n</svg>'}
               rows={12}
               stats

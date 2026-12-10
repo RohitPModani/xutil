@@ -24,7 +24,8 @@ export const hexToRgb = (hex: string) => ({
 export const rgbToHex = (r: number, g: number, b: number) =>
   `#${[r, g, b].map((n) => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('')}`.toUpperCase();
 
-export function rgbToHsl(r: number, g: number, b: number) {
+/** Unrounded, for calculations; `rgbToHsl` is the one to show. */
+export function rgbToHslExact(r: number, g: number, b: number) {
   r /= 255;
   g /= 255;
   b /= 255;
@@ -41,7 +42,12 @@ export function rgbToHsl(r: number, g: number, b: number) {
     else h = (r - g) / d + 4;
     h /= 6;
   }
-  return { h: Math.round(h * 360), s: Math.round(s * 100), l: Math.round(l * 100) };
+  return { h: h * 360, s: s * 100, l: l * 100 };
+}
+
+export function rgbToHsl(r: number, g: number, b: number) {
+  const { h, s, l } = rgbToHslExact(r, g, b);
+  return { h: Math.round(h), s: Math.round(s), l: Math.round(l) };
 }
 
 export function rgbToHsv(r: number, g: number, b: number) {
@@ -90,4 +96,19 @@ export function parseColor(input: string): string | null {
     return rgbToHex((r1 + m) * 255, (g1 + m) * 255, (b1 + m) * 255);
   }
   return null;
+}
+
+/** CSS `oklch()` components: lightness in %, chroma, hue in degrees (Björn Ottosson's OKLab matrices). */
+export function rgbToOklch(r: number, g: number, b: number) {
+  const [lr, lg, lb] = [r, g, b].map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
+  const l = Math.cbrt(0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb);
+  const m = Math.cbrt(0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb);
+  const s = Math.cbrt(0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+  const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  const c = Math.hypot(A, B);
+  // Greys have no hue; rounding noise would otherwise invent one.
+  const h = c < 0.0005 ? 0 : ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360;
+  return { l: Math.round(L * 1000) / 10, c: Math.round(c * 1000) / 1000, h: Math.round(h * 10) / 10 };
 }

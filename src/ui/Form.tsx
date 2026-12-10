@@ -12,6 +12,7 @@ import {
   type SelectHTMLAttributes,
   type TextareaHTMLAttributes,
 } from 'react';
+import { CornerDownLeft, Lightbulb } from 'lucide-react';
 import { cn } from './cn';
 
 /* ---- Field: label + control + hint/error ------------------------------- */
@@ -27,6 +28,23 @@ export interface FieldProps {
   children: ReactNode;
 }
 
+/** The place an error names ("Line 3, column 5: …"), or null when it names none. */
+function errorPlace(error: ReactNode) {
+  const m = typeof error === 'string' ? /\bline (\d+)(?:(?:,| and)? column (\d+))?/i.exec(error) : null;
+  return m ? { line: Number(m[1]), column: Number(m[2] ?? 1) } : null;
+}
+
+/** Puts the caret on a 1-based line and column of a textarea and brings it into view. */
+function goTo(el: HTMLTextAreaElement, { line, column }: { line: number; column: number }) {
+  const lines = el.value.split('\n');
+  const row = Math.min(line, lines.length) - 1;
+  const start = lines.slice(0, row).reduce((n, l) => n + l.length + 1, 0) + Math.min(column - 1, lines[row].length);
+  el.focus();
+  el.setSelectionRange(start, Math.min(start + 1, el.value.length));
+  // Soft-wrapped lines above make this approximate; the selection is what marks the spot.
+  el.scrollTop = Math.max(0, (row / lines.length) * el.scrollHeight - el.clientHeight / 2);
+}
+
 /**
  * The first element child is the control: it receives `aria-describedby`
  * pointing at the hint or error, and `aria-invalid` while there is an error,
@@ -35,10 +53,13 @@ export interface FieldProps {
 export function Field({ label, htmlFor, hint, error, actions, className, children }: FieldProps) {
   const descId = useId();
   const hasDesc = Boolean(error || hint);
+  const place = htmlFor ? errorPlace(error) : null;
   let linked = false;
+  let isText = false;
   const kids = Children.map(children, (child) => {
     if (linked || !isValidElement(child)) return child;
     linked = true;
+    isText = child.type === TextArea;
     const el = child as ReactElement<Record<string, unknown>>;
     const existing = el.props['aria-describedby'] as string | undefined;
     return cloneElement(el, {
@@ -59,6 +80,19 @@ export function Field({ label, htmlFor, hint, error, actions, className, childre
       {error ? (
         <p id={descId} className="mt-1.5 text-xs text-danger" role="alert">
           {error}
+          {place && isText && (
+            <button
+              type="button"
+              className="ml-2 inline-flex items-center gap-1 font-medium text-link hover:underline"
+              onClick={() => {
+                const el = document.getElementById(htmlFor ?? '');
+                if (el instanceof HTMLTextAreaElement) goTo(el, place);
+              }}
+            >
+              <CornerDownLeft className="h-3 w-3" aria-hidden="true" />
+              Go to error
+            </button>
+          )}
         </p>
       ) : hint ? (
         <p id={descId} className="mt-1.5 text-xs text-muted">
@@ -109,10 +143,12 @@ export interface TextAreaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
   mono?: boolean;
   /** Show "n chars · n lines" under the field. */
   stats?: boolean;
+  /** Offer to fill the empty field with this example; `true` uses the placeholder. */
+  sample?: string | boolean;
 }
 
 export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function TextArea(
-  { value, autoSize = true, mono = true, stats, rows = 6, className, ...rest },
+  { value, autoSize = true, mono = true, stats, sample, rows = 6, className, ...rest },
   ref
 ) {
   const innerRef = useRef<HTMLTextAreaElement>(null);
@@ -136,6 +172,16 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
   }, [value, autoSize]);
 
   const lines = value ? value.split('\n').length : 0;
+  const example = sample === true ? rest.placeholder : sample || '';
+
+  // Through the DOM, so the page's own onChange runs as if the text had been typed.
+  const fill = () => {
+    const el = innerRef.current;
+    if (!el || !example) return;
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')?.set?.call(el, example);
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    el.focus();
+  };
 
   return (
     <>
@@ -152,10 +198,22 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
         )}
         {...rest}
       />
-      {stats && (
-        <p className="mt-1 text-right font-mono text-[11px] tabular-nums text-muted" aria-live="off">
-          {value.length.toLocaleString()} chars · {lines.toLocaleString()} lines
-        </p>
+      {(stats || (example && !value)) && (
+        <div className="mt-1 flex min-h-5 items-center justify-between gap-3">
+          {example && !value ? (
+            <button type="button" onClick={fill} className="inline-flex items-center gap-1 text-xs font-medium text-link hover:underline">
+              <Lightbulb className="h-3 w-3" aria-hidden="true" />
+              Try an example
+            </button>
+          ) : (
+            <span />
+          )}
+          {stats && (
+            <p className="font-mono text-[11px] tabular-nums text-muted" aria-live="off">
+              {value.length.toLocaleString()} chars · {lines.toLocaleString()} {lines === 1 ? 'line' : 'lines'}
+            </p>
+          )}
+        </div>
       )}
     </>
   );

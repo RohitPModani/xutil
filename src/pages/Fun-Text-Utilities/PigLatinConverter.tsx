@@ -138,7 +138,7 @@ export default function PigLatinConverter() {
             htmlFor="pig-input"
             hint={dir ? (dir === 'encode' ? 'Translating to Pig Latin.' : 'Translating back to English, best effort: Pig Latin is lossy, so some words come back wrong.') : 'Capitalisation and punctuation are kept.'}
           >
-            <TextArea id="pig-input" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Hello, world" rows={6} autoFocus mono={false} />
+            <TextArea id="pig-input" value={input} onChange={(e) => setInput(e.target.value)} sample placeholder="Hello, world" rows={6} autoFocus mono={false} />
           </Field>
           <Output label={dir === 'decode' ? 'English (best effort)' : 'Pig Latin'} value={result?.out ?? ''} rows={6} mono={false} />
         </TwoPane>

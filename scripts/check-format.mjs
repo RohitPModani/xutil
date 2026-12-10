@@ -41,6 +41,14 @@ eq('minify strips inter-element whitespace', minifyXml('<a>\n  <b>x</b>\n  <c>\n
 eq('minify keeps comments and CDATA', minifyXml('<a>\n <!-- c -->\n <s><![CDATA[ 1\n2 ]]></s>\n</a>'), '<a><!-- c --><s><![CDATA[ 1\n2 ]]></s></a>');
 eq('minify collapses text whitespace', minifyXml('<p>a\n   b <i>c</i></p>'), '<p>a b <i>c</i></p>');
 
+const KEEP = '<a><t xml:space="preserve">  a   b\n </t><u>  c   d </u></a>';
+eq('xml:space="preserve" keeps its text when formatting', formatXml(KEEP, '  '), '<a>\n  <t xml:space="preserve">  a   b\n </t>\n  <u>c d</u>\n</a>');
+eq('xml:space="preserve" keeps its text when minifying', minifyXml(KEEP), '<a><t xml:space="preserve">  a   b\n </t><u> c d </u></a>');
+eq('xml:space: blank content, single quotes, inherited', formatXml("<a><t xml:space='preserve'> <b> x  y </b> </t></a>", '  '), "<a>\n  <t xml:space='preserve'> <b> x  y </b> </t>\n</a>");
+eq('xml:space="default" switches back', minifyXml('<t xml:space="preserve">  <b xml:space="default">x  y</b>  </t>'), '<t xml:space="preserve">  <b xml:space="default">x y</b>  </t>');
+eq('xml:space inside mixed content', formatXml('<p>a  b <s xml:space="preserve">c  d</s></p>', '  '), '<p>a b <s xml:space="preserve">c  d</s></p>');
+eq('xml:space quoted in another attribute is not the attribute', minifyXml(`<t note='xml:space="preserve"'>a  b</t>`), `<t note='xml:space="preserve"'>a b</t>`);
+
 // CSS
 const { minifyCss, beautifyCss } = await load('src/pages/Text-Utilities/CssMinifier.tsx', 'type CssToken', ['minifyCss', 'beautifyCss']);
 eq('basic minify', minifyCss('a {\n  color : red ;\n  margin: 0 auto;\n}\n'), 'a{color:red;margin:0 auto}');

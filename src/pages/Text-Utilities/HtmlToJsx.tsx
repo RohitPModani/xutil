@@ -31,6 +31,7 @@ export default function HtmlToJsx() {
               id="html-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={'<label for="email" class="field">Email</label>\n<input id="email" type="email" tabindex="1" required>\n<button onclick="send()" style="margin-top: 8px">Send</button>'}
               rows={12}
               stats

@@ -1,7 +1,12 @@
 import { useMemo, useState } from 'react';
+import { Pipette } from 'lucide-react';
 import ToolPage from '../../components/ToolPage';
-import { Field, Input, KeyValueList, Output, Panel, TwoPane } from '../../ui';
-import { hexToRgb, parseColor, rgbToCmyk, rgbToHsl, rgbToHsv } from '../../utils/color';
+import { Button, Field, Input, KeyValueList, Output, Panel, TwoPane } from '../../ui';
+import { hexToRgb, parseColor, rgbToCmyk, rgbToHsl, rgbToHsv, rgbToOklch } from '../../utils/color';
+
+// Chromium only, and missing from the TypeScript DOM typings.
+type EyeDropperCtor = new () => { open(): Promise<{ sRGBHex: string }> };
+const EyeDropper = (globalThis as { EyeDropper?: EyeDropperCtor }).EyeDropper;
 
 export default function ColorPicker() {
   const [text, setText] = useState('#2563EB');
@@ -13,10 +18,12 @@ export default function ColorPicker() {
     const hsl = rgbToHsl(r, g, b);
     const hsv = rgbToHsv(r, g, b);
     const cmyk = rgbToCmyk(r, g, b);
+    const oklch = rgbToOklch(r, g, b);
     return [
       { label: 'HEX', value: hex },
       { label: 'RGB', value: `rgb(${r}, ${g}, ${b})` },
       { label: 'HSL', value: `hsl(${hsl.h}, ${hsl.s}%, ${hsl.l}%)` },
+      { label: 'OKLCH', value: `oklch(${oklch.l}% ${oklch.c} ${oklch.h})` },
       { label: 'HSV', value: `hsv(${hsv.h}, ${hsv.s}%, ${hsv.v}%)` },
       { label: 'CMYK', value: `cmyk(${cmyk.c}%, ${cmyk.m}%, ${cmyk.y}%, ${cmyk.k}%)` },
     ];
@@ -36,6 +43,19 @@ export default function ColorPicker() {
               <div className="flex gap-2">
                 <input type="color" aria-label="Colour swatch" value={hex ?? '#000000'} onChange={(e) => setText(e.target.value.toUpperCase())} />
                 <Input id="cp-text" value={text} onChange={(e) => setText(e.target.value)} placeholder="#2563EB" autoFocus className="flex-1" />
+                {EyeDropper && (
+                  <Button
+                    icon={<Pipette className="h-4 w-4" aria-hidden="true" />}
+                    onClick={() =>
+                      new EyeDropper().open().then(
+                        ({ sRGBHex }) => setText(sRGBHex.toUpperCase()),
+                        () => {} // Escape pressed: keep the colour.
+                      )
+                    }
+                  >
+                    From screen
+                  </Button>
+                )}
               </div>
             </Field>
             <div className="h-40 w-full rounded-md border border-line bg-surface" style={hex ? { backgroundColor: hex } : undefined} role="img" aria-label={hex ? `Swatch of ${hex}` : 'No colour selected'} />

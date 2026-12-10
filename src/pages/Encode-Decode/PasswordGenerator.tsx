@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import ToolPage from '../../components/ToolPage';
-import { Callout, Checkbox, CopyButton, Field, GenerateButton, Panel, RangeInput, ValueBlock, cn } from '../../ui';
+import { Callout, Checkbox, CopyButton, Field, GenerateButton, Output, Panel, RangeInput, Select, ValueBlock, cn } from '../../ui';
 import { getErrorMessage } from '../../utils/errors';
 
 const DIGITS = '0123456789';
 const PUNCTUATION = '!@#$%^&*()_+-=[]{}|;:,.<>?';
 const LOWER = 'abcdefghijklmnopqrstuvwxyz';
 const UPPER = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const LOOKALIKES = /[0Oo1lI|]/g;
+const COUNTS = [1, 5, 10, 25, 50];
 const MIN = 8;
 const MAX = 128;
 
@@ -15,10 +17,12 @@ interface Sets {
   special: boolean;
   upper: boolean;
   lower: boolean;
+  /** Leave out characters that are easy to misread: 0 O o, 1 l I |. */
+  clear: boolean;
 }
 
 const poolsOf = (sets: Sets) =>
-  [sets.numbers && DIGITS, sets.special && PUNCTUATION, sets.lower && LOWER, sets.upper && UPPER].filter((p): p is string => Boolean(p));
+  [sets.numbers && DIGITS, sets.special && PUNCTUATION, sets.lower && LOWER, sets.upper && UPPER].filter((p): p is string => Boolean(p)).map((p) => (sets.clear ? p.replace(LOOKALIKES, '') : p));
 
 // Uniform integer in [0, max) by rejection sampling; `random % max` would
 // bias the pool and the shuffle.
@@ -59,40 +63,53 @@ function strengthOf(length: number, sets: Sets): Strength {
 
 export default function PasswordGenerator() {
   const [length, setLength] = useState(16);
-  const [sets, setSets] = useState<Sets>({ numbers: true, special: true, upper: true, lower: true });
-  const [password, setPassword] = useState('');
+  const [sets, setSets] = useState<Sets>({ numbers: true, special: true, upper: true, lower: true, clear: false });
+  const [count, setCount] = useState(1);
+  const [passwords, setPasswords] = useState<string[]>([]);
   const [error, setError] = useState('');
 
   const n = length;
 
   const regenerate = useCallback(() => {
     try {
-      setPassword(generatePassword(n, sets));
+      setPasswords(Array.from({ length: count }, () => generatePassword(n, sets)));
       setError('');
     } catch (e) {
-      setPassword('');
+      setPasswords([]);
       setError(getErrorMessage(e, 'Could not generate a password.'));
     }
-  }, [n, sets]);
+  }, [n, sets, count]);
 
   // A fresh password on load and whenever an option changes.
   useEffect(regenerate, [regenerate]);
 
+  const password = passwords[0] ?? '';
   const strength = useMemo(() => (password ? strengthOf(password.length, sets) : null), [password, sets]);
   const toggle = (key: keyof Sets) => (e: React.ChangeEvent<HTMLInputElement>) => setSets((s) => ({ ...s, [key]: e.target.checked }));
 
   return (
     <ToolPage id="password">
       <Panel title="Generate">
-        <ValueBlock
-          value={password}
-          actions={
-            <>
-              <CopyButton text={password} size="md" variant="primary" />
-              <GenerateButton variant="secondary" label="New" onClick={regenerate} />
-            </>
-          }
-        />
+        {count === 1 ? (
+          <ValueBlock
+            value={password}
+            actions={
+              <>
+                <CopyButton text={password} size="md" variant="primary" />
+                <GenerateButton variant="secondary" label="New" onClick={regenerate} />
+              </>
+            }
+          />
+        ) : (
+          <Output
+            label={`${count} passwords`}
+            value={passwords.join('\n')}
+            rows={Math.min(count, 12)}
+            wrap={false}
+            fileName="passwords.txt"
+            actions={<GenerateButton variant="secondary" size="sm" label="New" onClick={regenerate} />}
+          />
+        )}
 
         {strength && (
           <div className="mt-3">
@@ -123,6 +140,13 @@ export default function PasswordGenerator() {
           <Field label={`Length · ${n}`} htmlFor="pw-length" hint={`${MIN} to ${MAX} characters`}>
             <RangeInput id="pw-length" label="Length" min={MIN} max={MAX} value={length} onChange={setLength} />
           </Field>
+          <Field label="How many" htmlFor="pw-count" className="max-w-[8rem] md:order-last">
+            <Select id="pw-count" value={count} onChange={(e) => setCount(Number(e.target.value))}>
+              {COUNTS.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </Select>
+          </Field>
           <fieldset className="min-w-0">
             <legend className="mb-1.5 text-xs font-medium text-muted">Character sets</legend>
             <div className="grid grid-cols-2 gap-x-5 gap-y-2">
@@ -130,6 +154,7 @@ export default function PasswordGenerator() {
               <Checkbox label="Uppercase A–Z" checked={sets.upper} onChange={toggle('upper')} />
               <Checkbox label="Numbers 0–9" checked={sets.numbers} onChange={toggle('numbers')} />
               <Checkbox label="Symbols !@#$" checked={sets.special} onChange={toggle('special')} />
+              <Checkbox label="No look-alikes (0 O o, 1 l I |)" className="col-span-2" checked={sets.clear} onChange={toggle('clear')} />
             </div>
           </fieldset>
         </div>

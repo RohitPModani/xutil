@@ -122,11 +122,11 @@ export default function JsonDiff() {
       <Panel title="Compare" actions={<ClearButton onClick={clear} disabled={!left.text && !right.text} />}>
         <TwoPane>
           <Field label={left.file ? `Left · ${left.file.name}` : 'Left'} htmlFor="jd-a" error={sideA.error || undefined}>
-            <TextArea id="jd-a" value={left.text} onChange={(e) => left.setText(e.target.value)} rows={10} stats autoFocus placeholder='{"name": "xutil", "tools": 42}' autoSize={left.text.length < 200_000} />
+            <TextArea id="jd-a" value={left.text} onChange={(e) => left.setText(e.target.value)} rows={10} stats autoFocus sample placeholder='{"name": "xutil", "tools": 42}' autoSize={left.text.length < 200_000} />
             <FileDrop className="mt-2" accept=".json,application/json" label="Load a file" file={left.file} onFile={left.loadFile} onClear={left.clear} />
           </Field>
           <Field label={right.file ? `Right · ${right.file.name}` : 'Right'} htmlFor="jd-b" error={sideB.error || undefined}>
-            <TextArea id="jd-b" value={right.text} onChange={(e) => right.setText(e.target.value)} rows={10} stats placeholder='{"tools": 43, "name": "xutil"}' autoSize={right.text.length < 200_000} />
+            <TextArea id="jd-b" value={right.text} onChange={(e) => right.setText(e.target.value)} rows={10} stats sample placeholder='{"tools": 43, "name": "xutil"}' autoSize={right.text.length < 200_000} />
             <FileDrop className="mt-2" accept=".json,application/json" label="Load a file" file={right.file} onFile={right.loadFile} onClear={right.clear} />
           </Field>
         </TwoPane>

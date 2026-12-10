@@ -129,6 +129,7 @@ export default function StringEscape() {
               id="escape-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={direction === 'escape' ? info.sample : info.escaped}
               rows={10}
               stats

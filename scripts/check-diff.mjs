@@ -9,3 +9,19 @@ console.log(JSON.stringify({ hunks: r.hunks, added: r.added, removed: r.removed,
 const w = inlineDiff('the quick brown fox', 'the slow brown cat', 'words', false, false);
 console.log(JSON.stringify({ hunks: w.hunks, added: w.added, removed: w.removed, inline: w.inline.map(p => [p.kind, p.text]) }));
 console.log(JSON.stringify(lineDiff('a\nb\n', 'a\nb\n', false, false).hunks));
+
+const ends = (a, b, ignoreWhitespace = false) => {
+  const d = lineDiff(a, b, ignoreWhitespace, false);
+  return [d.hunks, d.finalNewline ?? ''];
+};
+const cases = [
+  ['same text', ends('a\nb', 'a\nb'), [0, '']],
+  ['only the first ends with a line break', ends('a\nb\n', 'a\nb'), [0, 'a']],
+  ['only the second ends with a line break', ends('a\nb', 'a\nb\n'), [0, 'b']],
+  ['reported next to a real change', ends('a\nb\n', 'a\nc'), [1, 'a']],
+  ['ignored with whitespace', ends('a\n', 'a', true), [0, '']],
+  ['an empty side is not a newline question', ends('a\n', ''), [1, '']],
+];
+const failed = cases.filter(([, got, want]) => JSON.stringify(got) !== JSON.stringify(want));
+for (const [name, got, want] of failed) console.log('FAIL', name, got, want);
+process.exit(failed.length ? 1 : 0);

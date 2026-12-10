@@ -88,6 +88,7 @@ export default function HtmlToMarkdown() {
               id="html-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
+              sample
               placeholder={'<h1>Title</h1>\n<p>Some <strong>bold</strong> text and a <a href="https://example.com">link</a>.</p>'}
               rows={12}
               stats

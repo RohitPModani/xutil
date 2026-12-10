@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { decodeTime, isValid, monotonicFactory, ulid } from 'ulid';
+import { decodeTime, isValid, monotonicFactory, ulid, ulidToUUID } from 'ulid';
 import ToolPage from '../../components/ToolPage';
 import { ClearButton, CopyButton, Field, GenerateButton, Input, KeyValueList, Output, Panel, ValueBlock } from '../../ui';
 import { getErrorMessage } from '../../utils/errors';
@@ -28,9 +28,9 @@ export default function ULIDGenerator() {
     if (!id) return null;
     try {
       if (!isValid(id)) throw new Error('Not a valid ULID: 26 characters from 0–9 and A–Z without I, L, O and U.');
-      return { ms: decodeTime(id), error: '' };
+      return { ms: decodeTime(id), uuid: ulidToUUID(id).toLowerCase(), error: '' };
     } catch (e) {
-      return { ms: 0, error: getErrorMessage(e, 'Not a valid ULID.') };
+      return { ms: 0, uuid: '', error: getErrorMessage(e, 'Not a valid ULID.') };
     }
   }, [lookup]);
 
@@ -40,6 +40,7 @@ export default function ULIDGenerator() {
         { label: 'Local time', value: new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'long' }).format(when) },
         { label: 'ISO 8601', value: when.toISOString() },
         { label: 'Unix ms', value: String(decoded?.ms) },
+        { label: 'As a UUID', value: decoded?.uuid ?? '' },
       ]
     : [];
 
@@ -83,7 +84,7 @@ export default function ULIDGenerator() {
         </div>
       </Panel>
 
-      <Panel title="Decode timestamp" actions={<ClearButton onClick={() => setLookup('')} disabled={!lookup} />}>
+      <Panel title="Decode" actions={<ClearButton onClick={() => setLookup('')} disabled={!lookup} />}>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="ULID" htmlFor="ulid-lookup" hint="The first 10 characters encode when it was made." error={decoded?.error}>
             <Input
@@ -93,7 +94,7 @@ export default function ULIDGenerator() {
               placeholder="01ARZ3NDEKTSV4RRFFQ69G5FAV"
             />
           </Field>
-          <Output label="Created" copyText={items.map((i) => `${i.label}: ${i.value}`).join('\n')} placeholder="Paste a ULID to see its timestamp">
+          <Output label="Details" copyText={items.map((i) => `${i.label}: ${i.value}`).join('\n')} placeholder="Paste a ULID to see its timestamp">
             {items.length > 0 ? <KeyValueList items={items} /> : undefined}
           </Output>
         </div>
