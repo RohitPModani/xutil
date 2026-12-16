@@ -332,8 +332,8 @@ Conversion runs in the browser. No request is made, and nothing is stored.`,
   },
   markdownPreviewer: {
     title: 'Markdown Previewer',
-    seo: 'Markdown Previewer: Render Markdown to HTML Live | XUtil',
-    body: `A Markdown previewer renders Markdown to HTML as you type, with GitHub Flavoured Markdown tables and task lists. Copy or download the HTML.
+    seo: 'Markdown Previewer: Live Markdown Editor | XUtil',
+    body: `A Markdown previewer shows rendered Markdown side by side as you type, with GitHub Flavoured Markdown tables and task lists. Copy or download the HTML.
 
 ## How to use
 

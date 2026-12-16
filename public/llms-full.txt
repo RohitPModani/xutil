@@ -4474,7 +4474,7 @@ ATX headings use one to six # characters before the text, for example "## Title"
 
 URL: https://xutil.in/markdown-preview
 
-A Markdown previewer renders Markdown to HTML as you type, with GitHub Flavoured Markdown tables and task lists. Copy or download the HTML.
+A Markdown previewer shows rendered Markdown side by side as you type, with GitHub Flavoured Markdown tables and task lists. Copy or download the HTML.
 
 ## How to use
 

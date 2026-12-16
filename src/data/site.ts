@@ -23,7 +23,7 @@ export const ORG = {
 export const homeTitle = 'Free Online Developer Tools: JSON, JWT, Base64 | XUtil';
 
 export const homeDescription =
-  'Free developer tools that run in your browser: JWT decoder, JSON formatter, converters, generators. No ads, no tracking, no signup.';
+  'Free developer tools that run in your browser: JWT decoder, JSON formatter, converters, generators. No ads, no cookies, no signup.';
 
 /** Trusted static HTML. Links use tool and category slugs. */
 export const homeAbout = `<h2>What XUtil is</h2>

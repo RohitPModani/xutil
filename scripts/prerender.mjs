@@ -299,10 +299,10 @@ for (const tool of tools) {
   ].join("");
 
   mkdirSync(join(root, "dist", tool.slug), { recursive: true });
-  // Per-tool card from `npm run og-cards`; the site card until one is made.
-  const hasCard = existsSync(join(root, "public/og", `${tool.slug}.jpg`));
-  if (!hasCard) console.warn(`prerender: no social card for ${tool.slug} yet (npm run og-cards); using /og.png`);
-  const image = hasCard ? `/og/${tool.slug}.jpg` : "/og.png";
+  // Per-tool card from `npm run og-cards`. ToolPage.tsx always points og:image
+  // at it, so a missing card is a broken link-preview image on the live page.
+  const image = `/og/${tool.slug}.jpg`;
+  if (!existsSync(join(root, "public", image))) throw new Error(`prerender: no social card for ${tool.slug}; run npm run og-cards and commit public${image}`);
   writeFileSync(join(root, "dist", tool.slug, "index.html"), page({ title, description, path, jsonLd, body, image }));
 }
 
