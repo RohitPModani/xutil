@@ -22,7 +22,19 @@ export default defineConfig({
           '**/{mermaid.core,elk,cytoscape.esm,cynefin,dagre,cose-bilkent,katex,bpmnIcons,swimlanes,render,sizeCapture,grid,diagram}-*.js',
           '**/chunk-[A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9]-*.js',
         ],
+        // Pages come from the network whenever it answers, so a deploy shows on the
+        // next page load instead of after the new worker has precached every file.
+        // Offline, every page gets the precached app shell, which matches the
+        // precached chunks (a cached copy of an older page would not).
+        navigateFallback: null,
+        // Otherwise the precache answers `/` with its copy of index.html.
+        directoryIndex: null,
         runtimeCaching: [
+          {
+            urlPattern: ({ request }) => request.mode === 'navigate',
+            handler: 'NetworkOnly',
+            options: { precacheFallback: { fallbackURL: 'index.html' } },
+          },
           {
             urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith('/assets/'),
             handler: 'CacheFirst',
