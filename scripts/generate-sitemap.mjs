@@ -9,6 +9,13 @@ const { guides } = await importTs("src/data/guides.ts");
 
 const today = new Date().toISOString().split("T")[0];
 
+// Build servers clone only the latest commit, which would date every file to
+// it; fetch the rest of the history first.
+try {
+  if (execSync("git rev-parse --is-shallow-repository", { cwd: root, encoding: "utf8" }).trim() === "true")
+    execSync("git fetch --unshallow --quiet", { cwd: root, stdio: "ignore" });
+} catch {}
+
 // Last commit that touched a file, so lastmod means something to crawlers
 // instead of being the build date on every URL.
 const lastmod = (...files) => {
