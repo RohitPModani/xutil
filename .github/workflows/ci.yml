@@ -26,4 +26,4 @@ jobs:
       - run: npm run check
       - run: npm run build
       - name: Generated files are committed
-        run: git diff --exit-code -- README.md vercel.json nginx/redirects.conf public/llms.txt public/llms-full.txt || (echo "Run npm run build and commit the generated files." && exit 1)
+        run: git diff --exit-code -- README.md public/_redirects nginx/redirects.conf public/llms.txt public/llms-full.txt || (echo "Run npm run build and commit the generated files." && exit 1)

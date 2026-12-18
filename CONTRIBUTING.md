@@ -42,7 +42,7 @@ That creates a working page in `src/pages/<folder>/`, adds the tool to the regis
 5. **Add checks** for the logic in a `scripts/check-*.mjs` file. The existing ones show how to import a page's helpers and assert on them. Use independently known answers (an RFC test vector, a command-line tool's output), not values produced by the code under test.
 6. **Social card** (optional): `npm run og-cards` renders `public/og/<slug>.jpg` with headless Chrome (set `CHROME=/path/to/chrome` if it is not in the default place). If you cannot run it, leave it; the build falls back to the site card and the maintainer will add one.
 
-`README.md`, `public/sitemap.xml`, `public/llms.txt`, `vercel.json` and `nginx/redirects.conf` are generated from the registry during `npm run build`; commit them as they come out.
+`README.md`, `public/sitemap.xml`, `public/llms.txt`, `public/_redirects` and `nginx/redirects.conf` are generated from the registry during `npm run build`; commit them as they come out.
 
 ## Style
 

@@ -1,6 +1,6 @@
 // Renders a 1200x630 link-preview card per tool into public/og/<slug>.jpg with
 // headless Chrome (same look as scripts/og-card.html). Not part of the build,
-// because Vercel has no Chrome: run it after adding or renaming tools and
+// because the build server has no Chrome: run it after adding or renaming tools and
 // commit the images.
 //
 //   npm run og-cards            only tools without a card

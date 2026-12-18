@@ -316,7 +316,7 @@ Thanks to everyone who has contributed:
 
 - **Frontend:** React + TypeScript + Vite  
 - **Styling:** Tailwind CSS, tokens in `src/index.css`  
-- **Hosting:** Vercel. `vercel.json` pins no trailing slash and holds the 308 redirects from old tool URLs (generated from the registry); `npm run build` prerenders every route into `dist/<tool>/index.html` (`scripts/prerender.mjs`) so crawlers get the full page without running JavaScript  
+- **Hosting:** Cloudflare Workers, rebuilt on every push to main. `wrangler.jsonc` pins no trailing slash; `public/_redirects` holds the 308 redirects from old tool URLs (generated from the registry) and `public/_headers` the cache and nosniff headers; `npm run build` prerenders every route into `dist/<tool>/index.html` (`scripts/prerender.mjs`) so crawlers get the full page without running JavaScript  
 - **Analytics:** Cloudflare Web Analytics, one beacon tag in `index.html`; visitors and per-tool pageviews at dash.cloudflare.com
 
 ## 🗂️ How the frontend is organised

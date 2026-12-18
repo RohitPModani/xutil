@@ -70,7 +70,7 @@ const page = ({ title, description, path, jsonLd, body, image }) => {
   return html;
 };
 
-// Unknown URLs: with no catch-all rewrite, Vercel serves this with a real 404
+// Unknown URLs: Cloudflare serves this (not_found_handling: 404-page) with a real 404
 // status. It is the bare app shell, so React still renders the NotFound page.
 writeFileSync(
   join(root, "dist/404.html"),

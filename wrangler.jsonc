@@ -1,0 +1,13 @@
+// Cloudflare hosts the built site at xutil.in and rebuilds it on every push to main.
+// public/_redirects (generated) and public/_headers ship inside dist.
+{
+  "name": "xutil",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Prerendered pages are dist/<tool>/index.html, served at /<tool>; /<tool>/ redirects there.
+    "html_handling": "drop-trailing-slash",
+    // Any other path gets the prerendered 404 page, with a 404 status.
+    "not_found_handling": "404-page"
+  }
+}
