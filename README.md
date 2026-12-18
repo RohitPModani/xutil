@@ -10,7 +10,7 @@
 <h1 align="center">XUtil</h1>
 
 <p align="center">
-  135+ free developer tools that run entirely in your browser. Nothing you paste is uploaded.<br>
+  176 free developer tools that run entirely in your browser. Nothing you paste is uploaded.<br>
   <a href="https://xutil.in"><strong>xutil.in</strong></a> · <a href="https://xutil.in/guides">Guides</a> · <a href="#-self-host">Self-host</a> · <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
