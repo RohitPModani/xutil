@@ -63,11 +63,11 @@ check('round trip', morseToText(textToMorse('Hello world')), 'HELLO WORLD');
 throws('unknown sequence', () => morseToText('.-.-.-.-'));
 
 // ---- Base32 / Base58 / Base64 -------------------------------------------
-const { base32Encode, base32Decode, base58Encode, base58Decode, base64Decode } = await load(
+const { base32Encode, base32Decode, nano32Encode, nano32Decode, nano32EncodeBytes, nano32DecodeBytes, base58Encode, base58Decode, base64Decode } = await load(
   'src/pages/Encode-Decode/BaseEncoderDecoder.tsx',
   '// codecs:start',
   '// codecs:end',
-  'base32Encode, base32Decode, base58Encode, base58Decode, base64Decode'
+  'base32Encode, base32Decode, nano32Encode, nano32Decode, nano32EncodeBytes, nano32DecodeBytes, base58Encode, base58Decode, base64Decode'
 );
 check('base32 encode', base32Encode('Hello, world'), 'JBSWY3DPFQQHO33SNRSA====');
 check('base32 decode without padding', base32Decode('JBSWY3DPFQQHO33SNRSA'), 'Hello, world');
@@ -75,6 +75,27 @@ throws('base32 length 1 mod 8', () => base32Decode('A'));
 throws('base32 length 3 mod 8', () => base32Decode('ABC'));
 throws('base32 length 6 mod 8', () => base32Decode('ABCDEF'));
 check('base32 length 2 mod 8 is fine', base32Decode('ME'), 'a');
+
+// Nano Base32. Vectors from the genesis account
+// nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3: the first
+// 52 characters are its public key, the last 8 the reversed 5-byte BLAKE2b
+// checksum of that key (computed with Python's hashlib, not this code).
+const toHex = (b) => Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('');
+const unhex = (h) => Uint8Array.from(h.match(/../g), (x) => parseInt(x, 16));
+const GENESIS_KEY = 'e89208dd038fbb269987689621d52292ae9c35941a7484756ecced92a65093ba';
+check('nano32 genesis key', nano32EncodeBytes(unhex(GENESIS_KEY)), '3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xt');
+check('nano32 genesis key decode', toHex(nano32DecodeBytes('3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xt')), GENESIS_KEY);
+check('nano32 genesis checksum', nano32EncodeBytes(unhex('ad15babf01')), 'oncuohr3');
+check('nano32 encode', nano32Encode('Hello, world'), '1k57fjp8yd31gxqq6u56');
+check('nano32 decode', nano32Decode('1k57fjp8yd31gxqq6u56'), 'Hello, world');
+check('nano32 one byte', nano32Encode('a'), '53');
+check('nano32 leading zero bytes', nano32Encode('\0\0abc'), '11184rm5');
+check('nano32 upper case and whitespace accepted', nano32Decode('1K57 FJP8\nYD31GXQQ6U56'), 'Hello, world');
+check('nano32 unicode round trip', nano32Decode(nano32Encode('héllo wörld ✓')), 'héllo wörld ✓');
+throws('nano32 not in alphabet', () => nano32Decode('20lv'));
+throws('nano32 length 1 mod 8', () => nano32Decode('1'));
+throws('nano32 length 3 mod 8', () => nano32Decode('111'));
+throws('nano32 nonzero padding bits', () => nano32Decode('z3'));
 
 check('base58 encode', base58Encode('Hello, world'), '2NEpo7TZsLFA2wMeK');
 check('base58 decode', base58Decode('2NEpo7TZsLFA2wMeK'), 'Hello, world');

@@ -2105,7 +2105,7 @@ A Base64 encoder and decoder that also handles Base32 and Base58, converting UTF
 
 ## How to use
 
-1. Choose **Base64**, **Base32** or **Base58** and the direction, Encode or Decode.
+1. Choose **Base64**, **Base32**, **Base32 Nano** or **Base58** and the direction, Encode or Decode.
 2. Type or paste into the left pane. The result appears on the right as you type, with a Copy button.
 3. If the input is not valid for the chosen alphabet, an error explains which characters are allowed.
 
@@ -2115,11 +2115,13 @@ A Base64 encoder and decoder that also handles Base32 and Base58, converting UTF
 | --- | --- | --- | --- |
 | Base64 | `A–Z a–z 0–9 + /` (RFC 4648) | `=` to a multiple of 4 | 16 characters |
 | Base32 | `A–Z 2–7` (RFC 4648) | `=` to a multiple of 8 | 24 characters |
+| Base32 Nano | `13456789abcdefghijkmnopqrstuwxyz`, no `0 2 l v` | none; spare bits at the front | 20 characters |
 | Base58 | Bitcoin alphabet, no `0 O I l` | none | 17 characters |
 
 - Text is encoded as UTF-8, so non-ASCII characters are handled. Decoding fails with a clear message if the bytes are not valid UTF-8.
 - Base64 decoding accepts the URL-safe alphabet (`-` and `_`), missing padding and line breaks.
 - Base32 decoding is case-insensitive, ignores missing padding, and rejects lengths that cannot form whole bytes.
+- Base32 Nano is the encoding inside Nano (XNO) addresses: a 32-byte public key becomes the 52 characters after `nano_`. Decoding is case-insensitive and rejects input whose leading padding bits are not zero.
 - Base58 input is limited to 64 KB, because base conversion is quadratic.
 - Not supported: data URLs, or encoding files and images.
 
@@ -2129,6 +2131,7 @@ A Base64 encoder and decoder that also handles Base32 and Base58, converting UTF
 Hello, world
 → Base64 SGVsbG8sIHdvcmxk
 → Base32 JBSWY3DPFQQHO33SNRSA====
+→ Base32 Nano 1k57fjp8yd31gxqq6u56
 → Base58 2NEpo7TZsLFA2wMeK
 ```
 
