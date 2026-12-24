@@ -3,7 +3,7 @@ import ToolPage from '../../components/ToolPage';
 import { ClearButton, Field, Output, Panel, Segmented, TextArea, TwoPane } from '../../ui';
 import { getErrorMessage } from '../../utils/errors';
 
-type Base = 'base64' | 'base32' | 'base58';
+type Base = 'base64' | 'base32' | 'nano32' | 'base58';
 type Direction = 'encode' | 'decode';
 
 // codecs:start
@@ -72,6 +72,48 @@ function base32Decode(s: string): string {
   return fromUtf8(new Uint8Array(bytes));
 }
 
+// Nano's Base32, used for the 256-bit keys in nano_ addresses: its own
+// alphabet (no 0, 2, l or v), lowercase, no = padding, and the spare bits go
+// at the front, so a 32-byte key is exactly 52 characters.
+const N32 = '13456789abcdefghijkmnopqrstuwxyz';
+function nano32EncodeBytes(bytes: Uint8Array): string {
+  const chars = Math.ceil((bytes.length * 8) / 5);
+  let bits = chars * 5 - bytes.length * 8;
+  let value = 0;
+  let out = '';
+  for (const byte of bytes) {
+    value = ((value << 8) | byte) & 0x1fff;
+    bits += 8;
+    while (bits >= 5) {
+      bits -= 5;
+      out += N32[(value >>> bits) & 31];
+    }
+  }
+  return out;
+}
+function nano32DecodeBytes(s: string): Uint8Array {
+  const clean = s.replace(/\s+/g, '').toLowerCase();
+  if (!/^[13-9a-km-uw-z]*$/.test(clean)) throw new Error('Not valid Nano Base32: 0, 2, l and v are not in the alphabet.');
+  // Same rule as RFC 4648 Base32: a remainder of 1, 3 or 6 cannot complete a byte.
+  if ([1, 3, 6].includes(clean.length % 8)) throw new Error('Not valid Nano Base32: the length is wrong.');
+  const pad = clean.length * 5 - Math.floor((clean.length * 5) / 8) * 8;
+  if (clean && N32.indexOf(clean[0]) >> (5 - pad)) throw new Error('Not valid Nano Base32: the leading padding bits must be zero.');
+  let bits = -pad;
+  let value = 0;
+  const bytes: number[] = [];
+  for (const ch of clean) {
+    value = ((value << 5) | N32.indexOf(ch)) & 0x1fff;
+    bits += 5;
+    if (bits >= 8) {
+      bits -= 8;
+      bytes.push((value >>> bits) & 255);
+    }
+  }
+  return new Uint8Array(bytes);
+}
+const nano32Encode = (text: string) => nano32EncodeBytes(utf8(text));
+const nano32Decode = (s: string) => fromUtf8(nano32DecodeBytes(s));
+
 // Bitcoin alphabet. BigInt does the big arithmetic natively; pulling nine
 // base-58 digits per division (58^9 < 2^53, so the chunk is a plain number)
 // keeps the step count low. Byte-array long division in JS measured 20x slower.
@@ -120,6 +162,7 @@ function base58Decode(s: string): string {
 const codecs: Record<Base, { label: string; encode: (s: string) => string; decode: (s: string) => string }> = {
   base64: { label: 'Base64', encode: base64Encode, decode: base64Decode },
   base32: { label: 'Base32', encode: base32Encode, decode: base32Decode },
+  nano32: { label: 'Base32 Nano', encode: nano32Encode, decode: nano32Decode },
   base58: { label: 'Base58', encode: base58Encode, decode: base58Decode },
 };
 
