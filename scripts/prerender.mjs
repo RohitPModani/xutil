@@ -16,6 +16,7 @@ const dist = join(root, "dist", PREFIX.slice(1));
 /** Where this language's pages live. A home page has no slash after its prefix. */
 const ROOT = `${SITE_URL}${PREFIX}`;
 const HOME = PREFIX ? ROOT : `${SITE_URL}/`;
+const HERE = LOCALES.find((l) => l.code === LANG);
 const pathIn = (code, path) => (code === "en" ? path : `/${code}${path === "/" ? "" : path}`);
 
 // The words around the copy are the ones the live page uses, so they are looked
@@ -48,6 +49,7 @@ const head = ({ title, description, url, path, jsonLd, image = "/og.png" }) =>
     `<link data-rh="true" rel="alternate" hreflang="x-default" href="${SITE_URL}${path}">`,
     `<meta data-rh="true" property="og:type" content="website">`,
     `<meta data-rh="true" property="og:site_name" content="XUtil">`,
+    `<meta data-rh="true" property="og:locale" content="${HERE.og}">`,
     `<meta data-rh="true" property="og:url" content="${url}">`,
     `<meta data-rh="true" property="og:title" content="${esc(title)}">`,
     `<meta data-rh="true" property="og:description" content="${esc(description)}">`,
@@ -295,6 +297,7 @@ for (const tool of tools) {
       applicationCategory: category?.app,
       operatingSystem: "Any (browser)",
       isAccessibleForFree: true,
+      inLanguage: HERE.tag,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
       browserRequirements: T("Runs entirely in the browser; no data is uploaded."),
       publisher: ORG,

@@ -69,7 +69,8 @@
   "2wLfDzFc": "Bestand laden"
  },
  "src/components/LanguageMenu.tsx": {
-  "ibhqsOZv": "Taal"
+  "ibhqsOZv": "Taal",
+  "u_p3Plpj": "Sluiten"
  },
  "src/components/Layout.tsx": {
   "CkRw1k6d": "Naar de inhoud",
@@ -80,7 +81,8 @@
   "JIs64Ulg": "Tool aanvragen",
   "VELitk-g": "GitHub",
   "_RSC6sYA": "Trakteer me op koffie",
-  "ibhqsOZv": "Taal"
+  "ibhqsOZv": "Taal",
+  "xHrhU3DP": "Help"
  },
  "src/components/PdfToolFrame.tsx": {
   "TZik63rE": "Kies een PDF",
@@ -138,7 +140,8 @@
   "dLHYnYUl": "Bestand kiezen",
   "E-JEoHZe": "Ingevuld vanuit ‘{0}’.",
   "cZ6jlq2S": "Wissen",
-  "RMV6vYiK": "Herstellen"
+  "RMV6vYiK": "Herstellen",
+  "8S-lBzgz": "Ingevuld via de link die je hebt geopend."
  },
  "src/components/ThemeToggle.tsx": {
   "-QCF_rAy": "Overschakelen naar licht thema",
@@ -156,7 +159,10 @@
   "NCHi9-4h": "Alles in {0}",
   "QqF7BgJd": "Over {0}",
   "D2k73Bdd": "Handleiding: {0}",
-  "r5DO-AmI": "Veelgestelde vragen"
+  "r5DO-AmI": "Veelgestelde vragen",
+  "CcpVylLS": "Delen",
+  "bETmzQB_": "Een verkeerd resultaat of werkt er iets niet? <0>Meld een probleem met deze tool</0>.",
+  "oig_a6GS": "Een probleem met deze tool melden"
  },
  "src/components/ToolLinks.tsx": {
   "w7JbGUXc": "{0} uit opgeslagen tools verwijderen",
@@ -611,6 +617,38 @@
   "fBfTkZFG": "Nee. Types worden verwijderd wanneer de code wordt gecompileerd, dus een response die niet overeenkomt, wordt niet opgemerkt. Gebruik een validator zoals Zod, of JSON Schema met Ajv, als de gegevens moeten worden gecontroleerd.",
   "gWvUpCsl": "Hoe krijg ik types voor een hele API?",
   "l7mjeQXb": "Publiceert de API een OpenAPI-beschrijving, genereer daaruit dan types met openapi-typescript. Dat dekt elk endpoint en legt vast welke velden optioneel zijn, wat een voorbeeldresponse niet kan."
+ },
+ "src/data/help.ts": {
+  "prSHQpoO": "Hoe XUtil werkt",
+  "KpahNHiY": "Typ wat je hebt of wat je wilt, zoals ‘PDF samenvoegen’, ‘5 mijl in km’ of ‘20% korting op 85’. Het vak opent de juiste tool of geeft meteen het antwoord. Je kunt er ook vragen stellen over privacy, offline werken, talen, tools opslaan, een resultaat delen of een probleem melden.",
+  "qYjXZzzB": "Is XUtil gratis?",
+  "i-AC2UQr": "Ja. Elke tool is gratis, zonder account, zonder advertenties en zonder limiet op hoe vaak je hem gebruikt.",
+  "WNrLc-21": "Blijven mijn bestanden en tekst privé?",
+  "WMUaPKdg": "Ja. Er wordt niets geüpload. Elke tool draait in dit browsertabblad, dus wat je typt en de bestanden die je opent, blijven op je apparaat. De site houdt geen account bij en registreert niet wat je doet; opgeslagen en recente tools worden alleen in deze browser bewaard.",
+  "buX1KR9P": "Werkt het offline? Is er een app?",
+  "-u5KCQBI": "Ja. Als een tool eenmaal is geopend, blijft hij werken zonder verbinding. Wil je XUtil als app gebruiken, kies dan Installeren of Toevoegen aan beginscherm in het menu van je browser: het opent in een eigen venster en je hebt geen appwinkel nodig.",
+  "aq-ak51Y": "In welke talen is XUtil beschikbaar?",
+  "2zPZMTDb": "Tien: English, 简体中文, Español, Français, Русский, 日本語, Deutsch, Italiano, Nederlands en Polski. Gebruik de taalknop bovenaan de pagina of de lijst onderaan. De pagina waarop je bent, wordt geopend in de taal die je kiest.",
+  "PJfx7zv6": "Donker en licht thema",
+  "1lLqIVhT": "Gebruik de knop met de zon of maan rechtsboven. XUtil volgt de instelling van je apparaat totdat je zelf kiest, en onthoudt je keuze in deze browser.",
+  "nVwQmJxj": "Een nieuwe tool aanvragen",
+  "Z1iGSOn2": "Beschrijf wat de tool moet doen en hij komt op de lijst. Alles wat in een browser kan draaien, zonder server, komt in aanmerking.",
+  "JIs64Ulg": "Tool aanvragen",
+  "2zPfK4bg": "Een probleem melden",
+  "fNUKwRZt": "Elke tool heeft onder de uitleg een link ‘Probleem melden’, die een kort formulier op GitHub opent. Vermeld wat je hebt ingevoerd en wat eruit kwam, zonder privégegevens.",
+  "rRV6T6jW": "Formulier openen op GitHub",
+  "fHlAPruY": "Tools opslaan",
+  "o2aYTjvh": "Druk op Opslaan naast de naam van een tool. Opgeslagen tools staan op de homepage, in dit vak zolang het leeg is, en onder Opgeslagen. Ze worden in deze browser bewaard, niet in een account.",
+  "JGsNzXyr": "Een resultaat delen",
+  "_OUdwgyU": "Druk op Link kopiëren boven een tool (Delen op een telefoon). Bij een rekenmachine bevat de link de cijfers en keuzes die je hebt ingevoerd, zodat wie de link opent hetzelfde resultaat ziet. Tekst die je hebt getypt, wordt nooit in een link gezet.",
+  "JmaVR5qU": "Sneltoetsen",
+  "RC5Gftag": "Druk op / of Ctrl K (⌘ K op een Mac) om overal vandaan te zoeken. Met de pijltjestoetsen kies je, Enter opent en Escape sluit.",
+  "l7OcELex": "Wie maakt XUtil?",
+  "k2v5s7oN": "XUtil is een opensourceproject van Rohit Modani, onder de MIT-licentie. De code, de controles voor elke tool en de lijst met wijzigingen staan op GitHub.",
+  "QWKLUAAm": "XUtil op GitHub",
+  "KU5JeF84": "Het project steunen",
+  "ZVEcYDEr": "XUtil is gratis en heeft geen advertenties. Heeft het je wat tijd bespaard, dan houdt een kop koffie het draaiende, en iemand erover vertellen ook.",
+  "_RSC6sYA": "Trakteer me op koffie"
  },
  "src/data/httpHeaders.ts": {
   "tMywrmn_": "Requestcontext",

@@ -69,7 +69,8 @@
   "2wLfDzFc": "载入文件"
  },
  "src/components/LanguageMenu.tsx": {
-  "ibhqsOZv": "语言"
+  "ibhqsOZv": "语言",
+  "u_p3Plpj": "关闭"
  },
  "src/components/Layout.tsx": {
   "CkRw1k6d": "跳到正文",
@@ -80,7 +81,8 @@
   "JIs64Ulg": "申请工具",
   "VELitk-g": "GitHub",
   "_RSC6sYA": "请我喝杯咖啡",
-  "ibhqsOZv": "语言"
+  "ibhqsOZv": "语言",
+  "xHrhU3DP": "帮助"
  },
  "src/components/PdfToolFrame.tsx": {
   "TZik63rE": "选择 PDF",
@@ -138,7 +140,8 @@
   "dLHYnYUl": "选择文件",
   "E-JEoHZe": "已根据“{0}”自动填写。",
   "cZ6jlq2S": "清除",
-  "RMV6vYiK": "重置"
+  "RMV6vYiK": "重置",
+  "8S-lBzgz": "已根据你打开的链接自动填入。"
  },
  "src/components/ThemeToggle.tsx": {
   "-QCF_rAy": "切换到浅色主题",
@@ -156,7 +159,10 @@
   "NCHi9-4h": "{0}的全部工具",
   "QqF7BgJd": "关于{0}",
   "D2k73Bdd": "指南：{0}",
-  "r5DO-AmI": "常见问题"
+  "r5DO-AmI": "常见问题",
+  "CcpVylLS": "分享",
+  "bETmzQB_": "结果有误，或有功能无法使用？<0>报告此工具的问题</0>。",
+  "oig_a6GS": "报告此工具的问题"
  },
  "src/components/ToolLinks.tsx": {
   "w7JbGUXc": "从收藏中移除{0}",
@@ -611,6 +617,38 @@
   "fBfTkZFG": "不会。类型在代码编译时会被移除，因此不匹配的响应不会被发现。当数据必须经过检查时，请使用 Zod 等验证库，或用 JSON Schema 配合 Ajv。",
   "gWvUpCsl": "如何获取整个 API 的类型？",
   "l7mjeQXb": "如果该 API 发布了 OpenAPI 描述，可以用 openapi-typescript 从中生成类型。这样能覆盖所有端点，并记录哪些字段是可选的，这是单个样本响应做不到的。"
+ },
+ "src/data/help.ts": {
+  "prSHQpoO": "XUtil 的使用方法",
+  "qYjXZzzB": "XUtil 免费吗？",
+  "i-AC2UQr": "免费。所有工具都免费，无需账号，没有广告，使用次数不限。",
+  "WNrLc-21": "我的文件和文字是否保密？",
+  "WMUaPKdg": "是的。任何内容都不会上传。所有工具都在当前浏览器标签页中运行，你输入的内容和打开的文件只留在你的设备上。本站不设账号，也不记录你的操作；收藏的工具和最近使用的工具只保存在此浏览器中。",
+  "buX1KR9P": "能离线使用吗？有应用吗？",
+  "-u5KCQBI": "能。工具打开过一次后，没有网络也能继续使用。如果想把 XUtil 当作应用使用，请在浏览器菜单中选择“安装”或“添加到主屏幕”：它会在独立窗口中打开，无需通过应用商店。",
+  "aq-ak51Y": "XUtil 支持哪些语言？",
+  "2zPZMTDb": "共十种：English、简体中文、Español、Français、Русский、日本語、Deutsch、Italiano、Nederlands 和 Polski。可使用页面顶部的语言按钮，或页面底部的语言列表。当前页面会以你所选的语言打开。",
+  "PJfx7zv6": "深色和浅色主题",
+  "1lLqIVhT": "使用右上角的太阳或月亮按钮。在你做出选择之前，XUtil 跟随设备设置；选择后会在此浏览器中记住。",
+  "nVwQmJxj": "申请新工具",
+  "Z1iGSOn2": "说明它应该做什么，就会列入清单。只要能在浏览器中运行、不需要服务器，都可以提。",
+  "JIs64Ulg": "申请工具",
+  "2zPfK4bg": "报告问题",
+  "fNUKwRZt": "每个工具的说明下方都有“报告问题”链接，点击后会打开 GitHub 上的一个简短表单。请写明你输入了什么、得到了什么结果，不要包含任何私人信息。",
+  "rRV6T6jW": "在 GitHub 上打开表单",
+  "fHlAPruY": "收藏工具",
+  "o2aYTjvh": "点击工具名称旁的“收藏”。收藏的工具会列在首页、此搜索框（未输入内容时）以及“收藏”中。它们保存在此浏览器中，而不是账号里。",
+  "JGsNzXyr": "分享结果",
+  "_OUdwgyU": "点击工具上方的“复制链接”（手机上为“分享”）。在计算器中，链接会带上你输入的数字和所做的选择，打开链接的人能看到相同的结果。你输入的文字绝不会写入链接。",
+  "JmaVR5qU": "键盘快捷键",
+  "RC5Gftag": "在任何页面按 / 或 Ctrl K（Mac 上为 ⌘ K）即可搜索。方向键选择，Enter 打开，Escape 关闭。",
+  "l7OcELex": "XUtil 由谁开发？",
+  "k2v5s7oN": "XUtil 是 Rohit Modani 的开源项目，采用 MIT 许可证。代码、每个工具的检查项和更新记录都在 GitHub 上。",
+  "QWKLUAAm": "GitHub 上的 XUtil",
+  "KU5JeF84": "支持本项目",
+  "ZVEcYDEr": "XUtil 免费且没有广告。如果它帮你省了时间，请一杯咖啡能让它继续运转，把它推荐给别人也一样。",
+  "_RSC6sYA": "请我喝杯咖啡",
+  "KpahNHiY": "输入你手头有的内容或想要的结果，例如“合并 PDF”“5 英里换算成 km”或“85 减 20%”。输入框会打开相应的工具，或直接给出答案。你也可以问它有关隐私、离线使用、语言、收藏工具、分享结果或报告问题的事情。"
  },
  "src/data/httpHeaders.ts": {
   "tMywrmn_": "请求上下文",

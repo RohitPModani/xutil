@@ -69,7 +69,8 @@
   "2wLfDzFc": "Carica un file"
  },
  "src/components/LanguageMenu.tsx": {
-  "ibhqsOZv": "Lingua"
+  "ibhqsOZv": "Lingua",
+  "u_p3Plpj": "Chiudi"
  },
  "src/components/Layout.tsx": {
   "CkRw1k6d": "Vai al contenuto",
@@ -80,7 +81,8 @@
   "JIs64Ulg": "Richiedi uno strumento",
   "VELitk-g": "GitHub",
   "_RSC6sYA": "Offrimi un caffè",
-  "ibhqsOZv": "Lingua"
+  "ibhqsOZv": "Lingua",
+  "xHrhU3DP": "Aiuto"
  },
  "src/components/PdfToolFrame.tsx": {
   "TZik63rE": "Scegli un PDF",
@@ -138,7 +140,8 @@
   "dLHYnYUl": "Scegli un file",
   "E-JEoHZe": "Compilato da “{0}”.",
   "cZ6jlq2S": "Cancella",
-  "RMV6vYiK": "Reimposta"
+  "RMV6vYiK": "Reimposta",
+  "8S-lBzgz": "Compilato in base al link che hai aperto."
  },
  "src/components/ThemeToggle.tsx": {
   "-QCF_rAy": "Passa al tema chiaro",
@@ -156,7 +159,10 @@
   "NCHi9-4h": "Tutto in {0}",
   "QqF7BgJd": "Informazioni su {0}",
   "D2k73Bdd": "Guida: {0}",
-  "r5DO-AmI": "Domande frequenti"
+  "r5DO-AmI": "Domande frequenti",
+  "CcpVylLS": "Condividi",
+  "bETmzQB_": "Un risultato sbagliato o qualcosa che non funziona? <0>Segnala un problema con questo strumento</0>.",
+  "oig_a6GS": "Segnala un problema con questo strumento"
  },
  "src/components/ToolLinks.tsx": {
   "w7JbGUXc": "Rimuovi {0} dagli strumenti salvati",
@@ -611,6 +617,38 @@
   "fBfTkZFG": "No. I tipi vengono rimossi quando il codice è compilato, quindi una risposta non corrispondente non viene intercettata. Quando i dati vanno controllati, usa un validatore come Zod, oppure JSON Schema con Ajv.",
   "gWvUpCsl": "Come ottengo i tipi per un'intera API?",
   "l7mjeQXb": "Se l'API pubblica una descrizione OpenAPI, genera i tipi da quella con openapi-typescript. Copre tutti gli endpoint e registra quali campi sono facoltativi, cosa che una risposta di esempio non può fare."
+ },
+ "src/data/help.ts": {
+  "prSHQpoO": "Come funziona XUtil",
+  "KpahNHiY": "Scrivi quello che hai o quello che vuoi, per esempio «unire PDF», «5 miglia in km» o «20% di sconto su 85». La casella apre lo strumento giusto o ti dà subito la risposta. Puoi anche chiederle informazioni su privacy, uso offline, lingue, salvataggio degli strumenti, condivisione di un risultato o segnalazione di un problema.",
+  "qYjXZzzB": "XUtil è gratis?",
+  "i-AC2UQr": "Sì. Tutti gli strumenti sono gratuiti, senza account, senza pubblicità e senza limiti di utilizzo.",
+  "WNrLc-21": "I miei file e i miei testi restano privati?",
+  "WMUaPKdg": "Sì. Non viene caricato nulla. Ogni strumento funziona in questa scheda del browser, quindi quello che scrivi e i file che apri restano sul tuo dispositivo. Il sito non conserva account né registra quello che fai; gli strumenti salvati e recenti vengono conservati solo in questo browser.",
+  "buX1KR9P": "Funziona offline? C'è un'app?",
+  "-u5KCQBI": "Sì. Una volta aperto, uno strumento continua a funzionare anche senza connessione. Per tenere XUtil come app, scegli Installa o Aggiungi alla schermata Home nel menu del browser: si apre in una finestra propria e non serve nessuno store.",
+  "aq-ak51Y": "In quali lingue è disponibile XUtil?",
+  "2zPZMTDb": "Dieci: English, 简体中文, Español, Français, Русский, 日本語, Deutsch, Italiano, Nederlands e Polski. Usa il pulsante della lingua in cima alla pagina o l'elenco in fondo. La pagina in cui ti trovi si apre nella lingua che scegli.",
+  "PJfx7zv6": "Tema scuro e chiaro",
+  "1lLqIVhT": "Usa il pulsante con il sole o la luna in alto a destra. XUtil segue l'impostazione del tuo dispositivo finché non scegli tu, e ricorda la tua scelta in questo browser.",
+  "nVwQmJxj": "Chiedere un nuovo strumento",
+  "Z1iGSOn2": "Descrivi cosa dovrebbe fare e verrà aggiunto alla lista. Va bene tutto ciò che può funzionare in un browser, senza server.",
+  "JIs64Ulg": "Richiedi uno strumento",
+  "2zPfK4bg": "Segnalare un problema",
+  "fNUKwRZt": "Sotto la spiegazione di ogni strumento c'è il link «Segnala un problema», che apre un breve modulo su GitHub. Indica cosa hai inserito e cosa hai ottenuto, senza dati privati.",
+  "rRV6T6jW": "Apri il modulo su GitHub",
+  "fHlAPruY": "Salvare gli strumenti",
+  "o2aYTjvh": "Premi Salva accanto al nome di uno strumento. Gli strumenti salvati sono elencati nella home page, in questa casella quando è vuota e in Salvati. Vengono conservati in questo browser, non in un account.",
+  "JGsNzXyr": "Condividere un risultato",
+  "_OUdwgyU": "Premi Copia link sopra uno strumento (Condividi sul telefono). In una calcolatrice il link contiene i numeri e le scelte che hai inserito, quindi chi lo apre vede lo stesso risultato. Il testo che hai scritto non viene mai inserito in un link.",
+  "JmaVR5qU": "Scorciatoie da tastiera",
+  "RC5Gftag": "Premi / o Ctrl K (⌘ K su Mac) per cercare da qualsiasi punto. Con i tasti freccia scegli, con Invio apri e con Esc chiudi.",
+  "l7OcELex": "Chi realizza XUtil?",
+  "k2v5s7oN": "XUtil è un progetto open source di Rohit Modani, con licenza MIT. Il codice, i controlli di ogni strumento e l'elenco delle modifiche sono su GitHub.",
+  "QWKLUAAm": "XUtil su GitHub",
+  "KU5JeF84": "Sostenere il progetto",
+  "ZVEcYDEr": "XUtil è gratuito e senza pubblicità. Se ti ha fatto risparmiare un po' di tempo, un caffè aiuta a mandarlo avanti, e anche parlarne a qualcuno.",
+  "_RSC6sYA": "Offrimi un caffè"
  },
  "src/data/httpHeaders.ts": {
   "tMywrmn_": "Contesto della richiesta",

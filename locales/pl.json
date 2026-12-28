@@ -69,7 +69,8 @@
   "2wLfDzFc": "Wczytaj plik"
  },
  "src/components/LanguageMenu.tsx": {
-  "ibhqsOZv": "Język"
+  "ibhqsOZv": "Język",
+  "u_p3Plpj": "Zamknij"
  },
  "src/components/Layout.tsx": {
   "CkRw1k6d": "Przejdź do treści",
@@ -80,7 +81,8 @@
   "JIs64Ulg": "Zaproponuj narzędzie",
   "VELitk-g": "GitHub",
   "_RSC6sYA": "Postaw mi kawę",
-  "ibhqsOZv": "Język"
+  "ibhqsOZv": "Język",
+  "xHrhU3DP": "Pomoc"
  },
  "src/components/PdfToolFrame.tsx": {
   "TZik63rE": "Wybierz PDF",
@@ -138,7 +140,8 @@
   "dLHYnYUl": "Wybierz plik",
   "E-JEoHZe": "Uzupełniono na podstawie „{0}”.",
   "cZ6jlq2S": "Wyczyść",
-  "RMV6vYiK": "Resetuj"
+  "RMV6vYiK": "Resetuj",
+  "8S-lBzgz": "Wypełniono na podstawie otwartego linku."
  },
  "src/components/ThemeToggle.tsx": {
   "-QCF_rAy": "Włącz jasny motyw",
@@ -156,7 +159,10 @@
   "NCHi9-4h": "Wszystko z kategorii {0}",
   "QqF7BgJd": "O narzędziu {0}",
   "D2k73Bdd": "Poradnik: {0}",
-  "r5DO-AmI": "Często zadawane pytania"
+  "r5DO-AmI": "Często zadawane pytania",
+  "CcpVylLS": "Udostępnij",
+  "bETmzQB_": "Błędny wynik lub coś nie działa? <0>Zgłoś problem z tym narzędziem</0>.",
+  "oig_a6GS": "Zgłoś problem z tym narzędziem"
  },
  "src/components/ToolLinks.tsx": {
   "w7JbGUXc": "Usuń {0} z zapisanych narzędzi",
@@ -611,6 +617,38 @@
   "aVMitZeW": "Jak wygenerować interfejsy TypeScript z JSON",
   "HyTW05KZ": "Generuj interfejsy TypeScript z JSON | XUtil",
   "vnRMIJpJ": "Zamień odpowiedź JSON z API na interfejsy TypeScript za pomocą quicktype, narzędzi OpenAPI lub w przeglądarce i sprawdź pola, których jedna próbka nie ujawni."
+ },
+ "src/data/help.ts": {
+  "prSHQpoO": "Jak działa XUtil",
+  "KpahNHiY": "Wpisz, co masz lub czego chcesz, np. „połącz PDF”, „5 mil w km” albo „20% taniej od 85”. To pole otwiera właściwe narzędzie lub od razu podaje odpowiedź. Możesz też zapytać je o prywatność, pracę offline, języki, zapisywanie narzędzi, udostępnianie wyniku lub zgłaszanie problemu.",
+  "qYjXZzzB": "Czy XUtil jest darmowy?",
+  "i-AC2UQr": "Tak. Każde narzędzie jest darmowe, bez konta, bez reklam i bez limitu użyć.",
+  "WNrLc-21": "Czy moje pliki i teksty są prywatne?",
+  "WMUaPKdg": "Tak. Nic nie jest wysyłane na serwer. Każde narzędzie działa w tej karcie przeglądarki, więc wpisywane treści i otwierane pliki zostają na twoim urządzeniu. Strona nie prowadzi kont ani nie rejestruje tego, co robisz; zapisane i ostatnio używane narzędzia są przechowywane tylko w tej przeglądarce.",
+  "buX1KR9P": "Czy działa offline? Czy jest aplikacja?",
+  "-u5KCQBI": "Tak. Raz otwarte narzędzie działa dalej bez połączenia z internetem. Aby mieć XUtil jako aplikację, wybierz w menu przeglądarki opcję Zainstaluj lub Dodaj do ekranu głównego: otworzy się we własnym oknie i nie wymaga sklepu z aplikacjami.",
+  "aq-ak51Y": "W jakich językach jest dostępny XUtil?",
+  "2zPZMTDb": "W dziesięciu: English, 简体中文, Español, Français, Русский, 日本語, Deutsch, Italiano, Nederlands i Polski. Użyj przycisku języka u góry strony lub listy na jej dole. Bieżąca strona otworzy się w wybranym języku.",
+  "PJfx7zv6": "Ciemny i jasny motyw",
+  "1lLqIVhT": "Użyj przycisku ze słońcem lub księżycem w prawym górnym rogu. Dopóki nie wybierzesz motywu, XUtil stosuje ustawienie urządzenia, a twój wybór zapamiętuje w tej przeglądarce.",
+  "nVwQmJxj": "Propozycje nowych narzędzi",
+  "Z1iGSOn2": "Napisz, co ma robić, a trafi na listę. Wchodzi w grę wszystko, co może działać w przeglądarce bez serwera.",
+  "JIs64Ulg": "Zaproponuj narzędzie",
+  "2zPfK4bg": "Zgłaszanie problemu",
+  "fNUKwRZt": "Pod opisem każdego narzędzia jest link „Zgłoś problem”, który otwiera krótki formularz na GitHubie. Napisz, co zostało wpisane i jaki był wynik, bez prywatnych danych.",
+  "rRV6T6jW": "Otwórz formularz na GitHubie",
+  "fHlAPruY": "Zapisywanie narzędzi",
+  "o2aYTjvh": "Naciśnij Zapisz obok nazwy narzędzia. Zapisane narzędzia są widoczne na stronie głównej, w tym polu, gdy jest puste, oraz w sekcji Zapisane. Są przechowywane w tej przeglądarce, a nie na koncie.",
+  "JGsNzXyr": "Udostępnianie wyniku",
+  "_OUdwgyU": "Naciśnij Kopiuj link nad narzędziem (na telefonie: Udostępnij). W kalkulatorze link zawiera wpisane liczby i wybrane opcje, więc osoba, która go otworzy, zobaczy ten sam wynik. Wpisany tekst nigdy nie trafia do linku.",
+  "JmaVR5qU": "Skróty klawiszowe",
+  "RC5Gftag": "Naciśnij / lub Ctrl K (⌘ K na Macu), aby wyszukiwać z dowolnego miejsca. Klawisze strzałek wybierają, Enter otwiera, a Escape zamyka.",
+  "l7OcELex": "Kto tworzy XUtil?",
+  "k2v5s7oN": "XUtil to projekt open source, którego autorem jest Rohit Modani, na licencji MIT. Kod, testy każdego narzędzia i lista zmian są na GitHubie.",
+  "QWKLUAAm": "XUtil na GitHubie",
+  "KU5JeF84": "Wsparcie projektu",
+  "ZVEcYDEr": "XUtil jest darmowy i nie ma reklam. Jeśli udało ci się dzięki niemu zaoszczędzić trochę czasu, kawa pomoże go dalej rozwijać, podobnie jak polecenie go komuś.",
+  "_RSC6sYA": "Postaw mi kawę"
  },
  "src/data/httpHeaders.ts": {
   "tMywrmn_": "Kontekst żądania",

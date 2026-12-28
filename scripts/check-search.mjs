@@ -76,6 +76,22 @@ for (const q of ["json", "base64 decoder", "reverse string", "json to csv", "csv
 const SEE = { "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.abc": "jwt-decoder", '{"a":1}': "json-formatter", '{"a":1,}': "json-formatter", "https://example.com/?a=1": "url-parser", "10.0.0.0/8": "cidr-calculator", "192.168.1.1": "ipv4-address-converter", "*/5 * * * *": "cron-parser", "0 9 * * 1-5": "cron-parser", "00:1A:2B:3C:4D:5E": "mac-address-formatter", "SELECT * FROM users WHERE id = 1": "sql-formatter", "<svg viewBox='0 0 1 1'></svg>": "svg-optimizer", "<div>hi</div>": "html-formatter", "... --- ...": "morse-code-translator", "GB82 WEST 1234 5698 7654 32": "iban-validator", "123e4567-e89b-12d3-a456-426614174000": "uuid-decoder", "curl https://example.com -H 'a: b'": "curl-converter", "2001:db8::1": "ipv6-expander" };
 for (const [q, want] of Object.entries(SEE)) { const got = recognise(q); if (got?.tool !== want) fail(`${q.slice(0, 30)} is taken for ${got?.tool}, want ${want}`); if (ask(q).tools[0]?.slug !== want) fail(`${q.slice(0, 30)} does not put ${want} first`); if (!slugs.has(want)) fail(`unknown tool ${want}`); }
 
+// Questions about the site get its own answer; the name of a tool, a search and a sum never do.
+const { HELP, helpFor } = await bundleTs("src/data/help.ts");
+const ABOUT = {
+  help: "How XUtil works", "How does this work?": "How XUtil works", "is it free": "Is XUtil free?", "Is XUtil really free?": "Is XUtil free?", "do i need an account": "Is XUtil free?", "are there ads": "Is XUtil free?",
+  "are my files uploaded?": "Are my files and text private?", "is it safe": "Are my files and text private?", "do you store my data": "Are my files and text private?", "where do my photos go": "Are my files and text private?", privacy: "Are my files and text private?",
+  "does it work offline": "Does it work offline? Is there an app?", "can i use it without internet": "Does it work offline? Is there an app?", "is there an android app": "Does it work offline? Is there an app?", "how do i install xutil": "Does it work offline? Is there an app?",
+  "change language": "Which languages is XUtil in?", "what languages": "Which languages is XUtil in?", "dark mode": "Dark and light theme", "how do i turn on dark mode": "Dark and light theme",
+  "request a tool": "Asking for a new tool", "can you add a gif maker": "Asking for a new tool", "I can't find the tool": "Asking for a new tool", "report a bug": "Reporting a problem", "the calculator is not working": "Reporting a problem", "wrong result": "Reporting a problem", contact: "Reporting a problem", "talk to a human": "Reporting a problem",
+  "how do i save a tool": "Saving tools", favourites: "Saving tools", "share my result": "Sharing a result", "keyboard shortcuts": "Keyboard shortcuts", "who made this": "Who makes XUtil?", "is it open source": "Who makes XUtil?", donate: "Supporting the project", "how can i support the project": "Supporting the project",
+  Hilfe: "How XUtil works", "帮助": "How XUtil works", "プライバシー": "Are my files and text private?", "hors ligne": "Does it work offline? Is there an app?",
+};
+for (const [q, want] of Object.entries(ABOUT)) { const got = ask(q); if (got.help?.q !== want) fail(`“${q}” should be answered by “${want}”, not ${got.help?.q ?? "nothing"}`); if (got.tools.length > 3) fail(`“${q}” lists ${got.tools.length} tools under its answer`); }
+for (const h of HELP) if (helpFor(h.key) !== h) fail(`the button “${h.key}” does not lead to “${h.q}”`);
+for (const h of HELP) if (!Object.values(ABOUT).includes(h.q)) fail(`no question is tried for the help answer “${h.q}”`);
+for (const q of [...tools.flatMap((t) => [t.name, t.slug.replace(/-/g, " ")]), ...Object.keys(FIND), ...Object.keys(SAY), ...Object.keys(SEE), "free invoice template", "share price", "offline maps", "dark mode colors", "language detector", "save pdf", "password safe", "is 17 a prime", "microphone not working", "sign a pdf", "contact card qr", "app icon", "install size", "keyboard tester", "source code formatter"]) if (helpFor(q)) fail(`“${q}” is a search, but is answered as a question about the site: ${helpFor(q).q}`);
+
 // Forms filled in from a sentence.
 const specs = await loadSpecs();
 const FILL = [
@@ -83,6 +99,24 @@ const FILL = [
   ["bmi-calculator", "bmi 70 kg 175 cm", (r) => Object.values(r).includes("70") && Object.values(r).includes("175")], ["loan-calculator", "loan 5 7 9", null], ["loan-calculator", "loan calculator", null], ["bmi-calculator", "bmi 150 lb", null], ["loan-calculator", "loan 200000 at 900000%", null],
 ];
 for (const [slug, q, want] of FILL) { const got = prefill(specs[slug], q); const ok = want === null ? got === null : typeof want === "function" ? got && want(got) : got && Object.entries(want).every(([k, v]) => got[k] === v); if (!ok) fail(`${slug} from “${q}”: ${JSON.stringify(got)}`); }
+
+// A copied link brings the form back: figures and choices, never free text, and nothing a field would refuse.
+const { fromLink, toLink, defaults } = await bundleTs("src/specs/engine.ts");
+{
+  const m = specs["mortgage-calculator"];
+  const set = { ...defaults(m), price: "550000", rate: "5,25" };
+  if (toLink(m, defaults(m)) !== "") fail(`an untouched form has a link of its own: ${toLink(m, defaults(m))}`);
+  if (JSON.stringify(fromLink(m, `#${toLink(m, set)}`)) !== JSON.stringify(set)) fail(`mortgage link does not come back: ${toLink(m, set)}`);
+  if (fromLink(m, "#loans-and-mortgages") || fromLink(m, "") || fromLink(m, "#price=<script>")) fail("a fragment that is not a form fills one in");
+  for (const [slug, spec] of Object.entries(specs)) {
+    const all = Object.fromEntries(spec.fields.map((f) => [f.k, f.type === "select" ? f.options.at(-1)[0] : f.type === "check" ? (f.value ? "" : "1") : `${f.value ?? ""}9`]));
+    const link = toLink(spec, all);
+    for (const f of spec.fields) if (/^(text|area)$/.test(f.type) && new URLSearchParams(link).has(f.k)) fail(`${slug}: the text of “${f.k}” goes into a link`);
+    const back = fromLink(spec, `#${link}&x=1`);
+    for (const f of spec.fields) if (f.type === "select" && back && !f.options.some(([v]) => v === back[f.k])) fail(`${slug}: a link sets ${f.k} to ${back[f.k]}`);
+    for (const f of spec.fields) if (f.type === "select" && fromLink(spec, `#${f.k}=__nope__`)) fail(`${slug}: a link may set ${f.k} to a value it does not have`);
+  }
+}
 
 // Speed, after the index is built.
 const phrases = [...Object.keys(FIND), ...Object.keys(SAY)];

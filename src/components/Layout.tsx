@@ -3,7 +3,7 @@ import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import { isModK } from '../utils/platform';
 import { categories, categoryPath, sections } from '../data/tools';
 import { Header, TabBar } from './Header';
-import { LanguageLinks } from './LanguageMenu';
+import { LanguageHint, LanguageLinks } from './LanguageMenu';
 import { CommandPalette } from './CommandPalette';
 import { RequestToolDialog } from './RequestToolDialog';
 
@@ -37,7 +37,8 @@ const footLink = 'inline-block py-1 text-muted hover:text-ink hover:underline [@
 
 export default function Layout() {
   const { pathname } = useLocation();
-  const [paletteOpen, setPaletteOpen] = useState(false);
+  // null while the search box is shut; otherwise what it opens with.
+  const [asking, setAsking] = useState<string | null>(null);
   const [requestOpen, setRequestOpen] = useState(false);
 
   useEffect(() => {
@@ -47,14 +48,14 @@ export default function Layout() {
       const slash = e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey && !document.querySelector('dialog[open]');
       if (!isModK(e) && !slash) return;
       e.preventDefault();
-      setPaletteOpen((v) => !v);
+      setAsking((v) => (v === null ? '' : null));
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   const openRequest = () => setRequestOpen(true);
-  const openSearch = () => setPaletteOpen(true);
+  const openSearch = () => setAsking('');
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -105,6 +106,7 @@ export default function Layout() {
             <p className="w-full text-muted xl:mr-auto xl:w-auto">Everything runs in your browser. What you type and the files you open stay on your device.</p>
             <Link to="/tools" className={footLink}>All tools</Link>
             <Link to="/guides" className={footLink}>Guides</Link>
+            <button type="button" onClick={() => setAsking('help')} className={footLink}>Help</button>
             <button type="button" onClick={openRequest} className={footLink}>Request a tool</button>
             <a href="https://github.com/RohitPModani/xutil" target="_blank" rel="noopener noreferrer" className={footLink}>GitHub</a>
             <a href="https://buymeacoffee.com/rohitmodani" target="_blank" rel="noopener noreferrer" className={footLink}>Buy me a coffee</a>
@@ -114,7 +116,8 @@ export default function Layout() {
 
       <TabBar onSearch={openSearch} />
       <ScrollRestoration />
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onRequest={openRequest} />
+      <CommandPalette open={asking !== null} initial={asking ?? ''} onClose={() => setAsking(null)} onRequest={openRequest} />
+      <LanguageHint />
       <RequestToolDialog open={requestOpen} onClose={() => setRequestOpen(false)} />
     </div>
   );

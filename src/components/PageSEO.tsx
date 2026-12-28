@@ -1,6 +1,6 @@
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
-import { LOCALES, PREFIX, pathIn } from '../i18n';
+import { LOCALE, LOCALES, PREFIX, pathIn } from '../i18n';
 
 export const SITE_URL = 'https://xutil.in';
 /** Where this language's pages live; images and the logo stay under SITE_URL. */
@@ -38,6 +38,7 @@ export const PageSEO = ({ title, description, jsonLd, noindex, image = '/og.png'
 
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="XUtil" />
+      <meta property="og:locale" content={LOCALE.og} />
       <meta property="og:url" content={url} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />

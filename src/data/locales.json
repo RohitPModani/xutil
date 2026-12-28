@@ -1,12 +1,12 @@
 [
-  { "code": "en", "tag": "en", "name": "English" },
-  { "code": "zh", "tag": "zh-Hans", "name": "简体中文" },
-  { "code": "es", "tag": "es", "name": "Español" },
-  { "code": "fr", "tag": "fr", "name": "Français" },
-  { "code": "ru", "tag": "ru", "name": "Русский" },
-  { "code": "ja", "tag": "ja", "name": "日本語" },
-  { "code": "de", "tag": "de", "name": "Deutsch" },
-  { "code": "it", "tag": "it", "name": "Italiano" },
-  { "code": "nl", "tag": "nl", "name": "Nederlands" },
-  { "code": "pl", "tag": "pl", "name": "Polski" }
+  {"code": "en", "tag": "en", "name": "English", "offer": "Read this page in English", "og": "en_US"},
+  {"code": "zh", "tag": "zh-Hans", "name": "简体中文", "offer": "用简体中文查看此页面", "og": "zh_CN"},
+  {"code": "es", "tag": "es", "name": "Español", "offer": "Ver esta página en español", "og": "es_ES"},
+  {"code": "fr", "tag": "fr", "name": "Français", "offer": "Voir cette page en français", "og": "fr_FR"},
+  {"code": "ru", "tag": "ru", "name": "Русский", "offer": "Открыть эту страницу на русском", "og": "ru_RU"},
+  {"code": "ja", "tag": "ja", "name": "日本語", "offer": "このページを日本語で表示", "og": "ja_JP"},
+  {"code": "de", "tag": "de", "name": "Deutsch", "offer": "Diese Seite auf Deutsch ansehen", "og": "de_DE"},
+  {"code": "it", "tag": "it", "name": "Italiano", "offer": "Vedi questa pagina in italiano", "og": "it_IT"},
+  {"code": "nl", "tag": "nl", "name": "Nederlands", "offer": "Bekijk deze pagina in het Nederlands", "og": "nl_NL"},
+  {"code": "pl", "tag": "pl", "name": "Polski", "offer": "Zobacz tę stronę po polsku", "og": "pl_PL"}
 ]

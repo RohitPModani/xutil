@@ -205,6 +205,21 @@
     animation: menu-enter 140ms var(--ease-out) both;
   }
 
+  /* The offer of another language: under the bar on a phone, where the foot of
+     the screen holds the answer; in the empty corner of a wide screen. */
+  .language-hint {
+    @apply z-30 flex items-center gap-2.5 rounded-md border border-line bg-panel py-1 pl-3 pr-1 text-sm shadow-xl;
+    position: fixed;
+    inset: calc(3.5rem + 0.5rem) 1rem auto;
+    animation: menu-enter 140ms var(--ease-out) both;
+  }
+
+  @media (min-width: 1024px) {
+    .language-hint {
+      inset: auto 1.5rem 1.5rem auto;
+    }
+  }
+
   [popovertarget]:has(+ .section-menu:popover-open) {
     @apply text-ink;
   }

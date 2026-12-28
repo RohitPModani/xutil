@@ -6,11 +6,13 @@ import { crossRelated } from '../data/related';
 import { guides } from '../data/guides';
 import type { SEODescriptionContent } from '../data/seo/types';
 import { recordToolUse } from '../utils/shelf';
+import { LANG } from '../utils/text';
 import { renderMarkdown } from '../utils/markdown';
 import { HOME_URL, PAGES_URL, PageSEO } from './PageSEO';
 import { ORG } from '../data/site';
 import type { Asked } from './Ask';
-import { CopyButton } from '../ui';
+import { Share2 } from 'lucide-react';
+import { Button, CopyButton } from '../ui';
 import { CategoryIcon, SaveButton, ToolLink } from './ToolLinks';
 
 interface ToolFrameProps {
@@ -18,6 +20,8 @@ interface ToolFrameProps {
   id: string;
   /** The explainer, FAQ and page title. */
   seo?: SEODescriptionContent;
+  /** What the form holds, to go after the `#` of a copied link: whoever opens it sees the same result. */
+  share?: string;
   children: ReactNode;
 }
 
@@ -29,6 +33,8 @@ const summarise = (body: string) =>
     .replace(/[*_`#]/g, '')
     .replace(/\s+/g, ' ')
     .slice(0, 160);
+
+const canShare = typeof navigator !== 'undefined' && 'share' in navigator;
 
 /** Tools under one heading: a column beside the tool, wrapped buttons below it. */
 function ToolList({ heading, to, items, current }: { heading: string; to?: string; items: Tool[]; current?: Tool }) {
@@ -53,7 +59,7 @@ function ToolList({ heading, to, items, current }: { heading: string; to?: strin
  * it (under it where there is no room), the explainer and FAQ below. Pages only
  * supply the tool.
  */
-export function ToolFrame({ id, seo, children }: ToolFrameProps) {
+export function ToolFrame({ id, seo, share, children }: ToolFrameProps) {
   const tool = toolById.get(id);
   if (!tool) throw new Error(`Unknown tool id "${id}"`);
   const category = categoryById.get(tool.category);
@@ -62,6 +68,8 @@ export function ToolFrame({ id, seo, children }: ToolFrameProps) {
   const seeAlso = crossRelated(tool.id, (id) => toolById.get(id)?.category).map((id) => toolById.get(id)!);
   const description = seo ? summarise(seo.body) : tool.blurb;
   const url = `${PAGES_URL}${toolPath(tool)}`;
+  const link = share ? `${url}#${share}` : url;
+  const report = `https://github.com/RohitPModani/xutil/issues/new?template=bug_report.yml&tool=${encodeURIComponent(url)}`;
 
   useEffect(() => recordToolUse(tool.id), [tool.id]);
 
@@ -88,6 +96,7 @@ export function ToolFrame({ id, seo, children }: ToolFrameProps) {
       applicationCategory: category?.app,
       operatingSystem: 'Any (browser)',
       isAccessibleForFree: true,
+      inLanguage: LANG,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       browserRequirements: 'Runs entirely in the browser; no data is uploaded.',
       publisher: ORG,
@@ -134,7 +143,13 @@ export function ToolFrame({ id, seo, children }: ToolFrameProps) {
               )}
               <span className="ml-auto flex shrink-0 items-center gap-1">
                 <SaveButton tool={tool} />
-                <CopyButton text={url} label="Copy link" className="max-sm:hidden" />
+                {/* A phone has its own sheet for this; without one it copies as a desktop does. */}
+                <CopyButton text={link} label="Copy link" className={canShare ? 'max-sm:hidden' : undefined} />
+                {canShare && (
+                  <Button variant="ghost" size="sm" className="sm:hidden" icon={<Share2 className="h-3.5 w-3.5" aria-hidden="true" />} onClick={() => void navigator.share({ title: tool.name, url: link }).catch(() => {})}>
+                    Share
+                  </Button>
+                )}
               </span>
             </nav>
             <h1 className="text-balance text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{tool.name}</h1>
@@ -179,6 +194,9 @@ export function ToolFrame({ id, seo, children }: ToolFrameProps) {
                 </dl>
               </>
             )}
+            <p className="text-sm">
+              A wrong result, or something that does not work? <a href={report} target="_blank" rel="noopener noreferrer">Report a problem with this tool</a>.
+            </p>
           </section>
         )}
       </div>

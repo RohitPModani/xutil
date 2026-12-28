@@ -69,7 +69,8 @@
   "2wLfDzFc": "Datei laden"
  },
  "src/components/LanguageMenu.tsx": {
-  "ibhqsOZv": "Sprache"
+  "ibhqsOZv": "Sprache",
+  "u_p3Plpj": "Schließen"
  },
  "src/components/Layout.tsx": {
   "CkRw1k6d": "Zum Inhalt springen",
@@ -80,7 +81,8 @@
   "JIs64Ulg": "Tool vorschlagen",
   "VELitk-g": "GitHub",
   "_RSC6sYA": "Spendieren Sie mir einen Kaffee",
-  "ibhqsOZv": "Sprache"
+  "ibhqsOZv": "Sprache",
+  "xHrhU3DP": "Hilfe"
  },
  "src/components/PdfToolFrame.tsx": {
   "TZik63rE": "PDF auswählen",
@@ -138,7 +140,8 @@
   "dLHYnYUl": "Datei auswählen",
   "E-JEoHZe": "Aus „{0}“ übernommen.",
   "cZ6jlq2S": "Leeren",
-  "RMV6vYiK": "Zurücksetzen"
+  "RMV6vYiK": "Zurücksetzen",
+  "8S-lBzgz": "Aus dem geöffneten Link übernommen."
  },
  "src/components/ThemeToggle.tsx": {
   "-QCF_rAy": "Zum hellen Design wechseln",
@@ -156,7 +159,10 @@
   "NCHi9-4h": "Alle in {0}",
   "QqF7BgJd": "Über {0}",
   "D2k73Bdd": "Anleitung: {0}",
-  "r5DO-AmI": "Häufig gestellte Fragen"
+  "r5DO-AmI": "Häufig gestellte Fragen",
+  "CcpVylLS": "Teilen",
+  "bETmzQB_": "Ein falsches Ergebnis oder etwas funktioniert nicht? <0>Problem mit diesem Tool melden</0>.",
+  "oig_a6GS": "Problem mit diesem Tool melden"
  },
  "src/components/ToolLinks.tsx": {
   "w7JbGUXc": "{0} aus gespeicherten Tools entfernen",
@@ -611,6 +617,38 @@
   "aVMitZeW": "TypeScript-Interfaces aus JSON erzeugen",
   "HyTW05KZ": "TypeScript-Interfaces aus JSON erzeugen | XUtil",
   "vnRMIJpJ": "Aus der JSON-Antwort einer API TypeScript-Interfaces erzeugen, mit quicktype, OpenAPI-Tools oder im Browser, und prüfen, was ein Beispiel nicht zeigt."
+ },
+ "src/data/help.ts": {
+  "prSHQpoO": "So funktioniert XUtil",
+  "KpahNHiY": "Geben Sie ein, was Sie haben oder was Sie möchten, etwa „PDF zusammenfügen“, „5 Meilen in km“ oder „20 % Rabatt auf 85“. Das Feld öffnet das passende Tool oder liefert die Antwort sofort. Sie können dort auch nach Datenschutz, Offline-Nutzung, Sprachen, dem Speichern von Tools, dem Teilen eines Ergebnisses oder dem Melden eines Problems fragen.",
+  "qYjXZzzB": "Ist XUtil kostenlos?",
+  "i-AC2UQr": "Ja. Jedes Tool ist kostenlos, ohne Konto, ohne Werbung und ohne Begrenzung, wie oft Sie es nutzen.",
+  "WNrLc-21": "Bleiben meine Dateien und Texte privat?",
+  "WMUaPKdg": "Ja. Nichts wird hochgeladen. Jedes Tool läuft in diesem Browsertab, sodass Ihre Eingaben und die Dateien, die Sie öffnen, auf Ihrem Gerät bleiben. Die Website führt kein Konto und zeichnet nicht auf, was Sie tun; gespeicherte und zuletzt verwendete Tools werden nur in diesem Browser abgelegt.",
+  "buX1KR9P": "Funktioniert es offline? Gibt es eine App?",
+  "-u5KCQBI": "Ja. Sobald ein Tool geöffnet wurde, funktioniert es auch ohne Verbindung weiter. Um XUtil als App zu behalten, wählen Sie im Menü Ihres Browsers „Installieren“ oder „Zum Startbildschirm hinzufügen“: XUtil öffnet sich dann in einem eigenen Fenster und braucht keinen App-Store.",
+  "aq-ak51Y": "In welchen Sprachen gibt es XUtil?",
+  "2zPZMTDb": "In zehn: English, 简体中文, Español, Français, Русский, 日本語, Deutsch, Italiano, Nederlands und Polski. Nutzen Sie die Sprachschaltfläche oben auf der Seite oder die Liste am Seitenende. Die aktuelle Seite öffnet sich in der gewählten Sprache.",
+  "PJfx7zv6": "Dunkles und helles Design",
+  "1lLqIVhT": "Nutzen Sie die Sonnen- oder Mondschaltfläche oben rechts. XUtil folgt der Einstellung Ihres Geräts, bis Sie selbst wählen, und merkt sich Ihre Wahl in diesem Browser.",
+  "nVwQmJxj": "Ein neues Tool vorschlagen",
+  "Z1iGSOn2": "Beschreiben Sie, was es tun soll, und es kommt auf die Liste. Alles, was ohne Server in einem Browser laufen kann, kommt infrage.",
+  "JIs64Ulg": "Tool vorschlagen",
+  "2zPfK4bg": "Ein Problem melden",
+  "fNUKwRZt": "Jedes Tool hat unter seiner Erklärung den Link „Problem melden“, der ein kurzes Formular auf GitHub öffnet. Beschreiben Sie, was Sie eingegeben haben und was herauskam, ohne private Angaben.",
+  "rRV6T6jW": "Formular auf GitHub öffnen",
+  "fHlAPruY": "Tools speichern",
+  "o2aYTjvh": "Klicken Sie neben dem Namen eines Tools auf „Speichern“. Gespeicherte Tools werden auf der Startseite, in diesem Feld, solange es leer ist, und unter „Gespeichert“ aufgelistet. Sie werden in diesem Browser abgelegt, nicht in einem Konto.",
+  "JGsNzXyr": "Ein Ergebnis teilen",
+  "_OUdwgyU": "Klicken Sie über einem Tool auf „Link kopieren“ (auf dem Smartphone „Teilen“). Bei einem Rechner enthält der Link die eingegebenen Zahlen und die gewählten Optionen, sodass alle, die ihn öffnen, dasselbe Ergebnis sehen. Eingegebener Text wird nie in einen Link übernommen.",
+  "JmaVR5qU": "Tastenkürzel",
+  "RC5Gftag": "Drücken Sie / oder Strg K (⌘ K auf dem Mac), um von überall aus zu suchen. Mit den Pfeiltasten wählen Sie aus, die Eingabetaste öffnet und Esc schließt.",
+  "l7OcELex": "Wer steckt hinter XUtil?",
+  "k2v5s7oN": "XUtil ist ein Open-Source-Projekt von Rohit Modani unter der MIT-Lizenz. Der Code, die Prüfungen für jedes Tool und die Liste der Änderungen liegen auf GitHub.",
+  "QWKLUAAm": "XUtil auf GitHub",
+  "KU5JeF84": "Das Projekt unterstützen",
+  "ZVEcYDEr": "XUtil ist kostenlos und werbefrei. Wenn es Ihnen etwas Zeit gespart hat: Ein Kaffee hält das Projekt am Laufen, und eine Weiterempfehlung ebenso.",
+  "_RSC6sYA": "Spendieren Sie mir einen Kaffee"
  },
  "src/data/httpHeaders.ts": {
   "tMywrmn_": "Anfragekontext",

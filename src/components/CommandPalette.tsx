@@ -3,12 +3,14 @@ import { Ask } from './Ask';
 
 interface CommandPaletteProps {
   open: boolean;
+  /** What the box opens with: the footer's Help asks "help". */
+  initial?: string;
   onClose: () => void;
   onRequest: () => void;
 }
 
 /** The search box from anywhere: ⌘K, or / outside a field. */
-export function CommandPalette({ open, onClose, onRequest }: CommandPaletteProps) {
+export function CommandPalette({ open, initial = '', onClose, onRequest }: CommandPaletteProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const [query, setQuery] = useState('');
 
@@ -16,10 +18,10 @@ export function CommandPalette({ open, onClose, onRequest }: CommandPaletteProps
     const el = ref.current;
     if (!el) return;
     if (open && !el.open) {
-      setQuery('');
+      setQuery(initial);
       el.showModal();
     } else if (!open && el.open) el.close();
-  }, [open]);
+  }, [open, initial]);
 
   return (
     <dialog

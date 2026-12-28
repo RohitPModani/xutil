@@ -1,10 +1,13 @@
 import { answer, converterFor, recognise, type Answer } from '../utils/answer';
+import { helpFor, type Help } from './help';
 import { INTENTS } from './intents';
 import { searchTools } from './search';
 import { toolBySlug, type Tool } from './tools';
 
 export interface Reply {
   answer: Answer | null;
+  /** The reply to a question about the site itself. */
+  help?: Help;
   /** "a JWT", when something was pasted that is plain to see. */
   seen?: string;
   tools: Tool[];
@@ -26,5 +29,7 @@ export function ask(query: string, boost?: (id: string) => number): Reply {
   // An answer names its tool, but a phrase about a job knows better which one is meant.
   if (said?.tool) first.push(said.tool);
   const lead = [...new Set(first)].map((s) => toolBySlug.get(s)).filter((t): t is Tool => Boolean(t));
-  return { answer: said, seen: seen?.what, tools: [...lead, ...found.filter((t) => !lead.includes(t))] };
+  const help = said || seen ? undefined : helpFor(q);
+  // A question about the site is not a search: only a tool it plainly names is listed under the reply.
+  return { answer: said, help, seen: seen?.what, tools: [...lead, ...(help ? [] : found.filter((t) => !lead.includes(t)))] };
 }

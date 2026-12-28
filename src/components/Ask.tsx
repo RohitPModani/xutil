@@ -2,6 +2,7 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type R
 import { useNavigate } from 'react-router-dom';
 import { CornerDownLeft, RefreshCw, Search, X } from 'lucide-react';
 import { ask } from '../data/ask';
+import { HELP } from '../data/help';
 import { categoryById, pick, toolBySlug, toolById, toolPath, type Tool } from '../data/tools';
 import { usageBoost, useRecent, useStarred } from '../utils/shelf';
 import { CopyButton, IconButton } from '../ui';
@@ -93,7 +94,7 @@ export function Ask({ query, onQuery, onGo, idle, inputRef, dialog, onRequest }:
     e.preventDefault();
   };
 
-  const { answer, seen } = reply;
+  const { answer, seen, help } = reply;
   const full = answer?.tool ? toolBySlug.get(answer.tool) : undefined;
   let index = -1;
 
@@ -161,6 +162,34 @@ export function Ask({ query, onQuery, onGo, idle, inputRef, dialog, onRequest }:
             )}
           </div>
         )}
+        {help && (
+          <div className={cn('rounded-md border border-primary/40 bg-surface px-4 py-3', dialog ? 'mb-2' : 'mb-3')} role="status">
+            <p className="text-[13px] text-muted">{help.q}</p>
+            <p className="mt-0.5 text-pretty text-ink">{help.a}</p>
+            {/* "help" alone: every other topic, a press away. */}
+            {help === HELP[0] && (
+              <ul className="mt-2.5 flex flex-wrap gap-1.5">
+                {HELP.slice(1).map((h) => (
+                  <li key={h.key}>
+                    <button type="button" onClick={() => onQuery(h.key)} className="min-h-8 rounded-md border border-line bg-panel px-2.5 py-1 text-left text-[13px] text-ink transition-colors duration-150 hover:border-primary [@media(pointer:coarse)]:min-h-10">
+                      {h.q}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {help.label &&
+              (help.href ? (
+                <a href={help.href} target="_blank" rel="noopener noreferrer" className="mt-2 inline-block text-[13px] font-medium text-link hover:underline">
+                  {help.label}
+                </a>
+              ) : (
+                <button type="button" onClick={onRequest} className="mt-2 text-[13px] font-medium text-link hover:underline">
+                  {help.label}
+                </button>
+              ))}
+          </div>
+        )}
         {seen && <p className="mb-1.5 px-2 text-[13px] text-muted">This looks like {seen}. Press Enter to open it in {reply.tools[0].name}.</p>}
 
         <div id={`${uid}list`} ref={listRef} role="listbox" aria-label={blank ? 'Suggested tools' : 'Matching tools'} className={cn(!dialog && flat.length > 0 && 'rounded-lg border border-line bg-panel p-1.5')}>
@@ -200,7 +229,7 @@ export function Ask({ query, onQuery, onGo, idle, inputRef, dialog, onRequest }:
         <p className="sr-only" role="status">
           {blank ? '' : `${flat.length} ${flat.length === 1 ? 'tool' : 'tools'}`}
         </p>
-        {!blank && !flat.length && (
+        {!blank && !flat.length && !help && (
           <div className="px-4 py-8 text-center text-sm">
             <p className="text-ink">{answer ? 'No tool goes with this one.' : `Nothing matches “${query.trim().slice(0, 60)}”.`}</p>
             {!answer && (

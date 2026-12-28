@@ -126,6 +126,34 @@ export const visible = (spec: Pick<Spec, 'fields'>, raw: Raw) => spec.fields.fil
 
 export const defaults = (spec: Pick<Spec, 'fields'>): Raw => Object.fromEntries(spec.fields.map((f) => [f.k, f.value ?? '']));
 
+/**
+ * What a link may carry after its `#`, which a browser keeps to itself: figures, choices, dates.
+ * ponytail: free text stays out, because that is where a password or a token is typed;
+ * give FieldDef a flag if a text tool ever needs its text in a link.
+ */
+const LINKED: Partial<Record<FieldType, RegExp>> = {
+  num: /^[-+\d.,eE ]{1,40}$/,
+  select: /^/,
+  check: /^1?$/,
+  date: /^\d{4}-\d{2}-\d{2}$/,
+  time: /^\d{2}:\d{2}(:\d{2})?$/,
+  'datetime-local': /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/,
+  color: /^#[0-9a-fA-F]{3,8}$/,
+};
+/** The form as a link's fragment: only what differs from the example the tool opens with. */
+export const toLink = (spec: Pick<Spec, 'fields'>, raw: Raw) =>
+  new URLSearchParams(spec.fields.filter((f) => LINKED[f.type] && raw[f.k] !== (f.value ?? '')).map((f) => [f.k, raw[f.k]])).toString();
+/** The form a link asks for, or null when the fragment names none of its fields. Anything a field would not accept is dropped. */
+export const fromLink = (spec: Pick<Spec, 'fields'>, hash: string): Raw | null => {
+  const given = new URLSearchParams(hash.replace(/^#/, ''));
+  const took = spec.fields.flatMap((f) => {
+    const v = given.get(f.k);
+    const ok = v !== null && LINKED[f.type]?.test(v) && (f.type !== 'select' || f.options!.some(([o]) => o === v));
+    return ok ? [[f.k, v]] : [];
+  });
+  return took.length ? { ...defaults(spec), ...Object.fromEntries(took) } : null;
+};
+
 /** Why a field's text is refused, or ''. Blank is not an error, only incomplete. */
 export function fieldError(f: FieldDef, value: string): string {
   if (f.type !== 'num') return '';

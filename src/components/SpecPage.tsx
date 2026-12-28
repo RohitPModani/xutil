@@ -9,7 +9,7 @@ import { downloadBlob } from '../utils/download';
 import { zipFiles } from '../utils/zip';
 import { toolById } from '../data/tools';
 import { getErrorMessage } from '../utils/errors';
-import { cellCopy, cellText, defaults, explain, readFields, visible, type Cell, type FieldDef, type Out, type Raw, type Spec } from '../specs/engine';
+import { cellCopy, cellText, defaults, explain, fromLink, readFields, toLink, visible, type Cell, type FieldDef, type Out, type Raw, type Spec } from '../specs/engine';
 import { prefill } from '../specs/prefill';
 
 /** One field of a spec, drawn with the shared form controls. */
@@ -232,9 +232,18 @@ function SpecResult({ out, lead }: { out: Out; lead?: Row }) {
 function SpecTool({ id, spec }: { id: string; spec: Spec }) {
   const uid = useId();
   const initial = useMemo(() => defaults(spec), [spec]);
-  const asked = (useLocation().state as Asked | null)?.ask;
+  const { state, hash } = useLocation();
+  const asked = (state as Asked | null)?.ask;
   const [filled, setFilled] = useState(() => (asked ? prefill(spec, asked) : null));
-  const [raw, setRaw] = useState<Raw>(filled ?? initial);
+  const [linked, setLinked] = useState(() => !filled && fromLink(spec, hash));
+  const [raw, setRaw] = useState<Raw>(filled || linked || initial);
+  // A link pasted into the address bar while its tool is already open changes only the fragment.
+  useEffect(() => {
+    const got = fromLink(spec, hash);
+    if (!got) return;
+    setRaw(got);
+    setLinked(got);
+  }, [spec, hash]);
   const [nonce, setNonce] = useState(0);
   const [files, setFiles] = useState<File[]>([]);
   const [sampling, setSampling] = useState(false);
@@ -299,7 +308,7 @@ function SpecTool({ id, spec }: { id: string; spec: Spec }) {
   );
 
   return (
-    <ToolFrame id={id} seo={explain(tool.name, spec)}>
+    <ToolFrame id={id} seo={explain(tool.name, spec)} share={toLink(spec, raw)}>
       {spec.files && (
         <Panel
           title={spec.files.label ?? (spec.files.multiple ? 'Files' : 'File')}
@@ -333,6 +342,7 @@ function SpecTool({ id, spec }: { id: string; spec: Spec }) {
       )}
       <Panel title={spec.files && 'Result'}>
         {filled && <p className="mb-3 text-[13px] text-muted">Filled in from “{asked}”.</p>}
+        {linked && <p className="mb-3 text-[13px] text-muted">Filled in from the link you opened.</p>}
         {fields.length ? (
           <div className="spec-panes">
             <div className="grid min-w-0 content-start gap-4 sm:grid-cols-2 md:max-lg:grid-cols-1">
@@ -350,7 +360,7 @@ function SpecTool({ id, spec }: { id: string; spec: Spec }) {
               {(spec.action || dirty) && (
                 <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
                   {again}
-                  {dirty && <ClearButton size="md" label={firstArea ? 'Clear' : 'Reset'} onClick={() => { setRaw(initial); setFilled(null); }} />}
+                  {dirty && <ClearButton size="md" label={firstArea ? 'Clear' : 'Reset'} onClick={() => { setRaw(initial); setFilled(null); setLinked(false); }} />}
                 </div>
               )}
             </div>
