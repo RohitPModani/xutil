@@ -8530,7 +8530,7 @@ Stamp a text watermark such as DRAFT across the pages of a PDF in your browser, 
 
 - Draws the text in Helvetica on top of each chosen page, from 8 to 200 pt, at 5 to 100 % opacity and any angle from -90 to 90 degrees.
 - Centres the stamp on the page as it is displayed, so a page stored sideways or with an offset visible area is stamped the same way as the rest. Tiled repeats the text in staggered rows that cover the page.
-- Checks the text as you type. The fonts built into PDF cover Western European letters, digits and common punctuation only, so text with other characters, such as Chinese, Cyrillic or emoji, is reported with the characters named and no file is made.
+- Works in any script. The fonts built into PDF cover Western European letters, digits and common punctuation, so text with other characters, such as Chinese, Cyrillic or emoji, is drawn with a font of your device and placed as a picture.
 - Leaves the existing page contents as they are, so text stays selectable and images keep their resolution.
 - Keeps bookmarks, links, form fields and document properties, because the file is edited and saved, not rebuilt.
 
@@ -8564,9 +8564,9 @@ Type the word in the Text field and leave Pages empty. Every page is stamped. Ch
 
 Yes, by someone with a PDF editor. A watermark added this way is normal page content, which discourages casual reuse but is not a security feature.
 
-**Why can I not use Chinese, Arabic or emoji in the watermark?**
+**Can I use Chinese, Arabic or emoji in the watermark?**
 
-The tool uses a font built into every PDF reader, which only covers Western European characters. Other scripts would need a font file embedded in the PDF, which this tool does not do.
+Yes. Western European text uses a font built into every PDF reader. Anything else is drawn with a font of your device and placed as a picture, so it looks the same everywhere but cannot be selected as text.
 
 # Remove PDF Metadata
 
@@ -37208,7 +37208,7 @@ Turn plain text into a PDF with the paper, font, size, margin and line spacing y
 
 - Line breaks and empty lines stay as you typed them.
 - The fonts are the ones every PDF reader has, so the file is tiny.
-- They hold Western European letters only, not Cyrillic, Greek, Arabic, Chinese or emoji.
+- Lines with other letters, such as Cyrillic, Greek or Chinese, or with emoji are placed as pictures, so that text cannot be selected.
 
 ## Privacy
 
@@ -37708,7 +37708,7 @@ Add a header and footer to every page of a PDF: title, file name, date, page num
 
 - {page} and {pages} give the number and the count, and {date}, {title} and {file} fill in themselves.
 - The text is drawn over the page, so choose a distance where nothing is printed.
-- Only Western European letters are possible.
+- Letters outside Western Europe are placed as pictures, so that text cannot be selected.
 
 ## Privacy
 
@@ -37920,7 +37920,7 @@ No. Formats such as XRechnung or Peppol are structured data and need other softw
 
 **Can I use letters such as ł or ш?**
 
-No, the built-in fonts hold only Western European letters.
+Yes. Lines with such letters are placed as pictures, which print well but cannot be selected.
 
 # Address Label Maker
 

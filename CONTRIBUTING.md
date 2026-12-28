@@ -57,6 +57,18 @@ That creates a working page in `src/pages/<folder>/`, adds the tool to the regis
 
 `README.md`, `public/sitemap.xml`, `public/llms.txt`, `public/_redirects` and `nginx/redirects.conf` are generated from the registry during `npm run build`; commit them as they come out.
 
+## Translations
+
+Write everything in English. The build makes one copy of the site for each language in `src/data/locales.json` and swaps in the text from `locales/<code>.json`; a text without a translation stays English.
+
+- **Correct a translation:** search for the wrong text in `locales/<code>.json`, change it and open a pull request. Keep `{0}`, `{1}` and `|` where they are: they stand for values, and for the singular and plural forms.
+- **Translate new text:** `npm run translate` fills in whatever is missing, with the Claude command line tool and your own account. `npm run translate -- de --dry` only counts. The translations are made by a machine, so corrections by native speakers are welcome.
+- **Questions in the search box:** the words for units, months, “off” or “until” are in `src/data/phrases/<code>.json`.
+- **Words that must stay English:** a value that looks like text but is code goes under `keep` in `locales/keep.json`.
+- **Look at one language:** `XUTIL_LANG=de npm run dev`, then open `/de`. `XUTIL_LANGS=en,de npm run build` builds only those.
+
+`node scripts/check-i18n.mjs` compares every tool in every language with the English one: same fields, same figures. Do not compare a word that is also shown on the page (`if (unit === 'Metres')`); compare a key instead.
+
 ## Style
 
 - Plain, British English in all copy: no exclamation marks, no "simply" or "blazing fast". Say what the tool does and what it does not do.

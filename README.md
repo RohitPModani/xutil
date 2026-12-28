@@ -43,6 +43,7 @@ Work out a mortgage, merge two PDFs, shrink a photo, balance a chemical equation
 - **Ad-Free & Account-Free:** No signups. No ads. No BS  
 - **One box finds everything:** Type a tool, a job (“photo smaller”) or a question (“15% of 240”, “5 miles in km”, “days until christmas”) and get the tool or the answer as you type  
 - **For everyone:** Money, health, home, study, science, PDFs, photos, audio, text, games, and a full set of tools for developers  
+- **Ten languages:** English, Chinese, Spanish, French, Russian, Japanese, German, Italian, Dutch and Polish. The search box understands questions in each of them, and forms take a decimal comma where people write one  
 - **Works Offline:** Once loaded, the site keeps working without a connection (it's a PWA)  
 - **Tested:** Every calculation has known-answer checks that run with `npm run check`
 
@@ -1182,6 +1183,7 @@ Thanks to everyone who has contributed:
 - `src/ui/` — the primitives every page is built from: `Panel`, `TwoPane`, `Field`, `Input`, `TextArea`, `Select`, `Segmented`, `Output` (read-only result with Copy/Download built in), `KeyValueList`, `Callout`, `Stat`, `FileDrop`, `Dialog`, `Button`.
 - `src/components/` — the shell: `Layout`, `Header` (the five section menus on a desktop, the bottom bar on a phone), `Ask` (the search box, on the home page and with ⌘K / Ctrl K from anywhere), `CategoryTiles`, `ToolFrame` (what every tool renders inside: name, neighbouring tools, explainer) and `SpecPage` (form and result of a tool described in `src/specs/`).
 - `src/pages/<category>/` — one file per tool. Pages render `<ToolPage id="…">` and compose primitives; synchronous tools compute as you type, so there are no Convert buttons.
+- `locales/` — the translations, one file per language. The source stays in English; `scripts/i18n.mjs` puts the translations in while the site is built, once per language, so no page carries text it does not show. [CONTRIBUTING.md](CONTRIBUTING.md#translations) has the details.
 - `src/data/groups.ts` — the headings of each category page. They also decide which tools are listed beside a tool.
 - `.tastemaker/` — the design lock (palette, type, spacing, motion) and decision log for the current look.
 - `scripts/check-*.mjs` — the logic checks (`npm run check`); `scripts/prerender.mjs` and `scripts/generate-sitemap.mjs` run in the build.
