@@ -654,11 +654,11 @@
   "ZVEcYDEr": "XUtil est gratuit et sans publicité. S’il vous a fait gagner du temps, un café aide à le faire vivre, tout comme le fait d’en parler autour de vous.",
   "_RSC6sYA": "Offrez-moi un café",
   "WAt-h4cA": "Rechercher quelque chose sur Internet",
-  "sQNTIcHR": "XUtil ne peut pas le faire. Trouver votre adresse IP publique, interroger un nom de domaine ou mesurer votre connexion suppose de contacter un serveur, et rien de ce que vous faites ici ne quitte votre navigateur.",
   "UHXO3GCs": "Traduire d’une langue à une autre",
   "JSxDFgrh": "XUtil ne peut pas traduire d’une langue à une autre. Cela demande un serveur ou un très grand modèle, et tous les outils proposés ici fonctionnent uniquement dans votre navigateur.",
   "Ep8cSLze": "Télécharger depuis d’autres sites",
-  "7QLuCHeM": "XUtil ne peut pas récupérer de vidéos ni de musique sur d’autres sites, car cela nécessite un serveur. Une fois le fichier sur votre appareil, les outils vidéo proposés ici peuvent en extraire le son ou en faire un GIF."
+  "7QLuCHeM": "XUtil ne peut pas récupérer de vidéos ni de musique sur d’autres sites, car cela nécessite un serveur. Une fois le fichier sur votre appareil, les outils vidéo proposés ici peuvent en extraire le son ou en faire un GIF.",
+  "c-Txi0HA": "XUtil ne peut pas le faire. Trouver votre adresse IP publique, rechercher un domaine, tester un site web ou une connexion, ou obtenir les taux de change du jour, cela implique d’interroger un serveur, et rien de ce que vous faites ici ne quitte votre navigateur."
  },
  "src/data/httpHeaders.ts": {
   "tMywrmn_": "Contexte de la requête",

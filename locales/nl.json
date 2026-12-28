@@ -654,11 +654,11 @@
   "ZVEcYDEr": "XUtil is gratis en heeft geen advertenties. Heeft het je wat tijd bespaard, dan houdt een kop koffie het draaiende, en iemand erover vertellen ook.",
   "_RSC6sYA": "Trakteer me op koffie",
   "WAt-h4cA": "Iets opzoeken op internet",
-  "sQNTIcHR": "Dit kan XUtil niet. Voor het vinden van je openbare IP-adres, het opzoeken van een domein of het meten van je verbinding moet een server worden bevraagd, en niets wat je hier doet verlaat je browser.",
   "UHXO3GCs": "Vertalen tussen talen",
   "JSxDFgrh": "XUtil kan niet tussen talen vertalen. Daarvoor is een server of een zeer groot model nodig, en elke tool hier draait uitsluitend in je browser.",
   "Ep8cSLze": "Downloaden van andere sites",
-  "7QLuCHeM": "XUtil kan geen video's of muziek van andere sites ophalen, omdat daarvoor een server nodig is. Zodra het bestand op je apparaat staat, kunnen de videotools hier het geluid eruit halen of er een GIF van maken."
+  "7QLuCHeM": "XUtil kan geen video's of muziek van andere sites ophalen, omdat daarvoor een server nodig is. Zodra het bestand op je apparaat staat, kunnen de videotools hier het geluid eruit halen of er een GIF van maken.",
+  "c-Txi0HA": "XUtil kan dit niet. Om je openbare IP-adres te vinden, een domein op te zoeken, een website of verbinding te testen of de wisselkoersen van vandaag op te halen, moet er een server worden geraadpleegd, en niets van wat je hier doet verlaat je browser."
  },
  "src/data/httpHeaders.ts": {
   "tMywrmn_": "Requestcontext",

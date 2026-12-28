@@ -97,12 +97,27 @@ for (const h of HELP) if (helpFor(h.key) !== h) fail(`the button “${h.key}” 
 // Jobs that need a server get a plain "not here", and a search with no real match says so instead of passing off the nearest tools.
 const NOT_HERE = {
   "what is my ip": "Looking something up on the internet", "my ip address": "Looking something up on the internet", "whois lookup": "Looking something up on the internet", "internet speed test": "Looking something up on the internet",
+  "ping": "Looking something up on the internet", "website speed test": "Looking something up on the internet", "usd to inr": "Looking something up on the internet", "100 usd to inr": "Looking something up on the internet", "currency converter": "Looking something up on the internet", "pounds to dollars": "Looking something up on the internet",
   "translate english to spanish": "Translating between languages", "french to english": "Translating between languages", "google translate": "Translating between languages",
   "youtube to mp3": "Downloading from other sites", "download youtube video": "Downloading from other sites", "instagram video downloader": "Downloading from other sites",
 };
 for (const [q, want] of Object.entries(NOT_HERE)) { const got = ask(q); if (got.help?.q !== want) fail(`“${q}” should be answered by “${want}”, not ${got.help?.q ?? "nothing"}`); }
-for (const q of ["pdf to pptx", "ppt to pdf", "png to svg", "pdf xyzzy"]) if (!ask(q).loose) fail(`“${q}” has no tool, and the box should say so`);
-for (const q of [...Object.keys(FIND), "speed test", "translate", "ip", "dns records", "best pdf merger", "sign pdf", "video to mp3 converter"]) if (ask(q).loose) fail(`“${q}” is said to have no tool, though ${ask(q).tools[0]?.slug} is one`);
+for (const q of ["pdf to pptx", "ppt to pdf", "png to svg", "pdf xyzzy", "mp4 to avi", "webm to mp4", "speech to text", "ping pong table"]) if (!ask(q).loose) fail(`“${q}” has no tool, and the box should say so`);
+// Jobs no tool does (ABSENT) say so and list the nearest tools chosen by hand, or none.
+const ABSENT_FIRST = { "ocr": undefined, "image to text": undefined, "extract text from image": undefined, "video compressor": "video-to-gif", "compress video": "video-to-gif", "cut video": "video-to-gif", "video converter": "video-to-gif", "pdf editor": "pdf-to-word", "edit pdf": "pdf-to-word", "screenshot website": "screenshot-beautifier", "website screenshot": "screenshot-beautifier" };
+for (const [q, first] of Object.entries(ABSENT_FIRST)) { const got = ask(q); if (!got.loose || got.tools[0]?.slug !== first || got.tools.length > 6) fail(`“${q}” has no tool: the box should say so and list ${first ?? "nothing"} first, not ${got.loose ? "" : "(no word of it) "}${got.tools.slice(0, 3).map((t) => t.slug).join(", ") || "nothing"}`); }
+// A misspelt word is taken for the nearest word of a name or keyword, and for nothing when none is near.
+const TYPOS = { "pasword genrator": "password-generator", "calender": "calendar-generator", "jsno formatter": "json-formatter", "pfd merge": "merge-pdf", "imge resizer": "image-resizer", "cvs to json": "csv-to-json", "pfd to word": "pdf-to-word", "stopwach": "stopwatch", "compres pdf": "compress-pdf" };
+for (const [q, want] of Object.entries(TYPOS)) { const got = ask(q).tools; if (got[0]?.slug !== want || got.length > 8) fail(`“${q}” should lead with ${want} and a short list, not ${got.length} tools from ${got[0]?.slug ?? "nothing"}`); }
+for (const q of ["wheather", "ping pong", "xyzzy"]) if (ask(q).tools.length) fail(`“${q}” is no word of any tool, but ${ask(q).tools[0].slug} is offered for it`);
+// Tools that share a word with the query and nothing else stay out of the list.
+const STRAYS = {
+  "resize image": "musical-scale-finder", "what is 15% of 200": "browser-info", "how old am i": "refinance-calculator op-amp-gain-calculator", "kg to lbs": "density-converter lean-body-mass-calculator", "5 kg to lbs": "lean-body-mass-calculator", "celsius to fahrenheit": "primer-melting-temperature-calculator heat-transfer-calculator",
+  "cm to inches": "torque-converter screen-ruler", "unix time": "chmod-calculator", "trim audio": "image-trimmer whitespace-remover", "time zone converter": "habitable-zone-calculator", "png to jpg": "pdf-to-jpg svg-to-png blur-image", "csv to json": "string-escape csv-viewer", "csv to excel": "csv-splitter",
+  "make pdf smaller": "zip-file-creator pdf-booklet-maker", "svg to png": "mermaid-diagram-editor", "unzip": "extract-numbers", "calories": "kinetic-energy-calculator", "ping pong": "svg-to-png image-converter", "compare two texts": "loan-comparison-calculator",
+};
+for (const [q, not] of Object.entries(STRAYS)) { const got = ask(q).tools.map((t) => t.slug); for (const slug of not.split(" ")) { if (!tools.some((t) => t.slug === slug)) fail(`STRAYS names ${slug}, which is no tool`); if (got.includes(slug)) fail(`“${q}” lists ${slug}, which has nothing to do with it`); } }
+for (const q of [...Object.keys(FIND), "speed test", "translate", "ip", "dns records", "best pdf merger", "sign pdf", "video to mp3 converter", "pasword genrator", "jsno formatter", "pfd merge", "imge resizer", "cvs to json", "pdf to wo", "rankine"]) if (ask(q).loose) fail(`“${q}” is said to have no tool, though ${ask(q).tools[0]?.slug} is one`);
 for (const h of HELP) if (!Object.values(ABOUT).includes(h.q)) fail(`no question is tried for the help answer “${h.q}”`);
 for (const q of [...tools.flatMap((t) => [t.name, t.slug.replace(/-/g, " ")]), ...Object.keys(FIND), ...Object.keys(SAY), ...Object.keys(SEE), "free invoice template", "share price", "offline maps", "dark mode colors", "language detector", "save pdf", "password safe", "is 17 a prime", "microphone not working", "sign a pdf", "contact card qr", "app icon", "install size", "keyboard tester", "source code formatter"]) if (helpFor(q)) fail(`“${q}” is a search, but is answered as a question about the site: ${helpFor(q).q}`);
 

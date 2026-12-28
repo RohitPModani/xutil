@@ -1,6 +1,7 @@
 import { answer, converterFor, recognise, type Answer } from '../utils/answer';
+import { NATIVE } from '../utils/native';
 import { helpFor, type Help } from './help';
-import { INTENTS } from './intents';
+import { ABSENT, INTENTS } from './intents';
 import { rank } from './search';
 import { toolBySlug, type Tool } from './tools';
 
@@ -23,15 +24,23 @@ export function ask(query: string, boost?: (id: string) => number): Reply {
   const said = answer(q);
   const first: string[] = [];
   if (seen) first.push(seen.tool);
-  const converter = q.length < 80 ? converterFor(q) : undefined;
+  // "5 kg to lbs" names the same converter as "kg to lbs".
+  const converter = q.length < 80 ? converterFor(q) ?? converterFor(q.replace(/^[\d.,\s]+/, '')) : undefined;
   if (converter) first.push(converter);
   const low = q.toLowerCase();
-  if (q.length < 200) for (const [re, ...slugs] of INTENTS) if (re.test(low)) { first.push(...slugs); break; }
+  const absent = q.length < 200 && !seen ? ABSENT.find(([re]) => re.test(low)) : undefined;
+  if (absent) first.push(...(absent.slice(1) as string[]));
+  else if (q.length < 200) for (const [re, ...slugs] of INTENTS) if (re.test(low)) { first.push(...slugs); break; }
   const found = seen && q.length > 60 ? { tools: [], loose: false } : rank(q, 60, boost);
   // An answer names its tool, but a phrase about a job knows better which one is meant.
   if (said?.tool) first.push(said.tool);
   const lead = [...new Set(first)].map((s) => toolBySlug.get(s)).filter((t): t is Tool => Boolean(t));
   const help = said || seen ? undefined : helpFor(q);
   // A question about the site is not a search: only a tool it plainly names is listed under the reply.
-  return { answer: said, help, seen: seen?.what, loose: found.loose && !lead.length && !said && !help, tools: [...lead, ...(help ? [] : found.tools.filter((t) => !lead.includes(t)))] };
+  // Nor is "kg to lbs", which names its converter, or a sum like "15% of 200", whose words say nothing about a tool.
+  // In other languages a pair of units is found too readily to stop the search there ("Fuß und Zoll" is a tool of its own), as is "feet and inches" in English.
+  const named = !found.exact && ((converter && !NATIVE && /\s(to|into|in|2)\s/i.test(q)) || (lead.length > 0 && found.vague));
+  // And a job no tool does gets the nearest tools by hand, not by likeness. Where nothing fits, six near ones are enough.
+  const plain = help || absent || named;
+  return { answer: said, help, seen: seen?.what, loose: !said && !help && Boolean(absent || (found.loose && !lead.length)), tools: [...lead, ...(plain ? [] : found.tools.filter((t) => !lead.includes(t)).slice(0, found.loose ? 6 : undefined))] };
 }

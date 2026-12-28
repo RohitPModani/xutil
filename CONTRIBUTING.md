@@ -44,6 +44,8 @@ A form's figures, choices and dates travel in a copied link, after the `#` (`toL
 
 Questions about the site itself (is it free, is anything uploaded, does it work offline) are answered in the search box from `src/data/help.ts`. Each pattern must be a whole question, never a word a tool could be named with; `node scripts/check-search.mjs` tries every tool name against them.
 
+A job the site does not do should say so in the search box, not offer a lookalike. One that needs a server (an exchange rate, a ping) joins `ELSEWHERE` in `src/data/help.ts`; one nobody has built yet (OCR, cutting a video) joins `ABSENT` in `src/data/intents.ts` with the nearest tools, and leaves that list on the day its tool is added. `STRAYS` in `scripts/check-search.mjs` names tools that must stay out of a list.
+
 ### A page of its own
 
 ```bash

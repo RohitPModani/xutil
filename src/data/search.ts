@@ -9,7 +9,7 @@ import { categoryById, tools, type Tool } from './tools';
  */
 /** Lower case without accents. */
 const latin = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f’']/g, '').toLowerCase();
-const STOP = new Set('a an the of for to in into on at by with from and or is are was be my me i you your it its this that how do does did what which when where can could should would want need get find out up please help tool tools online free app website using use some any between per as best'.split(' ').concat(STOPS.map(latin)));
+const STOP = new Set('a an the of for to in into on at by with from and or is are was be my me i you your it its this that how do does did what which when where can could should would want need get find out up please help tool tools online free app website using use some any between per as best am'.split(' ').concat(STOPS.map(latin)));
 
 /** Chinese and Japanese have no spaces: 計算機 is looked up as 計算 and 算機, without the particles between words. */
 const pairs = (w: string) => (w.length < 3 || !/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u.test(w) ? [w] : Array.from({ length: w.length - 1 }, (_, i) => w.slice(i, i + 2)).filter((p) => !/^\p{Script=Hiragana}+$|[をはがのにでと]/u.test(p)));
@@ -42,7 +42,7 @@ const FOLD: Record<string, string> = Object.fromEntries(
     edit: 'editor editing',
     view: 'viewer viewing open opener read reader',
     compare: 'comparer comparison comparing difference differences diff versus vs',
-    resize: 'resizer resizing scale',
+    resize: 'resizer resizing',
     rotate: 'rotating rotation flip',
     translate: 'translator translation translating',
     extract: 'extractor extracting',
@@ -61,17 +61,17 @@ const parts = (w: string) => { const tail = TAILS.find((t) => w.length > t.lengt
 
 /** Words people type for something a tool calls by another name. */
 const SYNONYMS: Record<string, string> = {
-  kilogram: 'weight mass', gram: 'weight mass', ounce: 'weight mass', pound: 'weight mass', stone: 'weight', tonne: 'weight', centimetre: 'length', inch: 'length', foot: 'length feet', mile: 'length distance', kilometre: 'length distance', metre: 'length', yard: 'length', litre: 'volume', gallon: 'volume', cup: 'cooking volume', tablespoon: 'cooking', teaspoon: 'cooking', fahrenheit: 'temperature', celsius: 'temperature', kelvin: 'temperature', acre: 'area', hectare: 'area', mph: 'speed', kmh: 'speed', knot: 'speed', psi: 'pressure', bar: 'pressure', joule: 'energy', calorie: 'energy calories', kwh: 'energy electricity', watt: 'power', horsepower: 'power', megabyte: 'data bytes', gigabyte: 'data bytes', mb: 'data bytes', gb: 'data bytes',
+  kilogram: 'weight mass', gram: 'weight mass', ounce: 'weight mass', pound: 'weight mass', stone: 'weight', tonne: 'weight', centimetre: 'length', inch: 'length', foot: 'length feet', mile: 'length distance', kilometre: 'length distance', metre: 'length', yard: 'length', litre: 'volume', gallon: 'volume', cup: 'cooking volume', tablespoon: 'cooking', teaspoon: 'cooking', fahrenheit: 'temperature', celsius: 'temperature', kelvin: 'temperature', acre: 'area', hectare: 'area', mph: 'speed', kmh: 'speed', knot: 'speed', psi: 'pressure', bar: 'pressure', joule: 'energy', calorie: 'calories', kwh: 'energy electricity', watt: 'power', horsepower: 'power', megabyte: 'data bytes', gigabyte: 'data bytes', mb: 'data bytes', gb: 'data bytes',
   house: 'mortgage home', home: 'mortgage house', car: 'loan fuel', borrow: 'loan', debt: 'loan credit', wage: 'salary', pay: 'salary', paycheck: 'salary', income: 'salary budget', invest: 'investment sip compound interest', stocks: 'stock', shares: 'stock', restaurant: 'tip', waiter: 'tip', shop: 'discount price', sale: 'discount', coupon: 'discount', off: 'discount',
   birthday: 'age', born: 'age', old: 'age', pregnant: 'due pregnancy ovulation', baby: 'due pregnancy', fat: 'body bmi', lose: 'calories', diet: 'calories macro tdee', drunk: 'alcohol', drink: 'alcohol water', gym: 'rep max plate', run: 'running pace', marathon: 'race pace',
-  compress: 'minify', minify: 'compress', decrypt: 'encrypt', string: 'text',
+  compress: 'minify', minify: 'compress', decrypt: 'encrypt', string: 'text', scale: 'resize',
   password: 'passphrase', secret: 'encode password aes', hide: 'steganography encode', lock: 'encode password', safe: 'password',
   background: 'background', transparent: 'background', passport: 'passport', selfie: 'image', heic: 'image', heif: 'heic image', mp3: 'audio', wav: 'audio', m4a: 'audio', flac: 'audio', mp4: 'video', mov: 'video', webm: 'video', mkv: 'video', avi: 'video', youtube: 'video', doc: 'docx word', xls: 'xlsx', ppt: 'pptx', powerpoint: 'pptx', jpg: 'jpeg image', jpeg: 'jpg image', png: 'image', webp: 'image', gif: 'gif', logo: 'favicon image', drawing: 'draw drawing board', sketch: 'drawing board', sign: 'signature', signature: 'signature',
   cut: 'trim split crop trimmer', trim: 'trimmer cut', loud: 'volume decibel', louder: 'volume booster', guitar: 'tuner chord', piano: 'piano', microphone: 'mic', mic: 'microphone', camera: 'webcam', monitor: 'screen', display: 'screen', phone: 'device', laptop: 'device keyboard', computer: 'device',
   time: 'clock', clock: 'time', timer: 'countdown stopwatch', alarm: 'alarm', sleep: 'sleep', holiday: 'date', weekday: 'day week', deadline: 'days date countdown',
   essay: 'word counter citation', homework: 'math', exam: 'grade', school: 'grade', student: 'grade gpa', university: 'gpa', reference: 'citation', bibliography: 'citation', spelling: 'word', capital: 'case', uppercase: 'case', lowercase: 'case', dictionary: 'word', sum: 'scientific average', average: 'mean', mean: 'average', graph: 'chart plot grapher', chart: 'graph plot', plot: 'chart graph', equation: 'solver', solve: 'solver equation', probability: 'chance odds', chance: 'probability', odds: 'probability',
   bake: 'baking pan recipe', baking: 'recipe pan', cook: 'cooking recipe', recipe: 'scaler', wall: 'paint wallpaper', paint: 'paint', garden: 'plant mulch fertilizer', petrol: 'fuel', gas: 'fuel', electricity: 'energy cost', electric: 'electricity', dog: 'dog', trip: 'fuel cost',
-  website: 'web html', seo: 'meta', link: 'url', address: 'ip url', wifi: 'qr network', network: 'subnet ip', server: 'nginx http', code: 'code', program: 'code', database: 'sql', spreadsheet: 'csv xlsx', excel: 'xlsx csv', word: 'docx', document: 'pdf docx', ebook: 'epub', scan: 'barcode qr reader', zip: 'zip', unzip: 'extract zip', backup: 'zip',
+  website: 'web html', seo: 'meta', link: 'url', address: 'ip url', wifi: 'qr network', network: 'subnet ip', server: 'nginx http', code: 'code', program: 'code', database: 'sql', spreadsheet: 'csv xlsx', excel: 'xlsx csv', word: 'docx', document: 'pdf docx', ebook: 'epub', scan: 'barcode qr reader', zip: 'zip', unzip: 'zip', backup: 'zip',
   game: 'game play', bored: 'game', play: 'game', dice: 'dice', coin: 'coin', lottery: 'lottery', raffle: 'random name', winner: 'random name wheel', teams: 'team', gift: 'santa', space: 'planet orbital', star: 'telescope magnitude', planet: 'orbital weight', chemistry: 'molar', element: 'periodic', atom: 'electron atomic', circuit: 'resistor ohms voltage', battery: 'battery', solar: 'solar',
 };
 
@@ -85,6 +85,8 @@ interface Index {
   /** Word to [tool number, weight], best weight only. */
   post: Map<string, Map<number, number>>;
   vocab: string[];
+  /** Words from names and keywords: the only ones a misspelt word is taken for. */
+  key: Set<string>;
   names: string[][];
   /** What each tool takes and what it gives, so that "pdf to word" is not "word to pdf". */
   ends: [Set<string>, Set<string>][];
@@ -95,7 +97,9 @@ const idf = (ix: Index, w: string) => Math.log(1 + tools.length / (ix.post.get(w
 
 function build(): Index {
   const post: Index['post'] = new Map();
+  const key = new Set<string>();
   const put = (w: string, t: number, weight: number) => {
+    if (weight >= 6) key.add(w);
     const m = post.get(w) ?? new Map<number, number>();
     if (!post.has(w)) post.set(w, m);
     if ((m.get(t) ?? 0) < weight) m.set(t, weight);
@@ -121,7 +125,7 @@ function build(): Index {
     const both = t.dir === 'both' ? new Set([...takes, ...gives, ...words(t.keywords ?? '').map(fold)]) : null;
     return [both ?? new Set(takes), both ?? new Set(gives)];
   });
-  return { post, vocab: [...post.keys()].sort(), names, ends };
+  return { post, vocab: [...post.keys()].sort(), key, names, ends };
 }
 
 /** Whether two words are at most `max` slips apart; a swap of neighbours is one slip. */
@@ -162,12 +166,21 @@ function readings(ix: Index, typed: string, last: boolean): [string, number][] {
     const stem = typed.slice(0, Math.max(4, Math.ceil(typed.length * 0.7)));
     for (const v of ix.vocab) if (v !== w && (v.startsWith(stem) || (typed.length > 4 && v.endsWith(typed)))) out.push([v, (known ? 0.3 : 0.6) * (v.startsWith(typed) ? 0 : 1) || 0.01]);
   }
-  if (!out.length && typed.length > 3) {
+  if (!out.length && typed.length > 2) {
     const max = typed.length > 7 ? 2 : 1;
-    for (const v of ix.vocab) if (v.length > 2) { const d = slips(typed, v, max); if (d <= max) out.push([v, 0.65 - 0.15 * d]); }
-    for (const from of [...Object.keys(FOLD), ...Object.keys(SYNONYMS)]) if (slips(typed, from, max) <= max) for (const t of [FOLD[from] ?? from, ...(SYNONYMS[from] ?? '').split(' ')]) if (ix.post.has(fold(t))) out.push([fold(t), t === (FOLD[from] ?? from) ? 0.45 : 0.25]);
+    // A short word is one slip from too many others, "ping" from "png", "pig" and "ring". Up to four letters, only two swapped
+    // letters count ("pfd", "jsno"), or one left out of a word of five ("imge").
+    const letters = (w: string) => [...w].sort().join('');
+    const fits = (v: string) => typed.length > 4 || (v.length === typed.length ? letters(v) === letters(typed) : typed.length === 4 && v.length === 5);
+    const close: [string, number, number][] = [];
+    for (const v of ix.key) if (v.length > 2 && fits(v)) { const d = slips(typed, v, max); if (d <= max) close.push([v, 0.65 - 0.15 * d, d]); }
+    for (const from of [...Object.keys(FOLD), ...Object.keys(SYNONYMS)]) if (fits(from)) { const d = slips(typed, from, max); if (d <= max) for (const t of [FOLD[from] ?? from, ...(SYNONYMS[from] ?? '').split(' ')]) if (ix.post.has(fold(t))) close.push([fold(t), t === (FOLD[from] ?? from) ? 0.45 : 0.25, d]); }
+    // "calender" is one slip from "calendar" and two from "cylinder": the nearer word is the one meant.
+    const least = Math.min(...close.map(([, , d]) => d));
+    for (const [v, sure, d] of close) if (d === least) out.push([v, sure]);
   }
-  if (!out.length && typed.length > 2) for (const v of ix.vocab) if (v.includes(typed)) out.push([v, 0.4]);
+  // "sheet" is in "spreadsheet". Shorter pieces turn up everywhere: "ping" in "typing".
+  if (!out.length && typed.length > 4) for (const v of ix.key) if (v.includes(typed)) out.push([v, 0.4]);
   return out;
 }
 
@@ -178,9 +191,11 @@ export const searchTools = (query: string, limit = 60, boost?: (id: string) => n
  * The same, with `loose` set when even the best match leaves out a word of a
  * short query or does the job the wrong way round: "unlock pdf" where no tool
  * unlocks, "pdf to pptx" where one only goes from PPTX. The box says so
- * instead of presenting the nearest tools as the answer.
+ * instead of presenting the nearest tools as the answer. `vague` is set when
+ * the query holds nothing but numbers and words like "what" and "of", and
+ * `exact` when it is a tool's whole name.
  */
-export function rank(query: string, limit = 60, boost?: (id: string) => number): { tools: Tool[]; loose: boolean } {
+export function rank(query: string, limit = 60, boost?: (id: string) => number): { tools: Tool[]; loose: boolean; vague?: boolean; exact?: boolean } {
   const typed = words(query.slice(0, 200)).slice(0, 14);
   if (!typed.length) return { tools: query.trim() ? [] : tools, loose: false };
   const ix = (index ??= build());
@@ -193,24 +208,30 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
   const score = new Float64Array(tools.length);
   const met = new Float64Array(tools.length);
   const hit = new Uint8Array(tools.length);
+  /** Where a tool holds a word of the query: 3 in its name, 2 in its keywords, 1 in what it takes and gives, 0 in its description. */
+  const tier = new Uint8Array(tools.length);
   let whole = 0;
+  /** What each word was taken for: itself, or for a misspelt one the likeliest reading, so that "cvs to jsno" still has a direction. */
+  const meant = new Map<string, string>();
   list.forEach((w, at) => {
     const best = new Map<number, number>();
     let rare = 0;
-    for (const [term, sure] of readings(ix, w, at === list.length - 1)) {
+    const read = readings(ix, w, at === list.length - 1);
+    meant.set(w, ix.post.has(fold(w)) ? fold(w) : read.reduce((a, b) => (b[1] > a[1] ? b : a), [fold(w), 0])[0]);
+    for (const [term, sure] of read) {
       const value = idf(ix, term);
       rare = Math.max(rare, value * sure);
-      for (const [t, weight] of ix.post.get(term)!) { const s = weight * sure * value; if (s > (best.get(t) ?? 0)) best.set(t, s); }
+      for (const [t, weight] of ix.post.get(term)!) { const s = weight * sure * value; if (s > (best.get(t) ?? 0)) best.set(t, s); tier[t] = Math.max(tier[t], weight >= 9 ? 3 : weight >= 6 ? 2 : weight >= 4 ? 1 : 0); }
     }
     // A word nobody knows should not sink what the others found.
     whole += rare || 1;
     for (const [t, s] of best) { score[t] += s; met[t] += rare; hit[t]++; }
   });
-  const order = list.map(fold);
+  const order = list.map((w) => meant.get(w)!);
   const flat = order.join(' ');
   // "pdf to word": what stands before "to" goes in, what stands after comes out.
   const turn = typed.findIndex((w, i) => i > 0 && i < typed.length - 1 && /^(to|into|2)$/.test(w));
-  const sides = turn < 0 ? null : [typed.slice(0, turn), typed.slice(turn + 1)].map((side) => side.flatMap((w) => [fold(w), ...(SYNONYMS[fold(w)] ?? '').split(' ').filter(Boolean).map(fold)]));
+  const sides = turn < 0 ? null : [typed.slice(0, turn), typed.slice(turn + 1)].map((side) => side.flatMap((w) => [...new Set([fold(w), meant.get(w) ?? fold(w)])].flatMap((m) => [m, ...(SYNONYMS[m] ?? '').split(' ').filter(Boolean).map(fold)])));
   const has = (side: string[], set: Set<string>) => side.some((w) => set.has(w));
   const out: [number, number][] = [];
   const forward = new Set<number>();
@@ -241,12 +262,20 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
   const own = tools.findIndex((t) => words(t.name).join(' ') === said);
   if (own >= 0) out.push([Infinity, own]);
   out.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
-  // The long tail of weak matches only gets in the way.
-  const floor = (out.find(([v]) => v < Infinity)?.[0] ?? 0) * 0.12;
   const [best, top] = out[0] ?? [Infinity, -1];
+  // The tail of weak matches only gets in the way. A tool stays when it scores near the best one and meets as many of the
+  // words as the best one does (or scores half as much). One that holds the words in a lesser place than the best one does,
+  // in its keywords where the best has them in its name, has to score higher, and two places down it goes.
+  // Where the best one goes from X to Y as asked, the others must do so too and say both in their names.
+  const lead = out.find(([v]) => v < Infinity)?.[0] ?? 0;
+  const directed = sides !== null && forward.has(top);
+  const both = (t: number) => ix.names[t].some((a) => sides![0].includes(a) && ix.names[t].some((b) => b !== a && sides![1].includes(b)));
+  const near = ([v, t]: [number, number]) =>
+    t === top || (tier[t] >= tier[top] - 1 && v >= lead * (tier[t] >= tier[top] ? 0.4 : 0.55) && (directed ? forward.has(t) && both(t) : hit[t] >= hit[top] || v >= lead * 0.5));
   // "png to svg" where the only tool for the pair goes from SVG to PNG, and "webm to mp4" where nothing gives an MP4.
   const lacks = (side: string[], set: Set<string>) => side.some((w) => FORMATS.has(w)) && !has(side, set);
-  const turned = sides !== null && top >= 0 && !forward.has(top) && (out.slice(0, 5).some(([, t]) => backward.has(t)) || lacks(sides[0], ix.ends[top][0]) || lacks(sides[1], ix.ends[top][1]));
+  // Not while the last word is still a letter or two: "pdf to wo" is on its way to "word".
+  const turned = sides !== null && top >= 0 && typed[typed.length - 1].length > 2 && !forward.has(top) && (out.slice(0, 5).some(([, t]) => backward.has(t)) || lacks(sides[0], ix.ends[top][0]) || lacks(sides[1], ix.ends[top][1]));
   const loose = best < Infinity && list.length <= 4 && (hit[top] < list.length || turned);
-  return { tools: [...new Set(out.filter(([v]) => v >= floor).map(([, t]) => tools[t]))].slice(0, limit), loose };
+  return { tools: [...new Set(out.filter(near).map(([, t]) => tools[t]))].slice(0, limit), loose, vague: !strong.length, exact: own >= 0 };
 }
