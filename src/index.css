@@ -1,6 +1,6 @@
 /*
   tastemaker build stamp — XUtil
-  screen-class: app-shell (sidebar + topbar + canvas), no macrostructure/arc (not a marketing page)
+  screen-class: tool directory (top menu + canvas, bottom bar on a phone), no macrostructure/arc (not a marketing page)
   mood: technical · palette seed 4127 (light + dark from one seed) · contrast: matrix verified, see .tastemaker/style-lock.md
   type: Inter (UI) + IBM Plex Mono (data) · motion: app-shell track only
   self-critique: show-don't-tell 4 · philosophy 4 · hierarchy 4 · specificity 4 · restraint 5 · variety 3
@@ -23,6 +23,12 @@
     --on-primary: 255 255 255;
     --danger: 189 76 89;
     --success: 27 122 78;
+    --star: 176 112 0;
+    --hue-everyday: 5 125 160;
+    --hue-study: 116 72 190;
+    --hue-media: 190 76 30;
+    --hue-words: 27 122 78;
+    --hue-dev: 58 92 200;
     --code-number: 150 80 0;
     --code-keyword: 125 60 170;
     --ease-out: cubic-bezier(0.2, 0, 0, 1);
@@ -42,6 +48,12 @@
     --on-primary: 255 255 255;
     --danger: 234 117 127;
     --success: 79 196 139;
+    --star: 240 190 90;
+    --hue-everyday: 79 179 214;
+    --hue-study: 184 156 240;
+    --hue-media: 240 156 112;
+    --hue-words: 79 196 139;
+    --hue-dev: 138 166 250;
     --code-number: 229 172 96;
     --code-keyword: 196 160 240;
     color-scheme: dark;
@@ -51,10 +63,18 @@
     -webkit-text-size-adjust: 100%;
     scrollbar-gutter: stable;
     scroll-behavior: smooth;
+    /* What takes the focus must not end up under the bars. */
+    scroll-padding: 4.5rem 0 1rem;
+  }
+
+  @media (max-width: 1023px) {
+    html {
+      scroll-padding-bottom: 9rem;
+    }
   }
 
   body {
-    @apply bg-canvas text-ink font-sans text-[15px] leading-normal antialiased;
+    @apply bg-canvas text-ink font-sans text-base antialiased;
     font-feature-settings: 'kern' 1, 'cv11' 1, 'ss01' 1;
   }
 
@@ -132,16 +152,187 @@
     }
   }
 
-  dialog[open].drawer {
-    animation: drawer-enter 180ms var(--ease-out) both;
+  /* One section of the top menu: a sheet the width of the page under the bar. */
+  .section-menu {
+    @apply overflow-y-auto border-b border-line bg-panel text-ink shadow-xl;
+    position: fixed;
+    inset: calc(3.5rem + 1px) 0 auto;
+    width: auto;
+    max-height: calc(100dvh - 4.5rem);
+    margin: 0;
+    padding: 0;
   }
 
-  @keyframes drawer-enter {
+  .section-menu:popover-open {
+    animation: menu-enter 140ms var(--ease-out) both;
+  }
+
+  @keyframes menu-enter {
     from {
-      transform: translateX(-100%);
+      opacity: 0;
+      transform: translateY(-6px);
     }
-    to {
-      transform: translateX(0);
+  }
+
+  [popovertarget]:has(+ .section-menu:popover-open) {
+    @apply text-ink;
+  }
+
+  [popovertarget]:has(+ .section-menu:popover-open) svg {
+    transform: rotate(180deg);
+  }
+
+  /* Small buttons take a finger 6px beyond their edge: 44px in all. */
+  .tap {
+    position: relative;
+  }
+
+  @media (pointer: coarse) {
+    .tap::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+    }
+  }
+
+  .tab-bar {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  /* A tool, the tools listed with it, and its explainer. Beside each other from
+     1360 px, where a two-column tool still has room; under each other below. */
+  .tool-layout {
+    @apply grid grid-cols-1 gap-10;
+  }
+
+  .tool-rail {
+    @apply space-y-6;
+  }
+
+  .tool-rail ul {
+    @apply mt-2 flex flex-wrap gap-2;
+  }
+
+  .tool-rail li a {
+    @apply flex min-h-10 items-center rounded-md border border-line bg-panel px-3 py-1.5 text-sm leading-snug text-ink
+           transition-colors duration-150 hover:border-primary;
+  }
+
+  .tool-rail li a[aria-current] {
+    @apply border-primary font-semibold;
+  }
+
+  @media (min-width: 1360px) {
+    .tool-layout {
+      grid-template-columns: minmax(0, 1fr) 15rem;
+      grid-template-rows: auto 1fr;
+    }
+
+    .tool-rail {
+      grid-area: 1 / 2 / span 2;
+      position: sticky;
+      top: 5.5rem;
+      align-self: start;
+      max-height: calc(100dvh - 6.5rem);
+      overflow-y: auto;
+      padding: 0.25rem 0.25rem 1rem;
+    }
+
+    .tool-rail ul {
+      @apply mt-1.5 block border-l border-line;
+    }
+
+    .tool-rail li a {
+      @apply -ml-px min-h-0 rounded-none border-0 border-l-2 border-transparent bg-transparent py-1.5 text-muted hover:border-control hover:text-ink;
+    }
+
+    .tool-rail li a[aria-current] {
+      @apply border-primary text-ink;
+    }
+  }
+
+  /* The headings of a category: a row to swipe under the bar on a phone, a
+     column beside the tools on a desktop. */
+  .group-nav {
+    @apply sticky top-14 z-20 -mx-4 mb-4 flex gap-2 overflow-x-auto border-b border-line bg-canvas px-4 py-2 sm:-mx-6 sm:px-6;
+    scrollbar-width: none;
+  }
+
+  .group-nav a {
+    @apply flex h-10 shrink-0 items-center whitespace-nowrap rounded-md border border-line bg-panel px-3 text-sm text-ink transition-colors duration-150 hover:border-primary;
+  }
+
+  @media (min-width: 1024px) {
+    .group-nav {
+      @apply top-20 mx-0 mb-0 block self-start border-0 p-0;
+      max-height: calc(100dvh - 6rem);
+      overflow-y: auto;
+    }
+
+    .group-nav a {
+      @apply h-auto justify-between gap-3 whitespace-normal border-0 bg-transparent px-2 py-2 hover:bg-surface;
+    }
+  }
+
+  .tool-layout > .prose-tool > :first-child {
+    margin-top: 0;
+  }
+
+  /* Labels side by side line up whether or not one has a button. */
+  :is(.two-pane, [class*='md:grid-cols'], [class*='lg:grid-cols']) .field-row {
+    min-height: 2rem;
+  }
+
+  .spec-panes .field-row {
+    min-height: 0;
+  }
+
+  /* A form and its result. On a phone the answer is held at the bottom of the
+     screen until its own place comes into view. */
+  .spec-panes {
+    @apply flex flex-col gap-4;
+  }
+
+  .spec-answer {
+    @apply flex items-center justify-between gap-3 rounded-lg border border-primary/40 bg-surface px-4 py-3;
+  }
+
+  @media (max-width: 767px) {
+    .spec-panes > .spec-answer {
+      @apply shadow-lg;
+      position: sticky;
+      bottom: calc(4rem + env(safe-area-inset-bottom));
+      z-index: 10;
+    }
+  }
+
+  /* While the on-screen keyboard is up the bottom bar is out of the way and the
+     answer takes its place. */
+  @media (pointer: coarse) and (max-width: 1023px) {
+    body:has(main :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), textarea):focus) .tab-bar {
+      display: none;
+    }
+
+    body:has(main :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), textarea):focus) .spec-answer {
+      bottom: 0.5rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .spec-panes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: auto 1fr;
+      gap: 1rem 1.5rem;
+    }
+
+    .spec-panes > :first-child {
+      grid-row: span 2;
+    }
+
+    /* Without a large answer the result takes both rows. */
+    .spec-panes > :nth-child(2):last-child {
+      grid-row: span 2;
     }
   }
 
@@ -166,6 +357,19 @@
     text-align: right;
     color: rgb(var(--muted) / 0.75);
     user-select: none;
+  }
+
+  /* Letters far down the A to Z list are laid out when they come near. The
+     guess is a row's height times the rows in the longest column. */
+  .off-screen {
+    content-visibility: auto;
+    contain-intrinsic-size: auto calc(2rem + var(--rows) * 2.1rem);
+  }
+  @media (min-width: 640px) {
+    .off-screen { contain-intrinsic-size: auto calc(2rem + var(--rows) * 1.05rem); }
+  }
+  @media (min-width: 1280px) {
+    .off-screen { contain-intrinsic-size: auto calc(2rem + var(--rows) * 0.7rem); }
   }
 
   /* Form control base. Border is the boundary, so it uses the 3:1 control
@@ -216,5 +420,35 @@
            prose-headings:font-semibold prose-headings:tracking-tight
            prose-a:text-link prose-code:font-normal
            prose-code:before:content-none prose-code:after:content-none;
+  }
+}
+
+/* One hue per section, on its icons only. Outside @layer because the class
+   names are put together at run time, where Tailwind cannot see them. */
+.hue-everyday {
+  color: rgb(var(--hue-everyday));
+}
+.hue-study {
+  color: rgb(var(--hue-study));
+}
+.hue-media {
+  color: rgb(var(--hue-media));
+}
+.hue-words {
+  color: rgb(var(--hue-words));
+}
+.hue-dev {
+  color: rgb(var(--hue-dev));
+}
+
+/* A finger needs more room than a pointer, and iOS zooms the page into a field
+   whose text is under 16px. Outside @layer so it wins over size classes. */
+@media (pointer: coarse) {
+  .control {
+    font-size: 1rem;
+  }
+  input.control:not([type='color']),
+  select.control {
+    min-height: 2.75rem;
   }
 }

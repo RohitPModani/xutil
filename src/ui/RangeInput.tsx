@@ -30,7 +30,7 @@ export function RangeInput({ id, label, min, max, step = 1, value, onChange, cla
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="h-9 flex-1"
+        className="h-9 min-w-0 flex-1"
       />
       <Input
         id={id}
