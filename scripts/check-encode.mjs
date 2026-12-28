@@ -86,12 +86,26 @@ const GENESIS_KEY = 'e89208dd038fbb269987689621d52292ae9c35941a7484756ecced92a65
 check('nano32 genesis key', nano32EncodeBytes(unhex(GENESIS_KEY)), '3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xt');
 check('nano32 genesis key decode', toHex(nano32DecodeBytes('3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xt')), GENESIS_KEY);
 check('nano32 genesis checksum', nano32EncodeBytes(unhex('ad15babf01')), 'oncuohr3');
-check('nano32 encode', nano32Encode('Hello, world'), '1k57fjp8yd31gxqq6u56');
-check('nano32 decode', nano32Decode('1k57fjp8yd31gxqq6u56'), 'Hello, world');
-check('nano32 one byte', nano32Encode('a'), '53');
-check('nano32 leading zero bytes', nano32Encode('\0\0abc'), '11184rm5');
-check('nano32 upper case and whitespace accepted', nano32Decode('1K57 FJP8\nYD31GXQQ6U56'), 'Hello, world');
-check('nano32 unicode round trip', nano32Decode(nano32Encode('héllo wörld ✓')), 'héllo wörld ✓');
+// The page reads hex when encoding and shows hex when decoding.
+check('nano32 hex encode genesis key', nano32Encode(GENESIS_KEY), '3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xt');
+check('nano32 hex decode genesis key', nano32Decode('3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xt'), GENESIS_KEY);
+check('nano32 hex encode checksum', nano32Encode('ad15babf01'), 'oncuohr3');
+check('nano32 hex accepts 0x, upper case and whitespace', nano32Encode('0xAD15 BABF\n01'), 'oncuohr3');
+check('nano32 encode', nano32Encode('48656c6c6f2c20776f726c64'), '1k57fjp8yd31gxqq6u56');
+check('nano32 decode', nano32Decode('1k57fjp8yd31gxqq6u56'), '48656c6c6f2c20776f726c64');
+check('nano32 one byte', nano32Encode('61'), '53');
+check('nano32 leading zero bytes', nano32Encode('0000616263'), '11184rm5');
+check('nano32 upper case and whitespace accepted', nano32Decode('1K57 FJP8\nYD31GXQQ6U56'), '48656c6c6f2c20776f726c64');
+check('nano32 hex round trip', nano32Decode(nano32Encode('00ff10e7a9')), '00ff10e7a9');
+throws('nano32 invalid hex digit', () => nano32Encode('zz'));
+throws('nano32 odd number of hex digits', () => nano32Encode('abc'));
+throws('nano32 full address names the prefix', () => {
+  try {
+    nano32Decode('nano_3t6k35gi95xu6tergt6p69ck76ogmitsa8mnijtpxm9fkcm736xtoncuohr3');
+  } catch (e) {
+    if (/prefix/.test(e.message)) throw e;
+  }
+});
 throws('nano32 not in alphabet', () => nano32Decode('20lv'));
 throws('nano32 length 1 mod 8', () => nano32Decode('1'));
 throws('nano32 length 3 mod 8', () => nano32Decode('111'));

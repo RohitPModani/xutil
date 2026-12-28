@@ -115,7 +115,7 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 
 ### [Encode & decode](https://xutil.in/encode-decode-tools)
 
-- [Base64 Encoder / Decoder](https://xutil.in/base64): Base64, Base32 and Base58 in both directions.
+- [Base64 Encoder / Decoder](https://xutil.in/base64): Base64, Base32 and Base58 in both directions, plus Nano’s Base32 for keys in hex.
 - [JWT Decoder](https://xutil.in/jwt-decoder): Read a token’s header and payload, and check its signature.
 - [URL Encoder / Decoder](https://xutil.in/url-encoder): Percent-encode text for URLs, or decode it back.
 - [URL Parser](https://xutil.in/url-parser): Break a URL into host, path, query and fragment.
