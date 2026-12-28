@@ -658,7 +658,7 @@
   "JSxDFgrh": "XUtil 无法进行语言翻译。这需要服务器或超大型模型，而这里的每个工具都只在你的浏览器中运行。",
   "Ep8cSLze": "从其他网站下载",
   "7QLuCHeM": "XUtil 无法从其他网站获取视频或音乐，因为这需要服务器。文件保存到你的设备后，可以用这里的视频工具提取其中的声音，或将其制作成 GIF。",
-  "c-Txi0HA": "XUtil 做不到这一点。查询你的公网 IP 地址、查询域名、测试网站或网络连接、获取今天的汇率，都需要向服务器发送请求，而你在这里所做的任何操作都不会离开你的浏览器。"
+  "7e9ikZbO": "XUtil 做不到这一点。凡是需要查询的内容，例如你的公网 IP 地址、域名、网站速度、当天的价格和汇率、天气或新闻，都来自服务器，而你在这里所做的一切都不会离开浏览器。"
  },
  "src/data/httpHeaders.ts": {
   "tMywrmn_": "请求上下文",
@@ -3556,7 +3556,6 @@
   "uI27o07a": "房价 · 首付 · 利率",
   "6c1WwLtM": "每月支出",
   "tmAW8cF5": "住房贷款的每月全部支出，包括房产税、保险和各项费用。",
-  "RMgi0pns": "住房 房子 piti 本金 利息",
   "JcZsWJ6L": "还款计划表计算器",
   "WCbjdKlu": "贷款",
   "vIe6-mIy": "还款表",
@@ -7744,7 +7743,8 @@
   "lZt94Tki": "wav · m4a · ogg · flac",
   "xkE1P62B": "将 WAV、M4A、OGG 或 FLAC 转为 MP3，比特率可自选。",
   "F4Zj7HhB": "wav转mp3 m4a转mp3 flac转mp3 ogg转mp3 转换 比特率 320 kbps",
-  "vQtuDVoE": "mp4 转 mp3 视频提取音频 webm mov 原声 音乐"
+  "vQtuDVoE": "mp4 转 mp3 视频提取音频 webm mov 原声 音乐",
+  "P8xVCtlU": "住房 房屋 房贷 PITI 本金 利息 月供 还款"
  },
  "src/data/tools.ts": {
   "vcwSynj5": "日常",

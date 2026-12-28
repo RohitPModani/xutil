@@ -658,7 +658,7 @@
   "JSxDFgrh": "XUtil ne peut pas traduire d’une langue à une autre. Cela demande un serveur ou un très grand modèle, et tous les outils proposés ici fonctionnent uniquement dans votre navigateur.",
   "Ep8cSLze": "Télécharger depuis d’autres sites",
   "7QLuCHeM": "XUtil ne peut pas récupérer de vidéos ni de musique sur d’autres sites, car cela nécessite un serveur. Une fois le fichier sur votre appareil, les outils vidéo proposés ici peuvent en extraire le son ou en faire un GIF.",
-  "c-Txi0HA": "XUtil ne peut pas le faire. Trouver votre adresse IP publique, rechercher un domaine, tester un site web ou une connexion, ou obtenir les taux de change du jour, cela implique d’interroger un serveur, et rien de ce que vous faites ici ne quitte votre navigateur."
+  "7e9ikZbO": "XUtil ne peut pas faire cela. Tout ce qu’il faut aller chercher, comme votre adresse IP publique, un domaine, la vitesse d’un site web, les prix et les taux de change du jour, la météo ou les actualités, provient d’un serveur, et rien de ce que vous faites ici ne quitte votre navigateur."
  },
  "src/data/httpHeaders.ts": {
   "tMywrmn_": "Contexte de la requête",
@@ -3632,7 +3632,6 @@
   "uI27o07a": "prix · apport · taux",
   "6c1WwLtM": "coût mensuel",
   "tmAW8cF5": "Le coût mensuel complet d’un prêt immobilier, avec taxe foncière, assurance et frais.",
-  "RMgi0pns": "maison logement piti capital intérêts",
   "JcZsWJ6L": "Calculateur de tableau d’amortissement",
   "WCbjdKlu": "prêt",
   "vIe6-mIy": "tableau des paiements",
@@ -7744,7 +7743,8 @@
   "lZt94Tki": "wav · m4a · ogg · flac",
   "xkE1P62B": "WAV, M4A, OGG ou FLAC en MP3 au débit de votre choix.",
   "F4Zj7HhB": "wav en mp3 m4a en mp3 flac en mp3 ogg en mp3 convertir débit 320 kbps",
-  "vQtuDVoE": "mp4 en mp3 extraire audio d'une vidéo webm mov bande son musique"
+  "vQtuDVoE": "mp4 en mp3 extraire audio d'une vidéo webm mov bande son musique",
+  "P8xVCtlU": "maison logement piti capital intérêts mensualité remboursement"
  },
  "src/data/tools.ts": {
   "vcwSynj5": "Quotidien",

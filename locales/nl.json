@@ -658,7 +658,7 @@
   "JSxDFgrh": "XUtil kan niet tussen talen vertalen. Daarvoor is een server of een zeer groot model nodig, en elke tool hier draait uitsluitend in je browser.",
   "Ep8cSLze": "Downloaden van andere sites",
   "7QLuCHeM": "XUtil kan geen video's of muziek van andere sites ophalen, omdat daarvoor een server nodig is. Zodra het bestand op je apparaat staat, kunnen de videotools hier het geluid eruit halen of er een GIF van maken.",
-  "c-Txi0HA": "XUtil kan dit niet. Om je openbare IP-adres te vinden, een domein op te zoeken, een website of verbinding te testen of de wisselkoersen van vandaag op te halen, moet er een server worden geraadpleegd, en niets van wat je hier doet verlaat je browser."
+  "7e9ikZbO": "Dit kan XUtil niet. Alles wat opgezocht moet worden, zoals je openbare IP-adres, een domein, de snelheid van een website, de prijzen en wisselkoersen van vandaag, het weer of het nieuws, komt van een server, en niets wat je hier doet verlaat je browser."
  },
  "src/data/httpHeaders.ts": {
   "tMywrmn_": "Requestcontext",
@@ -5685,7 +5685,6 @@
   "uI27o07a": "prijs · eigen geld · rente",
   "6c1WwLtM": "maandlasten",
   "tmAW8cF5": "De volledige maandlasten van een hypotheek, met onroerendezaakbelasting, verzekering en kosten.",
-  "RMgi0pns": "woning huis piti hoofdsom rente",
   "JcZsWJ6L": "Aflossingsschema berekenen",
   "WCbjdKlu": "lening",
   "vIe6-mIy": "betaaloverzicht",
@@ -7744,7 +7743,8 @@
   "lZt94Tki": "wav · m4a · ogg · flac",
   "xkE1P62B": "WAV, M4A, OGG of FLAC naar MP3 met de bitrate die je kiest.",
   "F4Zj7HhB": "wav naar mp3 m4a naar mp3 flac naar mp3 ogg naar mp3 omzetten bitrate 320 kbps",
-  "vQtuDVoE": "mp4 naar mp3 audio uit video halen webm mov soundtrack muziek"
+  "vQtuDVoE": "mp4 naar mp3 audio uit video halen webm mov soundtrack muziek",
+  "P8xVCtlU": "huis woning piti hoofdsom rente maandlasten aflossing terugbetaling"
  },
  "src/data/tools.ts": {
   "vcwSynj5": "Dagelijks",

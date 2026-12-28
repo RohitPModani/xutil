@@ -432,9 +432,11 @@ export function answer(query: string, now = new Date()): Answer | null {
   }
   return read(query, now);
 }
+/** The question without its opening words: "how tall is 180 cm in feet" asks what "180 cm in feet" asks. */
+export const asked = (q: string) => q.replace(/^(?:what(?:'s| is| are)|calculate|work out|compute|how (?:much|tall|long|far|heavy|big|large|wide|high|deep|hot|cold|fast) (?:is|are)|solve|tell me)\s+/i, '');
 function read(query: string, now: Date): Answer | null {
   const q = query.trim().replace(/\s+/g, ' ').replace(/[?？]+$/, '').replace(/^(?:hey |hi |please )+/i, '').replace(/\s*=\s*$/, '');
   if (!q || q.length > 2200) return null;
-  const bare = q.replace(/^(?:what(?:'s| is| are)|calculate|work out|compute|how much (?:is|are)|solve|tell me)\s+/i, '');
+  const bare = asked(q);
   return chance(q) ?? dates(q, now) ?? clocks(q, now) ?? shapes(bare) ?? colour(q) ?? percentage(bare) ?? convert(q) ?? convert(bare) ?? sum(bare) ?? jobs(q);
 }

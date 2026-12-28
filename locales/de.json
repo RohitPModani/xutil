@@ -658,7 +658,7 @@
   "JSxDFgrh": "XUtil kann nicht zwischen Sprachen übersetzen. Dafür braucht es einen Server oder ein sehr großes Modell, und jedes Tool hier läuft allein in Ihrem Browser.",
   "Ep8cSLze": "Von anderen Websites herunterladen",
   "7QLuCHeM": "XUtil kann keine Videos oder Musik von anderen Websites abrufen, weil dafür ein Server nötig ist. Sobald sich die Datei auf Ihrem Gerät befindet, können die Video-Tools hier den Ton extrahieren oder ein GIF daraus erstellen.",
-  "c-Txi0HA": "Das kann XUtil nicht. Um Ihre öffentliche IP-Adresse zu ermitteln, eine Domain abzufragen, eine Website oder eine Verbindung zu testen oder die heutigen Wechselkurse abzurufen, muss ein Server angefragt werden, und nichts, was Sie hier tun, verlässt Ihren Browser."
+  "7e9ikZbO": "Das kann XUtil nicht. Alles, was nachgeschlagen werden muss, etwa Ihre öffentliche IP-Adresse, eine Domain, die Geschwindigkeit einer Website, aktuelle Preise und Wechselkurse, das Wetter oder Nachrichten, kommt von einem Server, und nichts, was Sie hier tun, verlässt Ihren Browser."
  },
  "src/data/httpHeaders.ts": {
   "tMywrmn_": "Anfragekontext",
@@ -6061,7 +6061,6 @@
   "uI27o07a": "Preis · Eigenkapital · Zins",
   "6c1WwLtM": "monatliche Kosten",
   "tmAW8cF5": "Die gesamten monatlichen Kosten eines Immobilienkredits mit Grundsteuer, Versicherung und Gebühren.",
-  "RMgi0pns": "Haus Immobilie Hypothek Baukredit Tilgung Zinsen",
   "JcZsWJ6L": "Tilgungsplan-Rechner",
   "WCbjdKlu": "Darlehen",
   "vIe6-mIy": "Zahlungstabelle",
@@ -7744,7 +7743,8 @@
   "lZt94Tki": "wav · m4a · ogg · flac",
   "xkE1P62B": "WAV, M4A, OGG oder FLAC in MP3 mit der Bitrate Ihrer Wahl.",
   "F4Zj7HhB": "wav in mp3 m4a in mp3 flac in mp3 ogg in mp3 umwandeln bitrate 320 kbps",
-  "vQtuDVoE": "mp4 in mp3 umwandeln audio aus video extrahieren webm mov tonspur musik"
+  "vQtuDVoE": "mp4 in mp3 umwandeln audio aus video extrahieren webm mov tonspur musik",
+  "P8xVCtlU": "Haus Wohnung PITI Tilgung Zinsen Zahlung Rückzahlung"
  },
  "src/data/tools.ts": {
   "vcwSynj5": "Alltag",

@@ -658,7 +658,7 @@
   "JSxDFgrh": "XUtil no puede traducir entre idiomas. Para eso hace falta un servidor o un modelo muy grande, y todas las herramientas de aquí funcionan únicamente en tu navegador.",
   "Ep8cSLze": "Descargar desde otros sitios",
   "7QLuCHeM": "XUtil no puede obtener vídeos ni música de otros sitios, porque para eso hace falta un servidor. Una vez que el archivo está en tu dispositivo, las herramientas de vídeo de aquí pueden extraer su sonido o crear un GIF a partir de él.",
-  "c-Txi0HA": "XUtil no puede hacer esto. Averiguar tu dirección IP pública, consultar un dominio, probar un sitio web o una conexión u obtener los tipos de cambio de hoy exige preguntar a un servidor, y nada de lo que haces aquí sale de tu navegador."
+  "7e9ikZbO": "XUtil no puede hacer esto. Todo lo que hay que consultar, como tu dirección IP pública, un dominio, la velocidad de un sitio web, los precios y tipos de cambio de hoy, el tiempo o las noticias, viene de un servidor, y nada de lo que haces aquí sale de tu navegador."
  },
  "src/data/httpHeaders.ts": {
   "tMywrmn_": "Contexto de la solicitud",
@@ -3556,7 +3556,6 @@
   "uI27o07a": "precio · entrada · tipo",
   "6c1WwLtM": "coste mensual",
   "tmAW8cF5": "El coste mensual completo de una hipoteca, con impuesto sobre la propiedad, seguro y comisiones.",
-  "RMgi0pns": "casa vivienda piti capital interés",
   "JcZsWJ6L": "Calculadora de tabla de amortización",
   "WCbjdKlu": "préstamo",
   "vIe6-mIy": "tabla de pagos",
@@ -7744,7 +7743,8 @@
   "lZt94Tki": "wav · m4a · ogg · flac",
   "xkE1P62B": "De WAV, M4A, OGG o FLAC a MP3 con la tasa de bits que elijas.",
   "F4Zj7HhB": "wav a mp3 m4a a mp3 flac a mp3 ogg a mp3 convertir bitrate 320 kbps",
-  "vQtuDVoE": "mp4 a mp3 extraer audio de video webm mov banda sonora música"
+  "vQtuDVoE": "mp4 a mp3 extraer audio de video webm mov banda sonora música",
+  "P8xVCtlU": "casa vivienda hipoteca capital intereses pago cuota amortizacion"
  },
  "src/data/tools.ts": {
   "v9ryvehA": "Invierte el texto por caracteres, palabras o líneas, o rótalo.",

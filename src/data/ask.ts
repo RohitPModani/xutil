@@ -1,4 +1,4 @@
-import { answer, converterFor, recognise, type Answer } from '../utils/answer';
+import { answer, asked, converterFor, recognise, type Answer } from '../utils/answer';
 import { NATIVE } from '../utils/native';
 import { helpFor, type Help } from './help';
 import { ABSENT, INTENTS } from './intents';
@@ -24,8 +24,8 @@ export function ask(query: string, boost?: (id: string) => number): Reply {
   const said = answer(q);
   const first: string[] = [];
   if (seen) first.push(seen.tool);
-  // "5 kg to lbs" names the same converter as "kg to lbs".
-  const converter = q.length < 80 ? converterFor(q) ?? converterFor(q.replace(/^[\d.,\s]+/, '')) : undefined;
+  // "5 kg to lbs" and "how heavy is 5 kg in lbs" name the same converter as "kg to lbs".
+  const converter = q.length < 80 ? converterFor(q) ?? converterFor(asked(q).replace(/^[\d.,\s]+/, '')) : undefined;
   if (converter) first.push(converter);
   const low = q.toLowerCase();
   const absent = q.length < 200 && !seen ? ABSENT.find(([re]) => re.test(low)) : undefined;
@@ -39,7 +39,7 @@ export function ask(query: string, boost?: (id: string) => number): Reply {
   // A question about the site is not a search: only a tool it plainly names is listed under the reply.
   // Nor is "kg to lbs", which names its converter, or a sum like "15% of 200", whose words say nothing about a tool.
   // In other languages a pair of units is found too readily to stop the search there ("Fuß und Zoll" is a tool of its own), as is "feet and inches" in English.
-  const named = !found.exact && ((converter && !NATIVE && /\s(to|into|in|2)\s/i.test(q)) || (lead.length > 0 && found.vague));
+  const named = !found.exact && ((converter && !NATIVE && /\s(to|into|in|2)\s/i.test(q)) || (lead.length > 0 && (found.vague || found.loose)));
   // And a job no tool does gets the nearest tools by hand, not by likeness. Where nothing fits, six near ones are enough.
   const plain = help || absent || named;
   return { answer: said, help, seen: seen?.what, loose: !said && !help && Boolean(absent || (found.loose && !lead.length)), tools: [...lead, ...(plain ? [] : found.tools.filter((t) => !lead.includes(t)).slice(0, found.loose ? 6 : undefined))] };

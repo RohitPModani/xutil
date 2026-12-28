@@ -20,6 +20,7 @@ export const INTENTS: [RegExp, ...string[]][] = [
   [/(baby|pregnan|conceiv).*(due|when|date)|due date/, 'due-date-calculator'],
   [/(image|photo|picture|jpe?g|png).*\d ?(kb|mb)\b/, 'compress-image-to-size', 'image-compressor'],
   [/(make|create|shrink|reduce|compress).*(image|photo|picture|jpe?g|png).*(small|size|kb|mb)|(image|photo|picture).*(smaller|too (big|large))/, 'image-compressor', 'image-resizer'],
+  [/(shrink|compress|downsize|optimi[sz]e) (an? |my |the |this |some )?(image|photo|picture|pic|jpe?g|png)s?\b/, 'image-compressor', 'compress-image-to-size'],
   [/hei[cf]/, 'heic-to-jpg', 'image-converter'],
   [/(png|jpe?g|svg|image|picture|logo) (to|into|2|as) (an? )?(ico|favicon)/, 'favicon-generator'],
   [/(jpe?g|png|webp|avif|gif|bmp) (to|into|2) (jpe?g|png|webp|avif)/, 'image-converter'],
@@ -29,11 +30,13 @@ export const INTENTS: [RegExp, ...string[]][] = [
   [/(youtube|instagram|tiktok|facebook|vimeo|reels?|shorts).*gif/, 'video-to-gif'],
   [/(hide|protect|obfuscate).*(email|address).*(spam|bots?|scrap|website|web ?page|html)/, 'email-obfuscator'],
   [/^(?!.*(photo|image|picture|pdf|file)).*((hide|remove|blank|black ?out|mask|censor|redact|anonymi[sz]e|scrub).*(emails?|phone|personal|private|sensitive|confidential)|personal (data|info|details)|\bpii\b)/, 'text-redactor'],
-  [/(jpe?g|png|images?|photos?|pictures?) (to|into|2|as) (a )?pdf/, 'images-to-pdf'],
+  [/(jpe?g|png|images?|photos?|pictures?|scans?) (to|into|in|2|as) (an? |one |single |the same )*pdf/, 'images-to-pdf'],
+  [/(resume|cv|cover letter|essay|letter|report) (to|into|as|in) (an? )?pdf/, 'word-to-pdf', 'text-to-pdf'],
   [/(remove|delete|erase|transparent).*background/, 'remove-image-background-color'],
   [/(gps|location|metadata|exif).*(photo|image|picture)|(photo|image|picture).*(gps|location|metadata|taken)/, 'exif-viewer'],
   [/(join|merge|combine|put).*pdfs?/, 'merge-pdf'],
   [/(split|cut|separate|extract pages).*pdf/, 'split-pdf'],
+  [/(take|pull|get|save|copy|keep) (some |a few |certain |specific |only |just |one |single |the |a )*pages? .*(out of|from|of) (an? |my |the )?pdf/, 'split-pdf', 'delete-pdf-pages'],
   [/(sign|signature)/, 'signature-pad'],
   [/(record).*(screen)|screen ?cast/, 'screen-recorder'],
   [/(record).*(voice|audio|sound|myself)/, 'voice-recorder'],
@@ -65,7 +68,8 @@ export const INTENTS: [RegExp, ...string[]][] = [
   [/(duplicate|repeated|double) lines/, 'remove-duplicate-lines'],
   [/(alphabet|sort).*(list|lines|order)/, 'sort-lines'],
   [/(strong|secure|new|random) password/, 'password-generator'],
-  [/how (strong|safe).*password/, 'password-strength-checker'],
+  [/(how|is|check|test|see) .*(strong|safe|secure|good|weak).*password|password.*(strong|safe|secure|good enough|weak|strength|hacked|cracked)|(check|test|rate) (my |an? |this |the )?password/, 'password-strength-checker'],
+  [/(spreadsheet|excel|xlsx?|sheet) .*(to|into|as|2) json/, 'csv-to-json', 'xlsx-to-csv'],
   [/(fake|dummy|test|sample) (data|users|names)/, 'mock-data-generator'],
   [/(open|unzip|extract).*zip|unzip/, 'zip-extractor'],
   [/(open|read|view).*(epub)/, 'epub-to-text'],
@@ -74,6 +78,7 @@ export const INTENTS: [RegExp, ...string[]][] = [
   [/(white ?noise|brown noise|pink noise|rain sound)/, 'noise-generator'],
   [/(calm|relax|breath|panic|anxi)/, 'breathing-exercise'],
   [/(shares?|stocks?).*(profit|gain|loss)/, 'stock-profit-calculator'],
+  [/(stock|share) (market |exchange )?(prices?|quotes?|market)/, 'stock-average-calculator', 'stock-profit-calculator'],
   [/(currency|exchange rate|usd|eur|gbp|inr).* (to|in|into) (usd|eur|gbp|inr|jpy|dollars?|euros?|pounds?|rupees?)/, 'currency-codes'],
 ];
 
@@ -85,6 +90,14 @@ export const ABSENT: [RegExp, ...string[]][] = [
   [/(compress|shrink|reduce|resize|crop|rotate|flip|trim|cut|clip|merge|join|combine|edit|convert|reverse|mute|stabili[sz]e)\w* (an? |my |the )?(videos?|mp4s?|mov|webm|mkv)( files?| size| clips?)?$|^(videos?|mp4|mov|webm|mkv) (compress|shrink|reduc|resiz|crop|rotat|trim|cut|clip|merg|join|combin|edit|convert)\w*$|make (an? |my |the )?video smaller|reduce (the )?video (file )?size/, 'video-to-gif', 'video-to-mp3', 'video-frame-extractor', 'video-file-size-calculator'],
   // Changing the words of a PDF.
   [/^(online |free )?pdf (text )?edit(or|ing)?$|^edit (an? |my |the )?pdf( files?| text| online| documents?)?$|(edit|change|replace|rewrite|correct|fix) (the )?(text|words|typo) (in|on|of) (an? |my |the )?pdf/, 'pdf-to-word', 'word-to-pdf', 'add-image-to-pdf', 'pdf-header-footer', 'watermark-pdf', 'pdf-metadata-editor'],
+  // Writing that takes a language model, and checking spelling.
+  [/paraphras|rephras|\breword|rewrite (my |this |an? |the )?(text|sentence|essay|paragraph|article)|summari[sz]|(spell|spelling|grammar|punctuation) ?(check|checker|correct|corrector|fix)|proof ?read|plagiari|\bai (writer|writing|text|essay|detector|humani[sz]er)|essay (writer|generator|maker)/, 'readability-checker', 'word-counter'],
+  // Talking to a language model.
+  [/chat ?gpt|\bai (chat|chatbot|assistant)|^chat ?bot$/, 'ai-token-estimator'],
+  // Drawing a logo. The nearest draw a small mark from a letter or an emoji.
+  [/logo (maker|generator|creator|designer?|builder)|(make|create|design|draw) (an? |my |the |our )?(company |business |brand )?logo/, 'favicon-generator', 'emoji-favicon-generator', 'initials-avatar-generator'],
+  // Laying out a CV.
+  [/^(resume|cv|curriculum vitae|cover letter)$|(resume|cv|curriculum vitae|cover letter) (builder|maker|template|generator|creator|writer|format)s?|(make|build|create|write) (an? |my |the )?(resume|cv|cover letter)/, 'word-to-pdf', 'text-to-pdf'],
   // A picture of another site: a page cannot look at one.
   [/(screenshot|screen ?shot|screen ?capture|snapshot|capture) (of )?(an? |my |the |full |whole |entire )*(web ?sites?|web ?pages?|urls?|page|site)|(web ?site|web ?page|url|full ?page) (screenshot|screen ?shot|capture)/, 'screenshot-beautifier', 'screen-recorder'],
 ];

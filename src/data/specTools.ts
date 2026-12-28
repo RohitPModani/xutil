@@ -33,7 +33,7 @@ const group = (file: string, category: CategoryId, load: () => Promise<{ default
 export const specTools: Tool[] = [
   ...group('finance', 'finance', () => import('../specs/finance'), [
     ['loan-calculator', 'Loan Calculator', 'amount · rate · term', 'monthly payment', 'Monthly payment, total interest and what paying extra would save on a fixed-rate loan.', 'repayment interest personal car finance'],
-    ['mortgage-calculator', 'Mortgage Calculator', 'price · deposit · rate', 'monthly cost', 'The full monthly cost of a home loan, with property tax, insurance and fees.', 'home house piti principal interest'],
+    ['mortgage-calculator', 'Mortgage Calculator', 'price · deposit · rate', 'monthly cost', 'The full monthly cost of a home loan, with property tax, insurance and fees.', 'home house piti principal interest payment repayment'],
     ['amortization-schedule-calculator', 'Amortization Schedule Calculator', 'loan', 'payment table', 'Interest, principal and balance for every payment, with a CSV export.', 'amortisation repayment table csv'],
     ['emi-calculator', 'EMI Calculator', 'amount · rate · tenure', 'EMI', 'Equated monthly instalment and total interest for home, car and personal loans.', 'india equated monthly instalment home loan'],
     ['compound-interest-calculator', 'Compound Interest Calculator', 'amount · rate · years', 'balance', 'Growth with compounding and monthly deposits, year by year.', 'savings investment growth interest on interest'],
