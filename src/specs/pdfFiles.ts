@@ -1,8 +1,8 @@
-import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, StandardFonts, decodePDFRawStream, degrees, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
+import { PDFArray, PDFDict, PDFDocument, PDFName, PDFNumber, PDFRawStream, PDFRef, decodePDFRawStream, degrees, rgb, type PDFPage } from 'pdf-lib';
 import { zlibSync } from 'fflate';
 import { hexToRgb } from '../utils/color';
 import { sniffImage } from '../utils/media';
-import { loadPdf, mmToPt, pageFrame, pagesOrAll, watermarkTextError } from '../utils/pdf';
+import { finish, loadPdf, mmToPt, pageFrame, pagesOrAll, pen, watermarkTextError, type Pen } from '../utils/pdf';
 import { crc32 } from '../utils/pixels';
 import { area, check, color, fix, linesOf, money, num, pos, select, text, unit, type Cell, type Out, type Specs } from './engine';
 
@@ -13,7 +13,7 @@ const paint = (hex: string) => { const c = hexToRgb(hex); return rgb(c.r / 255, 
 const mm = (pt: number) => fix(pt / 72 * 25.4, 1);
 
 const open = async (f: File, keep = true) => loadPdf(await f.arrayBuffer(), keep).catch((e: Error) => { throw new Error(`“${f.name.slice(0, 60)}” ${e.message}`); });
-const save = async (doc: PDFDocument, name: string) => ({ name, blob: new Blob([(await doc.save()) as BlobPart], { type: 'application/pdf' }) });
+const save = async (doc: PDFDocument, name: string) => ({ name, blob: new Blob([(await finish(doc)) as BlobPart], { type: 'application/pdf' }) });
 const named = (f: File, suffix: string) => `${f.name.replace(/\.pdf$/i, '')}${suffix}.pdf`;
 const pick = (expr: string, count: number) => { const p = pagesOrAll(expr, count); if (p.pages) return p.pages; const e = p.error.replace(/^"(.{40}).+?"/, '"$1…"'); throw new Error(/[.?)]$/.test(e) ? e : `${e} (to the end).`); };
 const latin = (s: string) => { const bad = watermarkTextError(s.replace(/[\n\t]/g, ' ')); if (bad) throw new Error('The built-in PDF fonts hold only Western European letters. Remove other letters and emoji.'); return s.replace(/\t/g, '    '); };
@@ -41,7 +41,7 @@ async function embed(out: PDFDocument, src: PDFDocument) {
   }
   return list;
 }
-const wrap = (font: PDFFont, size: number, width: number, s: string): string[] =>
+const wrap = (font: Pen, size: number, width: number, s: string): string[] =>
   s.split('\n').flatMap((line) => {
     const out: string[] = [];
     let cur = '';
@@ -62,15 +62,15 @@ const wrap = (font: PDFFont, size: number, width: number, s: string): string[] =
 /** A few pages with a heading and lines, for “Try a sample”. */
 export async function samplePdf(pages = 4, name = 'sample.pdf', size: Pt = SIZES.a4): Promise<File> {
   const doc = await PDFDocument.create();
-  const [font, bold] = [await doc.embedFont(StandardFonts.Helvetica), await doc.embedFont(StandardFonts.HelveticaBold)];
+  const [font, bold] = [await pen(doc), await pen(doc, 'HelveticaBold')];
   doc.setTitle('Sample');
   for (let i = 1; i <= pages; i++) {
     const p = doc.addPage(size);
-    p.drawText(`Page ${i}`, { x: 56, y: size[1] - 90, size: 32, font: bold });
-    for (let l = 0; l < 12; l++) p.drawText('The quick brown fox jumps over the lazy dog.', { x: 56, y: size[1] - 140 - l * 22, size: 13, font });
+    bold.draw(p, `Page ${i}`, { x: 56, y: size[1] - 90, size: 32 });
+    for (let l = 0; l < 12; l++) font.draw(p, 'The quick brown fox jumps over the lazy dog.', { x: 56, y: size[1] - 140 - l * 22, size: 13 });
     p.drawRectangle({ x: 56, y: 56, width: size[0] - 112, height: 120, color: rgb(0.12 + i * 0.1, 0.48, 0.6) });
   }
-  return new File([(await doc.save()) as BlobPart], name, { type: 'application/pdf' });
+  return new File([(await finish(doc)) as BlobPart], name, { type: 'application/pdf' });
 }
 const PDF = '.pdf,application/pdf';
 const one = { accept: PDF, label: 'PDF', maxMB: 200, sample: async () => [await samplePdf()] };
@@ -101,7 +101,7 @@ const specs: Specs = {
     fields: [area('t', 'Text', 'Dear reader,\n\nthis letter was typed into a box and turned into a PDF without leaving the browser.\n\nKind regards', { rows: 10 }), select('s', 'Paper', SIZE_OPTIONS), select('f', 'Font', [['Helvetica', 'Sans serif'], ['TimesRoman', 'Serif'], ['Courier', 'Typewriter']]), num('z', 'Size (pt)', 11, { min: 4, max: 72 }), num('m', 'Margin (mm)', 20, { min: 0, max: 80 }), num('l', 'Line spacing', 1.4, { min: 0.8, max: 4 })],
     run: async ({ n, s }) => {
       const doc = await PDFDocument.create();
-      const font = await doc.embedFont(StandardFonts[s.f as 'Helvetica']);
+      const font = await pen(doc, s.f as 'Helvetica');
       const [W, H] = SIZES[s.s];
       const m = mmToPt(n.m);
       const [width, lh] = [W - 2 * m, n.z * n.l];
@@ -109,13 +109,13 @@ const specs: Specs = {
       const lines = wrap(font, n.z, width, latin(linesOf(s.t).join('\n')));
       const per = Math.floor((H - 2 * m) / lh);
       if (lines.length / per > 2000) throw new Error('That would be more than 2,000 pages. Use a shorter text.');
-      for (let i = 0; i < lines.length; i += per) { const p = doc.addPage([W, H]); lines.slice(i, i + per).forEach((l, j) => l && p.drawText(l, { x: m, y: H - m - n.z * 0.8 - j * lh, size: n.z, font })); }
+      for (let i = 0; i < lines.length; i += per) { const p = doc.addPage([W, H]); lines.slice(i, i + per).forEach((l, j) => l && font.draw(p, l, { x: m, y: H - m - n.z * 0.8 - j * lh, size: n.z })); }
       return { files: [await save(doc, 'text.pdf')], rows: [count(doc), ['Lines', lines.length]] };
     },
     about: {
       seo: 'Text to PDF Converter: Type and Download',
       intro: 'Turn plain text into a PDF with the paper, font, size, margin and line spacing you choose. Long lines wrap, and long texts run over several pages.',
-      notes: ['Line breaks and empty lines stay as you typed them.', 'The fonts are the ones every PDF reader has, so the file is tiny.', 'They hold Western European letters only, not Cyrillic, Greek, Arabic, Chinese or emoji.'],
+      notes: ['Line breaks and empty lines stay as you typed them.', 'The fonts are the ones every PDF reader has, so the file is tiny.', 'Lines with other letters, such as Cyrillic, Greek or Chinese, or with emoji are placed as pictures, so that text cannot be selected.'],
       faq: [['How do I get bold text and headings?', 'Convert Markdown to HTML, open it in the browser and print it as a PDF.'], ['Can I copy text from the PDF?', 'Yes, it is real text and not a picture.'], ['Is my text uploaded?', 'No. The PDF is made in this tab.']],
     },
   },
@@ -449,7 +449,7 @@ const specs: Specs = {
     fields: [text('hl', 'Top left', '', { optional: true }), text('hc', 'Top middle', '{title}', { optional: true }), text('hr', 'Top right', '', { optional: true }), text('fl', 'Bottom left', '{date}', { optional: true }), text('fc', 'Bottom middle', '', { optional: true }), text('fr', 'Bottom right', '{page} / {pages}', { optional: true }), num('z', 'Size (pt)', 9, { min: 4, max: 40 }), num('m', 'Distance from the edge (mm)', 10, { min: 0, max: 100 }), color('c', 'Colour', '#555555'), check('f', 'Leave out the first page', false)],
     run: async ({ files, n, s, b }) => {
       const doc = await open(files[0]);
-      const font = await doc.embedFont(StandardFonts.Helvetica);
+      const font = await pen(doc);
       const m = mmToPt(n.m);
       const total = doc.getPageCount();
       const fill = (t: string, i: number) => latin(t.replace(/\{(page|pages|date|file|title)\}/g, (_, k: string) => ({ page: String(i + 1), pages: String(total), date: new Date().toLocaleDateString('en-GB'), file: files[0].name.replace(/\.pdf$/i, ''), title: doc.getTitle() || files[0].name.replace(/\.pdf$/i, '') })[k]!));
@@ -460,7 +460,7 @@ const specs: Specs = {
           if (!s[k].trim()) continue;
           const t = fill(s[k], i);
           const w = font.widthOfTextAtSize(t, n.z);
-          page.drawText(t, { ...f.at(side === 0.5 ? (f.width - w) / 2 : side ? f.width - m - w : m, k[0] === 'h' ? f.height - m - n.z * 0.72 : m), size: n.z, font, color: paint(s.c), rotate: degrees(f.rotation) });
+          font.draw(page, t, { ...f.at(side === 0.5 ? (f.width - w) / 2 : side ? f.width - m - w : m, k[0] === 'h' ? f.height - m - n.z * 0.72 : m), size: n.z, color: paint(s.c), rotate: degrees(f.rotation) });
         }
       });
       return { files: [await save(doc, named(files[0], '-header'))], rows: [count(doc)] };
@@ -468,7 +468,7 @@ const specs: Specs = {
     about: {
       seo: 'Add Header and Footer to PDF with Page Numbers',
       intro: 'Add a header and footer to every page of a PDF: title, file name, date, page number or your own words, left, middle and right, in your browser.',
-      notes: ['{page} and {pages} give the number and the count, and {date}, {title} and {file} fill in themselves.', 'The text is drawn over the page, so choose a distance where nothing is printed.', 'Only Western European letters are possible.'],
+      notes: ['{page} and {pages} give the number and the count, and {date}, {title} and {file} fill in themselves.', 'The text is drawn over the page, so choose a distance where nothing is printed.', 'Letters outside Western Europe are placed as pictures, so that text cannot be selected.'],
       faq: [['Can I number from another page?', 'The tool for page numbers can start later and with any number.'], PRIVATE, LOCKED],
     },
   },
@@ -635,7 +635,7 @@ const specs: Specs = {
       const tax = r2(((net - off) * n.tax) / 100);
       const total = r2(net - off + tax);
       const doc = await PDFDocument.create();
-      const [font, bold] = [await doc.embedFont(StandardFonts.Helvetica), await doc.embedFont(StandardFonts.HelveticaBold)];
+      const [font, bold] = [await pen(doc), await pen(doc, 'HelveticaBold')];
       const cur = s.cur.trim().toUpperCase();
       const f = (x: number) => `${x < 0 ? '-' : ''}${Math.abs(x).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',')}`;
       const day = (iso: string, add = 0) => { const d = new Date(`${iso}T12:00:00Z`); d.setUTCDate(d.getUTCDate() + add); if (Number.isNaN(d.getTime())) throw new Error('Choose a valid date.'); return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }); };
@@ -643,10 +643,10 @@ const specs: Specs = {
       const grey = rgb(0.4, 0.4, 0.4);
       let page = doc.addPage([W, H]);
       let y = H - 60;
-      const put = (t: string, x: number, size = 10, o: { bold?: boolean; right?: boolean; grey?: boolean } = {}) => { const F = o.bold ? bold : font; const v = latin(t); page.drawText(v, { x: o.right ? x - F.widthOfTextAtSize(v, size) : x, y, size, font: F, color: o.grey ? grey : rgb(0, 0, 0) }); };
+      const put = (t: string, x: number, size = 10, o: { bold?: boolean; right?: boolean; grey?: boolean } = {}) => { const F = o.bold ? bold : font; const v = latin(t); F.draw(page, v, { x: o.right ? x - F.widthOfTextAtSize(v, size) : x, y, size, color: o.grey ? grey : rgb(0, 0, 0) }); };
       const next = (d: number) => { y -= d; if (y < 70) { page = doc.addPage([W, H]); y = H - 60; } };
       put('INVOICE', 56, 24, { bold: true });
-      for (const [i, l] of linesOf(s.from).slice(0, 12).entries()) { const F = i ? font : bold; page.drawText(latin(l), { x: W - 56 - F.widthOfTextAtSize(latin(l), 10), y: H - 50 - i * 14, size: 10, font: F }); }
+      for (const [i, l] of linesOf(s.from).slice(0, 12).entries()) { const F = i ? font : bold; F.draw(page, latin(l), { x: W - 56 - F.widthOfTextAtSize(latin(l), 10), y: H - 50 - i * 14, size: 10 }); }
       y = Math.min(H - 120, H - 60 - Math.min(12, linesOf(s.from).length) * 14);
       const top = y;
       put('Bill to', 56, 9, { grey: true });
@@ -675,7 +675,7 @@ const specs: Specs = {
       intro: 'Write an invoice and download it as a PDF: sender, customer, items with quantity and price, discount, tax and due date, without an account.',
       notes: ['Each item is a line with semicolons: description; quantity; price.', 'Every line is rounded to two decimals first, and then added up, as most tax offices expect.', 'What must be on an invoice, such as a tax number, depends on the country. Add it to “From” or the note.'],
       example: '450 + 12 × 65 + 96, VAT 20%\nTotal 1,591.20',
-      faq: [['Are my customers’ data stored?', 'No. Everything stays in this tab, and the PDF is made there. Keep the file yourself, since nothing is saved here.'], ['Is it an e-invoice?', 'No. Formats such as XRechnung or Peppol are structured data and need other software.'], ['Can I use letters such as ł or ш?', 'No, the built-in fonts hold only Western European letters.']],
+      faq: [['Are my customers’ data stored?', 'No. Everything stays in this tab, and the PDF is made there. Keep the file yourself, since nothing is saved here.'], ['Is it an e-invoice?', 'No. Formats such as XRechnung or Peppol are structured data and need other software.'], ['Can I use letters such as ł or ш?', 'Yes. Lines with such letters are placed as pictures, which print well but cannot be selected.']],
     },
   },
   'address-label-maker': {
@@ -690,7 +690,7 @@ const specs: Specs = {
       const all = list.flatMap((x) => Array.from({ length: n.c }, () => x));
       if (all.length > 20000) throw new Error('That would be more than 20,000 labels. Make fewer copies.');
       const doc = await PDFDocument.create();
-      const font = await doc.embedFont(StandardFonts.Helvetica);
+      const font = await pen(doc);
       const [W, H] = SIZES[size];
       const pad = mmToPt(4);
       const [w, h] = [mmToPt(lw), mmToPt(lh)];
@@ -704,7 +704,7 @@ const specs: Specs = {
         if (b.b) page.drawRectangle({ x: px, y: py - h, width: w, height: h, borderWidth: 0.4, borderColor: rgb(0.7, 0.7, 0.7) });
         const z = fitted.get(x)!;
         const y = py - (h - x.length * z * 1.2) / 2 - z * 0.95;
-        x.forEach((l, j) => page!.drawText(latin(l), { x: px + pad, y: y - j * z * 1.2, size: z, font }));
+        x.forEach((l, j) => font.draw(page!, latin(l), { x: px + pad, y: y - j * z * 1.2, size: z }));
       });
       return { files: [await save(doc, 'labels.pdf')], rows: [['Labels', all.length], ['Sheets', doc.getPageCount()], ['Addresses', list.length]], note: 'Print at 100 per cent, not “fit to page”. Test on plain paper first and hold it against a label sheet.' };
     },

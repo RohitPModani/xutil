@@ -16,7 +16,11 @@ import {
   StandardFonts,
   degrees,
   rgb,
+  type Color,
+  type PDFImage,
   type PDFPage,
+  type RGB,
+  type Rotation,
 } from 'pdf-lib';
 
 /** `[a, b, c]` with the item at `from` moved to `to`; unchanged when either index is out of range. */
@@ -376,26 +380,88 @@ export interface WatermarkOptions {
   layout: 'centre' | 'tile';
 }
 
-/**
- * Why `text` cannot be stamped, or '' when it can. The built-in PDF fonts
- * only cover the WinAnsi set (Western European Latin), and pdf-lib throws on
- * anything else, so this is checked first.
- */
-export function watermarkTextError(text: string): string {
-  if (!text.trim()) return 'Enter the text to stamp.';
+/** Characters the fonts built into every PDF reader lack: they hold the WinAnsi set, Western European Latin. */
+function foreign(text: string): string[] {
   // pdf-lib's embedder is typed against its font package's own enum, which has the same names.
   const { encoding } = StandardFontEmbedder.for(StandardFonts.Helvetica as string as Parameters<typeof StandardFontEmbedder.for>[0]);
-  const bad = [...new Set(text)].filter((c) => !encoding.canEncodeUnicodeCodePoint(c.codePointAt(0) ?? 0));
+  return [...new Set(text)].filter((c) => !encoding.canEncodeUnicodeCodePoint(c.codePointAt(0) ?? 0));
+}
+
+const pictures = new WeakMap<PDFDocument, Promise<void>[]>();
+/** Saves a document once the text drawn as pictures is in it. */
+export const finish = async (doc: PDFDocument) => {
+  await Promise.all(pictures.get(doc) ?? []);
+  return doc.save();
+};
+
+export interface Pen {
+  widthOfTextAtSize: (text: string, size: number) => number;
+  draw: (page: PDFPage, text: string, o: { x: number; y: number; size: number; color?: Color; opacity?: number; rotate?: Rotation }) => void;
+}
+/**
+ * Writes text with a built-in PDF font, or, for letters that font lacks
+ * (Cyrillic, Chinese, ł, emoji), as a sharp picture drawn with the fonts of the
+ * device. Save with `finish`.
+ * ponytail: such text cannot be selected or searched. Embed a font with fontkit if that is wanted.
+ */
+export async function pen(doc: PDFDocument, name: keyof typeof StandardFonts = 'Helvetica'): Promise<Pen> {
+  const font = await doc.embedFont(StandardFonts[name]);
+  const ctx = typeof document === 'undefined' ? null : document.createElement('canvas').getContext('2d');
+  const css = (size: number) => `${name.endsWith('Bold') ? 'bold ' : ''}${size}px ${name.startsWith('Times') ? 'Times New Roman, serif' : name.startsWith('Courier') ? 'Courier New, monospace' : 'Helvetica, Arial, sans-serif'}`;
+  const known = new Map<string, boolean>();
+  const drawn = (text: string) => { if (!ctx) return false; let f = known.get(text); if (f === undefined) known.set(text, (f = foreign(text).length > 0)); return f; };
+  const widthOfTextAtSize = (text: string, size: number) => {
+    if (!drawn(text)) return font.widthOfTextAtSize(text, size);
+    ctx!.font = css(100);
+    return (ctx!.measureText(text).width * size) / 100;
+  };
+  const made = new Map<string, { image: Promise<PDFImage>; width: number; height: number }>();
+  return {
+    widthOfTextAtSize,
+    draw(page, text, { x, y, size, color = rgb(0, 0, 0), opacity, rotate = degrees(0) }) {
+      if (!drawn(text)) return page.drawText(text, { x, y, size, font, color, opacity, rotate });
+      const [side, below, height] = [size * 0.1, size * 0.35, size * 1.45];
+      const { red = 0, green = 0, blue = 0 } = color as Partial<RGB>;
+      const ink = `rgb(${[red, green, blue].map((v) => Math.round(v * 255)).join(' ')})`;
+      const key = `${size} ${ink} ${text}`;
+      let picture = made.get(key);
+      if (!picture) {
+        const width = widthOfTextAtSize(text, size) + 2 * side;
+        const scale = Math.min(4, 8000 / width);
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.ceil(width * scale);
+        canvas.height = Math.ceil(height * scale);
+        const c = canvas.getContext('2d')!;
+        c.scale(scale, scale);
+        c.font = css(size);
+        c.fillStyle = ink;
+        c.fillText(text, side, height - below);
+        made.set(key, (picture = { image: doc.embedPng(canvas.toDataURL('image/png')), width: canvas.width / scale, height: canvas.height / scale }));
+      }
+      const { image, ...box } = picture;
+      const turn = rotate.type === 'degrees' ? (rotate.angle * Math.PI) / 180 : rotate.angle;
+      const [cos, sin] = [Math.cos(turn), Math.sin(turn)];
+      const jobs = pictures.get(doc) ?? [];
+      pictures.set(doc, jobs);
+      jobs.push(image.then((i) => page.drawImage(i, { ...box, x: x - cos * side + sin * below, y: y - sin * side - cos * below, opacity, rotate })));
+    },
+  };
+}
+
+/** Why `text` cannot be stamped, or '' when it can. Outside a browser there is no canvas to draw other scripts on. */
+export function watermarkTextError(text: string): string {
+  if (!text.trim()) return 'Enter the text to stamp.';
+  const bad = typeof document === 'undefined' ? foreign(text) : [];
   if (!bad.length) return '';
   return `The built-in font cannot draw ${bad.slice(0, 5).map((c) => `"${c}"`).join(', ')}${bad.length > 5 ? ' and others' : ''}. Use Western European letters, digits and common punctuation.`;
 }
 
-/** Stamps `text` in Helvetica over the given pages: once in the middle, or repeated across the page. */
+/** Stamps `text` over the given pages: once in the middle, or repeated across the page. */
 export async function watermarkPdf(bytes: Uint8Array, options: WatermarkOptions): Promise<Uint8Array> {
   const problem = watermarkTextError(options.text);
   if (problem) throw new Error(problem);
   const doc = await loadPdf(bytes, true);
-  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const font = await pen(doc);
   const { text, size, opacity, angle, layout } = options;
   const color = rgb(...options.color);
   const textWidth = font.widthOfTextAtSize(text, size);
@@ -413,7 +479,7 @@ export async function watermarkPdf(bytes: Uint8Array, options: WatermarkOptions)
     const stamp = (cx: number, cy: number) => {
       const x = cx - (ux * textWidth) / 2 - (vx * size * CAP_HEIGHT) / 2;
       const y = cy - (uy * textWidth) / 2 - (vy * size * CAP_HEIGHT) / 2;
-      page.drawText(text, { ...frame.at(x, y), size, font, color, opacity, rotate: degrees(angle + frame.rotation) });
+      font.draw(page, text, { ...frame.at(x, y), size, color, opacity, rotate: degrees(angle + frame.rotation) });
     };
     const [midX, midY] = [frame.width / 2, frame.height / 2];
     if (layout === 'centre') {
@@ -436,7 +502,7 @@ export async function watermarkPdf(bytes: Uint8Array, options: WatermarkOptions)
       }
     }
   }
-  return doc.save();
+  return finish(doc);
 }
 
 /* ---- Metadata ------------------------------------------------------------ */
