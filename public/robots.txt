@@ -21,3 +21,12 @@ User-agent: CCBot
 Allow: /
 
 Sitemap: https://xutil.in/sitemap.xml
+Sitemap: https://xutil.in/sitemap-zh.xml
+Sitemap: https://xutil.in/sitemap-es.xml
+Sitemap: https://xutil.in/sitemap-fr.xml
+Sitemap: https://xutil.in/sitemap-ru.xml
+Sitemap: https://xutil.in/sitemap-ja.xml
+Sitemap: https://xutil.in/sitemap-de.xml
+Sitemap: https://xutil.in/sitemap-it.xml
+Sitemap: https://xutil.in/sitemap-nl.xml
+Sitemap: https://xutil.in/sitemap-pl.xml

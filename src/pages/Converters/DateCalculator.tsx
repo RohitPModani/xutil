@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { DateTime } from 'luxon';
 import ToolPage from '../../components/ToolPage';
 import { Button, Callout, EmptyState, Field, Input, KeyValueList, Output, Panel, Segmented, Select, TextArea, TwoPane } from '../../ui';
-import { plural } from '../../utils/text';
+import { noun, plural } from '../../utils/text';
 
 /* ---- Date maths (pure; exercised by scripts/check-requested3.mjs) ------- */
 
@@ -79,7 +79,7 @@ function shift(start: DateTime, amounts: Amounts, sign: 1 | -1): Shifted {
 function formatElapsed(ms: number): string {
   let s = Math.round(Math.abs(ms) / 1000);
   const parts: [number, string][] = [];
-  for (const [size, unit] of [[86400, 'day'], [3600, 'hour'], [60, 'minute'], [1, 'second']] as const) {
+  for (const [size, unit] of [[86400, noun('day')], [3600, noun('hour')], [60, noun('minute')], [1, noun('second')]] as const) {
     const n = Math.floor(s / size);
     s -= n * size;
     if (n) parts.push([n, unit]);

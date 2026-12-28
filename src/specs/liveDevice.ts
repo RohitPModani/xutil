@@ -1,0 +1,118 @@
+import { BatteryStatus, BrowserInfo, DeadPixelTest, GamepadTester, KeepAwake, KeyboardTester, MouseTester, RefreshRate, ScreenLight, ScreenRecorder, ScreenResolution, ScreenRuler, SpiritLevel, TouchTest, VibrationTest, WebcamTest } from '../live/device';
+import { live, type Specs } from './engine';
+
+const specs: Specs = {
+  'webcam-test': live(WebcamTest, {
+    seo: 'Webcam Test: Check Your Camera Online',
+    intro: 'See your camera picture before a call, with its real resolution and frames a second, choose between cameras and save a photo. Nothing is sent.',
+    how: ['Press the button and allow the camera.', 'Check picture, light and frame rate.', 'Switch the camera or save a photo.'],
+    notes: ['The frames are counted, not taken from what the driver promises. In poor light many cameras halve them.', 'Your own picture is mirrored, as in meeting programs. Others see you the right way round.', 'The page asks for the highest resolution up to 4K.'],
+    faq: [['The camera does not start. Why?', 'Another program may be using it, or the browser is not allowed to. Check the lock in the address bar and the privacy settings of the system.'], ['Is my picture stored?', 'No. It is shown in this tab only.'], ['Why is the picture dark or grainy?', 'Put a lamp or window in front of you, not behind you.']],
+  }),
+  'screen-recorder': live(ScreenRecorder, {
+    seo: 'Screen Recorder Online: No Install, No Limit',
+    intro: 'Record a tab, a window or the whole screen, with its sound and your microphone, and save the video. No watermark, no upload and no time limit.',
+    how: ['Choose the sounds and press the button.', 'Pick a tab, window or screen in the dialogue of the browser.', 'Press Stop, look at the video and save it.'],
+    notes: ['The video is saved as MP4 where the browser can write it, otherwise as WebM.', 'Sound of a whole window or screen works on Windows. On a Mac, record a tab.', 'Count on about 45 MB a minute at most.'],
+    faq: [['Is the recording uploaded?', 'No. It is in the memory of this tab until you save it.'], ['Can I record a phone?', 'Phones do not let websites do it. Use the recorder in the control centre.'], ['The sound is missing. Why?', 'Tick the box for sound also in the dialogue of the browser.']],
+  }),
+  'screen-resolution-checker': live(ScreenResolution, {
+    seo: 'What Is My Screen Resolution? Size and Ratio',
+    intro: 'See the resolution of your screen, the size of the browser window, pixel ratio, shape, colour depth and whether it shows wide colours or HDR.',
+    how: ['Open the page. The values are there at once.', 'Change the size of the window and watch the numbers.', 'Copy everything for a support request.'],
+    notes: ['Browsers count in CSS pixels. Multiplied by the pixel ratio, they give the pixels of the device.', 'Zooming the page changes the pixel ratio.', 'With two screens, the one holding the window counts.'],
+    faq: [['Why is it smaller than my screen should be?', 'The system enlarges everything, for example by 150%. Look at the line for device pixels.'], ['What is the viewport?', 'The part of the window that shows the page. Web designs adapt to it.'], ['Does my resolution identify me?', 'Together with other details it can help to recognise a browser.']],
+  }),
+  'browser-info': live(BrowserInfo, {
+    seo: 'What Browser Do I Have? Version and System',
+    intro: 'See your browser and its version, operating system, languages, processor threads, graphics chip and privacy signals: what every website can read.',
+    how: ['Open the page and read the list.', 'Copy it and send it to a support team.', 'Compare it with another browser.'],
+    notes: ['Browsers that share Chrome’s core, such as Brave, often call themselves Chrome.', 'Some values are rounded or frozen on purpose, so that people are harder to track.', 'Your IP address is not shown, since that would need a server.'],
+    faq: [['Is anything sent?', 'No. The page reads the values and shows them to you.'], ['How do I update my browser?', 'Open its menu, then Help and About. It checks by itself.'], ['What is the user agent?', 'A line of text that the browser sends to every website, full of historical names.']],
+  }),
+  'battery-status': live(BatteryStatus, {
+    seo: 'Battery Status: Level and Time Left',
+    intro: 'See the charge of your laptop or phone battery, whether it is charging, how long until it is full or empty, and how fast it changes, in the browser.',
+    how: ['Open the page on the device.', 'Leave it open for some minutes to see the change an hour.', 'Unplug it to compare.'],
+    notes: ['Works in Chrome, Edge and Opera. Firefox and Safari removed it for privacy.', 'The time left is an estimate of the system and jumps when the load changes.', 'The level is rounded to whole percent.'],
+    faq: [['Can I see how worn the battery is?', 'No, browsers do not tell. Look in the system settings.'], ['Why does it say full on my desktop?', 'Computers without a battery answer 100% and charging.'], ['Does the page use much power?', 'No, it only waits for changes.']],
+  }),
+  'keyboard-tester': live(KeyboardTester, {
+    seo: 'Keyboard Tester: Check Every Key Online',
+    intro: 'Press each key and see it light up: find keys that do not work or stick, count how many can be held at once, and read key names, codes and numbers.',
+    how: ['Click the keyboard on the page.', 'Press every key once. Working keys turn green.', 'Hold several keys to see how many are noticed.'],
+    notes: ['A key that stays blue after you let go is stuck.', 'Cheap keyboards miss some combinations of three keys. That is called ghosting.', 'Positions are shown for a US layout, but the letters below come from your own.'],
+    faq: [['Some keys do nothing. Are they broken?', 'Media keys, Fn and some shortcuts never reach the browser.'], ['A key types twice. What helps?', 'Clean it with compressed air. If it stays, the switch is worn.'], ['Are my key presses stored?', 'No.']],
+  }),
+  'mouse-tester': live(MouseTester, {
+    seo: 'Mouse Tester: Buttons, Wheel, Double Click',
+    intro: 'Test all buttons and the wheel of your mouse, find a worn switch that clicks twice, and see how many times a second the mouse reports its place.',
+    how: ['Click in the field with every button.', 'Scroll in both directions.', 'Move the mouse in fast circles to see the reports a second.'],
+    notes: ['Two clicks within 80 ms are hardly possible by hand, so they point to a worn switch.', 'Office mice report 125 times a second, gaming mice 1,000 or more.', 'The number is limited by the browser and rises only while you move.'],
+    faq: [['My mouse clicks twice. Can I repair it?', 'Blowing out dust helps sometimes. Otherwise the switch must be replaced.'], ['The side buttons are not counted. Why?', 'Some drivers use them for other things.'], ['Does it work with a touchpad?', 'Yes, for clicks and scrolling.']],
+  }),
+  'touch-screen-test': live(TouchTest, {
+    seo: 'Touch Screen Test: Dead Zones and Multi-Touch',
+    intro: 'Paint over your touch screen to find places that do not react, and lay on several fingers to see how many the phone or tablet follows at once.',
+    how: ['Go to full screen.', 'Paint the whole area with a finger, up to the edges.', 'Lay on more and more fingers and read the highest number.'],
+    notes: ['A line that breaks always at the same place shows a dead zone.', 'Most phones follow 5 to 10 fingers.', 'Protective films and wet fingers make it worse.'],
+    faq: [['Can I test with a mouse?', 'Yes, but it counts as one finger.'], ['What helps against dead zones?', 'Clean the screen, take off the film and restart. If it stays, the screen is damaged.'], ['Why does scrolling not work in the field?', 'It is switched off there, so that every touch counts.']],
+  }),
+  'gamepad-tester': live(GamepadTester, {
+    seo: 'Gamepad Tester: Buttons, Sticks and Drift',
+    intro: 'Test an Xbox, PlayStation, Switch or other controller: every button with its pressure, both sticks with exact values, stick drift and vibration.',
+    how: ['Connect the controller and press a button.', 'Press everything once and move the sticks in circles.', 'Let go and read the sticks: they should stand near zero.'],
+    notes: ['Values up to 0.08 at rest are normal. Games ignore them.', 'The letters follow the Xbox layout. On PlayStation, A is the cross.', 'Vibration works in Chrome and Edge.'],
+    faq: [['My controller is not found. Why?', 'Browsers wait until you press a button. Also close Steam, which may hold it.'], ['What is drift?', 'A stick that reports movement while nobody touches it. Dirt or wear causes it.'], ['Can I test two at once?', 'Yes, up to four.']],
+  }),
+  'dead-pixel-test': live(DeadPixelTest, {
+    seo: 'Dead Pixel Test: Check Your Screen for Faults',
+    intro: 'Find dead and stuck pixels, uneven light and bleeding edges with full-screen colours, a grey ramp and fine patterns, for new and used monitors.',
+    how: ['Clean the screen and go to full screen.', 'Look at each colour closely. Click for the next.', 'Note every dot that has a different colour.'],
+    notes: ['A dead pixel is always black. A stuck one shines in one colour.', 'Bleeding at the edges is seen best on black in a dark room.', 'On the grey ramp, look for steps and tinges.'],
+    faq: [['Can a stuck pixel be repaired?', 'Sometimes it recovers after hours of changing colours. A dead one does not.'], ['How many are allowed?', 'It depends on the maker. Many accept a few under ISO 9241-307, class II. Look at your warranty.'], ['The fine lines flicker. Is that a fault?', 'No, unless the screen does not run at its own resolution.']],
+  }),
+  'screen-light': live(ScreenLight, {
+    seo: 'White Screen: Full Screen Light in Any Colour',
+    intro: 'Turn your screen into a lamp: plain white, warm, red, green or any colour on full screen, for video calls, photos, tracing, cleaning and night light.',
+    how: ['Choose a colour.', 'Press Full screen and set the screen to its brightest.', 'Click or press Esc to end it.'],
+    notes: ['Warm light flatters faces in video calls.', 'Green and blue can serve as a small background for cutting out.', 'Red disturbs your eyes least in the dark, for example when watching stars.'],
+    faq: [['Does it harm the screen?', 'Not in normal use. On OLED, avoid the same bright picture for many hours.'], ['Does the screen stay on?', 'Yes, during full screen, where the browser allows it.'], ['Can I test for dead pixels with it?', 'Yes, though the dead pixel test has more patterns.']],
+  }),
+  'refresh-rate-test': live(RefreshRate, {
+    seo: 'Refresh Rate Test: What Hz Is My Monitor?',
+    intro: 'Measure how many pictures a second your screen shows: 60, 120, 144 or 240 Hz, with the time for each and a count of pictures that came late.',
+    how: ['Open the page and wait two seconds.', 'Close other programs if pictures come late.', 'If the number is too low, change it in the display settings.'],
+    notes: ['It measures the time between pictures that the browser draws, over the last 240.', 'Saving battery often lowers it to 30 or 60.', 'Screens with a changing rate, such as ProMotion, may show different values.'],
+    faq: [['I have a 144 Hz monitor, but see 60. Why?', 'Windows starts at 60. Look under Display, Advanced display. The cable matters too.'], ['Is a higher rate better?', 'Movement looks smoother and reacts faster. For text it hardly matters.'], ['Why is it not a round number?', 'Real rates are often 59.94 or 143.98.']],
+  }),
+  'screen-ruler': live(ScreenRuler, {
+    seo: 'Online Ruler: Actual Size in cm and Inches',
+    intro: 'Measure small things on your screen in centimetres or inches with a ruler of true size, set once with a bank card, and two marks you can move.',
+    how: ['Press “Set the size with a card” and match the box to a bank card.', 'Lay the object against the ruler.', 'Move the two marks to its ends and read the distance.'],
+    notes: ['Bank cards are 85.6 mm wide all over the world (ISO/IEC 7810).', 'Without setting it, 96 pixels count as one inch, which is right on few screens.', 'Leave the zoom of the browser as it was when you set it.'],
+    faq: [['How exact is it?', 'About half a millimetre, if you set it with care.'], ['No card at hand?', 'Student cards and driving licences usually have the same size.'], ['Can I print a ruler?', 'The printable paper generator makes paper with a millimetre grid.']],
+  }),
+  'spirit-level': live(SpiritLevel, {
+    seo: 'Spirit Level Online: Bubble Level for Phones',
+    intro: 'Use your phone as a spirit level: lay it on a shelf, table or washing machine and read the tilt in tenths of a degree, with your own zero point.',
+    how: ['Open the page on a phone and press Start.', 'Lay the phone flat on the surface.', 'Lift the lower side until the bubble is green.'],
+    notes: ['Green means less than half a degree, about 9 mm over a metre.', 'Camera bumps tilt a phone. Lay it on a flat book or set “This is level” on a surface you trust.', 'Turn the phone by 180° and measure again. The middle of both is the true value.'],
+    faq: [['Why does nothing happen on my computer?', 'Computers have no tilt sensor.'], ['The iPhone asks for permission. Why?', 'Apple requires it for motion sensors. The values stay on the page.'], ['Can I hang pictures with it?', 'Better with a real level, since this page measures a phone that lies flat.']],
+  }),
+  'keep-screen-awake': live(KeepAwake, {
+    seo: 'Keep Screen Awake: Stop Your PC from Sleeping',
+    intro: 'Stop the screen from going dark while you read, cook, present or wait for a download, with one click, for as long as you like. Nothing to install.',
+    how: ['Press the button.', 'Leave the tab visible.', 'Press it again or let the time run out.'],
+    notes: ['It uses the wake lock built into browsers, the same as video sites.', 'When you switch to another tab, the browser lets go. It holds again when you return.', 'A closed laptop lid still sends the computer to sleep.'],
+    faq: [['Does it keep my chat status active?', 'No. Programs look at mouse and keyboard, which this page does not touch.'], ['Does it use much battery?', 'The lit screen does. Turn down the brightness.'], ['Is it allowed at work?', 'It changes no settings, but follow the rules of your company.']],
+  }),
+  'vibration-test': live(VibrationTest, {
+    seo: 'Vibration Test and Pattern Maker for Phones',
+    intro: 'Test the vibration motor of an Android phone, build patterns such as heartbeat or SOS in milliseconds, and copy the line of code for a website.',
+    how: ['Open the page on an Android phone.', 'Choose an example or write a pattern: on, off, on.', 'Press Vibrate.'],
+    notes: ['Silent mode, battery saving and some system settings switch it off.', 'Pulses under 20 ms are hardly felt.', 'Websites may vibrate only after you have touched the page.'],
+    faq: [['Why does my iPhone not vibrate?', 'Safari does not offer it to websites.'], ['How long can it last?', 'Up to 10 seconds in one go in Chrome.'], ['Is it good for massage?', 'The motor is weak and gets warm. Better not.']],
+  }),
+};
+export default specs;

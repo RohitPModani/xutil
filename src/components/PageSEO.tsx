@@ -1,7 +1,12 @@
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
+import { LOCALE, LOCALES, PREFIX, pathIn } from '../i18n';
 
 export const SITE_URL = 'https://xutil.in';
+/** Where this language's pages live; images and the logo stay under SITE_URL. */
+export const PAGES_URL = `${SITE_URL}${PREFIX}`;
+/** This language's home page, as it is served: no slash after a prefix. */
+export const HOME_URL = PREFIX ? PAGES_URL : `${SITE_URL}/`;
 
 interface PageSEOProps {
   title: string;
@@ -20,16 +25,20 @@ interface PageSEOProps {
  */
 export const PageSEO = ({ title, description, jsonLd, noindex, image = '/og.png' }: PageSEOProps) => {
   const { pathname } = useLocation();
-  const url = `${SITE_URL}${pathname === '/' ? '/' : pathname.replace(/\/$/, '')}`;
+  const path = pathname === '/' ? '/' : pathname.replace(/\/$/, '');
+  const url = path === '/' ? HOME_URL : `${PAGES_URL}${path}`;
 
   return (
     <Helmet>
       <title>{title}</title>
       <meta name="description" content={description} />
       {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={url} />}
+      {!noindex && LOCALES.map((l) => <link key={l.code} rel="alternate" hrefLang={l.tag} href={`${SITE_URL}${pathIn(l.code, path)}`} />)}
+      {!noindex && <link rel="alternate" hrefLang="x-default" href={`${SITE_URL}${path}`} />}
 
       <meta property="og:type" content="website" />
       <meta property="og:site_name" content="XUtil" />
+      <meta property="og:locale" content={LOCALE.og} />
       <meta property="og:url" content={url} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />

@@ -1,18 +1,49 @@
+import { existsSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+// @ts-expect-error plain JavaScript, shared with the build scripts
+import { localeOf, vitePlugin } from './scripts/i18n.mjs'
+
+// One language per build (scripts/build.mjs). `npm run dev` has them all: /de, /es and so on.
+const lang = process.env.XUTIL_LANG ?? 'en'
+const { tag, prefix } = localeOf(lang)
+// Where the worker and the manifest go: dist/ or dist/de/.
+const dir = prefix ? `${lang}/` : ''
 
 // https://vite.dev/config/
 export default defineConfig({
   root:'.',
   plugins: [
+    vitePlugin(lang),
+    // `npm run preview` finds /de/loan-calculator/index.html as the live server does, not the English app.
+    {
+      name: 'preview-folders',
+      configurePreviewServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          const [path, query] = (req.url ?? '').split('?')
+          if (path !== '/' && existsSync(`dist${decodeURI(path)}/index.html`)) req.url = `${path.replace(/\/$/, '')}/${query ? `?${query}` : ''}`
+          next()
+        })
+      },
+    },
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // A language's worker looks after its own pages and none of the others.
+      filename: `${dir}sw.js`,
+      scope: `/${dir}`,
+      manifestFilename: `${dir}manifest.webmanifest`,
       // main.tsx registers the worker itself so it can poll for new builds.
       injectRegister: null,
       includeAssets: ['cog_dark.svg', 'cog_light.svg', 'robots.txt', 'apple-touch-icon.png'],
       workbox: {
+        // Relative to the worker, which is a folder down in every language but English.
+        ...(dir && {
+          manifestTransforms: [
+            async (entries) => ({ manifest: entries.map((e) => ({ ...e, url: e.url === 'index.html' ? `/${dir}index.html` : `/${e.url}` })), warnings: [] }),
+          ],
+        }),
         // Mermaid's layout engines and diagram types (several MB) are only
         // needed on the Mermaid page, so they are not downloaded up front on
         // every first visit. They are cached the first time that page loads.
@@ -33,7 +64,7 @@ export default defineConfig({
           {
             urlPattern: ({ request }) => request.mode === 'navigate',
             handler: 'NetworkOnly',
-            options: { precacheFallback: { fallbackURL: 'index.html' } },
+            options: { precacheFallback: { fallbackURL: dir ? `/${dir}index.html` : 'index.html' } },
           },
           {
             urlPattern: ({ sameOrigin, url }) => sameOrigin && url.pathname.startsWith('/assets/'),
@@ -43,13 +74,17 @@ export default defineConfig({
         ],
       },
       manifest: {
-        name: 'XUtil - Developer Tools',
+        name: 'XUtil: free tools and calculators',
+        id: prefix || '/',
+        lang: tag,
+        scope: '/',
+        categories: ['utilities', 'productivity', 'education', 'finance'],
         short_name: 'XUtil',
-        description: 'Offline-first dev tools for everyone',
+        description: 'Over 1,000 free tools and calculators that run on your device, with or without a connection.',
         theme_color: '#0e1518',
         background_color: '#0e1518',
         display: 'standalone',
-        start_url: '/',
+        start_url: `/${dir}`,
         icons: [
           {
             src: '/icon-192.png',
@@ -65,6 +100,7 @@ export default defineConfig({
       },
     }),
   ],
+  worker: { plugins: () => [vitePlugin(lang)] },
   css: {
     postcss: './postcss.config.js',
   },

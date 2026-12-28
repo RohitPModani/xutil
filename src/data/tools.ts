@@ -1,4 +1,5 @@
 import type { ComponentType } from 'react';
+import { specTools } from './specTools';
 
 /**
  * The one registry every surface reads from: the sidebar, the index, the
@@ -7,7 +8,18 @@ import type { ComponentType } from 'react';
  * `in` / `out` form the tool's signature (`jwt → header · payload`), which
  * says what a tool does faster than its name can. Generators have no `in`.
  */
-export type CategoryId = 'json' | 'encode' | 'crypto' | 'time' | 'code' | 'text' | 'calc' | 'units' | 'image' | 'pdf' | 'web' | 'reference' | 'fun';
+export type CategoryId =
+  | 'json' | 'encode' | 'crypto' | 'time' | 'code' | 'text' | 'calc' | 'finance' | 'math' | 'science' | 'health' | 'home'
+  | 'units' | 'image' | 'design' | 'pdf' | 'files' | 'device' | 'web' | 'reference' | 'fun';
+
+/** Headings that gather the categories in the sidebar and on the home page. */
+export const sections = [
+  { id: 'everyday', title: 'Everyday' },
+  { id: 'study', title: 'Study & science' },
+  { id: 'media', title: 'Files & media' },
+  { id: 'words', title: 'Words & play' },
+  { id: 'dev', title: 'Web & code' },
+] as const;
 
 export interface Category {
   id: CategoryId;
@@ -15,6 +27,11 @@ export interface Category {
   slug: string;
   /** Short label for the sidebar and chips. Page copy is in seo/categories.ts, keyed by slug. */
   title: string;
+  section: (typeof sections)[number]['id'];
+  /** schema.org applicationCategory of its tools. */
+  app: string;
+  /** The tools named on the home page. */
+  top: string;
 }
 
 export interface Tool {
@@ -29,25 +46,35 @@ export interface Tool {
   dir?: 'to' | 'both';
   blurb: string;
   keywords?: string;
-  /** Key into `seoDescriptions`. */
+  /** Key into `seoDescriptions`, or the slug for a tool in src/specs. */
   seo: string;
+  /** The spec file that holds the tool, for tools in src/specs. */
+  file?: string;
   load: () => Promise<{ default: ComponentType }>;
 }
 
 export const categories: Category[] = [
-  { id: 'json', slug: 'json-tools', title: 'JSON & data' },
-  { id: 'encode', slug: 'encode-decode-tools', title: 'Encode & decode' },
-  { id: 'crypto', slug: 'security-tools', title: 'Security & IDs' },
-  { id: 'time', slug: 'date-time-tools', title: 'Date & time' },
-  { id: 'code', slug: 'code-tools', title: 'Code' },
-  { id: 'text', slug: 'text-tools', title: 'Text' },
-  { id: 'calc', slug: 'calculators', title: 'Calculators' },
-  { id: 'units', slug: 'unit-converters', title: 'Units & measures' },
-  { id: 'image', slug: 'image-tools', title: 'Images & colour' },
-  { id: 'pdf', slug: 'pdf-tools', title: 'PDF' },
-  { id: 'web', slug: 'webmaster-tools', title: 'Webmaster' },
-  { id: 'reference', slug: 'network-reference-tools', title: 'Network & reference' },
-  { id: 'fun', slug: 'word-tools', title: 'Word play' },
+  { id: 'calc', slug: 'calculators', title: 'Quick calculators', section: 'everyday', app: 'UtilitiesApplication', top: 'percentage-calculator scientific-calculator tip-calculator discount-calculator gpa-calculator' },
+  { id: 'finance', slug: 'finance-calculators', title: 'Money & business', section: 'everyday', app: 'FinanceApplication', top: 'mortgage-calculator loan-calculator compound-interest-calculator salary-calculator budget-calculator' },
+  { id: 'health', slug: 'health-calculators', title: 'Health & fitness', section: 'everyday', app: 'HealthApplication', top: 'bmi-calculator tdee-calculator running-pace-calculator sleep-calculator due-date-calculator' },
+  { id: 'home', slug: 'everyday-calculators', title: 'Home & hobbies', section: 'everyday', app: 'LifestyleApplication', top: 'paint-calculator recipe-scaler fuel-cost-calculator to-do-list concrete-calculator' },
+  { id: 'time', slug: 'date-time-tools', title: 'Date & time', section: 'everyday', app: 'UtilitiesApplication', top: 'age-calculator days-between-dates countdown-timer pomodoro-timer timezone-converter' },
+  { id: 'units', slug: 'unit-converters', title: 'Units & sizes', section: 'everyday', app: 'UtilitiesApplication', top: 'length-converter weight-converter temperature-converter cooking-converter shoe-size-converter' },
+  { id: 'math', slug: 'math-calculators', title: 'Maths & statistics', section: 'study', app: 'EducationalApplication', top: 'equation-solver function-grapher matrix-calculator standard-deviation-calculator pie-chart-maker' },
+  { id: 'science', slug: 'science-calculators', title: 'Science & engineering', section: 'study', app: 'EducationalApplication', top: 'periodic-table-lookup molar-mass-calculator projectile-motion-calculator ohms-law-calculator planet-weight-calculator' },
+  { id: 'pdf', slug: 'pdf-tools', title: 'PDF', section: 'media', app: 'BusinessApplication', top: 'merge-pdf split-pdf images-to-pdf rotate-pdf invoice-generator' },
+  { id: 'image', slug: 'image-tools', title: 'Images', section: 'media', app: 'MultimediaApplication', top: 'image-compressor image-resizer image-converter qr-code-generator gif-maker' },
+  { id: 'device', slug: 'audio-device-tools', title: 'Audio & device tests', section: 'media', app: 'MultimediaApplication', top: 'audio-trimmer voice-recorder instrument-tuner screen-recorder keyboard-tester' },
+  { id: 'files', slug: 'file-tools', title: 'Files & archives', section: 'media', app: 'UtilitiesApplication', top: 'zip-extractor zip-file-creator xlsx-to-csv bulk-file-renamer file-encryption' },
+  { id: 'design', slug: 'css-design-tools', title: 'Colour & design', section: 'media', app: 'DesignApplication', top: 'color-converter color-harmony-generator glassmorphism-generator svg-wave-generator type-scale-calculator' },
+  { id: 'text', slug: 'text-tools', title: 'Writing & text', section: 'words', app: 'UtilitiesApplication', top: 'word-counter case-converter text-compare citation-generator notepad' },
+  { id: 'fun', slug: 'word-tools', title: 'Games & word play', section: 'words', app: 'GameApplication', top: 'typing-speed-test wheel-spinner game-2048 sudoku-solver fancy-text-generator' },
+  { id: 'json', slug: 'json-tools', title: 'JSON & data', section: 'dev', app: 'DeveloperApplication', top: 'json-formatter json-diff csv-viewer yaml-to-json json-to-typescript' },
+  { id: 'code', slug: 'code-tools', title: 'Code & markup', section: 'dev', app: 'DeveloperApplication', top: 'regex-tester sql-formatter markdown-preview curl-converter mermaid-diagram-editor' },
+  { id: 'encode', slug: 'encode-decode-tools', title: 'Encode & decode', section: 'dev', app: 'DeveloperApplication', top: 'base64 jwt-decoder url-encoder number-base-converter morse-code-translator' },
+  { id: 'crypto', slug: 'security-tools', title: 'Passwords & security', section: 'dev', app: 'SecurityApplication', top: 'password-generator hash-generator uuid-generator aes-encryption password-strength-checker' },
+  { id: 'web', slug: 'webmaster-tools', title: 'Websites & SEO', section: 'dev', app: 'DeveloperApplication', top: 'meta-tag-generator serp-preview robots-txt-generator utm-builder sitemap-generator' },
+  { id: 'reference', slug: 'network-reference-tools', title: 'Network & reference', section: 'dev', app: 'DeveloperApplication', top: 'cidr-calculator http-status-codes ascii-table emoji-list chmod-calculator' },
 ];
 
 export const tools: Tool[] = [
@@ -252,15 +279,27 @@ export const tools: Tool[] = [
   { id: 'pig_latin', slug: 'pig-latin-translator', name: 'Pig Latin Converter', category: 'fun', in: 'english', out: 'igpay atinlay', dir: 'both', blurb: 'English to Pig Latin and back.', seo: 'pigLatin', load: () => import('../pages/Fun-Text-Utilities/PigLatinConverter') },
   { id: 'numeronym', slug: 'numeronym-generator', name: 'Numeronym Generator', category: 'fun', in: 'word', out: 'i18n', blurb: 'internationalization → i18n.', seo: 'numeronym', load: () => import('../pages/Fun-Text-Utilities/NumeroNymGenerator') },
   { id: 'leetspeak', slug: 'leetspeak-translator', name: 'Leetspeak Translator', category: 'fun', in: 'text', out: 'l33t', dir: 'both', blurb: 'Text to l33t and back.', seo: 'leetspeak', load: () => import('../pages/Fun-Text-Utilities/LeetSpeakTranslator') },
+
+  ...specTools,
 ];
 
 export const toolById = new Map(tools.map((t) => [t.id, t]));
+export const toolBySlug = new Map(tools.map((t) => [t.slug, t]));
+/** The tools named in a string of slugs. */
+export const pick = (slugs: string) => slugs.split(' ').map((s) => toolBySlug.get(s)).filter((t): t is Tool => Boolean(t));
 export const categoryById = new Map(categories.map((c) => [c.id, c]));
 
 export const toolPath = (tool: Tool) => `/${tool.slug}`;
 export const categoryPath = (category: Category) => `/${category.slug}`;
 
 export const toolsInCategory = (id: CategoryId) => tools.filter((t) => t.category === id);
+
+/** Up to `limit` tools from the same category, starting after this one, so every tool is linked from its neighbours. */
+export const neighbours = (tool: Tool, limit = 12) => {
+  const list = toolsInCategory(tool.category);
+  const at = list.indexOf(tool);
+  return [...list.slice(at + 1), ...list.slice(0, at)].slice(0, limit);
+};
 
 /** Plain-language version of the signature for screen readers. */
 export const describeTool = (tool: Tool) => {

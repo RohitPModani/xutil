@@ -36,13 +36,13 @@ Rule: primary (#0e80a3) is a fill colour in dark mode, not a text colour; links 
 
 ## Typography
 - Display/heading font: Inter Variable (600) — switched from IBM Plex Sans on 2026-10-12 after Rohit found Plex hard to read at UI sizes; Inter's larger x-height and open apertures read better at 13–15px.
-- Body font: Inter Variable (400/500), base size 15px
+- Body font: Inter Variable (400/500), base size 16px
 - Data font: IBM Plex Mono (400/500) — every copyable value, signatures, code. Never paragraphs.
-- Scale: 12 / 13 / 14 / 15 (body) / 16 / 20 / 24 (page title). Index cards: 15px name, 14px blurb; never truncate a tool name. Headings get hierarchy from weight and spacing, not size.
+- Scale: 12 / 13 / 14 (labels, controls, side lists) / 16 (body, card names) / 18 (group headings) / 20 / 24 to 30 (page title, answers) / 36 (home). Never truncate a tool name. Field labels are ink, not muted.
 
 ## Density & spacing
-- Base unit 4px. Shell: nav row 32px, 13px type. Content: panel padding 16px (space-4), gap between panels 24px (space-6), page padding 24px / 32px at lg. Internal <= external everywhere.
-- Radius 6px on controls and panels, 4px on badges. No shadows except the command palette and dialogs (one soft shadow).
+- Base unit 4px. Controls 40px high with a mouse, 44px and 16px text under a finger. Panel padding 16px, page padding 16 / 24 / 32px, content up to 1408px wide.
+- Radius 8px on controls, 12px on panels and cards, 4px on badges. No shadows except on what floats: dialogs, menus, the held answer on a phone.
 
 ## Structure
 - Screen class: App shell (every screen). Macrostructure/narrative-arc steps skipped by design; no `.tastemaker/log.json` because there is no marketing page to rotate.
@@ -64,12 +64,13 @@ Rule: primary (#0e80a3) is a fill colour in dark mode, not a text colour; links 
 - Profile promotion: none
 - Memory precedence note: no conflicts; current request (usability-first rebuild) wins.
 
-## Navigation chrome
-- Sidebar background: Surface · Content area background: Background
-- Active nav item treatment: transparent row, 2px Primary left border, text primary weight 500
-- Inactive hover treatment: Background-on-Surface shift (row takes the canvas colour)
-- Breadcrumb treatment: Text muted for parents, Text primary for current
-- Shell density: 32px row height, 13px type in the sidebar
+## Navigation chrome (since 2026-12-28, replaces the sidebar)
+- Desktop (from 1024px): one sticky bar, 56px, with the five sections as menu buttons. Each opens a sheet of the page's width listing its categories and their most used tools. Search, saved tools and theme on the right.
+- Phone and tablet: logo, search and theme on top; bottom bar with icon and label: Home, Browse, Search, Saved. No hamburger.
+- Current section: 2px Primary line under the button, ink text. Current tool in the column of neighbours: 2px Primary left edge, ink, weight 600.
+- Tool page: the tools of the same heading stand beside it from 1360px and under it below that.
+- The answer of a calculator is one large line, and on a phone it stays at the bottom of the screen while its fields are filled in.
+- Breadcrumb: Text muted for Home, Text primary for the category.
 
 ## Mood descriptors
 instrument, quick, legible, unadorned

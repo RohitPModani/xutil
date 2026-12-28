@@ -1,0 +1,216 @@
+{
+ "units": {
+  "tonne": "tonnellata|tonnellate",
+  "square metre": "metro quadrato|metri quadrati",
+  "square foot": "piede quadrato|piedi quadrati",
+  "square kilometre": "chilometro quadrato|chilometri quadrati",
+  "square centimetre": "centimetro quadrato|centimetri quadrati",
+  "square mile": "miglio quadrato|miglia quadrate",
+  "cubic metre": "metro cubo|metri cubi",
+  "US cup": "tazza (USA)|tazze (USA)",
+  "US tablespoon": "cucchiaio|cucchiai",
+  "US teaspoon": "cucchiaino|cucchiaini",
+  "knot": "nodo|nodi",
+  "nautical mile": "miglio nautico|miglia nautiche",
+  "horsepower": "hp",
+  "metric horsepower": "cavallo vapore|cavalli vapore",
+  "calorie": "caloria|calorie",
+  "kilocalorie": "chilocaloria|chilocalorie",
+  "century": "secolo|secoli",
+  "decade": "decennio|decenni",
+  "light-year": "anno luce|anni luce",
+  "carat": "carato|carati"
+ },
+ "words": {
+  "kilo|chilo|chili": "kilogram",
+  "tazza|tazze": "US cup",
+  "cv": "metric horsepower",
+  "celsius|gradi|grado": "c",
+  "fahrenheit": "f",
+  "kelvin": "k"
+ },
+ "endings": [],
+ "of": "di|del|dello|della|su",
+ "off": "di sconto|sconto|scontato|in meno",
+ "tip": "di mancia|mancia",
+ "ask": "quanto|quant'è|fa|fanno|è|sono|il|lo|la|per|con|calcola|a",
+ "stop": "il lo la i gli le l un uno una di del della dei e o in a al con per da su come qual è sono mio mia mi gratis online strumento",
+ "rules": [
+  [
+   "oggi",
+   "today"
+  ],
+  [
+   "domani",
+   "tomorrow"
+  ],
+  [
+   "ieri",
+   "yesterday"
+  ],
+  [
+   "(?:la )?vigilia di natale",
+   "christmas eve"
+  ],
+  [
+   "natale",
+   "christmas"
+  ],
+  [
+   "(?:san silvestro|l['’]ultimo dell['’]anno)",
+   "new year's eve"
+  ],
+  [
+   "capodanno|(?:l['’])?anno nuovo",
+   "new year"
+  ],
+  [
+   "san valentino",
+   "valentine's day"
+  ],
+  [
+   "(?:quanti )?giorni(?: mancano)?(?: fino)?(?: alla| all['’]| al| a| prima di) ?(.+)|quanto manca (?:alla|all['’]|al|a) ?(.+)",
+   "days until $1$2"
+  ],
+  [
+   "(?:quanti )?giorni(?: sono passati)? (?:dalla|dall['’]|dal|da) ?(.+)",
+   "days since $1"
+  ],
+  [
+   "(?:quanti )?giorni(?: ci sono)? tra(?: il)? (.+) e(?: il)? (.+)",
+   "days between $1 and $2"
+  ],
+  [
+   "(?:tra|fra) (\\d+) giorn[oi]",
+   "$1 days from now"
+  ],
+  [
+   "(?:tra|fra) (\\d+) settiman[ae]",
+   "$1 weeks from now"
+  ],
+  [
+   "(?:tra|fra) (\\d+) mes[ei]",
+   "$1 months from now"
+  ],
+  [
+   "(?:tra|fra) (\\d+) ann[oi]",
+   "$1 years from now"
+  ],
+  [
+   "(\\d+) giorn[oi] fa",
+   "$1 days ago"
+  ],
+  [
+   "(\\d+) settiman[ae] fa",
+   "$1 weeks ago"
+  ],
+  [
+   "(\\d+) mes[ei] fa",
+   "$1 months ago"
+  ],
+  [
+   "(\\d+) ann[oi] fa",
+   "$1 years ago"
+  ],
+  [
+   "che giorno (?:della settimana )?(?:è|era|sarà|cade)(?: il)? (.+)",
+   "what day is $1"
+  ],
+  [
+   "(?:quanti anni ho se )?(?:sono )?nat[oa](?: il)? (.+)",
+   "born $1"
+  ],
+  [
+   "testa o croce|lancia(?:re)? (?:una )?moneta",
+   "flip a coin"
+  ],
+  [
+   "(?:tira(?:re)?|lancia(?:re)?) (?:i |un |il )?dad[oi]",
+   "roll dice"
+  ],
+  [
+   "(?:genera(?:re)? )?password(?: sicura| casuale)?",
+   "strong password"
+  ],
+  [
+   "numero casuale (?:tra|da) (\\d+) (?:e|a) (\\d+)",
+   "random number between $1 and $2"
+  ],
+  [
+   "(?:alle )?(\\d{1,2}:\\d\\d) (?:(?:a|in) )?(.+) (?:a|in) (.+)",
+   "$1 $2 to $3"
+  ],
+  [
+   "(?:che )?or[ae](?: è| sono| attuale)? (?:a|in) (.+)",
+   "time in $1"
+  ],
+  [
+   "più",
+   "plus"
+  ],
+  [
+   "meno",
+   "minus"
+  ],
+  [
+   "per|moltiplicato per",
+   "times"
+  ],
+  [
+   "diviso(?: per)?",
+   "divided by"
+  ],
+  [
+   "radice quadrata(?: di)?",
+   "square root of"
+  ],
+  [
+   "elevato alla?",
+   "to the power"
+  ],
+  [
+   "per ?cento",
+   "%"
+  ]
+ ],
+ "cities": {
+  "londra": "london",
+  "parigi": "paris",
+  "berlino": "berlin",
+  "mosca": "moscow",
+  "pechino": "beijing",
+  "roma": "rome",
+  "varsavia": "warsaw",
+  "vienna": "vienna",
+  "zurigo": "zurich",
+  "nuova delhi": "delhi",
+  "seul": "seoul",
+  "il cairo": "cairo",
+  "città del messico": "mexico city",
+  "lisbona": "lisbon",
+  "bruxelles": "brussels",
+  "atene": "athens",
+  "milano": "milan"
+ },
+  "jobs": {
+    "bmi": "imc",
+    "calculate": "calcolatrice calcolatore calcolare calcola calcolo calcoli",
+    "convert": "convertitore convertire converti conversione trasformare",
+    "make": "generatore generare genera creare crea creatore fare",
+    "check": "verificare verifica controllare controllo validare validatore testare test",
+    "compress": "comprimere comprimi compressore compressione ridurre minificare minificatore",
+    "merge": "unire unisci combinare fondere",
+    "split": "dividere dividi separare",
+    "image": "immagine immagini foto",
+    "format": "formattare formattatore formatta",
+    "count": "contare contatore conta",
+    "resize": "ridimensionare ridimensiona dimensioni",
+    "edit": "modificare modifica editor",
+    "remove": "rimuovere rimuovi eliminare togliere cancellare",
+    "compare": "confrontare confronto confronta",
+    "view": "visualizzare visualizzatore vedere aprire",
+    "color": "colore colori",
+    "decode": "decodificare decodificatore",
+    "encode": "codificare codificatore"
+  }
+}

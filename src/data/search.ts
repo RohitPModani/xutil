@@ -1,28 +1,227 @@
-import Fuse from 'fuse.js';
-import { tools, type Tool } from './tools';
+import { JOBS, NATIVE, STOPS, isUnit } from '../utils/native';
+import { categoryById, tools, type Tool } from './tools';
 
-const fuse = new Fuse(
-  tools.map((t) => ({
-    tool: t,
-    name: t.name,
-    // "base64" finds the Base64 tool even though the name is spelt with a
-    // space; the signature and keywords carry the aliases.
-    aliases: `${t.in ?? ''} ${t.out} ${t.keywords ?? ''} ${t.id.replace(/_/g, ' ')}`,
-  })),
-  {
-    keys: [
-      { name: 'name', weight: 2 },
-      { name: 'aliases', weight: 1 },
-    ],
-    threshold: 0.4,
-    ignoreLocation: true,
-    minMatchCharLength: 1,
-  }
+/**
+ * Search over the registry: an inverted index built once, on the first query.
+ * Words are matched exactly, by their beginning, by meaning (SYNONYMS), and
+ * only when all of that fails by spelling. scripts/check-search.mjs holds the
+ * phrases it must get right and the time it may take.
+ */
+/** Lower case without accents. */
+const latin = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f’']/g, '').toLowerCase();
+const STOP = new Set('a an the of for to in into on at by with from and or is are was be my me i you your it its this that how do does did what which when where can could should would want need get find out up please help tool tools online free app website using use some any between per as'.split(' ').concat(STOPS.map(latin)));
+
+/** Chinese and Japanese have no spaces: 計算機 is looked up as 計算 and 算機, without the particles between words. */
+const pairs = (w: string) => (w.length < 3 || !/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u.test(w) ? [w] : Array.from({ length: w.length - 1 }, (_, i) => w.slice(i, i + 2)).filter((p) => !/^\p{Script=Hiragana}+$|[をはがのにでと]/u.test(p)));
+const words = (s: string) =>
+  NATIVE
+    ? latin(s).normalize('NFKC').replace(/ß/g, 'ss').replace(/ł/g, 'l').replace(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+)/gu, ' $1 ').split(/[^\p{L}\p{N}#+ー]+/u).filter(Boolean).flatMap(pairs)
+    : latin(s).split(/[^a-z0-9#+]+/).filter(Boolean);
+
+/** Words that mean the same job, folded to one before anything is compared. */
+const FOLD: Record<string, string> = Object.fromEntries(
+  Object.entries({
+    convert: 'converter converting converted conversion conversions change turn transform',
+    calculate: 'calculator calculators calculating calculation calculations calc compute work',
+    make: 'maker makers making generator generators generate generating generated create creator creating build builder produce',
+    check: 'checker checking validator validate validating validation verify verifier tester test testing',
+    decode: 'decoder decoding',
+    encode: 'encoder encoding',
+    encrypt: 'encrypting encrypted encryption decrypt decrypting decryption',
+    format: 'formatter formatting formatted beautify beautifier prettify pretty tidy',
+    compress: 'compressor compressing compression shrink shrinking smaller reduce minify minifier minifying',
+    merge: 'merger merging combine combining combiner join joining joiner stitch unite',
+    split: 'splitter splitting separate divide',
+    image: 'images picture pictures photo photos pic pics photograph img',
+    audio: 'sound song songs music mp3 wav',
+    color: 'colour colours colors',
+    math: 'maths mathematics',
+    remove: 'remover removing delete deleting erase strip clean',
+    edit: 'editor editing',
+    view: 'viewer viewing open opener read reader',
+    compare: 'comparer comparison comparing difference differences diff versus vs',
+    resize: 'resizer resizing scale',
+    rotate: 'rotating rotation flip',
+    translate: 'translator translation translating',
+    extract: 'extractor extracting',
+    count: 'counter counting counts',
+    pick: 'picker picking choose chooser select',
+    simulate: 'simulator simulation',
+    random: 'randomly randomise randomize',
+    page: 'pages', word: 'words', letter: 'letters', number: 'numbers', date: 'dates', line: 'lines', file: 'files', day: 'days', year: 'years', hour: 'hours', minute: 'minutes mins min',
+    metre: 'meter meters metres', litre: 'liter liters litres', kilogram: 'kg kilo kilos kilograms', centimetre: 'cm centimeter centimeters centimetres', inch: 'inches',
+    foot: 'feet ft', pound: 'pounds lb lbs', mile: 'miles', kilometre: 'km kilometer kilometers kilometres', gram: 'grams', ounce: 'ounces oz', celsius: 'centigrade', gallon: 'gallons',
+  }).concat(Object.entries(JOBS)).flatMap(([to, from]) => from.split(' ').flatMap((f) => (NATIVE ? words(f) : [f]).map((w) => [w, to])))
 );
+/** "rechner" ends "altersrechner": the index holds both parts of such a word. */
+const TAILS = NATIVE ? Object.keys(FOLD).filter((w) => w.length > 4 && /^\p{Script=Latin}+$/u.test(w)) : [];
+const parts = (w: string) => { const tail = TAILS.find((t) => w.length > t.length + 2 && w.endsWith(t)); return tail ? [fold(w), FOLD[tail], fold(w.slice(0, -tail.length))] : [fold(w)]; };
 
-/** Ranked matches for a query; the whole registry when the query is blank. */
-export function searchTools(query: string): Tool[] {
-  const q = query.trim();
-  if (!q) return tools;
-  return fuse.search(q).map((r) => r.item.tool);
+/** Words people type for something a tool calls by another name. */
+const SYNONYMS: Record<string, string> = {
+  kilogram: 'weight mass', gram: 'weight mass', ounce: 'weight mass', pound: 'weight mass', stone: 'weight', tonne: 'weight', centimetre: 'length', inch: 'length', foot: 'length feet', mile: 'length distance', kilometre: 'length distance', metre: 'length', yard: 'length', litre: 'volume', gallon: 'volume', cup: 'cooking volume', tablespoon: 'cooking', teaspoon: 'cooking', fahrenheit: 'temperature', celsius: 'temperature', kelvin: 'temperature', acre: 'area', hectare: 'area', mph: 'speed', kmh: 'speed', knot: 'speed', psi: 'pressure', bar: 'pressure', joule: 'energy', calorie: 'energy calories', kwh: 'energy electricity', watt: 'power', horsepower: 'power', megabyte: 'data bytes', gigabyte: 'data bytes', mb: 'data bytes', gb: 'data bytes',
+  house: 'mortgage home', home: 'mortgage house', car: 'loan fuel', borrow: 'loan', debt: 'loan credit', wage: 'salary', pay: 'salary', paycheck: 'salary', income: 'salary budget', invest: 'investment sip compound interest', stocks: 'stock', shares: 'stock', restaurant: 'tip', waiter: 'tip', shop: 'discount price', sale: 'discount', coupon: 'discount', off: 'discount',
+  birthday: 'age', born: 'age', old: 'age', pregnant: 'due pregnancy ovulation', baby: 'due pregnancy', fat: 'body bmi', lose: 'calories', diet: 'calories macro tdee', drunk: 'alcohol', drink: 'alcohol water', gym: 'rep max plate', run: 'running pace', marathon: 'race pace',
+  password: 'passphrase', secret: 'encode password aes', hide: 'steganography encode', lock: 'encode password', safe: 'password',
+  background: 'background', transparent: 'background', passport: 'passport', selfie: 'image', heic: 'image converter', jpg: 'jpeg image', jpeg: 'jpg image', png: 'image', webp: 'image', gif: 'gif', logo: 'favicon image', drawing: 'draw drawing board', sketch: 'drawing board', sign: 'signature', signature: 'signature',
+  cut: 'trim split crop trimmer', trim: 'trimmer cut', loud: 'volume decibel', louder: 'volume booster', guitar: 'tuner chord', piano: 'piano', microphone: 'mic', mic: 'microphone', camera: 'webcam', monitor: 'screen', display: 'screen', phone: 'device', laptop: 'device keyboard', computer: 'device',
+  time: 'clock', clock: 'time', timer: 'countdown stopwatch', alarm: 'alarm', sleep: 'sleep', holiday: 'date', weekday: 'day week', deadline: 'days date countdown',
+  essay: 'word counter citation', homework: 'math', exam: 'grade', school: 'grade', student: 'grade gpa', university: 'gpa', reference: 'citation', bibliography: 'citation', spelling: 'word', capital: 'case', uppercase: 'case', lowercase: 'case', dictionary: 'word', sum: 'scientific average', average: 'mean', mean: 'average', graph: 'chart plot grapher', chart: 'graph plot', plot: 'chart graph', equation: 'solver', solve: 'solver equation', probability: 'chance odds', chance: 'probability', odds: 'probability',
+  bake: 'baking pan recipe', baking: 'recipe pan', cook: 'cooking recipe', recipe: 'scaler', wall: 'paint wallpaper', paint: 'paint', garden: 'plant mulch fertilizer', petrol: 'fuel', gas: 'fuel', electricity: 'energy cost', electric: 'electricity', dog: 'dog', trip: 'fuel cost',
+  website: 'web html', seo: 'meta', link: 'url', address: 'ip url', wifi: 'qr network', network: 'subnet ip', server: 'nginx http', code: 'code', program: 'code', database: 'sql', spreadsheet: 'csv xlsx', excel: 'xlsx csv', word: 'docx', document: 'pdf docx', ebook: 'epub', scan: 'barcode qr reader', zip: 'zip', unzip: 'extract zip', backup: 'zip',
+  game: 'game play', bored: 'game', play: 'game', dice: 'dice', coin: 'coin', lottery: 'lottery', raffle: 'random name', winner: 'random name wheel', teams: 'team', gift: 'santa', space: 'planet orbital', star: 'telescope magnitude', planet: 'orbital weight', chemistry: 'molar', element: 'periodic', atom: 'electron atomic', circuit: 'resistor ohms voltage', battery: 'battery', solar: 'solar',
+};
+
+const AMOUNT = new Set('years year months month weeks days hours minutes kg lb lbs cm km miles people percent lakh crore million thousand'.split(' '));
+
+const fold = (w: string) => FOLD[w] ?? (w.length > 3 && /[^su]s$/.test(w) && !/(ss|us|is)$/.test(w) ? (FOLD[w.slice(0, -1)] ?? w.slice(0, -1)) : w);
+
+interface Index {
+  /** Word to [tool number, weight], best weight only. */
+  post: Map<string, Map<number, number>>;
+  vocab: string[];
+  names: string[][];
+  /** What each tool takes and what it gives, so that "pdf to word" is not "word to pdf". */
+  ends: [Set<string>, Set<string>][];
+}
+let index: Index | undefined;
+/** What a match on this word is worth: rare words say more. */
+const idf = (ix: Index, w: string) => Math.log(1 + tools.length / (ix.post.get(w)?.size ?? 1));
+
+function build(): Index {
+  const post: Index['post'] = new Map();
+  const put = (w: string, t: number, weight: number) => {
+    const m = post.get(w) ?? new Map<number, number>();
+    if (!post.has(w)) post.set(w, m);
+    if ((m.get(t) ?? 0) < weight) m.set(t, weight);
+  };
+  const names = tools.map((t, i) => {
+    const name = words(t.name).map(fold);
+    const slug = words(t.slug).map(fold);
+    for (const w of [...words(t.name).flatMap(parts), ...slug]) put(w, i, 10);
+    // "wordcounter" and "base 64" find Word Counter and Base64.
+    for (let k = 1; k < slug.length; k++) put(words(t.slug)[k - 1] + words(t.slug)[k], i, 9);
+    for (const w of words(t.keywords ?? '')) put(fold(w), i, 6);
+    for (const w of words(`${t.in ?? ''} ${t.out}`)) put(fold(w), i, 4);
+    for (const w of words(t.blurb)) if (!STOP.has(w)) put(fold(w), i, 2.5);
+    for (const w of words(categoryById.get(t.category)!.title)) put(fold(w), i, 1.5);
+    return name;
+  });
+  const ends = tools.map((t): [Set<string>, Set<string>] => {
+    const name = words(t.name);
+    const k = name.indexOf('to');
+    return [new Set([...words(t.in ?? ''), ...(k > 0 ? name.slice(0, k) : [])].map(fold)), new Set([...words(t.out), ...(k > 0 ? name.slice(k + 1) : [])].map(fold))];
+  });
+  return { post, vocab: [...post.keys()].sort(), names, ends };
+}
+
+/** Whether two words are at most `max` slips apart; a swap of neighbours is one slip. */
+function slips(a: string, b: string, max: number): number {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let [two, one] = [[] as number[], Array.from({ length: b.length + 1 }, (_, j) => j)];
+  for (let i = 1; i <= a.length; i++) {
+    const row = [i];
+    let best = i;
+    for (let j = 1; j <= b.length; j++) {
+      row[j] = Math.min(one[j] + 1, row[j - 1] + 1, one[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) row[j] = Math.min(row[j], two[j - 2] + 1);
+      best = Math.min(best, row[j]);
+    }
+    if (best > max) return max + 1;
+    [two, one] = [one, row];
+  }
+  return one[b.length];
+}
+
+/** Index words a typed word stands for, each with how sure that is. */
+function readings(ix: Index, typed: string, last: boolean): [string, number][] {
+  const w = fold(typed);
+  const out: [string, number][] = [];
+  const known = ix.post.has(w);
+  if (known) out.push([w, 1]);
+  for (const s of (SYNONYMS[w] ?? '').split(' ')) if (s && ix.post.has(fold(s))) out.push([fold(s), known ? 0.55 : 0.75]);
+  // The beginning of a word; mostly the one still being typed.
+  if (typed.length > 1 || last) {
+    let [lo, hi] = [0, ix.vocab.length];
+    while (lo < hi) { const mid = (lo + hi) >> 1; if (ix.vocab[mid] < typed) lo = mid + 1; else hi = mid; }
+    for (let i = lo; i < ix.vocab.length && ix.vocab[i].startsWith(typed); i++) if (ix.vocab[i] !== w) out.push([ix.vocab[i], (known ? 0.35 : last ? 0.9 : 0.7) * (0.6 + (0.4 * typed.length) / ix.vocab[i].length)]);
+    // "generat" is on its way to a word that is folded into another.
+    if (last && typed.length > 2) for (const from of Object.keys(FOLD)) if (from.startsWith(typed) && FOLD[from] !== w && ix.post.has(FOLD[from])) out.push([FOLD[from], 0.7]);
+  }
+  // "rechner" is the end of "kreditrechner", and "рецепта" begins like "рецепт".
+  if (NATIVE && typed.length > 3 && !/^[a-z]{1,3}$/.test(typed)) {
+    const stem = typed.slice(0, Math.max(4, Math.ceil(typed.length * 0.7)));
+    for (const v of ix.vocab) if (v !== w && (v.startsWith(stem) || (typed.length > 4 && v.endsWith(typed)))) out.push([v, (known ? 0.3 : 0.6) * (v.startsWith(typed) ? 0 : 1) || 0.01]);
+  }
+  if (!out.length && typed.length > 3) {
+    const max = typed.length > 7 ? 2 : 1;
+    for (const v of ix.vocab) if (v.length > 2) { const d = slips(typed, v, max); if (d <= max) out.push([v, 0.65 - 0.15 * d]); }
+    for (const from of [...Object.keys(FOLD), ...Object.keys(SYNONYMS)]) if (slips(typed, from, max) <= max) for (const t of [FOLD[from] ?? from, ...(SYNONYMS[from] ?? '').split(' ')]) if (ix.post.has(fold(t))) out.push([fold(t), t === (FOLD[from] ?? from) ? 0.45 : 0.25]);
+  }
+  if (!out.length && typed.length > 2) for (const v of ix.vocab) if (v.includes(typed)) out.push([v, 0.4]);
+  return out;
+}
+
+/** Ranked matches for a query; the whole registry when the query is blank. `boost` lifts tools this person uses. */
+export function searchTools(query: string, limit = 60, boost?: (id: string) => number): Tool[] {
+  const typed = words(query.slice(0, 200)).slice(0, 14);
+  if (!typed.length) return query.trim() ? [] : tools;
+  const ix = (index ??= build());
+  // "base 64" is written as one word in most names.
+  for (let i = typed.length - 1; i > 0; i--) if (ix.post.has(typed[i - 1] + typed[i]) && typed[i].length < 5 && /\d/.test(typed[i])) typed.splice(i - 1, 2, typed[i - 1] + typed[i]);
+  const said = typed.join(' ');
+  // In "loan 250k at 5% for 20 years" the amounts belong to the form, not to the search.
+  const strong = typed.filter((w, i) => !STOP.has(w) && !/^\d+[a-z]{0,2}$/.test(w) && !(/^\d+$/.test(typed[i - 1] ?? '') && (AMOUNT.has(w) || isUnit(w))));
+  const list = strong.length ? strong : typed;
+  const score = new Float64Array(tools.length);
+  const met = new Float64Array(tools.length);
+  let whole = 0;
+  list.forEach((w, at) => {
+    const best = new Map<number, number>();
+    let rare = 0;
+    for (const [term, sure] of readings(ix, w, at === list.length - 1)) {
+      const value = idf(ix, term);
+      rare = Math.max(rare, value * sure);
+      for (const [t, weight] of ix.post.get(term)!) { const s = weight * sure * value; if (s > (best.get(t) ?? 0)) best.set(t, s); }
+    }
+    // A word nobody knows should not sink what the others found.
+    whole += rare || 1;
+    for (const [t, s] of best) { score[t] += s; met[t] += rare; }
+  });
+  const order = list.map(fold);
+  const flat = order.join(' ');
+  // "pdf to word": what stands before "to" goes in, what stands after comes out.
+  const turn = typed.findIndex((w, i) => i > 0 && i < typed.length - 1 && /^(to|into|2)$/.test(w));
+  const sides = turn < 0 ? null : [typed.slice(0, turn), typed.slice(turn + 1)].map((side) => side.flatMap((w) => [fold(w), ...(SYNONYMS[fold(w)] ?? '').split(' ').filter(Boolean).map(fold)]));
+  const has = (side: string[], set: Set<string>) => side.some((w) => set.has(w));
+  const out: [number, number][] = [];
+  score.forEach((s, t) => {
+    if (!s) return;
+    const share = met[t] / whole;
+    if (share < 0.34) return;
+    const name = ix.names[t];
+    let v = s * share * share;
+    // "csv to json" is not "json to csv".
+    let from = -1;
+    let inOrder = 0;
+    for (const w of order) { const k = name.indexOf(w, from + 1); if (k > from) { from = k; inOrder++; } }
+    v *= 1 + 0.12 * Math.max(0, inOrder - 1);
+    if (name.join(' ') === flat) v *= 1.6;
+    else if (inOrder === order.length && name.length - order.length <= 1) v *= 1.25;
+    v *= 1 - 0.015 * Math.min(8, name.length);
+    if (sides) {
+      const [takes, gives] = ix.ends[t];
+      if (has(sides[0], takes) && has(sides[1], gives)) v *= 1.6;
+      else if (has(sides[0], gives) && has(sides[1], takes)) v *= 0.55;
+    }
+    if (boost) v *= 1 + Math.min(0.3, 0.06 * boost(tools[t].id));
+    out.push([v, t]);
+  });
+  // Somebody who types a tool's whole name wants that tool.
+  const own = tools.findIndex((t) => words(t.name).join(' ') === said);
+  if (own >= 0) out.push([Infinity, own]);
+  out.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
+  // The long tail of weak matches only gets in the way.
+  const floor = (out.find(([v]) => v < Infinity)?.[0] ?? 0) * 0.12;
+  return [...new Set(out.filter(([v]) => v >= floor).map(([, t]) => tools[t]))].slice(0, limit);
 }

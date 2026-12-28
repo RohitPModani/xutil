@@ -25,8 +25,8 @@ const variants: Record<Variant, string> = {
 };
 
 const sizes: Record<Size, string> = {
-  sm: 'h-7 px-2.5 text-xs',
-  md: 'h-9 px-3.5 text-sm',
+  sm: 'tap h-8 px-2.5 text-[13px]',
+  md: 'h-10 px-4 text-sm',
 };
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button(
@@ -67,7 +67,7 @@ export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(functio
       className={cn(
         'inline-flex items-center justify-center rounded-md text-muted transition-colors duration-150 ease-out',
         'hover:text-ink hover:bg-surface disabled:opacity-50 disabled:pointer-events-none',
-        size === 'sm' ? 'h-7 w-7' : 'h-9 w-9',
+        size === 'sm' ? 'tap h-8 w-8' : 'h-10 w-10',
         className
       )}
       {...rest}

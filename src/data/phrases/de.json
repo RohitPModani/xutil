@@ -1,0 +1,233 @@
+{
+ "units": {
+  "tonne": "Tonne|Tonnen",
+  "square metre": "Quadratmeter",
+  "square foot": "Quadratfuß",
+  "square kilometre": "Quadratkilometer",
+  "square centimetre": "Quadratzentimeter",
+  "square mile": "Quadratmeile|Quadratmeilen",
+  "cubic metre": "Kubikmeter",
+  "US cup": "Tasse (US)|Tassen (US)",
+  "US tablespoon": "Esslöffel",
+  "US teaspoon": "Teelöffel",
+  "knot": "Knoten",
+  "nautical mile": "Seemeile|Seemeilen",
+  "horsepower": "hp",
+  "metric horsepower": "PS",
+  "calorie": "Kalorie|Kalorien",
+  "kilocalorie": "Kilokalorie|Kilokalorien",
+  "century": "Jahrhundert|Jahrhunderte",
+  "decade": "Jahrzehnt|Jahrzehnte",
+  "light-year": "Lichtjahr|Lichtjahre",
+  "carat": "Karat"
+ },
+ "words": {
+  "kilo": "kilogram",
+  "tasse|tassen": "US cup",
+  "el": "US tablespoon",
+  "tl": "US teaspoon",
+  "kmh": "km/h",
+  "stundenkilometer": "km/h",
+  "std": "hour",
+  "quadratmetern": "square metre",
+  "celsius": "c",
+  "fahrenheit": "f",
+  "kelvin": "k"
+ },
+ "endings": [
+  [
+   "(er|e)$",
+   "$1n"
+  ],
+  [
+   "$",
+   "en"
+  ]
+ ],
+ "of": "von|vom",
+ "off": "rabatt|reduziert|nachlass|günstiger|weniger",
+ "tip": "trinkgeld",
+ "ask": "was|wie ?viel|sind|ist|auf|mit|bei|minus",
+ "stop": "der die das den dem des ein eine einen einem einer und oder in im zu zum zur mit von vom für auf aus an am bei wie was ist sind ich mein meine mir wo kann man online kostenlos tool",
+ "rules": [
+  [
+   "heute",
+   "today"
+  ],
+  [
+   "morgen",
+   "tomorrow"
+  ],
+  [
+   "gestern",
+   "yesterday"
+  ],
+  [
+   "(?:heilig ?abend)",
+   "christmas eve"
+  ],
+  [
+   "(?:den |dem )?(?:1\\. )?weihnacht(?:en|stag|sfeiertag)?",
+   "christmas"
+  ],
+  [
+   "silvester",
+   "new year's eve"
+  ],
+  [
+   "neujahr(?:stag)?|(?:ins |zum )?neue[ns]? jahr",
+   "new year"
+  ],
+  [
+   "halloween",
+   "halloween"
+  ],
+  [
+   "valentinstag",
+   "valentine's day"
+  ],
+  [
+   "(?:wie ?viele?n? )?tage?(?: sind es| noch| sind)*(?: noch)? bis(?: zu[mr]?)?(?: de[mnr])? (.+)|wie lange(?: ist es)?(?: noch)? bis(?: zu[mr]?)? (.+)",
+   "days until $1$2"
+  ],
+  [
+   "(?:wie ?viele? )?tage?(?: sind)?(?: vergangen)? seit(?: de[mr])? (.+)",
+   "days since $1"
+  ],
+  [
+   "(?:wie ?viele? )?tage?(?: liegen)? zwischen(?: dem)? (.+) und(?: dem)? (.+)",
+   "days between $1 and $2"
+  ],
+  [
+   "(?:welches datum ist )?in (\\d+) tag(?:en)?",
+   "$1 days from now"
+  ],
+  [
+   "(?:welches datum ist )?in (\\d+) wochen?",
+   "$1 weeks from now"
+  ],
+  [
+   "(?:welches datum ist )?in (\\d+) monat(?:en)?",
+   "$1 months from now"
+  ],
+  [
+   "(?:welches datum ist )?in (\\d+) jahr(?:en)?",
+   "$1 years from now"
+  ],
+  [
+   "vor (\\d+) tag(?:en)?",
+   "$1 days ago"
+  ],
+  [
+   "vor (\\d+) wochen?",
+   "$1 weeks ago"
+  ],
+  [
+   "vor (\\d+) monat(?:en)?",
+   "$1 months ago"
+  ],
+  [
+   "vor (\\d+) jahr(?:en)?",
+   "$1 years ago"
+  ],
+  [
+   "(?:welcher|was für ein) (?:wochen)?tag (?:ist|war|wird)(?: der| am)? (.+)",
+   "what day is $1"
+  ],
+  [
+   "(?:wie alt bin ich,? )?(?:wenn ich )?(?:ich bin )?geboren(?: am)? (.+)|(?:ich bin |wenn ich )?am (.+) geboren(?: bin| wurde)?",
+   "born $1$2"
+  ],
+  [
+   "münze werfen|münzwurf|kopf oder zahl",
+   "flip a coin"
+  ],
+  [
+   "würfeln|würfel werfen",
+   "roll dice"
+  ],
+  [
+   "(?:sicheres |zufälliges )?passwort(?: generieren| erstellen)?",
+   "strong password"
+  ],
+  [
+   "zufallszahl (?:zwischen|von) (\\d+) (?:und|bis) (\\d+)",
+   "random number between $1 and $2"
+  ],
+  [
+   "(\\d{1,2}) uhr (\\d\\d)",
+   "$1:$2"
+  ],
+  [
+   "(\\d{1,2}) uhr(?= \\p{L})",
+   "$1:00"
+  ],
+  [
+   "(?:wie spät ist es|(?:aktuelle )?uhrzeit|wie viel uhr ist es)(?: jetzt)? in (.+)",
+   "time in $1"
+  ],
+  [
+   "plus",
+   "plus"
+  ],
+  [
+   "mal",
+   "times"
+  ],
+  [
+   "geteilt durch|durch",
+   "divided by"
+  ],
+  [
+   "(?:quadrat)?wurzel(?: aus| von)?",
+   "square root of"
+  ],
+  [
+   "hoch",
+   "to the power"
+  ],
+  [
+   "prozent",
+   "%"
+  ]
+ ],
+ "cities": {
+  "tokio": "tokyo",
+  "moskau": "moscow",
+  "peking": "beijing",
+  "rom": "rome",
+  "warschau": "warsaw",
+  "wien": "vienna",
+  "zürich": "zurich",
+  "neu-delhi": "delhi",
+  "hongkong": "hong kong",
+  "singapur": "singapore",
+  "kairo": "cairo",
+  "mexiko-stadt": "mexico city",
+  "prag": "prague",
+  "lissabon": "lisbon",
+  "kopenhagen": "copenhagen",
+  "brüssel": "brussels",
+  "athen": "athens"
+ },
+  "jobs": {
+    "calculate": "rechner berechnen berechne berechnung berechnungen kalkulator ausrechnen rechnen",
+    "convert": "umrechner umrechnen umrechnung umwandeln umwandler umwandlung konverter konvertieren wandeln",
+    "make": "generator generieren erstellen ersteller erzeugen erzeuger machen",
+    "check": "prüfen prüfer überprüfen testen test validator",
+    "compress": "komprimieren komprimierer kompressor verkleinern verkleinerer minimieren minifier",
+    "merge": "zusammenfügen verbinden vereinen kombinieren",
+    "split": "teilen aufteilen trennen",
+    "image": "bild bilder bildern foto fotos",
+    "format": "formatieren formatierer",
+    "count": "zählen zähler",
+    "resize": "größe skalieren",
+    "edit": "bearbeiten editor",
+    "remove": "entfernen entferner löschen",
+    "compare": "vergleichen vergleich",
+    "view": "anzeigen ansehen betrachter öffnen",
+    "color": "farbe farben",
+    "decode": "dekodieren decoder",
+    "encode": "kodieren encoder"
+  }
+}

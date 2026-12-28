@@ -1,0 +1,226 @@
+{
+ "units": {
+  "tonne": "tonelada|toneladas",
+  "square metre": "metro cuadrado|metros cuadrados",
+  "square foot": "pie cuadrado|pies cuadrados",
+  "square kilometre": "kilómetro cuadrado|kilómetros cuadrados",
+  "square centimetre": "centímetro cuadrado|centímetros cuadrados",
+  "square mile": "milla cuadrada|millas cuadradas",
+  "cubic metre": "metro cúbico|metros cúbicos",
+  "US cup": "taza (EE. UU.)|tazas (EE. UU.)",
+  "US tablespoon": "cucharada|cucharadas",
+  "US teaspoon": "cucharadita|cucharaditas",
+  "knot": "nudo|nudos",
+  "nautical mile": "milla náutica|millas náuticas",
+  "horsepower": "hp",
+  "metric horsepower": "caballo de vapor|caballos de vapor",
+  "calorie": "caloría|calorías",
+  "kilocalorie": "kilocaloría|kilocalorías",
+  "century": "siglo|siglos",
+  "decade": "década|décadas",
+  "light-year": "año luz|años luz",
+  "carat": "quilate|quilates"
+ },
+ "words": {
+  "kilo|kilos": "kilogram",
+  "taza|tazas": "US cup",
+  "cv": "metric horsepower",
+  "kilometro|kilometros": "kilometre",
+  "metro cuadrado|metros cuadrados": "square metre",
+  "centigrados|centígrados|grados|celsius": "c",
+  "fahrenheit": "f",
+  "kelvin": "k",
+  "centimetro|centimetros": "centimetre"
+ },
+ "endings": [],
+ "of": "de|del",
+ "off": "de descuento|descuento|dto|menos|rebaja|de rebaja",
+ "tip": "de propina|propina",
+ "ask": "cuánto|cuanto|cuál|cual|es|son|qué|que|el|la|un|sobre|en|con|a|por|para",
+ "stop": "el la los las un una unos unas de del y o en a al con para por que qué como cómo cuál es son mi mis me se lo gratis online en línea herramienta",
+ "rules": [
+  [
+   "hoy",
+   "today"
+  ],
+  [
+   "mañana",
+   "tomorrow"
+  ],
+  [
+   "ayer",
+   "yesterday"
+  ],
+  [
+   "nochebuena",
+   "christmas eve"
+  ],
+  [
+   "(?:la )?navidad",
+   "christmas"
+  ],
+  [
+   "nochevieja|fin de año",
+   "new year's eve"
+  ],
+  [
+   "(?:el )?año nuevo",
+   "new year"
+  ],
+  [
+   "(?:día de )?san valentín",
+   "valentine's day"
+  ],
+  [
+   "(?:cuántos |cuantos )?días(?: faltan| quedan| hay)?(?: hasta| para| que faltan para)(?: el| la)? (.+)|cuánto (?:falta|queda) para(?: el| la)? (.+)",
+   "days until $1$2"
+  ],
+  [
+   "(?:cuántos |cuantos )?días(?: han pasado)? desde(?: el)? (.+)",
+   "days since $1"
+  ],
+  [
+   "(?:cuántos |cuantos )?días(?: hay)? entre(?: el)? (.+) y(?: el)? (.+)",
+   "days between $1 and $2"
+  ],
+  [
+   "(?:dentro de|en) (\\d+) días?",
+   "$1 days from now"
+  ],
+  [
+   "(?:dentro de|en) (\\d+) semanas?",
+   "$1 weeks from now"
+  ],
+  [
+   "(?:dentro de|en) (\\d+) mes(?:es)?",
+   "$1 months from now"
+  ],
+  [
+   "(?:dentro de|en) (\\d+) años?",
+   "$1 years from now"
+  ],
+  [
+   "hace (\\d+) días?",
+   "$1 days ago"
+  ],
+  [
+   "hace (\\d+) semanas?",
+   "$1 weeks ago"
+  ],
+  [
+   "hace (\\d+) mes(?:es)?",
+   "$1 months ago"
+  ],
+  [
+   "hace (\\d+) años?",
+   "$1 years ago"
+  ],
+  [
+   "(?:qué|que) día (?:de la semana )?(?:es|fue|era|será|cae)(?: el)? (.+)",
+   "what day is $1"
+  ],
+  [
+   "(?:cuántos años tengo si )?(?:nací|nacido|nacida)(?: el)? (.+)",
+   "born $1"
+  ],
+  [
+   "cara o cruz|lanzar (?:una )?moneda|tirar (?:una )?moneda",
+   "flip a coin"
+  ],
+  [
+   "(?:tirar|lanzar) (?:los |un |el )?dados?",
+   "roll dice"
+  ],
+  [
+   "(?:generar )?contraseña(?: segura| aleatoria)?",
+   "strong password"
+  ],
+  [
+   "número aleatorio (?:entre|del?) (\\d+) (?:y|al?) (\\d+)",
+   "random number between $1 and $2"
+  ],
+  [
+   "(?:a las )?(\\d{1,2}:\\d\\d) (?:(?:en|a) )?(.+) (?:en|a) (.+)",
+   "$1 $2 to $3"
+  ],
+  [
+   "(?:qué )?hora(?: es| actual)?(?: ahora)? en (.+)",
+   "time in $1"
+  ],
+  [
+   "más",
+   "plus"
+  ],
+  [
+   "menos",
+   "minus"
+  ],
+  [
+   "por|multiplicado por",
+   "times"
+  ],
+  [
+   "dividido (?:por|entre)|entre",
+   "divided by"
+  ],
+  [
+   "raíz cuadrada(?: de)?",
+   "square root of"
+  ],
+  [
+   "elevado a",
+   "to the power"
+  ],
+  [
+   "por ciento",
+   "%"
+  ]
+ ],
+ "cities": {
+  "londres": "london",
+  "parís": "paris",
+  "nueva york": "new york",
+  "tokio": "tokyo",
+  "berlín": "berlin",
+  "moscú": "moscow",
+  "pekín": "beijing",
+  "roma": "rome",
+  "varsovia": "warsaw",
+  "viena": "vienna",
+  "zúrich": "zurich",
+  "nueva delhi": "delhi",
+  "singapur": "singapore",
+  "seúl": "seoul",
+  "estambul": "istanbul",
+  "el cairo": "cairo",
+  "dubái": "dubai",
+  "ciudad de méxico": "mexico city",
+  "sídney": "sydney",
+  "los ángeles": "los angeles",
+  "bogotá": "bogota",
+  "lisboa": "lisbon",
+  "bruselas": "brussels",
+  "atenas": "athens"
+ },
+  "jobs": {
+    "bmi": "imc",
+    "calculate": "calculadora calculador calcular calcula calculo calculos",
+    "convert": "convertidor conversor convertir conversion cambiar pasar",
+    "make": "generador generar crear creador hacer creacion",
+    "check": "comprobar comprobador verificar verificador validar validador probar",
+    "compress": "comprimir compresor compresion reducir minificar minificador",
+    "merge": "unir combinar fusionar juntar",
+    "split": "dividir separar divisor",
+    "image": "imagen imagenes foto fotos",
+    "format": "formatear formateador formato",
+    "count": "contar contador",
+    "resize": "redimensionar redimensionador tamaño",
+    "edit": "editar editor",
+    "remove": "eliminar quitar borrar",
+    "compare": "comparar comparador comparacion",
+    "view": "ver visor visualizador abrir",
+    "color": "color colores",
+    "decode": "decodificar decodificador",
+    "encode": "codificar codificador"
+  }
+}

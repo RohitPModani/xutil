@@ -4,6 +4,10 @@ export default {
   content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
   theme: {
     extend: {
+      borderRadius: {
+        md: '8px',
+        lg: '12px',
+      },
       fontFamily: {
         sans: ['Inter Variable', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
         mono: ['IBM Plex Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],
@@ -21,6 +25,7 @@ export default {
         'on-primary': 'rgb(var(--on-primary) / <alpha-value>)',
         danger: 'rgb(var(--danger) / <alpha-value>)',
         success: 'rgb(var(--success) / <alpha-value>)',
+        star: 'rgb(var(--star) / <alpha-value>)',
         'code-number': 'rgb(var(--code-number) / <alpha-value>)',
         'code-keyword': 'rgb(var(--code-keyword) / <alpha-value>)',
       },

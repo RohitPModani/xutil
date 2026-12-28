@@ -7,6 +7,9 @@ import App from './App.tsx';
 import '@fontsource-variable/inter';
 import '@fontsource/ibm-plex-mono/latin-400.css';
 import '@fontsource/ibm-plex-mono/latin-500.css';
+// Fetched only by pages with such letters on them.
+import '@fontsource/ibm-plex-mono/latin-ext-400.css';
+import '@fontsource/ibm-plex-mono/cyrillic-400.css';
 import './index.css';
 
 // A deploy ships new chunk hashes and drops the old ones, so a tab left open

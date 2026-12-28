@@ -18,6 +18,8 @@ export default tseslint.config(
       'react-refresh': reactRefresh,
     },
     rules: {
+      // The text tools look for control characters on purpose.
+      'no-control-regex': 'off',
       ...reactHooks.configs.recommended.rules,
       // Underscore-prefixed bindings are intentional throwaways, most often
       // positional placeholders in array destructuring.
@@ -36,4 +38,6 @@ export default tseslint.config(
       ],
     },
   },
+  // Each live page is reloaded as a whole; its helpers live beside it.
+  { files: ['src/live/**'], rules: { 'react-refresh/only-export-components': 'off' } },
 )

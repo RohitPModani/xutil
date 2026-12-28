@@ -17,10 +17,10 @@ export interface PanelProps {
 
 export function Panel({ title, actions, className, bodyClassName, children }: PanelProps) {
   return (
-    <section className={cn('rounded-md border border-line bg-panel', className)}>
+    <section className={cn('rounded-lg border border-line bg-panel', className)}>
       {(title || actions) && (
         <header className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line px-4 py-2">
-          {title && <h2 className="text-sm font-semibold text-ink">{title}</h2>}
+          {title && <h2 className="font-semibold text-ink">{title}</h2>}
           {actions && <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1">{actions}</div>}
         </header>
       )}
@@ -33,7 +33,7 @@ export function Panel({ title, actions, className, bodyClassName, children }: Pa
 export function TwoPane({ className, children }: { className?: string; children: ReactNode }) {
   // grid-cols-1 is minmax(0, 1fr): without it the single phone-width column
   // grows to its widest child (a row of tabs, a long code line) and spills off screen.
-  return <div className={cn('grid grid-cols-1 gap-4 md:grid-cols-2', className)}>{children}</div>;
+  return <div className={cn('two-pane grid grid-cols-1 gap-4 md:grid-cols-2', className)}>{children}</div>;
 }
 
 export function Toolbar({ className, children }: { className?: string; children: ReactNode }) {
@@ -90,15 +90,15 @@ export function Output({
     <div className={cn('min-w-0', className)}>
       <div className="mb-1.5 flex min-h-7 items-center justify-between gap-3">
         {children || coloured ? (
-          <span id={labelId} className="text-xs font-medium text-muted">
+          <span id={labelId} className="min-w-0 text-sm font-medium text-ink [overflow-wrap:anywhere]">
             {label}
           </span>
         ) : (
-          <label htmlFor={controlId} className="text-xs font-medium text-muted">
+          <label htmlFor={controlId} className="min-w-0 text-sm font-medium text-ink [overflow-wrap:anywhere]">
             {label}
           </label>
         )}
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex flex-wrap items-center gap-1">
           {actions}
           <CopyButton text={text} />
           {fileName && <DownloadButton content={text} fileName={fileName} mime={mime} compact />}
@@ -121,7 +121,7 @@ export function Output({
           className={cn(
             'thin-scroll block w-full resize-y rounded-md border border-line bg-surface px-3 py-2 leading-relaxed text-ink',
             'placeholder:text-muted/70 focus:outline-2 focus:outline-primary focus:-outline-offset-1',
-            mono ? 'font-mono text-[13px]' : 'text-sm',
+            mono ? 'font-mono text-sm' : 'text-sm',
             !wrap && 'whitespace-pre overflow-x-auto',
             empty && 'text-muted'
           )}
@@ -147,10 +147,10 @@ export function KeyValueList({ items, className }: { items: KeyValueItem[]; clas
       {items.map((item, i) => (
         // Wraps by the list's own width, not the viewport's: in a narrow pane the value drops under its label.
         <div key={i} className="flex flex-wrap items-center gap-x-3 gap-y-0.5 px-3 py-1.5">
-          <dt className="w-32 shrink-0 truncate text-xs text-muted sm:w-40" title={typeof item.label === 'string' ? item.label : undefined}>
+          <dt className="w-32 shrink-0 break-words text-sm leading-snug text-muted sm:w-40">
             {item.label}
           </dt>
-          <dd className={cn('min-w-0 flex-[1_1_12rem] break-all text-[13px] text-ink', item.mono !== false && 'font-mono')}>
+          <dd className={cn('min-w-0 flex-[1_1_12rem] break-words text-sm text-ink [overflow-wrap:anywhere]', item.mono !== false && 'font-mono')}>
             {item.value || <span className="text-muted">—</span>}
           </dd>
           <CopyButton text={item.copy ?? item.value} compact />

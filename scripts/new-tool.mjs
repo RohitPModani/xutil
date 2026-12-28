@@ -3,7 +3,7 @@
 //
 //   npm run new-tool -- --slug ip-to-binary --name "IP to Binary" --category reference
 //
-// Categories: json encode crypto time code text calc units image pdf web reference fun
+// The category ids are in src/data/tools.ts.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { categories, root, tools } from "./registry.mjs";
@@ -32,7 +32,7 @@ const folder = {
   json: "Converters", encode: "Encode-Decode", crypto: "Encode-Decode", time: "Converters", code: "Text-Utilities",
   text: "Text-Utilities", calc: "Calculators", units: "GeneralConverters", image: "Image-Tools", pdf: "Pdf",
   web: "Webmaster", reference: "Reference", fun: "Fun-Text-Utilities",
-}[category];
+}[category] ?? "Calculators";
 const pagePath = join(root, "src/pages", folder, `${component}.tsx`);
 if (existsSync(pagePath)) throw new Error(`${pagePath} already exists.`);
 
@@ -85,7 +85,10 @@ export default function ${component}() {
 const registryPath = join(root, "src/data/tools.ts");
 const registry = readFileSync(registryPath, "utf8");
 const lines = registry.split("\n");
-const lastInCategory = lines.findLastIndex((l) => l.includes(`category: '${category}'`) && l.trimStart().startsWith("{ id:"));
+const isTool = (l) => l.trimStart().startsWith("{ id:") && l.includes("load: () =>");
+const inCategory = lines.findLastIndex((l) => isTool(l) && l.includes(`category: '${category}'`));
+// Some categories so far have only tools from specTools.ts.
+const lastInCategory = inCategory >= 0 ? inCategory : lines.findLastIndex(isTool);
 const entry = `  { id: '${id}', slug: '${slug}', name: '${name}', category: '${category}', in: 'input', out: 'result', blurb: 'TODO: one sentence saying what it does.', keywords: '', seo: '${seoKey}', load: () => import('../pages/${folder}/${component}') },`;
 lines.splice(lastInCategory + 1, 0, entry);
 writeFileSync(registryPath, lines.join("\n"));
@@ -145,5 +148,6 @@ Added '${id}' to src/data/tools.ts (category ${category}) and an explainer stub 
 Next:
   1. Write the logic in transform() and shape the page; npm run dev, then open /${slug}
   2. Fill in the blurb in tools.ts and the explainer in community.ts (npm run check reports what is missing)
-  3. Add a scripts/check-*.mjs file or extend one with cases for transform()
-  4. npm run og-cards for the link-preview image (needs Chrome; set CHROME=/path/to/chrome), or leave it to the maintainer`);
+  3. Add '${slug}' to a heading in src/data/groups.ts
+  4. Add a scripts/check-*.mjs file or extend one with cases for transform()
+  5. npm run og-cards for the link-preview image (needs Chrome; set CHROME=/path/to/chrome), or leave it to the maintainer`);

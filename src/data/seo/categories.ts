@@ -266,40 +266,40 @@ Word counts depend on spaces, so they are reliable for languages that separate w
     ],
   },
 
-  calculators: {
-    title: 'Calculators',
-    seo: 'Calculators: Percentage, PX to REM, Aspect Ratio | XUtil',
-    body: `Everyday calculators for web and general work: percentages, px to rem, aspect ratios and how long a file takes to download at a given speed.
+  'calculators': {
+    title: 'Quick calculators',
+    seo: 'Quick Calculators: Percent, Tip, Discount, Grade | XUtil',
+    body: `The calculators people reach for most: percentages, tips, discounts, fractions, averages, grades, unit prices and a full scientific calculator.
 
-## Which calculator to use
+## Which tool to use
 
-- **Percentages:** the [Percentage Calculator](/percentage-calculator) answers the four usual questions: a percentage of a number, what percentage one number is of another, the change between two values, and a value increased or decreased by a percentage.
-- **CSS sizes:** the [PX to REM Converter](/px-to-rem) converts between px, rem, em and pt for any root font size.
-- **Screens and images:** the [Aspect Ratio Calculator](/aspect-ratio-calculator) reduces a width and height to a ratio such as 16:9, and scales one side from the other.
-- **Storage:** the [RAID Calculator](/raid-calculator) shows usable space and how many disks can fail for RAID 0, 1, 5, 6, 10 and ZFS RAIDZ.
-- **Transfers:** the [Download Time Calculator](/download-time-calculator) works out how long a file takes at a given connection speed, or the speed needed to finish in a given time.
+- **A percentage of something, or a change:** the [Percentage Calculator](/percentage-calculator) covers “X% of Y”, “X is what percent of Y” and the change between two numbers.
+- **Any sum with brackets or functions:** the [Scientific Calculator](/scientific-calculator) takes a whole expression at once.
+- **In a shop or a restaurant:** work out a [discount](/discount-calculator), a [tip](/tip-calculator), [sales tax](/sales-tax-calculator) or [who owes whom](/split-bill-calculator), and compare pack sizes by [unit price](/unit-price-calculator).
+- **At school:** the [Grade Calculator](/grade-calculator) weighs your marks, the [Final Grade Calculator](/final-grade-calculator) says what the last exam has to be, and the [GPA Calculator](/gpa-calculator) averages a term.
+- **On a screen:** [aspect ratios](/aspect-ratio-calculator), [pixels to rem](/px-to-rem) and [download times](/download-time-calculator).
 
-## Things that trip people up
+## Rounding
 
-- **Percentage change is not symmetric.** A rise from 100 to 150 is 50 percent, but the fall from 150 back to 100 is 33.3 percent, because the starting value differs.
-- **rem follows the root font size.** 1rem is 16px only while the browser default is unchanged; a user who raises their default size gets larger rem values, which is the point of using them.
-- **Connection speeds are in bits, file sizes in bytes.** A 100 Mbps line moves at most 12.5 megabytes a second, before protocol overhead.`,
+The calculators work with full precision and round only what they show, so a total can differ by a penny from adding up rounded lines. Copy takes the value that is shown.
+
+For loans and savings see [Money and business](/finance-calculators); for algebra, statistics and geometry see [Maths and statistics](/math-calculators).`,
     faq: [
       {
         q: 'How do I work out a percentage of a number?',
-        a: 'Multiply the number by the percentage and divide by 100. So 15 percent of 80 is 80 × 15 / 100, which is 12.',
+        a: 'Multiply the number by the percentage and divide by 100. For example, 15% of 240 is 240 × 15 ÷ 100 = 36.',
       },
       {
-        q: 'How many pixels is 1rem?',
-        a: '1rem equals the root font size, which is 16px in every major browser unless the page or the user changes it. At that size 24px is 1.5rem.',
+        q: 'Can I type a sum into the search box instead?',
+        a: 'Yes. The search box on every page answers sums, percentages and unit conversions as you type, so “20% off 85” gives 68 without opening a calculator.',
       },
       {
-        q: 'How do I calculate an aspect ratio?',
-        a: 'Divide the width and the height by their greatest common divisor. For 1920 × 1080 that divisor is 120, giving 16:9.',
+        q: 'Why is adding 10% and then taking off 10% not the same number?',
+        a: 'The second 10% is taken from the larger number. 100 plus 10% is 110, and 110 minus 10% is 99.',
       },
       {
-        q: 'Why does my download take longer than the speed suggests?',
-        a: 'Advertised speeds are in megabits per second, so divide by eight for megabytes. Protocol overhead, Wi-Fi and the server at the other end usually take a further share.',
+        q: 'Do the calculators work without a connection?',
+        a: 'Yes. They run in the page itself, so once the site has loaded they keep working offline.',
       },
     ],
   },
@@ -463,7 +463,7 @@ Contracts, statements and scanned IDs are exactly the files that should not go t
 
   'network-reference-tools': {
     title: 'Network tools and reference tables',
-    seo: 'Developer Reference: HTTP, MIME, Ports, Emoji, CIDR | XUtil',
+    seo: 'Network & Reference Lists: HTTP, Ports, Emoji, IP | XUtil',
     body: `CIDR and chmod calculators, a user-agent parser and searchable tables: HTTP status codes and headers, MIME types, ports, ASCII, emoji, countries, currencies.
 
 ## What is here
@@ -501,38 +501,361 @@ Contracts, statements and scanned IDs are exactly the files that should not go t
   },
 
   'word-tools': {
-    title: 'Word tools',
-    seo: 'Word Tools: Palindromes, Pig Latin, Leetspeak, NATO | XUtil',
-    body: `Small tools for playing with words: a palindrome checker, Roman numerals, the NATO phonetic alphabet, Pig Latin, numeronyms and leetspeak.
+    title: 'Games and word play',
+    seo: 'Games, Word Play & Random Pickers Online | XUtil',
+    body: `Play 2048, Minesweeper, Snake or Sudoku, test your typing and reactions, spin a wheel, draw teams, and turn text into fancy letters or Pig Latin.
 
-## What is here
+## Which tool to use
 
-- The [Palindrome Checker](/palindrome-checker) tests whether text reads the same backwards, ignoring case, accents, spaces and punctuation.
-- The [Roman Numeral Converter](/roman-numeral-converter) converts numbers from 1 to 3999 and back.
-- The [NATO Phonetic Alphabet](/nato-phonetic-alphabet) spells text out as Alfa, Bravo, Charlie.
-- The [Pig Latin Converter](/pig-latin-translator) translates English to Pig Latin and back.
-- The [Numeronym Generator](/numeronym-generator) shortens a word to its first letter, a count and its last letter.
-- The [Leetspeak Translator](/leetspeak-translator) swaps letters for look-alike digits and symbols.
+- **A short game:** [2048](/game-2048), [Snake](/snake-game), [Minesweeper](/minesweeper), [Tic-Tac-Toe](/tic-tac-toe), [Connect Four](/connect-four) and a [memory game](/memory-match-game).
+- **Test yourself:** [typing speed](/typing-speed-test), [reaction time](/reaction-time-test), [clicks per second](/click-speed-test), [aim](/aim-trainer) and [number memory](/number-memory-test).
+- **Let chance decide:** the [Wheel Spinner](/wheel-spinner), a [coin](/coin-flipper), [dice](/dice-roller), a [random name](/random-name-picker) or a [yes or no](/decision-maker).
+- **Groups and events:** [random teams](/random-team-generator), [Secret Santa](/secret-santa-generator), a [round robin](/round-robin-generator), a [tournament bracket](/tournament-bracket-generator) and [bingo cards](/bingo-card-generator).
+- **Puzzles:** [solve](/sudoku-solver) or [print a Sudoku](/sudoku-generator), a [word search](/word-search-generator) or a [maze](/maze-generator).
+- **Words:** [fancy text](/fancy-text-generator), [Pig Latin](/pig-latin-translator), the [NATO alphabet](/nato-phonetic-alphabet), [Roman numerals](/roman-numeral-converter) and [palindromes](/palindrome-checker).
 
-## Where these come up
+## Is it really random?
 
-The NATO alphabet is the dependable way to read a serial number, licence key or booking reference over the phone. Numeronyms are everywhere in software: i18n for internationalization, a11y for accessibility and k8s for Kubernetes. Roman numerals still appear in copyright years, outlines and clock faces, and palindromes are a standard programming exercise.`,
+Coins, dice, wheels and draws use the browser's cryptographic random numbers, the same source that is used for security keys. Every outcome has the same chance each time, and earlier results change nothing.
+
+## No accounts and no ads
+
+Best scores are kept in your own browser. There is nothing to sign up for.`,
     faq: [
       {
+        q: 'What is a good typing speed?',
+        a: 'Around 40 words a minute is average for an adult. People who type all day often reach 60 to 80 with few mistakes.',
+      },
+      {
+        q: 'Is the wheel spinner fair?',
+        a: 'Yes. The winner is drawn with a cryptographic random number before the wheel turns, and each entry has the same chance. To favour one, list it more than once.',
+      },
+      {
         q: 'What is the NATO phonetic alphabet?',
-        a: 'It is a set of 26 code words, one per letter, chosen to be distinct over a poor radio or phone line: Alfa, Bravo, Charlie, Delta and so on to Zulu.',
+        a: 'A set of 26 code words, one per letter, chosen to be distinct over a poor phone line: Alfa, Bravo, Charlie and so on to Zulu.',
       },
       {
-        q: 'Why do Roman numerals stop at 3999?',
-        a: 'The standard symbols end at M for 1000, and a symbol is repeated at most three times, so the largest number is MMMCMXCIX. Larger values need an overline or other extension that is not part of the basic system.',
+        q: 'Can I play offline?',
+        a: 'Yes. The games run in the page, so they keep working without a connection once the site has loaded.',
+      },
+    ],
+  },
+
+  'finance-calculators': {
+    title: 'Money and business calculators',
+    seo: 'Finance Calculators: Loan, Mortgage, Savings, Tax | XUtil',
+    body: `Calculators for loans, mortgages, savings, pay, tax, investing and running a business, with schedules and formulas. Your figures never leave the page.
+
+## Which tool to use
+
+- **Borrowing:** the [Mortgage Calculator](/mortgage-calculator), [Loan Calculator](/loan-calculator) and [EMI Calculator](/emi-calculator) give the payment and the total interest, the [amortisation schedule](/amortization-schedule-calculator) lists every payment, and [loan comparison](/loan-comparison-calculator) sets offers side by side.
+- **Saving:** see [compound interest](/compound-interest-calculator) over time, what a [savings goal](/savings-goal-calculator) needs each month, or how a [monthly investment](/sip-calculator) grows.
+- **Planning:** a [budget](/budget-calculator), your [net worth](/net-worth-calculator), an [emergency fund](/emergency-fund-calculator), [early retirement](/fire-calculator) and [renting against buying](/rent-vs-buy-calculator).
+- **Pay and prices:** [salary](/salary-calculator) by hour, month and year, [overtime](/overtime-pay-calculator), [markup](/markup-calculator), [profit margin](/profit-margin-calculator), [VAT](/vat-calculator) and [GST](/gst-calculator).
+- **Business and investing:** [break-even point](/break-even-calculator), [ROI](/roi-calculator), [NPV](/npv-calculator), [IRR](/irr-calculator) and [bond prices](/bond-price-calculator).
+
+## What the results are
+
+They are arithmetic on the figures you enter: rates stay fixed for the whole term, and fees and taxes count only where a field asks for them. A lender or a tax office may round or count days differently. Use the results to compare and to check, and ask an adviser before a large decision.
+
+## Privacy
+
+Salaries, debts and savings are worked out in the browser tab. There is no account, and nothing is sent or stored on a server.`,
+    faq: [
+      {
+        q: 'How is a monthly loan payment worked out?',
+        a: 'With the annuity formula: payment = P × r ÷ (1 − (1 + r)^−n), where P is the amount borrowed, r is the interest rate per month and n is the number of months.',
       },
       {
-        q: 'What does i18n mean?',
-        a: 'It is a numeronym for internationalization: the first letter, the 18 letters in between, and the last letter. In the same way a11y stands for accessibility and l10n for localization.',
+        q: 'What is the difference between markup and margin?',
+        a: 'Markup is the profit as a share of the cost, margin is the profit as a share of the price. Buying at 80 and selling at 100 is a 25% markup and a 20% margin.',
       },
       {
-        q: 'How does Pig Latin work?',
-        a: 'For a word that starts with consonants, move them to the end and add "ay", so "string" becomes "ingstray". A word that starts with a vowel just gets "way" added.',
+        q: 'What is the difference between APR and APY?',
+        a: 'APR is the yearly rate without compounding. APY includes the interest earned on interest during the year, so it is higher whenever interest is added more than once a year.',
+      },
+      {
+        q: 'Is this financial advice?',
+        a: 'No. The calculators apply published formulas to the numbers you enter. They do not know your situation or the terms of a contract.',
+      },
+    ],
+  },
+
+  'math-calculators': {
+    title: 'Maths and statistics calculators',
+    seo: 'Math Calculators: Algebra, Graphs, Statistics | XUtil',
+    body: `Solve equations, graph functions, handle matrices, fractions and primes, run statistical tests and draw charts, with the working shown at each step.
+
+## Which tool to use
+
+- **Equations:** the [Equation Solver](/equation-solver) finds the roots of almost anything, and the [quadratic](/quadratic-equation-solver), [cubic](/cubic-equation-solver) and [simultaneous](/system-of-equations-solver) solvers show the method.
+- **Graphs and calculus:** plot with the [Function Grapher](/function-grapher), differentiate with the [Derivative Calculator](/derivative-calculator) and integrate with the [Definite Integral Calculator](/definite-integral-calculator).
+- **Matrices and geometry:** [matrix arithmetic](/matrix-calculator), the [inverse](/matrix-inverse-calculator), [eigenvalues](/eigenvalue-calculator), [triangles](/triangle-calculator) and [volumes](/volume-calculator).
+- **Statistics:** [standard deviation](/standard-deviation-calculator), [linear regression](/linear-regression-calculator), a [confidence interval](/confidence-interval-calculator), the [t-test](/t-test-calculator), [chi-square](/chi-square-calculator) and [ANOVA](/anova-calculator).
+- **Charts:** make a [bar](/bar-chart-maker), [pie](/pie-chart-maker), [line](/line-chart-maker) or [scatter](/scatter-plot-maker) chart from pasted numbers and save it as SVG.
+
+## Exact or approximate
+
+Fractions, primes, factorials and the [Big Number Calculator](/big-number-calculator) are exact however long the numbers are. Roots, trigonometry and statistics use double-precision arithmetic, which is good for about 15 significant digits.
+
+## Why the working is shown
+
+An answer alone does not help with homework or with checking a result. Where a method has steps, such as long division, Euclid's algorithm or completing a square, the page lists them.`,
+    faq: [
+      {
+        q: 'Can I solve an equation without rearranging it first?',
+        a: 'Yes. Type it as it stands, with an equals sign, into the Equation Solver. It moves everything to one side and looks for every root in the range you give.',
+      },
+      {
+        q: 'Should I use the sample or the population standard deviation?',
+        a: 'Use the sample version, which divides by n − 1, when your numbers are a sample of something larger. Use the population version when they are all the values there are.',
+      },
+      {
+        q: 'What does a p-value tell me?',
+        a: 'How likely a difference at least this large would be if there were no real effect. A small value speaks against chance alone, but it does not say how large or how important the effect is.',
+      },
+      {
+        q: 'How large can the numbers be?',
+        a: 'The Big Number Calculator adds, multiplies and raises whole numbers with thousands of digits exactly. Other tools say so when a number is beyond their range.',
+      },
+    ],
+  },
+
+  'science-calculators': {
+    title: 'Science and engineering calculators',
+    seo: 'Physics, Chemistry & Engineering Calculators | XUtil',
+    body: `Calculators for physics, chemistry, biology, astronomy, electronics and mechanical engineering, each with its formula, units and a worked explanation.
+
+## Which tool to use
+
+- **Chemistry:** look up an element in the [Periodic Table](/periodic-table-lookup), find a [molar mass](/molar-mass-calculator), [balance an equation](/chemical-equation-balancer), or work out [stoichiometry](/stoichiometry-calculator), [dilutions](/dilution-calculator) and [pH](/ph-calculator).
+- **Physics:** [projectile motion](/projectile-motion-calculator), [forces](/force-calculator), [lenses](/lens-calculator), [half-life](/half-life-calculator), [time dilation](/time-dilation-calculator) and a [double pendulum](/double-pendulum-simulator) to watch.
+- **Electronics:** [Ohm's law](/ohms-law-calculator), [resistor colour codes](/resistor-color-code-calculator), a [voltage divider](/voltage-divider-calculator), [RC filters](/rc-filter-calculator) and [PCB trace width](/pcb-trace-width-calculator).
+- **Engineering:** [beam deflection](/beam-deflection-calculator), [bolt torque](/bolt-torque-calculator), [gear ratios](/gear-ratio-calculator), [cutting speed](/cutting-speed-calculator) and [pipe pressure drop](/pipe-pressure-drop-calculator).
+- **Biology:** [DNA to protein](/dna-sequence-tool), [Punnett squares](/punnett-square-calculator), [PCR mixes](/pcr-master-mix-calculator) and [cell counts](/cell-counting-calculator).
+- **Space:** your [weight on other planets](/planet-weight-calculator), [escape velocity](/escape-velocity-calculator), [orbits](/orbital-period-calculator) and [black holes](/black-hole-calculator).
+
+## Units and constants
+
+Fields name their unit, and most tools let you pick another one. Physical constants are the CODATA values, and atomic masses are the standard IUPAC ones.
+
+## Limits
+
+The formulas are the textbook ones: no air resistance unless a tool says so, ideal components, small deflections. They suit study, estimates and a second opinion. Anything that carries a load, mains voltage or a dose must be checked by a qualified person against the standard that applies.`,
+    faq: [
+      {
+        q: 'How do I find the molar mass of a compound?',
+        a: 'Add up the atomic masses of all its atoms. Water, H₂O, is 2 × 1.008 + 15.999 = 18.015 g/mol. The Molar Mass Calculator does it from the formula, brackets and hydrates included.',
+      },
+      {
+        q: 'How do I read a resistor with four colour bands?',
+        a: 'The first two bands are digits, the third is the number of zeros and the fourth is the tolerance. Yellow, violet, red, gold is 47 with two zeros, so 4,700 Ω ± 5%.',
+      },
+      {
+        q: 'Which units should I use?',
+        a: 'The ones on the field. Where a unit menu is shown you can enter the value as you have it, and the tool converts it.',
+      },
+      {
+        q: 'Can I use the results for real construction or wiring?',
+        a: 'As a check, not as the design. Building and electrical codes add safety factors and rules that a formula does not contain.',
+      },
+    ],
+  },
+
+  'health-calculators': {
+    title: 'Health and fitness calculators',
+    seo: 'Health Calculators: BMI, Calories, Pace, Sleep | XUtil',
+    body: `Calculators for BMI, daily calories, body fat, running pace, heart rate zones, sleep, water and due dates. Your body data stays on your own device.
+
+## Which tool to use
+
+- **Weight:** the [BMI Calculator](/bmi-calculator), [ideal weight](/ideal-weight-calculator), [body fat](/body-fat-calculator) and [waist-to-hip ratio](/waist-to-hip-ratio-calculator) each look at the body in a different way.
+- **Food:** the [TDEE Calculator](/tdee-calculator) estimates the calories you use in a day, the [Macro Calculator](/macro-calculator) divides them into protein, carbohydrate and fat.
+- **Training:** [running pace](/running-pace-calculator), a [race time prediction](/race-time-predictor), [heart rate zones](/heart-rate-zone-calculator), your [one-rep maximum](/one-rep-max-calculator) and [which plates to load](/plate-calculator).
+- **Rest:** the [Sleep Calculator](/sleep-calculator) finds a bedtime that ends between sleep cycles, and the [Breathing Exercise](/breathing-exercise) paces slow breaths.
+- **Pregnancy:** the [due date](/due-date-calculator) and the [fertile days](/ovulation-calculator).
+
+## Estimates, not diagnoses
+
+These formulas describe averages over many people. They can be well off for athletes, children, older people and during pregnancy. Use them to follow a change over time, and talk to a doctor about anything that worries you or before a large change in diet or training.
+
+## Privacy
+
+Health details are among the most private there are. They are worked out in the browser tab and are not sent anywhere.`,
+    faq: [
+      {
+        q: 'What is a healthy BMI?',
+        a: 'For adults the World Health Organization counts 18.5 to 24.9 as the normal range. Lower cut-offs are used for many Asian populations, and the calculator offers both.',
+      },
+      {
+        q: 'How many calories do I need in a day?',
+        a: 'It depends on your size, age, sex and how much you move. The TDEE Calculator estimates it with the Mifflin–St Jeor equation and an activity factor.',
+      },
+      {
+        q: 'How is a due date worked out?',
+        a: 'By counting 280 days, or 40 weeks, from the first day of the last period, adjusted for the length of the cycle. Only about one baby in twenty arrives on the day itself.',
+      },
+      {
+        q: 'Are my measurements saved?',
+        a: 'No. They stay in the page and are gone when you close it.',
+      },
+    ],
+  },
+
+  'everyday-calculators': {
+    title: 'Home and hobby calculators',
+    seo: 'Home Calculators: Paint, Tiles, Recipes, Garden | XUtil',
+    body: `Work out paint, tiles, concrete, recipes, fuel, garden beds, photo settings, crafts and sport scores, and keep a list or a tally in the same place.
+
+## Which tool to use
+
+- **Decorating and building:** how much [paint](/paint-calculator), [wallpaper](/wallpaper-calculator), [tile](/tile-calculator), [flooring](/flooring-calculator) or [concrete](/concrete-calculator) to buy, and how to set out [stairs](/stair-calculator) and [rafters](/rafter-length-calculator).
+- **In the kitchen:** [scale a recipe](/recipe-scaler), swap a [baking pan](/baking-pan-converter), find a [coffee ratio](/coffee-ratio-calculator) or [baker's percentages](/bakers-percentage-calculator).
+- **Car and energy:** the [fuel cost](/fuel-cost-calculator) of a trip, what an [appliance](/appliance-energy-calculator) or an [electric car](/ev-charging-calculator) costs to run, and the size of a [solar system](/solar-panel-calculator).
+- **Garden and pets:** [plant spacing](/plant-spacing-calculator), [grass seed](/grass-seed-calculator) and a [dog's age](/dog-age-calculator) in human years.
+- **Hobbies:** [depth of field](/depth-of-field-calculator), [3D print cost](/3d-print-cost-calculator), [knitting gauge](/knitting-gauge-calculator) and a [scoreboard](/scoreboard).
+
+## Buy a little more
+
+Paint soaks in, tiles break and boards are cut. Most tools here have a field for waste: 10% suits simple rooms, and 15% suits diagonal patterns or many corners. Results are rounded up to whole packs where that is how the material is sold.
+
+## Metric or imperial
+
+Pick the units once at the top of a tool and every field follows.`,
+    faq: [
+      {
+        q: 'How much paint do I need for a room?',
+        a: 'Add up the wall areas, take off doors and windows, multiply by the number of coats and divide by the coverage on the tin, often 10 to 12 m² per litre. The Paint Calculator does this for you.',
+      },
+      {
+        q: 'How do I change a recipe for more people?',
+        a: 'Multiply every ingredient by the new number of servings divided by the old one. Seasoning, raising agents and baking time need a lighter hand than a straight multiplication.',
+      },
+      {
+        q: 'How much extra tile should I buy?',
+        a: 'About 10% for a straight layout and 15% for a diagonal one. Keep a few tiles for later repairs, because shades differ between batches.',
+      },
+      {
+        q: 'Are my lists saved?',
+        a: 'The to-do list, the tally counter and the scoreboard keep their content in your own browser, so it is there next time on the same device and nowhere else.',
+      },
+    ],
+  },
+
+  'css-design-tools': {
+    title: 'Colour and design tools',
+    seo: 'Color & CSS Tools: Palettes, Gradients, Shapes | XUtil',
+    body: `Convert and mix colours, build palettes, and make glass, shadow, wave, blob and loader effects with a live preview and CSS or SVG that is ready to copy.
+
+## Which tool to use
+
+- **Convert a colour:** the [Color Converter](/color-converter) shows HEX, RGB, HSL, CMYK, OKLCH and more at once, and the [Color Name Finder](/color-name-finder) names the nearest one.
+- **Build a palette:** [shades and tints](/color-shades-generator), [harmonies](/color-harmony-generator), a [mix of two colours](/color-mixer) or a [random colour](/random-color-generator).
+- **Check it:** the [Color Blindness Simulator](/color-blindness-simulator) shows how a palette looks to others, and the [Contrast Checker](/contrast-checker) tests text on a background.
+- **CSS effects:** [glassmorphism](/glassmorphism-generator), [text shadows](/text-shadow-generator), [clip paths](/clip-path-generator), [patterns](/css-pattern-generator) and [loaders](/css-loader-generator).
+- **Type and layout:** a [type scale](/type-scale-calculator), [fluid sizes with clamp()](/css-clamp-calculator) and the [golden ratio](/golden-ratio-calculator).
+- **Shapes:** [waves](/svg-wave-generator) and [blobs](/svg-blob-generator) as SVG.
+
+## Colours on screen and in print
+
+HEX, RGB and HSL are three ways to write the same screen colour. CMYK is for ink, and a conversion without a printer's profile is only a starting point. OKLCH spaces colours the way the eye sees them, which makes even steps in a palette easier.`,
+    faq: [
+      {
+        q: 'How do I turn a HEX colour into RGB?',
+        a: 'Split it into three pairs and read each as a base-16 number. #FF8800 is FF, 88 and 00, so rgb(255, 136, 0).',
+      },
+      {
+        q: 'What are complementary colours?',
+        a: 'Two colours opposite each other on the colour wheel, 180° apart in hue, such as blue and orange. They stand out strongly against each other.',
+      },
+      {
+        q: 'Can I use the generated CSS in a commercial project?',
+        a: 'Yes. The code is yours to use, with no credit needed.',
+      },
+      {
+        q: 'Which browsers support the effects?',
+        a: 'All current ones. Where a property still needs a prefix in some browser, the generated code includes it.',
+      },
+    ],
+  },
+
+  'audio-device-tools': {
+    title: 'Audio tools and device tests',
+    seo: 'Audio Tools & Tests: Trim, Record, Mic, Webcam | XUtil',
+    body: `Trim and change audio, record voice or screen, tune an instrument, and test a microphone, webcam, keyboard, screen or speakers, all in your browser.
+
+## Which tool to use
+
+- **Edit a recording:** [trim](/audio-trimmer), [join](/audio-joiner), [change the speed](/audio-speed-changer) or [pitch](/pitch-shifter), [make it louder](/volume-booster) or [cut the silences](/silence-remover).
+- **Record:** your [voice](/voice-recorder) or your [screen](/screen-recorder), or have a text [read aloud](/text-to-speech).
+- **Make music:** a [metronome](/metronome), an [instrument tuner](/instrument-tuner), a [piano](/virtual-piano), a [drum machine](/drum-machine), and [chords](/chord-notes-finder) and [scales](/musical-scale-finder) to look up.
+- **Test a device:** the [microphone](/microphone-test), [webcam](/webcam-test), [speakers](/speaker-test), [keyboard](/keyboard-tester), [mouse](/mouse-tester), [gamepad](/gamepad-tester) and [screen](/dead-pixel-test).
+- **Handy extras:** [white noise](/noise-generator), a [ruler](/screen-ruler), a [spirit level](/spirit-level) and a page that [keeps the screen on](/keep-screen-awake).
+
+## Permission for the microphone and camera
+
+The browser asks before a page may listen or look, and it shows a sign while it does. Sound and pictures are used in the page only. Close the tab or press Stop and access ends.
+
+## File formats
+
+The editors open whatever your browser can play, usually MP3, WAV, M4A, OGG and FLAC, and save WAV, which loses nothing.`,
+    faq: [
+      {
+        q: 'How can I test my microphone?',
+        a: 'Open the Microphone Test, allow access and speak. A moving level means the microphone works. You can record a few seconds and play them back to hear how you sound.',
+      },
+      {
+        q: 'Are my recordings uploaded?',
+        a: 'No. They are made and kept in the page until you download them or close it.',
+      },
+      {
+        q: 'Why does the browser not see my camera or microphone?',
+        a: 'Usually another app is using it, access was refused earlier, or the system settings block the browser. Look at the permission sign next to the address and at the privacy settings of your computer.',
+      },
+      {
+        q: 'Why is the edited file larger than the original?',
+        a: 'It is saved as WAV, which is not compressed. A minute of stereo sound takes about 10 MB.',
+      },
+    ],
+  },
+
+  'file-tools': {
+    title: 'File and archive tools',
+    seo: 'File Tools: Zip, Unzip, Rename, Excel to CSV | XUtil',
+    body: `Open and create zip and tar files, rename in bulk, find duplicates, encrypt, split and join files, and read Word, Excel, EPUB and email files offline.
+
+## Which tool to use
+
+- **Archives:** [make a zip](/zip-file-creator), [open one](/zip-extractor), or unpack [tar](/tar-extractor) and [gz](/gz-file-opener) files.
+- **Many files at once:** [rename in bulk](/bulk-file-renamer), [find duplicates](/duplicate-file-finder), [merge text files](/text-file-merger) or [merge CSVs](/csv-merger).
+- **Documents:** [Excel to CSV](/xlsx-to-csv), [CSV to Excel](/csv-to-xlsx), [Word to text](/docx-to-text), [EPUB to text](/epub-to-text) and an [email viewer](/eml-viewer) for .eml files.
+- **Safety:** [encrypt a file](/file-encryption) with a password, or [check a download](/file-checksum-verifier) against its published checksum.
+- **A file you cannot open:** the [File Type Identifier](/file-type-identifier) looks at the content instead of the name.
+- **Exports:** read a [WhatsApp chat](/whatsapp-chat-analyzer), a [GPX track](/gpx-analyzer), [Kindle highlights](/kindle-highlights-converter) or [contacts](/vcf-to-csv).
+
+## Privacy
+
+Files are read from your disk into the page and processed there. Nothing is uploaded, so contracts, statements and chats stay with you.
+
+## How large a file can be
+
+The limit is your device's memory, not a plan. A few hundred megabytes is fine on a computer, and less on a phone.`,
+    faq: [
+      {
+        q: 'How do I open a zip file without installing anything?',
+        a: 'Drop it on the Zip Extractor. It lists what is inside, and you can save single files or all of them.',
+      },
+      {
+        q: 'Is the file encryption safe?',
+        a: 'It uses AES-256-GCM with a key made from your password by PBKDF2, both built into the browser. The weak spot is the password: use a long one and keep it, because a lost password cannot be recovered.',
+      },
+      {
+        q: 'Can I convert an Excel file without uploading it?',
+        a: 'Yes. The workbook is read in the page, and each sheet can be saved as CSV.',
+      },
+      {
+        q: 'Why do two files with different names count as duplicates?',
+        a: 'The finder compares content, not names. Two files with the same bytes are the same file, whatever they are called.',
       },
     ],
   },

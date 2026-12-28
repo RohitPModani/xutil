@@ -234,7 +234,7 @@ The PDF is read and rewritten by your browser with the pdf-lib library. It is ne
 
 - Draws the text in Helvetica on top of each chosen page, from 8 to 200 pt, at 5 to 100 % opacity and any angle from -90 to 90 degrees.
 - Centres the stamp on the page as it is displayed, so a page stored sideways or with an offset visible area is stamped the same way as the rest. Tiled repeats the text in staggered rows that cover the page.
-- Checks the text as you type. The fonts built into PDF cover Western European letters, digits and common punctuation only, so text with other characters, such as Chinese, Cyrillic or emoji, is reported with the characters named and no file is made.
+- Works in any script. The fonts built into PDF cover Western European letters, digits and common punctuation, so text with other characters, such as Chinese, Cyrillic or emoji, is drawn with a font of your device and placed as a picture.
 - Leaves the existing page contents as they are, so text stays selectable and images keep their resolution.
 - Keeps bookmarks, links, form fields and document properties, because the file is edited and saved, not rebuilt.
 
@@ -267,8 +267,8 @@ The PDF is read and rewritten by your browser with the pdf-lib library. It is ne
         a: 'Yes, by someone with a PDF editor. A watermark added this way is normal page content, which discourages casual reuse but is not a security feature.',
       },
       {
-        q: 'Why can I not use Chinese, Arabic or emoji in the watermark?',
-        a: 'The tool uses a font built into every PDF reader, which only covers Western European characters. Other scripts would need a font file embedded in the PDF, which this tool does not do.',
+        q: 'Can I use Chinese, Arabic or emoji in the watermark?',
+        a: 'Yes. Western European text uses a font built into every PDF reader. Anything else is drawn with a font of your device and placed as a picture, so it looks the same everywhere but cannot be selected as text.',
       },
     ],
   },

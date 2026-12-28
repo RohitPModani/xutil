@@ -70,15 +70,15 @@ export function Field({ label, htmlFor, hint, error, actions, className, childre
 
   return (
     <div className={cn('min-w-0', className)}>
-      <div className="mb-1.5 flex min-h-7 items-center justify-between gap-3">
-        <label htmlFor={htmlFor} className="text-xs font-medium text-muted">
+      <div className={cn('field-row mb-1.5 flex items-center justify-between gap-3', Boolean(actions) && 'min-h-8')}>
+        <label htmlFor={htmlFor} className="text-sm font-medium text-ink">
           {label}
         </label>
         {actions && <div className="flex shrink-0 items-center gap-1">{actions}</div>}
       </div>
       {kids}
       {error ? (
-        <p id={descId} className="mt-1.5 text-xs text-danger" role="alert">
+        <p id={descId} className="mt-1.5 text-[13px] leading-snug text-danger" role="alert">
           {error}
           {place && isText && (
             <button
@@ -95,7 +95,7 @@ export function Field({ label, htmlFor, hint, error, actions, className, childre
           )}
         </p>
       ) : hint ? (
-        <p id={descId} className="mt-1.5 text-xs text-muted">
+        <p id={descId} className="mt-1.5 text-[13px] leading-snug text-muted">
           {hint}
         </p>
       ) : null}
@@ -116,7 +116,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   return (
     <input
       ref={ref}
-      className={cn('control h-9', mono ? 'font-mono text-[13px]' : 'text-sm', className)}
+      className={cn('control h-10', mono ? 'font-mono text-sm' : 'text-sm', className)}
       {...rest}
     />
   );
@@ -127,7 +127,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
 export const Select = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTMLSelectElement>>(
   function Select({ className, children, ...rest }, ref) {
     return (
-      <select ref={ref} className={cn('control h-9 text-sm', className)} {...rest}>
+      <select ref={ref} className={cn('control h-10 text-sm', className)} {...rest}>
         {children}
       </select>
     );
@@ -193,7 +193,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
         className={cn(
           'control thin-scroll resize-y py-2 leading-relaxed',
           autoSize && 'max-h-[32rem] resize-none',
-          mono ? 'font-mono text-[13px]' : 'text-sm',
+          mono ? 'font-mono text-sm' : 'text-sm',
           className
         )}
         {...rest}
@@ -201,8 +201,8 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
       {(stats || (example && !value)) && (
         <div className="mt-1 flex min-h-5 items-center justify-between gap-3">
           {example && !value ? (
-            <button type="button" onClick={fill} className="inline-flex items-center gap-1 text-xs font-medium text-link hover:underline">
-              <Lightbulb className="h-3 w-3" aria-hidden="true" />
+            <button type="button" onClick={fill} className="inline-flex items-center gap-1 text-sm font-medium text-link hover:underline">
+              <Lightbulb className="h-3.5 w-3.5" aria-hidden="true" />
               Try an example
             </button>
           ) : (

@@ -1,205 +1,112 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { ArrowUpRight, Search, X } from 'lucide-react';
-import { categories, categoryPath, describeTool, toolById, toolPath, toolsInCategory, tools, type Tool } from '../data/tools';
-import { searchTools } from '../data/search';
-import { clearToolUsage, mostUsedTools } from '../utils/toolUsage';
-import { modKey } from '../utils/platform';
-import { PageSEO, SITE_URL } from '../components/PageSEO';
-import { ORG, homeAbout, homeDescription, homeFaq, homeTitle } from '../data/site';
-import { Signature } from '../components/Signature';
-import { IconButton } from '../ui';
+import { useEffect, useRef, useState } from 'react';
+import { Link, useOutletContext } from 'react-router-dom';
+import { pick, toolById, tools, type Tool } from '../data/tools';
+import { guides } from '../data/guides';
+import { homeAbout, homeDescription, homeFaq, homeHeading, homeIntro, homeJsonLd, homeTitle } from '../data/site';
+import { clearRecent, useRecent, useStarred } from '../utils/shelf';
+import { Ask } from '../components/Ask';
+import { CategoryTiles } from '../components/CategoryTiles';
+import { PageSEO } from '../components/PageSEO';
+import { CategoryIcon, ToolChips, ToolLink } from '../components/ToolLinks';
+import type { ShellContext } from '../components/Layout';
 
-// Mirrored in scripts/prerender.mjs.
-const HOME_JSON_LD = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    '@id': `${SITE_URL}/#website`,
-    name: 'XUtil',
-    url: `${SITE_URL}/`,
-    description: homeDescription,
-    inLanguage: 'en',
-    publisher: ORG,
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    name: 'Developer tools',
-    itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SITE_URL}${toolPath(t)}` })),
-  },
-];
-
-export function ToolCard({ tool }: { tool: Tool }) {
-  return (
-    <Link
-      to={toolPath(tool)}
-      aria-label={describeTool(tool)}
-      className="group relative flex min-w-0 flex-col gap-1 rounded-md border border-line bg-panel px-4 py-3 transition-colors duration-150 ease-out hover:border-primary/60 hover:bg-surface/60"
-    >
-      <ArrowUpRight
-        className="absolute right-3 top-3 h-4 w-4 text-muted opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
-        aria-hidden="true"
-      />
-      <span className="pr-5 text-[15px] font-semibold leading-snug text-ink">{tool.name}</span>
-      <Signature tool={tool} className="text-xs" />
-      <span className="text-sm leading-snug text-muted">{tool.blurb}</span>
-    </Link>
-  );
-}
+/** Each one shows a different thing the box can do. */
+const TRY = ['merge PDF', '5 miles in km', '20% off 85', 'days until christmas', 'photo smaller', '3pm london to tokyo'];
+const POPULAR = 'percentage-calculator merge-pdf image-compressor qr-code-generator age-calculator word-counter bmi-calculator mortgage-calculator password-generator images-to-pdf json-formatter typing-speed-test';
 
 export default function Home() {
   const [query, setQuery] = useState('');
-  const [recentIds, setRecentIds] = useState<string[]>([]);
-  const navigate = useNavigate();
-  const { hash } = useLocation();
+  const { request } = useOutletContext<ShellContext>();
   const inputRef = useRef<HTMLInputElement>(null);
-
-  // A tool page links back to its category; the router does not scroll to hashes itself.
-  useEffect(() => {
-    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView();
-  }, [hash]);
+  const of = (ids: string[]) => ids.map((id) => toolById.get(id)).filter((t): t is Tool => Boolean(t));
+  const starred = of(useStarred());
+  const recent = of(useRecent()).filter((t) => !starred.includes(t));
 
   useEffect(() => {
-    setRecentIds(mostUsedTools());
-    // Focus the search where there is a keyboard; on a phone this would pop
-    // the keyboard over the list.
-    if (window.matchMedia('(hover: hover)').matches) inputRef.current?.focus();
+    // Only where there is a keyboard: on a phone this would cover half the page.
+    if (window.matchMedia('(hover: hover)').matches) inputRef.current?.focus({ preventScroll: true });
   }, []);
 
-  const results = useMemo(() => (query.trim() ? searchTools(query) : null), [query]);
-  const recent = recentIds.map((id) => toolById.get(id)).filter((t): t is Tool => Boolean(t));
-
-  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter' && results?.[0]) {
-      e.preventDefault();
-      navigate(toolPath(results[0]));
-    } else if (e.key === 'Escape' && query) {
-      e.preventDefault();
-      setQuery('');
-    }
-  };
-
+  const heading = 'text-lg font-semibold text-ink';
   return (
     <>
-      <PageSEO
-        title={homeTitle}
-        description={homeDescription}
-        jsonLd={HOME_JSON_LD}
-      />
+      <PageSEO title={homeTitle} description={homeDescription} jsonLd={homeJsonLd} />
 
-      <header className="mb-6">
-        <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">
-          {tools.length} developer tools, all in your browser
-        </h1>
-        <p className="mt-2 text-muted">
-          Pick a tool below, or press <kbd>{modKey} K</kbd> from any page.
-        </p>
-        <div className="relative mt-4 max-w-xl">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-          <input
-            ref={inputRef}
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={onKeyDown}
-            placeholder="Search by name or format, like base64 or cron"
-            aria-label="Search tools"
-            className="control h-11 pl-9 pr-9 text-[15px]"
-          />
-          {query && (
-            <IconButton label="Clear search" size="sm" className="absolute right-1.5 top-1/2 -translate-y-1/2" onClick={() => setQuery('')}>
-              <X className="h-4 w-4" aria-hidden="true" />
-            </IconButton>
-          )}
-        </div>
-      </header>
+      <div className="mx-auto max-w-3xl pt-2 sm:pt-8">
+        <header className="pb-5 sm:pb-6 sm:text-center">
+          <h1 className="text-balance text-3xl font-semibold tracking-tight text-ink sm:text-4xl">{homeHeading(tools.length)}</h1>
+          <p className="mt-2 text-pretty text-muted">{homeIntro}</p>
+        </header>
 
-      {results ? (
-        <section aria-live="polite">
-          <p className="mb-3 text-sm text-muted">
-            <span className="font-semibold text-ink">{results.length}</span> {results.length === 1 ? 'match' : 'matches'}
-            {results.length > 0 && <span className="ml-2">· ↵ opens the first</span>}
-          </p>
-          {results.length ? (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {results.map((t) => (
-                <ToolCard key={t.id} tool={t} />
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-md border border-dashed border-line px-4 py-10 text-center">
-              <p className="text-ink">No tool matches “{query}”.</p>
-              <p className="mt-1 text-sm text-muted">Try the format you have or want, like <span className="font-mono">yaml</span> or <span className="font-mono">hex</span>.</p>
-            </div>
-          )}
-        </section>
-      ) : (
-        <div className="space-y-10">
-          {recent.length > 0 && (
-            <section aria-labelledby="recent-heading">
-              <div className="mb-3 flex items-baseline gap-3">
-                <h2 id="recent-heading" className="text-base font-semibold text-ink">
-                  Recent
-                </h2>
+        <Ask
+          query={query}
+          onQuery={setQuery}
+          inputRef={inputRef}
+          onRequest={request}
+          idle={
+            <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted sm:justify-center">
+              Try
+              {TRY.map((q, i) => (
                 <button
+                  key={q}
                   type="button"
                   onClick={() => {
-                    clearToolUsage();
-                    setRecentIds([]);
+                    setQuery(q);
+                    inputRef.current?.focus({ preventScroll: true });
                   }}
-                  className="text-sm text-muted hover:text-ink"
+                  className={`h-9 rounded-md border border-line bg-panel px-3 text-ink transition-colors duration-150 hover:border-primary [@media(pointer:coarse)]:h-11 ${i > 2 ? 'max-sm:hidden' : ''} ${i > 4 ? 'hidden' : ''}`}
                 >
-                  Clear
+                  {q}
                 </button>
-              </div>
-              <div className="flex flex-wrap gap-1.5">
-                {recent.map((t) => (
-                  <Link
-                    key={t.id}
-                    to={toolPath(t)}
-                    className="rounded-md border border-line bg-panel px-3 py-1.5 text-sm text-ink transition-colors duration-150 hover:border-control"
-                  >
-                    {t.name}
-                  </Link>
-                ))}
-              </div>
+              ))}
+            </p>
+          }
+        />
+      </div>
+
+      {!query.trim() && (
+        <div className="mt-8 space-y-10 sm:mt-12">
+          {starred.length > 0 && (
+            <section aria-labelledby="starred">
+              <h2 id="starred" className={`mb-2 ${heading}`}>Saved</h2>
+              <ToolChips tools={starred} icon />
             </section>
           )}
+          {recent.length > 0 && (
+            <section aria-labelledby="recent">
+              <div className="mb-2 flex items-center gap-3">
+                <h2 id="recent" className={heading}>Recently used</h2>
+                <button type="button" onClick={clearRecent} className="tap min-h-9 px-1 text-sm text-muted hover:text-ink">Clear</button>
+              </div>
+              <ToolChips tools={recent.slice(0, 6)} icon />
+            </section>
+          )}
+          <section aria-labelledby="popular">
+            <h2 id="popular" className={`mb-2 ${heading}`}>Popular</h2>
+            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+              {pick(POPULAR).map((t) => (
+                <li key={t.id}>
+                  <ToolLink tool={t} className="flex h-full min-h-12 items-center gap-2.5 rounded-lg border border-line bg-panel px-3 py-2 font-medium leading-snug text-ink transition-colors duration-150 hover:border-primary max-sm:text-sm">
+                    <CategoryIcon of={t.category} className="h-5 w-5" />
+                    {t.name}
+                  </ToolLink>
+                </li>
+              ))}
+            </ul>
+          </section>
 
-          {categories.map((c) => {
-            const items = toolsInCategory(c.id);
-            return (
-              <section key={c.id} id={`cat-${c.id}`} aria-labelledby={`cat-${c.id}-heading`} className="scroll-mt-24">
-                <div className="mb-3 flex items-baseline gap-2">
-                  <h2 id={`cat-${c.id}-heading`} className="flex items-center gap-2 text-base font-semibold text-ink">
-                    <Link to={categoryPath(c)} className="hover:text-primary">
-                      {c.title}
-                    </Link>
-                  </h2>
-                  <span className="font-mono text-xs text-muted">{items.length}</span>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                  {items.map((t) => (
-                    <ToolCard key={t.id} tool={t} />
-                  ))}
-                </div>
-              </section>
-            );
-          })}
+          <section aria-labelledby="browse">
+            <h2 id="browse" className="mb-4 text-xl font-semibold tracking-tight text-ink">Browse by subject</h2>
+            <CategoryTiles />
+          </section>
 
-          <section aria-labelledby="guides-heading">
-            <h2 id="guides-heading" className="mb-1 text-base font-semibold text-ink">
-              <Link to="/guides" className="hover:text-primary">
-                Guides
-              </Link>
-            </h2>
-            <p className="text-sm text-muted">
-              Step-by-step answers to common tasks, such as removing GPS data from a photo or checking when a certificate expires.{' '}
-              <Link to="/guides" className="text-link hover:underline">
-                Read the guides
-              </Link>
-            </p>
+          <section aria-labelledby="guides">
+            <h2 id="guides" className={`mb-2 ${heading}`}><Link to="/guides" className="hover:text-link">Guides</Link></h2>
+            <ul className="grid gap-x-6 sm:grid-cols-2">
+              {guides.slice(0, 8).map((g) => (
+                <li key={g.slug}><Link to={`/guides/${g.slug}`} className="block py-1.5 text-link hover:underline [@media(pointer:coarse)]:py-2.5">{g.title}</Link></li>
+              ))}
+            </ul>
           </section>
 
           <section className="prose-tool max-w-3xl">

@@ -57,21 +57,23 @@ function modeToSymbolic(mode: number): string {
 
 const joinWords = (words: string[]) => (words.length > 1 ? `${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}` : words[0] ?? '');
 
+const NONE = 'has no access';
+
 /** "Owner can read, write and execute; group and others can read and execute." */
 function describeMode(mode: number): string {
   const groups = new Map<string, string[]>();
   CLASSES.forEach((name, cls) => {
     const can = PERMS.filter((_, p) => mode & bit(cls, p));
-    const key = can.length ? `can ${joinWords(can)}` : 'has no access';
+    const key = can.length ? `can ${joinWords(can)}` : NONE;
     groups.set(key, [...(groups.get(key) ?? []), name]);
   });
   const clauses = [...groups].map(([what, who], i) => {
     const names = who.map((n, j) => (i === 0 && j === 0 ? n : n.toLowerCase()));
-    const verb = names.length > 1 && what === 'has no access' ? 'have no access' : what;
+    const verb = names.length > 1 && what === NONE ? 'have no access' : what;
     return `${joinWords(names)} ${verb}`;
   });
   const special = [mode & SETUID && 'setuid', mode & SETGID && 'setgid', mode & STICKY && 'sticky'].filter((s): s is string => Boolean(s));
-  return `${clauses.join('; ')}.${special.length ? ` The ${joinWords(special)} bit${special.length > 1 ? 's are' : ' is'} set.` : ''}`;
+  return `${clauses.join('; ')}.${special.length ? ` The ${joinWords(special)} ${special.length > 1 ? 'bits are' : 'bit is'} set.` : ''}`;
 }
 
 const tryParse = (fn: (s: string) => number, text: string) => {

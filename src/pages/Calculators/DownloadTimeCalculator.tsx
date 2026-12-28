@@ -2,6 +2,7 @@ import { useState } from 'react';
 import ToolPage from '../../components/ToolPage';
 import { EmptyState, Field, Input, KeyValueList, Output, Panel, Segmented, Select, TwoPane } from '../../ui';
 import { formatDisplay, formatPlain, positiveError, readNumber, tidy } from '../../utils/numberInput';
+import { form, noun } from '../../utils/text';
 
 /* ---- Logic (pure; exercised by scripts/check-calculators.mjs) ---------- */
 
@@ -53,11 +54,11 @@ function requiredBps(size: number, sizeUnit: string, seconds: number): number {
 }
 
 const DURATION_UNITS: [string, number][] = [
-  ['year', 365 * 86400],
-  ['day', 86400],
-  ['hour', 3600],
-  ['minute', 60],
-  ['second', 1],
+  [noun('year'), 365 * 86400],
+  [noun('day'), 86400],
+  [noun('hour'), 3600],
+  [noun('minute'), 60],
+  [noun('second'), 1],
 ];
 
 /**
@@ -68,7 +69,7 @@ function formatDuration(seconds: number): string {
   if (!(seconds >= 0) || !Number.isFinite(seconds)) return '';
   if (seconds < 59.995) {
     const s = Number(seconds.toFixed(2));
-    return s === 0 && seconds > 0 ? 'less than 0.01 seconds' : `${s} second${s === 1 ? '' : 's'}`;
+    return s === 0 && seconds > 0 ? 'less than 0.01 seconds' : `${s} ${form(s, 'second')}`;
   }
   const first = DURATION_UNITS.findIndex(([, size]) => seconds >= size);
   const last = Math.min(first + 2, DURATION_UNITS.length - 1);
@@ -78,7 +79,7 @@ function formatDuration(seconds: number): string {
   for (const [name, size] of DURATION_UNITS.slice(0, last + 1)) {
     const n = Math.floor(rest / size);
     rest -= n * size;
-    if (n) parts.push(`${n < 1e6 ? n : formatDisplay(n)} ${name}${n === 1 ? '' : 's'}`);
+    if (n) parts.push(`${n < 1e6 ? n : formatDisplay(n)} ${form(n, name)}`);
   }
   return parts.join(' ');
 }

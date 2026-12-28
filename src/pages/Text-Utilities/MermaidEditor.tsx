@@ -9,20 +9,20 @@ import { capSize, svgSize } from '../../utils/media';
 
 /* ---- Examples, errors and sizing (pure; exercised by scripts/check-requested3.mjs) */
 
-const EXAMPLES: Record<string, string> = {
-  Flowchart: `flowchart TD
+const EXAMPLES: [name: string, code: string][] = [
+  ['Flowchart', `flowchart TD
     A[Start] --> B{Is it working?}
     B -- Yes --> C[Ship it]
     B -- No --> D[Read the logs]
-    D --> B`,
-  'Sequence diagram': `sequenceDiagram
+    D --> B`],
+  ['Sequence diagram', `sequenceDiagram
     participant Browser
     participant Server
     Browser->>Server: GET /api/items
     Server-->>Browser: 200 OK
     Browser->>Server: POST /api/items
-    Server-->>Browser: 201 Created`,
-  'Class diagram': `classDiagram
+    Server-->>Browser: 201 Created`],
+  ['Class diagram', `classDiagram
     class Animal {
         +String name
         +int age
@@ -35,14 +35,14 @@ const EXAMPLES: Record<string, string> = {
         +climb() void
     }
     Animal <|-- Dog
-    Animal <|-- Cat`,
-  'State diagram': `stateDiagram-v2
+    Animal <|-- Cat`],
+  ['State diagram', `stateDiagram-v2
     [*] --> Draft
     Draft --> Review : submit
     Review --> Draft : request changes
     Review --> Published : approve
-    Published --> [*]`,
-  'Entity relationship': `erDiagram
+    Published --> [*]`],
+  ['Entity relationship', `erDiagram
     CUSTOMER ||--o{ ORDER : places
     ORDER ||--|{ LINE_ITEM : contains
     PRODUCT ||--o{ LINE_ITEM : "appears in"
@@ -55,8 +55,8 @@ const EXAMPLES: Record<string, string> = {
         int id PK
         int customer_id FK
         date placed_on
-    }`,
-  'Gantt chart': `gantt
+    }`],
+  ['Gantt chart', `gantt
     title Release plan
     dateFormat YYYY-MM-DD
     section Build
@@ -64,13 +64,13 @@ const EXAMPLES: Record<string, string> = {
     Development :active, dev, after des, 10d
     section Ship
     Testing     :test, after dev, 5d
-    Release     :milestone, rel, after test, 0d`,
-  'Pie chart': `pie title Browser share
+    Release     :milestone, rel, after test, 0d`],
+  ['Pie chart', `pie title Browser share
     "Chrome" : 64
     "Safari" : 19
     "Firefox" : 4
-    "Other" : 13`,
-};
+    "Other" : 13`],
+];
 
 /**
  * Mermaid counts lines after it strips front matter, %%{…}%% directives,
@@ -181,7 +181,7 @@ async function renderDiagram(source: string, theme: Theme): Promise<string> {
 }
 
 export default function MermaidEditor() {
-  const [text, setText] = useState(EXAMPLES.Flowchart);
+  const [text, setText] = useState(EXAMPLES[0][1]);
   const [theme, setTheme] = useState<Theme>('default');
   const [scale, setScale] = useState<Scale>('2');
   const [background, setBackground] = useState<Background>('white');
@@ -266,12 +266,12 @@ export default function MermaidEditor() {
                 id="mm-example"
                 value=""
                 onChange={(e) => {
-                  if (e.target.value) setText(EXAMPLES[e.target.value]);
+                  if (e.target.value) setText(EXAMPLES[Number(e.target.value)][1]);
                 }}
               >
                 <option value="">Choose an example…</option>
-                {Object.keys(EXAMPLES).map((name) => (
-                  <option key={name} value={name}>
+                {EXAMPLES.map(([name], i) => (
+                  <option key={name} value={i}>
                     {name}
                   </option>
                 ))}

@@ -149,7 +149,8 @@ eq('preset: custom leaves the size to the typed fields', presetSize('custom', 24
 /* ---- fflate stays out of every other page ------------------------------- */
 
 const files = (dir) => readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? files(join(dir, e.name)) : /\.tsx?$/.test(e.name) ? [join(dir, e.name)] : []));
-eq('fflate is named in src/utils/zip.ts and nowhere else', files('src').filter((f) => readFileSync(f, 'utf8').includes('fflate')), ['src/utils/zip.ts']);
+// The files in src/specs are themselves fetched only with their own tools.
+eq('outside src/specs, fflate is named in src/utils/zip.ts and nowhere else', files('src').filter((f) => !f.startsWith(join('src', 'specs')) && readFileSync(f, 'utf8').includes('fflate')), ['src/utils/zip.ts']);
 const zipSource = readFileSync('src/utils/zip.ts', 'utf8');
 eq('and only as a lazy import, so a single-image visit never fetches it', [/from\s+['"]fflate['"]/.test(zipSource), /import\('fflate'\)/.test(zipSource)], [false, true]);
 const pages = ['ImageCompressor', 'ImageConverter', 'ImageResizer'].map((n) => readFileSync(`src/pages/Image-Tools/${n}.tsx`, 'utf8'));
