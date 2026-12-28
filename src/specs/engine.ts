@@ -5,7 +5,7 @@
  */
 import type { ComponentType } from 'react';
 import type { SEODescriptionContent } from '../data/seo/types';
-import { readNumber, tidy } from '../utils/numberInput';
+import { pointedList, readNumber, tidy } from '../utils/numberInput';
 
 /* ---- Fields ------------------------------------------------------------- */
 
@@ -46,8 +46,10 @@ export const check = (k: string, label: string, on = false, opts: Opts = {}): Fi
 export const date = (k: string, label: string, value = '', opts: Opts = {}): FieldDef => ({ k, label, type: 'date', value, ...opts });
 export const color = (k: string, label: string, value: string, opts: Opts = {}): FieldDef => ({ k, label, type: 'color', value, ...opts });
 /** Options are `value` or `[value, label]`; the first is the default unless `value` says otherwise. */
+/** Options whose label is their value. Translations change the label only. */
+export const pairs = (list: (string | [string, string])[]) => list.map((o): [string, string] => (typeof o === 'string' ? [o, o] : o));
 export const select = (k: string, label: string, options: (string | [string, string])[], value?: string, opts: Opts = {}): FieldDef => {
-  const list = options.map((o): [string, string] => (typeof o === 'string' ? [o, o] : o));
+  const list = pairs(options);
   return { k, label, type: 'select', options: list, value: value ?? list[0][0], ...opts };
 };
 
@@ -197,7 +199,7 @@ export const cellCopy = (c: Cell) => (typeof c === 'number' ? plainNumber(tidy(c
 
 /** Every number in a pasted list, split on commas, semicolons and white space. */
 export function numberList(source: string, { min = 1, max = 100_000, what = 'numbers' } = {}): number[] {
-  const parts = source.split(/[\s,;]+/).filter(Boolean);
+  const parts = pointedList(source).split(/[\s,;]+/).filter(Boolean);
   const list = parts.map((p) => {
     const { n, error } = readNumber(p);
     if (n === null || error) throw new Error(`“${p.slice(0, 40)}” is not a number. Separate ${what} with commas, spaces or new lines.`);

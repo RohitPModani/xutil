@@ -139,8 +139,9 @@ const specs: Specs = {
       const g = linesOf(s.g).map((l) => l.trim()).filter(Boolean).map((l) => ({ l, not: l.startsWith('!'), re: globRegex(l.replace(/^!/, '').replace(/^\.?\//, '')) }));
       if (!g.length) throw new Error('Enter at least one pattern.');
       const p = linesOf(s.p).map((l) => l.trim()).filter(Boolean);
-      const rows = p.map((x): Cell[] => { let last: (typeof g)[number] | null = null; for (const y of g) if (y.re.test(x.replace(/^\.?\//, ''))) last = y; return [x, last && !last.not ? 'Yes' : 'No', last ? last.l : '–']; });
-      const hit = rows.filter((r) => r[1] === 'Yes').map((r) => String(r[0]));
+      const yes = 'Yes';
+      const rows = p.map((x): Cell[] => { let last: (typeof g)[number] | null = null; for (const y of g) if (y.re.test(x.replace(/^\.?\//, ''))) last = y; return [x, last && !last.not ? yes : 'No', last ? last.l : '–']; });
+      const hit = rows.filter((r) => r[1] === yes).map((r) => String(r[0]));
       return { rows: [['Matches', `${hit.length} of ${p.length}`]], text: hit.join('\n') || undefined, textLabel: 'Matching paths', table: { caption: 'All paths', head: ['Path', 'Matches', 'Decided by'], rows } };
     },
     about: {

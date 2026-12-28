@@ -1,4 +1,4 @@
-import { fix, num, pos, select, showNumber, text, unit, type Cell, type Specs } from './engine';
+import { fix, num, pairs, pos, select, showNumber, text, unit, type Cell, type Specs } from './engine';
 import { ELEMENTS } from '../data/elements';
 import { tidy } from '../utils/numberInput';
 
@@ -43,10 +43,11 @@ export const optional = { optional: true, gt: 0 };
 
 /* ---- Resistors ---------------------------------------------------------------- */
 
-const BANDS = ['Black', 'Brown', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Violet', 'Grey', 'White', 'Gold', 'Silver'];
+const COLOURS = pairs(['Black', 'Brown', 'Red', 'Orange', 'Yellow', 'Green', 'Blue', 'Violet', 'Grey', 'White', 'Gold', 'Silver']);
+const BANDS = COLOURS.map(([name]) => name);
 const HEX = ['#1b1b1b', '#7b4a21', '#d22f27', '#ee7f1a', '#f2c81f', '#2e8b3d', '#2459b5', '#7d3fa8', '#8a8f94', '#ffffff', '#c9a227', '#b8bcc2'];
 const TOL: Record<string, string> = { Brown: '1', Red: '2', Green: '0.5', Blue: '0.25', Violet: '0.1', Grey: '0.05', Gold: '5', Silver: '10' };
-const digit = (k: string, label: string, at: string, when?: (r: Record<string, string>) => boolean) => select(k, label, BANDS.slice(0, 10), at, { when });
+const digit = (k: string, label: string, at: string, when?: (r: Record<string, string>) => boolean) => select(k, label, COLOURS.slice(0, 10), at, { when });
 const resistorSvg = (bands: number[]) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 90" width="320" height="90"><path d="M0 45H320" stroke="#8a8f94" stroke-width="6"/><rect x="50" y="12" width="220" height="66" rx="22" fill="#e6d3ab" stroke="#b79f6b"/>${bands.map((b, i) => `<rect x="${i === bands.length - 1 ? 228 : 82 + i * 28}" y="12" width="14" height="66" fill="${HEX[b]}" stroke="#00000033"/>`).join('')}</svg>`;
 const E24 = [10, 11, 12, 13, 15, 16, 18, 20, 22, 24, 27, 30, 33, 36, 39, 43, 47, 51, 56, 62, 68, 75, 82, 91];
@@ -152,7 +153,7 @@ const specs: Specs = {
     },
   },
   'resistor-color-code-calculator': {
-    fields: [select('n', 'Bands', [['4', '4 bands'], ['5', '5 bands']]), digit('a', '1st band', 'Yellow'), digit('b', '2nd band', 'Violet'), digit('c', '3rd band', 'Black', (r) => r.n === '5'), select('m', 'Multiplier', BANDS, 'Red'), select('t', 'Tolerance', Object.keys(TOL), 'Gold')],
+    fields: [select('n', 'Bands', [['4', '4 bands'], ['5', '5 bands']]), digit('a', '1st band', 'Yellow'), digit('b', '2nd band', 'Violet'), digit('c', '3rd band', 'Black', (r) => r.n === '5'), select('m', 'Multiplier', COLOURS, 'Red'), select('t', 'Tolerance', COLOURS.filter(([name]) => name in TOL), 'Gold')],
     run: ({ s }) => {
       const at = (x: string) => BANDS.indexOf(x);
       const digits = s.n === '5' ? [s.a, s.b, s.c] : [s.a, s.b];

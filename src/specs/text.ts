@@ -441,7 +441,7 @@ const specs: Specs = {
       const t = cap(s.t, 5000);
       const mark = (c: string) => graphemes(t).map((g) => (/\s/.test(g) ? g : g + c)).join('');
       const map = (M: Record<string, string>, x = t.toLowerCase()) => [...x].map((c) => (Object.hasOwn(M, c) ? M[c] : c)).join('');
-      return { rows: [...STYLES.map((x): [string, Cell] => [x[0], styled(['Squared', 'Filled squares'].includes(x[0]) ? t.toUpperCase() : t, x)]), ['Small capitals', map(SMALL)], ['Superscript', map(SUPER)], ['Upside down', [...t].reverse().map((c) => (Object.hasOwn(FLIP, c) ? FLIP[c] : c)).join('')], ['Struck through', mark('\u0336')], ['Underlined', mark('\u0332')], ['Spaced', graphemes(t).join(' ')]] };
+      return { rows: [...STYLES.map((x): [string, Cell] => [x[0], styled(x[1] === x[2] ? t.toUpperCase() : t, x)]), ['Small capitals', map(SMALL)], ['Superscript', map(SUPER)], ['Upside down', [...t].reverse().map((c) => (Object.hasOwn(FLIP, c) ? FLIP[c] : c)).join('')], ['Struck through', mark('\u0336')], ['Underlined', mark('\u0332')], ['Spaced', graphemes(t).join(' ')]] };
     },
     about: {
       seo: 'Fancy Text Generator: Bold, Script, Gothic',

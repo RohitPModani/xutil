@@ -95,7 +95,7 @@ const howLong = (s: number) => {
   if (s < 1) return 'less than a second';
   const U: [number, string][] = [[31557600e9, 'billion years'], [31557600e6, 'million years'], [31557600, 'years'], [86400, 'days'], [3600, 'hours'], [60, 'minutes'], [1, 'seconds']];
   const [k, l] = U.find(([x]) => s >= x)!;
-  return s / k > 1000 && l === 'billion years' ? 'far longer than the universe has existed' : `${showNumber(Math.round(s / k))} ${l}`;
+  return s / k > 1000 && l === U[0][1] ? 'far longer than the universe has existed' : `${showNumber(Math.round(s / k))} ${l}`;
 };
 
 const specs: Specs = {

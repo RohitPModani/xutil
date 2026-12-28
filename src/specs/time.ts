@@ -1,7 +1,7 @@
 import { DateTime } from 'luxon';
 import { area, check, date, fix, num, plainNumber, select, showNumber, text, unit, type Cell, type FieldDef, type Specs } from './engine';
 import { day, DAY, plus, utc } from './shared';
-import { plural } from '../utils/text';
+import { form, noun, plural } from '../utils/text';
 
 const WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -231,9 +231,9 @@ const specs: Specs = {
         if (!t) throw new Error('That is not an ISO 8601 duration. It looks like P1DT2H30M: P, then days, T, then hours, minutes and seconds.');
         const v = t.slice(2).map((x) => (x ? Number(x.replace(',', '.')) : 0));
         vague = Boolean(v[0] || v[1]);
-        const U: [string, number][] = [['year', 31556952], ['month', 2629746], ['week', 604800], ['day', 86400], ['hour', 3600], ['minute', 60], ['second', 1]];
+        const U: [string, number][] = [[noun('year'), 31556952], [noun('month'), 2629746], [noun('week'), 604800], [noun('day'), 86400], [noun('hour'), 3600], [noun('minute'), 60], [noun('second'), 1]];
         sec = v.reduce((a, x, i) => a + x * U[i][1], 0) * (t[1] === '-' ? -1 : 1);
-        parts = v.map((x, i) => (x ? `${plainNumber(x)} ${U[i][0]}${x === 1 ? '' : 's'}` : '')).filter(Boolean).join(', ') || '0 seconds';
+        parts = v.map((x, i) => (x ? `${plainNumber(x)} ${form(x, U[i][0])}` : '')).filter(Boolean).join(', ') || '0 seconds';
         if (t[1] === '-') parts = `minus ${parts}`;
       } else {
         sec = parseTimeSpan(s.t);

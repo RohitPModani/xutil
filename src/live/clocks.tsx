@@ -2,6 +2,7 @@ import { CITIES } from '../data/cities';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Flag, Pause, Play, Plus, RotateCcw, SkipForward, X } from 'lucide-react';
 import { Button, Checkbox, CopyButton, Field, IconButton, Input, Panel, Segmented, Select, cn } from '../ui';
+import { form, noun } from '../utils/text';
 import { Big, FullScreen, Hint, Key, Row, STAGE, audio, beep, clock, pad, plural, ring, useKey, useStored, useTick, useTitle, useWake } from './kit';
 
 const clampInt = (v: string, lo: number, hi: number) => Math.min(hi, Math.max(lo, Math.floor(Number(v)) || 0));
@@ -360,7 +361,7 @@ export function EventCountdown() {
   const t = new Date(o.at).getTime();
   const ms = t - Date.now();
   const a = Math.floor(Math.abs(ms) / 1000);
-  const parts: [number, string][] = [[Math.floor(a / 86400), 'day'], [Math.floor(a / 3600) % 24, 'hour'], [Math.floor(a / 60) % 60, 'minute'], [a % 60, 'second']];
+  const parts: [number, string][] = [[Math.floor(a / 86400), noun('day')], [Math.floor(a / 3600) % 24, noun('hour')], [Math.floor(a / 60) % 60, noun('minute')], [a % 60, noun('second')]];
   // Clocks change in between, so weekdays and sleeps are counted by calendar.
   const nights = Number.isNaN(t) ? 0 : Math.round((new Date(new Date(o.at).setHours(12, 0, 0, 0)).getTime() - new Date().setHours(12, 0, 0, 0)) / 864e5);
   const stage = useRef<HTMLDivElement>(null);
@@ -374,7 +375,7 @@ export function EventCountdown() {
         <div ref={stage} className={cn('space-y-5 py-4', STAGE)}>
           <p className="text-center text-xl font-semibold text-ink">{o.name || 'Event'}{ms < 0 ? ' was' : ''}</p>
           <div className="grid w-full max-w-2xl grid-cols-4 gap-2 sm:mx-auto" role="timer">
-            {parts.map(([n, w]) => <div key={w} className="rounded-md border border-line bg-surface py-4 text-center"><span className="block font-mono text-3xl tabular-nums text-ink sm:text-5xl">{n}</span><span className="text-xs text-muted">{w}{n === 1 ? '' : 's'}</span></div>)}
+            {parts.map(([n, w]) => <div key={w} className="rounded-md border border-line bg-surface py-4 text-center"><span className="block font-mono text-3xl tabular-nums text-ink sm:text-5xl">{n}</span><span className="text-xs text-muted">{form(n, w)}</span></div>)}
           </div>
           <p className="text-center text-sm text-muted">{ms < 0 ? 'ago' : nights === 0 ? 'Today' : nights === 1 ? 'Tomorrow' : `${plural(nights, 'sleep')} to go`}, {new Date(t).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p>
         </div>

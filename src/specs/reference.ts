@@ -339,8 +339,9 @@ const specs: Specs = {
       if (!nets.length) throw new Error('Enter at least one network.');
       const ips = linesOf(s.i).map((l) => l.trim()).filter(Boolean).map((l) => { try { return parseIpv4(l); } catch (e) { throw new Error(`${l.slice(0, 40)}: ${(e as Error).message}`); } });
       if (nets.length * ips.length > 2e7) throw new Error('That is too much to check at once. Split the lists.');
-      const rows = ips.map((ip): Cell[] => { const m = nets.filter((b) => inside(ip, b)).sort((a, b) => b.prefix - a.prefix)[0]; return [formatIpv4(ip), m ? 'Yes' : 'No', m ? cidr(m) : '–']; });
-      return { rows: [['Inside', `${rows.filter((r) => r[1] === 'Yes').length} of ${rows.length}`]], table: { caption: 'Result', head: ['Address', 'Inside', 'Closest network'], rows } };
+      const yes = 'Yes';
+      const rows = ips.map((ip): Cell[] => { const m = nets.filter((b) => inside(ip, b)).sort((a, b) => b.prefix - a.prefix)[0]; return [formatIpv4(ip), m ? yes : 'No', m ? cidr(m) : '–']; });
+      return { rows: [['Inside', `${rows.filter((r) => r[1] === yes).length} of ${rows.length}`]], table: { caption: 'Result', head: ['Address', 'Inside', 'Closest network'], rows } };
     },
     about: {
       seo: 'IP in Subnet Checker: Is an IP in a CIDR Range?',

@@ -613,7 +613,8 @@ const specs: Specs = {
     run: ({ n, s }) => {
       const perYear: Record<string, number> = { Hour: n.hours * n.weeks, Day: n.days * n.weeks, Week: n.weeks, Fortnight: n.weeks / 2, Month: 12, Year: 1 };
       const year = n.amount * perYear[s.per];
-      return { rows: Object.entries(perYear).reverse().map(([k, v]): [string, Cell] => [`Per ${k.toLowerCase()}`, money(year / v)]) };
+      const label: Record<string, string> = { Hour: 'Per hour', Day: 'Per day', Week: 'Per week', Fortnight: 'Per fortnight', Month: 'Per month', Year: 'Per year' };
+      return { rows: Object.entries(perYear).reverse().map(([k, v]): [string, Cell] => [label[k], money(year / v)]) };
     },
     about: {
       seo: 'Salary Calculator: Hourly to Annual Pay',

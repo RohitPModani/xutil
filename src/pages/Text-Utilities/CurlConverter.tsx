@@ -3,6 +3,7 @@ import ToolPage from '../../components/ToolPage';
 import { Callout, ClearButton, Field, Output, Panel, Segmented, Select, TextArea, TwoPane } from '../../ui';
 import { getErrorMessage } from '../../utils/errors';
 import { parseCurl, toAxios, toFetch, toPython, type CurlRequest } from '../../utils/curl';
+import { plural } from '../../utils/text';
 import type { Shell } from '../../utils/shellWords';
 
 type Target = 'fetch' | 'axios' | 'python';
@@ -62,7 +63,7 @@ export default function CurlConverter() {
             error={result.error || undefined}
             hint={
               parsed
-                ? `Read as ${SHELL_NAMES[parsed.shell]}: ${parsed.request.method} with ${parsed.request.headers.length} header${parsed.request.headers.length === 1 ? '' : 's'}.`
+                ? `Read as ${SHELL_NAMES[parsed.shell]}: ${parsed.request.method} with ${plural(parsed.request.headers.length, 'header')}.`
                 : 'Paste a command, or "Copy as cURL" from the browser’s network tab.'
             }
           >

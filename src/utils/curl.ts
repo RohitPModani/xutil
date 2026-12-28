@@ -258,7 +258,7 @@ export function parseCurl(input: string, shellChoice: Shell | 'auto' = 'auto'): 
   }
 
   if (!urls.length) throw new Error('There is no URL in this command.');
-  if (urls.length > 1) ignored.push(`${urls.length - 1} more URL${urls.length > 2 ? 's' : ''} (${urls.slice(1).join(', ')}): only the first is converted`);
+  if (urls.length > 1) ignored.push(`${urls.length - 1} more ${urls.length > 2 ? 'URLs' : 'URL'} (${urls.slice(1).join(', ')}): only the first is converted`);
   if (parts.length && form.length) throw new Error('curl accepts -d or -F in one command, not both.');
   let url = /^[a-z][a-z0-9+.-]*:\/\//i.test(urls[0]) ? urls[0] : `http://${urls[0]}`;
 

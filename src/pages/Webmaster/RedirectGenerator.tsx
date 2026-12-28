@@ -74,6 +74,8 @@ function parseRedirectLines(text: string): RawRule[] {
 }
 
 /** Validates and normalises. Rules that cannot be written safely are left out and reported. */
+const LINE = 'Line';
+
 function cleanRedirects(raw: RawRule[], noun = 'Rule'): { rules: RedirectRule[]; problems: string[] } {
   const rules: RedirectRule[] = [];
   const problems: string[] = [];
@@ -83,7 +85,7 @@ function cleanRedirects(raw: RawRule[], noun = 'Rule'): { rules: RedirectRule[];
     const target = r.to.trim();
     const status = Number(r.status);
     if (!source && !target) return;
-    if (!source || !target) return void problems.push(`${name} needs both a source and a destination.${noun === 'Line' ? ' Put -> between paths that contain spaces.' : ''}`);
+    if (!source || !target) return void problems.push(`${name} needs both a source and a destination.${noun === LINE ? ' Put -> between paths that contain spaces.' : ''}`);
     if (!source.startsWith('/')) return void problems.push(`${name}: the source must be a path that starts with "/", without the domain.`);
     if (/[?#]/.test(source)) return void problems.push(`${name}: the source cannot have a query string or fragment. These formats match on the path only.`);
     if (!/^(\/|https?:\/\/)/i.test(target)) return void problems.push(`${name}: the destination must start with "/" or with https://.`);
@@ -221,7 +223,7 @@ export default function RedirectGenerator() {
   const update = (index: number, key: keyof Row, value: string) => setRows((rs) => rs.map((r, i) => (i === index ? { ...r, [key]: value } : r)));
 
   const raw: RawRule[] = entry === 'lines' ? parseRedirectLines(text) : rows;
-  const cleaned = cleanRedirects(raw, entry === 'lines' ? 'Line' : 'Rule');
+  const cleaned = cleanRedirects(raw, entry === 'lines' ? LINE : 'Rule');
   const problems = cleaned.problems;
   const t = REDIRECT_TARGETS.find((x) => x.value === target) ?? REDIRECT_TARGETS[0];
   const output = cleaned.rules.length ? t.render(cleaned.rules) : '';

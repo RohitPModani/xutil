@@ -1,7 +1,7 @@
 import { canvasBlob, decodeImage, newCanvas, RASTER_FORMATS, type RasterFormat } from '../utils/canvas';
 import { hexToRgb } from '../utils/color';
 import { capSize, quantise } from '../utils/media';
-import { adjust, blank, blur, difference, dither, findBytes, gifTimes, hideBytes, hideCapacity, keyOut, luma, mapPixels, normalMap, pixelate, readDpi, setDpi, sharpen, simulateSight, toBmp, toGif, type Px, type Rgb } from '../utils/pixels';
+import { BLIND, adjust, blank, blur, difference, dither, findBytes, gifTimes, hideBytes, hideCapacity, keyOut, luma, mapPixels, normalMap, pixelate, readDpi, setDpi, sharpen, simulateSight, toBmp, toGif, type Px, type Rgb } from '../utils/pixels';
 import { outputName } from '../utils/zip';
 import { area, check, color, fix, num, percent, pos, select, text, unit, type About, type FieldDef, type Out, type Specs, type Vals } from './engine';
 
@@ -245,7 +245,7 @@ const specs: Specs = {
     notes: ['Choose a dark colour for the shadows and a light one for the lights, or the picture looks like a negative.', 'More contrast makes the effect clearer.', 'With the same two colours, photos from different sources look like one set.'],
     faq: [['Which pairs work well?', 'Navy and yellow, purple and pink, dark green and cream.'], ['Can text go on top?', 'Yes, on the darker side. Check it with the contrast checker.'], PRIVATE],
   }),
-  'color-blind-image-simulator': effect('-simulated', [select('k', 'Kind of sight', [['Deuteranopia', 'Deuteranopia (no green cones)'], ['Protanopia', 'Protanopia (no red cones)'], ['Tritanopia', 'Tritanopia (no blue cones)'], ['Achromatopsia', 'No colour at all']])], (p, { s }) => simulateSight(p, s.k), {
+  'color-blind-image-simulator': effect('-simulated', [select('k', 'Kind of sight', [[BLIND[1][0], 'Deuteranopia (no green cones)'], [BLIND[0][0], 'Protanopia (no red cones)'], [BLIND[2][0], 'Tritanopia (no blue cones)'], [BLIND[3][0], 'No colour at all']])], (p, { s }) => simulateSight(p, s.k), {
     seo: 'Color Blind Simulator for Images and Charts',
     intro: 'See a chart, map or screenshot as people with colour blindness see it: deuteranopia, protanopia, tritanopia or no colour sight, without uploading it.',
     notes: ['About 1 in 12 men and 1 in 200 women see colours differently, mostly red and green.', 'The simulation shows full loss. Most people have a weaker form.', 'If two lines of a chart look the same here, add labels, patterns or a lighter tone.'],

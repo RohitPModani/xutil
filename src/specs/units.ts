@@ -271,7 +271,7 @@ const specs: Specs = {
     },
   },
   'cooking-converter': {
-    fields: [pos('v', 'Amount', 2), select('u', 'Unit', [['cup', 'US cup'], ['mcup', 'Metric cup (250 ml)'], ['tbsp', 'Tablespoon (US)'], ['tsp', 'Teaspoon (US)'], ['ml', 'Millilitre'], ['floz', 'US fluid ounce'], ['g', 'Gram'], ['oz', 'Ounce'], ['lb', 'Pound'], ['stick', 'Stick of butter']]), select('f', 'Ingredient', FOODS.map(([l]) => l), 'Plain flour')],
+    fields: [pos('v', 'Amount', 2), select('u', 'Unit', [['cup', 'US cup'], ['mcup', 'Metric cup (250 ml)'], ['tbsp', 'Tablespoon (US)'], ['tsp', 'Teaspoon (US)'], ['ml', 'Millilitre'], ['floz', 'US fluid ounce'], ['g', 'Gram'], ['oz', 'Ounce'], ['lb', 'Pound'], ['stick', 'Stick of butter']]), select('f', 'Ingredient', FOODS.map(([l]) => l), FOODS[1][0])],
     run: ({ n, s }) => {
       const rho = FOODS.find(([l]) => l === s.f)![1];
       const ml: Record<string, number> = { cup: CUP, mcup: 250, tbsp: CUP / 16, tsp: CUP / 48, ml: 1, floz: CUP / 8, g: 1 / rho, oz: 28.349523125 / rho, lb: 453.59237 / rho, stick: 113.4 / rho };

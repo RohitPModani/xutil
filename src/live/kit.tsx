@@ -152,7 +152,7 @@ export function FullScreen({ target }: { target: RefObject<HTMLElement | null> }
 /** For what is shown in full screen: a plain, centred page there, nothing special otherwise. */
 export const STAGE = '[&:fullscreen]:flex [&:fullscreen]:flex-col [&:fullscreen]:items-center [&:fullscreen]:justify-center [&:fullscreen]:gap-8 [&:fullscreen]:bg-canvas [&:fullscreen]:p-6';
 
-export const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? '' : 's'}`;
+export { plural } from '../utils/text';
 /** Why a camera, microphone or screen could not be opened, as a sentence. */
 export const mediaError = (e: unknown, what: string): string => {
   const n = (e as Error)?.name;

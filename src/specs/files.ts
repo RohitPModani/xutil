@@ -29,7 +29,7 @@ const typed = (name: string, b: Uint8Array) => file(name, b as BlobPart, MIME[en
 const flat = (p: string) => p.split('/').filter((x) => x && x !== '..' && x !== '.').join('_');
 
 /** What a file really is, from its first bytes. */
-async function identify(b: Uint8Array): Promise<{ ends: string; kind: string }> {
+async function identify(b: Uint8Array): Promise<{ ends: string; kind: string; /** Any ending will do. */ any?: boolean }> {
   const { SIG } = await import('./reference');
   const hits = SIG.filter((r) => String(r[1]).split(' ').every((h, i) => h === '??' || b[Number(r[2]) + i] === parseInt(h, 16))).sort((x, y) => String(y[1]).length - String(x[1]).length);
   if (hits[0]) {
@@ -46,9 +46,9 @@ async function identify(b: Uint8Array): Promise<{ ends: string; kind: string }> 
   if (head.includes(0) && !(b[0] === 0xff && b[1] === 0xfe) && !(b[0] === 0xfe && b[1] === 0xff)) return { ends: '', kind: 'Unknown binary data' };
   const { text: t, encoding } = decode(b.length > 2e6 ? head : b);
   const s = t.trimStart();
-  for (const [re, e, k] of [[/^<!doctype html|^<html/i, 'html', 'HTML page'], [/^(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)?<svg/i, 'svg', 'SVG image'], [/^<\?xml/i, 'xml', 'XML document'], [/^\{\\rtf/, 'rtf', 'Rich text'], [/^#!/, 'sh', 'Script'], [/^BEGIN:VCARD/i, 'vcf', 'Contacts (vCard)'], [/^BEGIN:VCALENDAR/i, 'ics', 'Calendar'], [/^-----BEGIN/, 'pem', 'Key or certificate'], [/^WEBVTT/, 'vtt', 'WebVTT subtitles'], [/^\d+\r?\n\d\d:\d\d:\d\d,\d{3} -->/, 'srt', 'SubRip subtitles']] as [RegExp, string, string][]) if (re.test(s)) return { ends: e, kind: k };
+  for (const [re, e, k] of [[/^<!doctype html|^<html/i, 'html', 'HTML page'], [/^(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)?<svg/i, 'svg', 'SVG image'], [/^<\?xml/i, 'xml', 'XML document'], [/^\{\\rtf/, 'rtf', 'Rich text'], [/^#!/, 'sh', 'Script'], [/^BEGIN:VCARD/i, 'vcf', 'Contacts (vCard)'], [/^BEGIN:VCALENDAR/i, 'ics', 'Calendar'], [/^-----BEGIN/, 'pem', 'Key or certificate'], [/^WEBVTT/, 'vtt', 'WebVTT subtitles'], [/^\d+\r?\n\d\d:\d\d:\d\d,\d{3} -->/, 'srt', 'SubRip subtitles']] as [RegExp, string, string][]) if (re.test(s)) return { ends: e, kind: k, any: e === 'sh' };
   if (/^[[{]/.test(s)) try { JSON.parse(t); return { ends: 'json', kind: 'JSON data' }; } catch { /* plain text then */ }
-  return { ends: 'txt', kind: `Plain text (${encoding.toUpperCase()})` };
+  return { ends: 'txt', kind: `Plain text (${encoding.toUpperCase()})`, any: true };
 }
 
 const CUE = /(\d{1,3}:)?(\d{1,2}):(\d{2})[.,](\d{1,3})\s*-->\s*(\d{1,3}:)?(\d{1,2}):(\d{2})[.,](\d{1,3})([^\n]*)/;
@@ -298,10 +298,10 @@ const specs: Specs = {
       let wrong = 0;
       for (const f of files) {
         const b = await bytesOf(f);
-        const { ends, kind } = await identify(b);
+        const { ends, kind, any } = await identify(b);
         const e = ending(f.name);
         const list = ends.split(', ').filter(Boolean);
-        const known = !list.length || /^Plain text/.test(kind) || kind === 'Script' || list.includes(e);
+        const known = !list.length || any || list.includes(e);
         if (!known) wrong++;
         rows.push([f.name, kind, list[0] ? `.${list[0]}` : '–', known ? 'Yes' : 'No', hex(b.subarray(0, 8)).replace(/..(?=.)/g, '$& ')]);
       }

@@ -90,11 +90,11 @@ export function Output({
     <div className={cn('min-w-0', className)}>
       <div className="mb-1.5 flex min-h-7 items-center justify-between gap-3">
         {children || coloured ? (
-          <span id={labelId} className="text-sm font-medium text-ink">
+          <span id={labelId} className="min-w-0 text-sm font-medium text-ink [overflow-wrap:anywhere]">
             {label}
           </span>
         ) : (
-          <label htmlFor={controlId} className="text-sm font-medium text-ink">
+          <label htmlFor={controlId} className="min-w-0 text-sm font-medium text-ink [overflow-wrap:anywhere]">
             {label}
           </label>
         )}

@@ -53,7 +53,7 @@ const D = await loadPage(
   'src/pages/Converters/DateCalculator.tsx',
   'const UNITS',
   ['parseStart', 'readAmounts', 'shift', 'formatElapsed', 'describe', 'epochDay', 'isoWeekday', 'parseHolidays', 'businessDays'],
-  "import { DateTime } from 'luxon';\nimport { plural } from './text.mjs';"
+  "import { DateTime } from 'luxon';\nimport { noun, plural } from './text.mjs';"
 );
 
 const zero = { years: 0, months: 0, weeks: 0, days: 0, hours: 0, minutes: 0, seconds: 0 };
@@ -190,12 +190,12 @@ Object.assign(DOMPurify, { addHook() {}, removeHook() {}, removeHooks() {}, remo
 const { default: mermaid } = await import('mermaid');
 mermaid.initialize({ startOnLoad: false, securityLevel: 'strict' });
 
-eq('example names', Object.keys(M.EXAMPLES), ['Flowchart', 'Sequence diagram', 'Class diagram', 'State diagram', 'Entity relationship', 'Gantt chart', 'Pie chart']);
+eq('example names', M.EXAMPLES.map(([name]) => name), ['Flowchart', 'Sequence diagram', 'Class diagram', 'State diagram', 'Entity relationship', 'Gantt chart', 'Pie chart']);
 const types = { Flowchart: 'flowchart-v2', 'Sequence diagram': 'sequence', 'Class diagram': 'classDiagram', 'State diagram': 'stateDiagram', 'Entity relationship': 'er', 'Gantt chart': 'gantt', 'Pie chart': 'pie' };
 for (const [name, type] of Object.entries(types)) {
   let got;
   try {
-    got = (await mermaid.parse(M.EXAMPLES[name])).diagramType;
+    got = (await mermaid.parse(M.EXAMPLES.find(([n]) => n === name)[1])).diagramType;
   } catch (e) {
     got = `error: ${e.message}`;
   }

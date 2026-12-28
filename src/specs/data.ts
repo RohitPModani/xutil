@@ -76,7 +76,7 @@ export function parseXml(src: string): Node {
     const skip = (open: string, close: string) => {
       if (!s.startsWith(open, lt)) return false;
       const e = s.indexOf(close, lt + open.length);
-      if (e < 0) throw new Error(`Line ${line(lt)}: ${open} is never closed with ${close}.`.replace(/([^.])$/, '$1.'));
+      if (e < 0) throw new Error(`Line ${line(lt)}: ${open} is never closed with ${close}.`);
       if (open === '<![CDATA[') top.kids.push(s.slice(lt + 9, e));
       i = e + close.length;
       return true;
@@ -91,7 +91,7 @@ export function parseXml(src: string): Node {
       continue;
     }
     const m = /^<(\/?)([^\s/>"'=<]+)((?:\s+[^\s=/>"'<]+\s*=\s*(?:"[^"<]*"|'[^'<]*'))*)\s*(\/?)>/.exec(s.slice(lt, lt + 100_000));
-    if (!m) throw new Error(`Line ${line(lt)}: this tag is not well-formed. Attributes need quotes, and < in text is written &lt;.`.replace(/;\.$/, '; in full.'));
+    if (!m) throw new Error(`Line ${line(lt)}: this tag is not well-formed. Attributes need quotes, and < in text is written &lt; in full.`);
     i = lt + m[0].length;
     if (m[1]) {
       if (stack.length === 1 || top.name !== m[2]) throw new Error(`Line ${line(lt)}: </${m[2]}> closes ${stack.length === 1 ? 'nothing' : `<${top.name}>`}.`);

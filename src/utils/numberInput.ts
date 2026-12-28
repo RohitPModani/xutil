@@ -14,8 +14,22 @@ export interface NumberRead {
   error: string;
 }
 
+/** Whether this page's language writes 1,5 for one and a half. scripts/i18n.mjs sets __LANG__. */
+const COMMA = typeof __LANG__ !== 'undefined' && /^(es|fr|ru|de|it|nl|pl)/.test(__LANG__);
+/**
+ * "1.234,5", "1 234,5" and "1,5" with a decimal point, and "250.000", "1.234.567" and "250 000" without one.
+ * ponytail: "1.125" stays one and an eighth, since fields start with values such as "6.125". Write commas into the fields themselves if that misleads people.
+ */
+const pointed = (s: string) => {
+  if (COMMA && /^[-+]?[1-9]\d{0,2}(?:(?:[ \u00a0\u202f]\d{3})+|(?:\.\d{3}){2,}|\.\d\d0)$/.test(s)) return s.replace(/[^\d+-]/g, '');
+  const m = COMMA && /^([-+]?)(\d{1,3}(?:[.\u0020\u00a0\u202f]\d{3})+|\d*),(\d*)$/.exec(s);
+  return m ? `${m[1]}${m[2].replace(/\D/g, '')}.${m[3]}` : s;
+};
+/** Decimal commas in a pasted list, "1,5; 2,5" or "1,5 2,5". In "1,2,3" and "1, 2, 3" they separate. */
+export const pointedList = (s: string) => (COMMA && !/,\s|\d,\d+,/.test(s) && /[;\s]/.test(s.trim()) ? s.replace(/(\d),(?=\d)/g, '$1.') : s);
+
 export function readNumber(text: string): NumberRead {
-  const raw = text.trim();
+  const raw = pointed(text.trim());
   if (!raw || UNFINISHED.test(raw)) return { n: null, error: '' };
   if (!DECIMAL.test(raw)) return { n: null, error: 'Enter a number, for example 12.5.' };
   const n = Number(raw);

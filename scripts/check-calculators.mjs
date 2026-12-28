@@ -10,6 +10,7 @@ const importSource = (src) => import('data:text/javascript,' + encodeURIComponen
 
 const numbersSrc = readFileSync('src/utils/numberInput.ts', 'utf8');
 const numbers = await importSource(numbersSrc);
+const textSrc = readFileSync('src/utils/text.ts', 'utf8');
 
 /** Pure helpers from a page: the code between the Logic and Page banners, with the number helpers in scope. */
 async function load(file, names) {
@@ -17,7 +18,7 @@ async function load(file, names) {
   const start = src.indexOf('/* ---- Logic');
   const end = src.indexOf('/* ---- Page');
   if (start < 0 || end < start) throw new Error(`${file}: Logic / Page banners not found`);
-  return importSource(numbersSrc.replace(/^export /gm, '') + src.slice(start, end) + `\nexport { ${names.join(', ')} };`);
+  return importSource((numbersSrc + textSrc).replace(/^export /gm, '') + src.slice(start, end) + `\nexport { ${names.join(', ')} };`);
 }
 
 let bad = 0;

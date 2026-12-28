@@ -127,7 +127,7 @@ export function compile(source: string, { variables = [], degrees = false }: { v
           args.push(sum());
         }
         expect(')');
-        if (arity > 0 && args.length !== arity) throw new Error(`${name} takes ${arity} value${arity > 1 ? 's' : ''}.`);
+        if (arity > 0 && args.length !== arity) throw new Error(arity > 1 ? `${name} takes ${arity} values.` : `${name} takes ${arity} value.`);
         if (degrees && inTurns.includes(name)) return (v) => fn((args[0](v) * Math.PI) / 180);
         if (degrees && outTurns.includes(name)) return (v) => (fn(args[0](v)) * 180) / Math.PI;
         return (v) => fn(...args.map((a) => a(v)));

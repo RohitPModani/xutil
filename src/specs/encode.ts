@@ -801,10 +801,11 @@ const specs: Specs = {
       const str = bits.toString(2).padStart(w, '0');
       const [sign, e, m] = [str[0], str.slice(1, 1 + eb), str.slice(1 + eb)];
       const E = parseInt(e, 2);
-      const kind = E === 2 ** eb - 1 ? (/1/.test(m) ? 'Not a number' : 'Infinite') : E === 0 ? (/1/.test(m) ? 'Subnormal' : 'Zero') : 'Normal';
+      const [nan, inf] = ['Not a number', 'Infinite'];
+      const kind = E === 2 ** eb - 1 ? (/1/.test(m) ? nan : inf) : E === 0 ? (/1/.test(m) ? 'Subnormal' : 'Zero') : 'Normal';
       // Exact decimal: value = mantissa × 2^k, written out with BigInt.
       let exact = '';
-      if (kind !== 'Infinite' && kind !== 'Not a number') {
+      if (kind !== inf && kind !== nan) {
         const M = BigInt(`0b${m}`) + (E ? 1n << BigInt(mb) : 0n);
         const k = (E || 1) - bias - mb;
         if (k >= 0) exact = String(M << BigInt(k));
@@ -814,7 +815,7 @@ const specs: Specs = {
         }
         if (sign === '1') exact = `-${exact}`;
       }
-      return { rows: [['Stored value', exact ? String(value === 0 && sign === '1' ? '-0' : value) : kind === 'Infinite' ? `${sign === '1' ? 'minus' : 'plus'} infinite` : kind], ['Exactly', exact ? { show: exact.length > 120 ? `${exact.slice(0, 120)}…` : exact, copy: exact } : '–'], ['Hex', `0x${bits.toString(16).toUpperCase().padStart(w / 4, '0')}`], ['Bits', { show: `${sign} ${e} ${m}`, copy: str }], ['Sign', sign === '1' ? '1 (negative)' : '0 (positive)'], ['Exponent', kind === 'Normal' ? `${E} − ${bias} = ${E - bias}` : String(E)], ['Kind', kind]] };
+      return { rows: [['Stored value', exact ? String(value === 0 && sign === '1' ? '-0' : value) : kind === inf ? `${sign === '1' ? 'minus' : 'plus'} infinite` : kind], ['Exactly', exact ? { show: exact.length > 120 ? `${exact.slice(0, 120)}…` : exact, copy: exact } : '–'], ['Hex', `0x${bits.toString(16).toUpperCase().padStart(w / 4, '0')}`], ['Bits', { show: `${sign} ${e} ${m}`, copy: str }], ['Sign', sign === '1' ? '1 (negative)' : '0 (positive)'], ['Exponent', E > 0 && kind !== inf && kind !== nan ? `${E} − ${bias} = ${E - bias}` : String(E)], ['Kind', kind]] };
     },
     about: {
       seo: 'IEEE 754 Converter: Float to Hex and Binary',

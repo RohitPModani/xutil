@@ -75,6 +75,8 @@ const POINTS: Record<string, Record<string, number>> = {
   w: values([['AEIORST', 1], ['DLNU', 2], ['GHY', 3], ['BCFMPW', 4], ['KV', 5], ['X', 8], ['JQZ', 10]]),
 };
 const SUITS = ['♠', '♥', '♦', '♣'];
+const JOKER = 'Joker';
+const FREE = 'FREE';
 
 const specs: Specs = {
   'dice-roller': {
@@ -325,7 +327,7 @@ const specs: Specs = {
         const cols = s.m === 'w' ? null : [0, 1, 2, 3, 4].map((c) => shuffle(Array.from({ length: 15 }, (_, i) => c * 15 + i + 1)).slice(0, 5));
         const w = shuffle(words);
         let k = 0;
-        return Array.from({ length: 5 }, (_, r) => Array.from({ length: 5 }, (_, c) => (b.f && r === 2 && c === 2 ? 'FREE' : cols ? cols[c][r] : w[k++])));
+        return Array.from({ length: 5 }, (_, r) => Array.from({ length: 5 }, (_, c) => (b.f && r === 2 && c === 2 ? FREE : cols ? cols[c][r] : w[k++])));
       });
       const [C, H] = [s.m === '90' ? 40 : 64, s.m === '90' ? 40 : 56];
       const nine = s.m === '90';
@@ -346,7 +348,7 @@ const specs: Specs = {
       };
       const draw = (g: (string | number)[][], i: number) => {
         const [x0, y0] = [(i % per) * bw + 12, Math.floor(i / per) * bh];
-        return `<g transform="translate(${x0} ${y0})">${title ? `<text x="${cw / 2}" y="22" font-size="18" font-weight="700">${escapeXml(title.slice(0, 30))}</text>` : ''}${head ? [...'BINGO'].map((l, c) => `<text x="${c * C + C / 2}" y="${top + 19}" font-size="20" font-weight="700">${l}</text>`).join('') : ''}${g.map((r, y) => r.map((v, x) => { const l = cell(v); const fs = typeof v === 'number' ? 20 : v === 'FREE' ? 14 : 10; return `<rect x="${x * C}" y="${top + head + y * H}" width="${C}" height="${H}" fill="${v === '' ? '#dfe7e5' : '#fff'}" stroke="#12242b"/>${l.map((t, k) => (t ? `<text x="${x * C + C / 2}" y="${top + head + y * H + H / 2 + fs * 0.35 + (k - (l.length - 1) / 2) * (fs + 2)}" font-size="${fs}">${escapeXml(t)}</text>` : '')).join('')}`; }).join('')).join('')}</g>`;
+        return `<g transform="translate(${x0} ${y0})">${title ? `<text x="${cw / 2}" y="22" font-size="18" font-weight="700">${escapeXml(title.slice(0, 30))}</text>` : ''}${head ? [...'BINGO'].map((l, c) => `<text x="${c * C + C / 2}" y="${top + 19}" font-size="20" font-weight="700">${l}</text>`).join('') : ''}${g.map((r, y) => r.map((v, x) => { const l = cell(v); const fs = typeof v === 'number' ? 20 : v === FREE ? 14 : 10; return `<rect x="${x * C}" y="${top + head + y * H}" width="${C}" height="${H}" fill="${v === '' ? '#dfe7e5' : '#fff'}" stroke="#12242b"/>${l.map((t, k) => (t ? `<text x="${x * C + C / 2}" y="${top + head + y * H + H / 2 + fs * 0.35 + (k - (l.length - 1) / 2) * (fs + 2)}" font-size="${fs}">${escapeXml(t)}</text>` : '')).join('')}`; }).join('')).join('')}</g>`;
       };
       const [w, h] = [Math.min(per, n.n) * bw, Math.ceil(n.n / per) * bh];
       return { rows: [['Cards', n.n]], svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" font-family="sans-serif" fill="#12242b" text-anchor="middle"><rect width="${w}" height="${h}" fill="#fff"/>${cards.map(draw).join('')}</svg>`, text: cards.map((g, i) => `Card ${i + 1}\n${g.map((r) => r.map((v) => (v === '' ? '--' : v)).join('\t')).join('\n')}`).join('\n\n'), textLabel: 'As text' };
@@ -546,13 +548,13 @@ const specs: Specs = {
     fields: [num('n', 'Cards to draw', 5, { min: 1, max: 832, int: true }), num('d', 'Decks', 1, { min: 1, max: 16, int: true }), check('j', 'With two jokers per deck', false), num('p', 'Players', 1, { min: 1, max: 20, int: true })],
     action: 'Draw',
     run: ({ n, b }) => {
-      const one = [...SUITS.flatMap((s) => ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].map((r) => r + s)), ...(b.j ? ['Joker', 'Joker'] : [])];
+      const one = [...SUITS.flatMap((s) => ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].map((r) => r + s)), ...(b.j ? [JOKER, JOKER] : [])];
       const deck = shuffle(Array.from({ length: n.d }, () => one).flat());
       const need = n.n * n.p;
       if (need > deck.length) throw new Error(`That needs ${need} cards, but there are only ${deck.length}. Add a deck.`);
       const hands = Array.from({ length: n.p }, (_, p) => deck.slice(0, need).filter((_, i) => i % n.p === p));
       const value = (h: string[]) => {
-        if (n.n !== 5 || h.includes('Joker')) return '';
+        if (n.n !== 5 || h.includes(JOKER)) return '';
         const r = h.map((c) => ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'].indexOf(c.slice(0, -1))).sort((x, y) => x - y);
         const by = Object.values(r.reduce<Record<number, number>>((a, x) => ({ ...a, [x]: (a[x] ?? 0) + 1 }), {})).sort((x, y) => y - x);
         const flush = h.every((c) => c.slice(-1) === h[0].slice(-1));

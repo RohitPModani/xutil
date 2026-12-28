@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import ToolPage from '../../components/ToolPage';
 import { Button, Checkbox, EmptyState, Field, Input, KeyValueList, Output, Panel, Toolbar, TwoPane } from '../../ui';
 import { getErrorMessage } from '../../utils/errors';
-import { plural } from '../../utils/text';
+import { noun, plural } from '../../utils/text';
 
 /* ---- Maths (pure; exercised by scripts/check-calc.mjs) ----------------- */
 
@@ -87,9 +87,9 @@ export default function DateDifference() {
   const rows = d
     ? [
         { label: 'Total days', value: `${plural(d.days, 'day')}${suffix}` },
-        { label: 'Weeks', value: parts([[d.weeks, 'week'], [d.weekDays, 'day']]) + suffix },
-        { label: 'Months', value: parts([[d.months, 'month'], [d.monthDays, 'day']]) + suffix },
-        { label: 'Years', value: parts([[d.years, 'year'], [d.ymdMonths, 'month'], [d.ymdDays, 'day']]) + suffix },
+        { label: 'Weeks', value: parts([[d.weeks, noun('week')], [d.weekDays, noun('day')]]) + suffix },
+        { label: 'Months', value: parts([[d.months, noun('month')], [d.monthDays, noun('day')]]) + suffix },
+        { label: 'Years', value: parts([[d.years, noun('year')], [d.ymdMonths, noun('month')], [d.ymdDays, noun('day')]]) + suffix },
         { label: 'Hours', value: (d.days * 24).toLocaleString() },
         { label: 'Minutes', value: (d.days * 1440).toLocaleString() },
         { label: 'Seconds', value: (d.days * 86400).toLocaleString() },
