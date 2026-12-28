@@ -2273,7 +2273,6 @@
   "BAHe1PlN": "¿Por qué obtengo un hash distinto en otra herramienta?",
   "sOWPL2g9": "Normalmente se debe a un salto de línea final, a finales de línea distintos o a una marca de orden de bytes (BOM). Los hashes se calculan sobre los bytes exactos, por lo que un solo carácter invisible produce un resumen completamente diferente.",
   "293VNlXu": "Codificador / decodificador Base64",
-  "FOHpUgOe": "Un codificador y decodificador Base64 que también admite Base32 y Base58, y convierte texto UTF-8 en ambos sentidos mientras escribes, íntegramente en tu navegador.\n\n## Cómo se usa\n\n1. Elige **Base64**, **Base32** o **Base58** y el sentido, Codificar o Decodificar.\n2. Escribe o pega en el panel izquierdo. El resultado aparece a la derecha mientras escribes, con un botón Copiar.\n3. Si la entrada no es válida para el alfabeto elegido, un error explica qué caracteres se permiten.\n\n## Formatos\n\n| Codificación | Alfabeto | Relleno | Tamaño de 12 bytes |\n| --- | --- | --- | --- |\n| Base64 | `A–Z a–z 0–9 + /` (RFC 4648) | `=` hasta un múltiplo de 4 | 16 caracteres |\n| Base32 | `A–Z 2–7` (RFC 4648) | `=` hasta un múltiplo de 8 | 24 caracteres |\n| Base58 | alfabeto de Bitcoin, sin `0 O I l` | ninguno | 17 caracteres |\n\n- El texto se codifica como UTF-8, así que se admiten caracteres no ASCII. La decodificación falla con un mensaje claro si los bytes no son UTF-8 válido.\n- La decodificación Base64 acepta el alfabeto seguro para URL (`-` y `_`), la falta de relleno y los saltos de línea.\n- La decodificación Base32 no distingue mayúsculas de minúsculas, pasa por alto la falta de relleno y rechaza las longitudes que no pueden formar bytes completos.\n- La entrada en Base58 está limitada a 64 KB, porque el coste de la conversión de base es cuadrático.\n- No se admiten: URL de datos ni la codificación de archivos e imágenes.\n\n## Ejemplo\n\n```\nHello, world\n→ Base64 SGVsbG8sIHdvcmxk\n→ Base32 JBSWY3DPFQQHO33SNRSA====\n→ Base58 2NEpo7TZsLFA2wMeK\n```\n\n## Privacidad\n\nLa conversión se ejecuta en la página con `btoa`, `atob` y aritmética simple. No se hace ninguna petición y no se guarda nada.",
   "jBXc2sMe": "¿Por qué la salida en Base64 es un 33 % más grande que la entrada?",
   "7nLDY7Fc": "Base64 representa cada 3 bytes (24 bits) como 4 caracteres de 6 bits cada uno, por lo que la longitud de salida es 4/3 de la entrada, redondeada a un múltiplo de 4 con relleno =. 12 bytes se convierten en 16 caracteres.",
   "k1F2-SMB": "¿Base64 es un cifrado?",
@@ -2331,7 +2330,8 @@
   "SGbhQRdy": "¿Por qué no se decodifica mi código morse?",
   "1OQzMibm": "Normalmente se debe a una secuencia que no está en la tabla, a que faltan espacios entre letras o a caracteres distintos de puntos, rayas, espacios y barras. Comprueba que cada letra esté separada por un solo espacio y cada palabra por una barra o tres espacios.",
   "NpcwhYcn": "¿Qué diferencia hay entre un punto y una raya en código morse?",
-  "49rwIuG4": "Solo la duración. Una raya se mantiene tres veces más que un punto; en esta herramienta son 240 ms frente a 80 ms. La letra E es un solo punto y la T una sola raya: a dos de las letras más frecuentes del inglés se les dieron los dos códigos más cortos."
+  "49rwIuG4": "Solo la duración. Una raya se mantiene tres veces más que un punto; en esta herramienta son 240 ms frente a 80 ms. La letra E es un solo punto y la T una sola raya: a dos de las letras más frecuentes del inglés se les dieron los dos códigos más cortos.",
+  "Xfita4Ah": "Un codificador y decodificador Base64 que también admite Base32 y Base58 y convierte texto UTF-8 en ambos sentidos mientras escribes, todo en tu navegador.\n\n## Cómo se usa\n\n1. Elige **Base64**, **Base32**, **Base32 Nano** o **Base58** y la dirección, Codificar o Decodificar.\n2. Escribe o pega en el panel izquierdo. El resultado aparece a la derecha mientras escribes, con un botón Copiar.\n3. Si la entrada no es válida para el alfabeto elegido, un mensaje de error explica qué caracteres se permiten.\n\n## Formatos\n\n| Codificación | Alfabeto | Relleno | Tamaño de 12 bytes |\n| --- | --- | --- | --- |\n| Base64 | `A–Z a–z 0–9 + /` (RFC 4648) | `=` hasta un múltiplo de 4 | 16 caracteres |\n| Base32 | `A–Z 2–7` (RFC 4648) | `=` hasta un múltiplo de 8 | 24 caracteres |\n| Base32 Nano | Alfabeto Nano, sin `0 2 l v` | ninguno; los bits sobrantes van al principio | 20 caracteres |\n| Base58 | Alfabeto de Bitcoin, sin `0 O I l` | ninguno | 17 caracteres |\n\n- En Base64, Base32 y Base58, el texto se codifica como UTF-8, por lo que se admiten caracteres que no son ASCII. La decodificación falla con un mensaje claro si los bytes no son UTF-8 válido.\n- La decodificación Base64 acepta el alfabeto seguro para URL (`-` y `_`), la falta de relleno y los saltos de línea.\n- La decodificación Base32 no distingue entre mayúsculas y minúsculas, tolera la falta de relleno y rechaza las longitudes que no pueden formar bytes completos.\n- Base32 Nano es la codificación que usan las direcciones de Nano (XNO): una clave pública de 32 bytes se convierte en los 52 caracteres que siguen a `nano_`. Su alfabeto es `13456789abcdefghijkmnopqrstuwxyz`. Convierte bytes escritos en hexadecimal, no texto: al codificar recibe hexadecimal y al decodificar devuelve hexadecimal. Quita el prefijo `nano_` antes de decodificar. La decodificación no distingue entre mayúsculas y minúsculas y rechaza las entradas cuyos bits de relleno iniciales no son cero.\n- La entrada de Base58 está limitada a 64 KB, porque la conversión de base tiene un coste cuadrático.\n- No se admite: URL de datos ni la codificación de archivos e imágenes.\n\n## Ejemplo\n\n```\nHello, world\n→ Base64 SGVsbG8sIHdvcmxk\n→ Base32 JBSWY3DPFQQHO33SNRSA====\n→ Base58 2NEpo7TZsLFA2wMeK\n\n48656c6c6f2c20776f726c64 (los mismos 12 bytes en hexadecimal)\n→ Base32 Nano 1k57fjp8yd31gxqq6u56\n```\n\n## Privacidad\n\nLa conversión se ejecuta en la página con `btoa`, `atob` y aritmética simple. No se hace ninguna solicitud y no se almacena nada."
  },
  "src/data/seo/format.ts": {
   "_PShqJXb": "Formateador de JavaScript",
@@ -8228,9 +8228,6 @@
   "o19QCffz": "abrir lector hoja de cálculo cuadrícula ordenar filtrar tsv",
   "293VNlXu": "Codificador / decodificador Base64",
   "Ny6gjKsz": "texto",
-  "gQzx5j2D": "base64 · 32 · 58",
-  "26XlYzXM": "Base64, Base32 y Base58 en ambas direcciones.",
-  "EVNH1PMl": "base64 base32 base58 codificar decodificar",
   "MRc-4Nuv": "Decodificador de JWT",
   "UDjhhxIW": "jwt",
   "zk5obWrh": "header · payload",
@@ -8518,7 +8515,10 @@
   "RdX16ZV1": "recortar salto de línea",
   "vh-zkS5s": "Invertir y rotar cadenas",
   "CwR6HFhY": "invertida · rotada",
-  "63aYw6T_": "binario hexadecimal octal decimal base"
+  "63aYw6T_": "binario hexadecimal octal decimal base",
+  "nmZOuXPI": "base64 · 32 · 58 · nano",
+  "FKQY6qCf": "Base64, Base32 y Base58 en ambos sentidos, además del Base32 de Nano para claves en hexadecimal.",
+  "yU4zXG4-": "base64 base32 base58 nano xno codificar decodificar"
  },
  "src/hooks/useWorkerTask.ts": {
   "pGdDGc_7": "El worker ha fallado.",
@@ -10296,7 +10296,14 @@
   "_Y5FusfT": "Sentido",
   "eC6BfPB9": "Codificar",
   "31DTuTe2": "Decodificar",
-  "wzKMObDi": "Texto"
+  "wzKMObDi": "Texto",
+  "ER07AXqA": "Hexadecimal no válido: solo se permiten 0–9 y a–f.",
+  "bwMJ5lMQ": "Hexadecimal no válido: necesita un número par de dígitos, dos por byte.",
+  "H9hORPfK": "Quita el prefijo nano_ (o xrb_): solo se decodifica el Base32 que va después. En una dirección, los 52 caracteres siguientes son la clave pública y los 8 últimos, la suma de comprobación.",
+  "LfkeuC4T": "Base32 de Nano no válido: 0, 2, l y v no están en el alfabeto.",
+  "J6PntoW_": "Base32 de Nano no válido: la longitud es incorrecta.",
+  "5dcA4Oog": "Base32 de Nano no válido: los bits de relleno iniciales deben ser cero.",
+  "EFOwgMh6": "Base32 Nano"
  },
  "src/pages/Encode-Decode/BcryptGenerator.tsx": {
   "i8tvAi5P": "No es un hash bcrypt: se esperaba $2a$, $2b$ o $2y$, un coste de dos dígitos y 53 caracteres más (60 en total).",

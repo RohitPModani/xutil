@@ -2274,7 +2274,6 @@
   "sOWPL2g9": "Meestal komt dat door een regeleinde aan het slot, andere regeleinden of een byte order mark. Hashes worden over de exacte bytes berekend, dus één onzichtbaar teken levert een compleet andere digest op.",
   "293VNlXu": "Base64 coderen / decoderen",
   "gERvqn5k": "Base64 coderen / decoderen: Base64, Base32, Base58 | XUtil",
-  "FOHpUgOe": "Een Base64-encoder en -decoder die ook Base32 en Base58 aankan en UTF-8-tekst tijdens het typen in beide richtingen omzet, volledig in je browser.\n\n## Zo gebruik je het\n\n1. Kies **Base64**, **Base32** of **Base58** en de richting: Coderen of Decoderen.\n2. Typ of plak in het linkervak. Het resultaat verschijnt tijdens het typen rechts, met een knop Kopiëren.\n3. Is de invoer niet geldig voor het gekozen alfabet, dan legt een foutmelding uit welke tekens zijn toegestaan.\n\n## Formaten\n\n| Codering | Alfabet | Opvulling | Grootte van 12 bytes |\n| --- | --- | --- | --- |\n| Base64 | `A–Z a–z 0–9 + /` (RFC 4648) | `=` tot een veelvoud van 4 | 16 tekens |\n| Base32 | `A–Z 2–7` (RFC 4648) | `=` tot een veelvoud van 8 | 24 tekens |\n| Base58 | Bitcoin-alfabet, zonder `0 O I l` | geen | 17 tekens |\n\n- Tekst wordt als UTF-8 gecodeerd, dus niet-ASCII-tekens worden goed verwerkt. Zijn de bytes geen geldige UTF-8, dan mislukt het decoderen met een duidelijke melding.\n- Bij Base64-decodering worden het URL-veilige alfabet (`-` en `_`), ontbrekende opvulling en regeleinden geaccepteerd.\n- Base32-decodering is niet hoofdlettergevoelig, negeert ontbrekende opvulling en weigert lengtes die geen hele bytes kunnen vormen.\n- Base58-invoer is beperkt tot 64 KB, omdat de rekentijd van de basisconversie kwadratisch toeneemt.\n- Niet ondersteund: data-URL's en het coderen van bestanden en afbeeldingen.\n\n## Voorbeeld\n\n```\nHello, world\n→ Base64 SGVsbG8sIHdvcmxk\n→ Base32 JBSWY3DPFQQHO33SNRSA====\n→ Base58 2NEpo7TZsLFA2wMeK\n```\n\n## Privacy\n\nDe omzetting draait in de pagina met `btoa`, `atob` en gewoon rekenwerk. Er wordt geen verzoek verstuurd en niets opgeslagen.",
   "jBXc2sMe": "Waarom is Base64-uitvoer ongeveer 33% groter dan de invoer?",
   "7nLDY7Fc": "Base64 geeft elke 3 bytes (24 bits) weer als 4 tekens van elk 6 bits. De uitvoer is daardoor 4/3 zo lang als de invoer, met = aangevuld tot een veelvoud van 4. 12 bytes worden 16 tekens.",
   "k1F2-SMB": "Is Base64 versleuteling?",
@@ -2331,7 +2330,8 @@
   "SGbhQRdy": "Waarom wordt mijn morsecode niet gedecodeerd?",
   "1OQzMibm": "Meestal door een reeks die niet in de tabel staat, ontbrekende spaties tussen letters, of andere tekens dan punten, strepen, spaties en schuine strepen. Controleer of elke letter door één spatie is gescheiden en elk woord door een schuine streep of drie spaties.",
   "NpcwhYcn": "Wat is het verschil tussen een punt en een streep in morsecode?",
-  "49rwIuG4": "Alleen de duur. Een streep wordt drie keer zo lang aangehouden als een punt; in deze tool is dat 240 ms tegenover 80 ms. De letter E is één punt en T is één streep: twee van de meest voorkomende letters in het Engels hebben de twee kortste codes gekregen."
+  "49rwIuG4": "Alleen de duur. Een streep wordt drie keer zo lang aangehouden als een punt; in deze tool is dat 240 ms tegenover 80 ms. De letter E is één punt en T is één streep: twee van de meest voorkomende letters in het Engels hebben de twee kortste codes gekregen.",
+  "Xfita4Ah": "Een Base64-encoder en -decoder die ook Base32 en Base58 aankan en UTF-8-tekst in beide richtingen omzet terwijl je typt, helemaal in je browser.\n\n## Zo gebruik je het\n\n1. Kies **Base64**, **Base32**, **Base32 Nano** of **Base58** en de richting, Coderen of Decoderen.\n2. Typ of plak in het linkervak. Het resultaat verschijnt rechts terwijl je typt, met een knop Kopiëren.\n3. Als de invoer niet geldig is voor het gekozen alfabet, legt een foutmelding uit welke tekens zijn toegestaan.\n\n## Formaten\n\n| Codering | Alfabet | Opvulling | Grootte van 12 bytes |\n| --- | --- | --- | --- |\n| Base64 | `A–Z a–z 0–9 + /` (RFC 4648) | `=` tot een veelvoud van 4 | 16 tekens |\n| Base32 | `A–Z 2–7` (RFC 4648) | `=` tot een veelvoud van 8 | 24 tekens |\n| Base32 Nano | Nano-alfabet, zonder `0 2 l v` | geen; overtollige bits vooraan | 20 tekens |\n| Base58 | Bitcoin-alfabet, zonder `0 O I l` | geen | 17 tekens |\n\n- Bij Base64, Base32 en Base58 wordt tekst als UTF-8 gecodeerd, zodat ook niet-ASCII-tekens goed worden verwerkt. Decoderen mislukt met een duidelijke melding als de bytes geen geldige UTF-8 zijn.\n- Bij het decoderen van Base64 worden het URL-veilige alfabet (`-` en `_`), ontbrekende opvulling en regeleinden geaccepteerd.\n- Bij het decoderen van Base32 maken hoofdletters en kleine letters niet uit, wordt ontbrekende opvulling genegeerd en worden lengtes geweigerd die geen hele bytes kunnen vormen.\n- Base32 Nano is de codering in Nano-adressen (XNO): een publieke sleutel van 32 bytes wordt de 52 tekens na `nano_`. Het alfabet is `13456789abcdefghijkmnopqrstuwxyz`. Het zet bytes in hexadecimale notatie om, geen tekst: coderen verwacht hex en decoderen levert hex op. Verwijder een voorvoegsel `nano_` vóór het decoderen. Bij het decoderen maken hoofdletters en kleine letters niet uit en wordt invoer geweigerd waarvan de voorste opvulbits niet nul zijn.\n- Invoer voor Base58 is beperkt tot 64 KB, omdat de rekentijd voor de basisconversie kwadratisch toeneemt.\n- Niet ondersteund: data-URL's en het coderen van bestanden en afbeeldingen.\n\n## Voorbeeld\n\n```\nHello, world\n→ Base64 SGVsbG8sIHdvcmxk\n→ Base32 JBSWY3DPFQQHO33SNRSA====\n→ Base58 2NEpo7TZsLFA2wMeK\n\n48656c6c6f2c20776f726c64 (dezelfde 12 bytes in hex)\n→ Base32 Nano 1k57fjp8yd31gxqq6u56\n```\n\n## Privacy\n\nDe omzetting gebeurt in de pagina met `btoa`, `atob` en gewoon rekenwerk. Er wordt geen verzoek verstuurd en niets opgeslagen."
  },
  "src/data/seo/format.ts": {
   "_PShqJXb": "JavaScript-beautifier",
@@ -7898,9 +7898,6 @@
   "o19QCffz": "openen lezer spreadsheet raster sorteren filteren tsv",
   "293VNlXu": "Base64 coderen / decoderen",
   "Ny6gjKsz": "tekst",
-  "gQzx5j2D": "base64 · 32 · 58",
-  "26XlYzXM": "Base64, Base32 en Base58 in beide richtingen.",
-  "EVNH1PMl": "base64 base32 base58 coderen decoderen",
   "MRc-4Nuv": "JWT-decoder",
   "UDjhhxIW": "jwt",
   "zk5obWrh": "header · payload",
@@ -8518,7 +8515,10 @@
   "XhR95jyP": "internationalization → i18n.",
   "kietZrBI": "Leetspeak-vertaler",
   "9OENmPtv": "Tekst naar l33t en terug.",
-  "63aYw6T_": "binair hexadecimaal octaal decimaal grondtal"
+  "63aYw6T_": "binair hexadecimaal octaal decimaal grondtal",
+  "nmZOuXPI": "base64 · 32 · 58 · nano",
+  "FKQY6qCf": "Base64, Base32 en Base58 in beide richtingen, plus Nano’s Base32 voor sleutels in hex.",
+  "yU4zXG4-": "base64 base32 base58 nano xno coderen decoderen"
  },
  "src/hooks/useWorkerTask.ts": {
   "pGdDGc_7": "De worker is mislukt.",
@@ -10296,7 +10296,14 @@
   "_Y5FusfT": "Richting",
   "eC6BfPB9": "Coderen",
   "31DTuTe2": "Decoderen",
-  "wzKMObDi": "Tekst"
+  "wzKMObDi": "Tekst",
+  "ER07AXqA": "Geen geldige hex: alleen 0–9 en a–f zijn toegestaan.",
+  "bwMJ5lMQ": "Geen geldige hex: er is een even aantal cijfers nodig, twee per byte.",
+  "H9hORPfK": "Verwijder het voorvoegsel nano_ (of xrb_): alleen de Base32 erna kan worden gedecodeerd. In een adres vormen de volgende 52 tekens de publieke sleutel en de laatste 8 de controlesom.",
+  "LfkeuC4T": "Geen geldige Nano Base32: 0, 2, l en v komen niet voor in het alfabet.",
+  "J6PntoW_": "Geen geldige Nano Base32: de lengte klopt niet.",
+  "5dcA4Oog": "Geen geldige Nano Base32: de voorloopbits voor opvulling moeten nul zijn.",
+  "EFOwgMh6": "Base32 Nano"
  },
  "src/pages/Encode-Decode/BcryptGenerator.tsx": {
   "i8tvAi5P": "Geen bcrypt-hash: verwacht werd $2a$, $2b$ of $2y$, een kostenfactor van twee cijfers en nog 53 tekens (60 in totaal).",

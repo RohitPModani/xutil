@@ -2274,7 +2274,6 @@
   "sOWPL2g9": "Meist liegt es an einem Zeilenumbruch am Ende, an unterschiedlichen Zeilenenden oder an einer Byte Order Mark. Hashes werden über die exakten Bytes berechnet, sodass ein einziges unsichtbares Zeichen einen völlig anderen Hashwert ergibt.",
   "293VNlXu": "Base64-Encoder / -Decoder",
   "gERvqn5k": "Base64-Encoder / -Decoder: Base64, Base32, Base58 | XUtil",
-  "FOHpUgOe": "Ein Base64-Encoder und -Decoder, der auch Base32 und Base58 beherrscht und UTF-8-Text schon während der Eingabe in beide Richtungen umwandelt, vollständig in Ihrem Browser.\n\n## So funktioniert es\n\n1. Wählen Sie **Base64**, **Base32** oder **Base58** und die Richtung, Kodieren oder Dekodieren.\n2. Tippen Sie Text in das linke Feld oder fügen Sie ihn ein. Das Ergebnis erscheint schon während der Eingabe rechts, mit einer Schaltfläche „Kopieren“.\n3. Ist die Eingabe für das gewählte Alphabet ungültig, erklärt eine Fehlermeldung, welche Zeichen erlaubt sind.\n\n## Formate\n\n| Kodierung | Alphabet | Auffüllung | Größe von 12 Bytes |\n| --- | --- | --- | --- |\n| Base64 | `A–Z a–z 0–9 + /` (RFC 4648) | `=` bis zu einem Vielfachen von 4 | 16 Zeichen |\n| Base32 | `A–Z 2–7` (RFC 4648) | `=` bis zu einem Vielfachen von 8 | 24 Zeichen |\n| Base58 | Bitcoin-Alphabet, ohne `0 O I l` | keine | 17 Zeichen |\n\n- Text wird als UTF-8 kodiert, sodass auch Nicht-ASCII-Zeichen verarbeitet werden. Sind die Bytes kein gültiges UTF-8, schlägt das Dekodieren mit einer verständlichen Meldung fehl.\n- Beim Dekodieren von Base64 werden das URL-sichere Alphabet (`-` und `_`), fehlende Auffüllzeichen und Zeilenumbrüche akzeptiert.\n- Beim Dekodieren von Base32 spielt die Groß- und Kleinschreibung keine Rolle, fehlende Auffüllzeichen werden ignoriert, und Längen, die keine ganzen Bytes ergeben können, werden abgelehnt.\n- Die Base58-Eingabe ist auf 64 KB begrenzt, weil der Aufwand der Basisumrechnung quadratisch wächst.\n- Nicht unterstützt: Data-URLs sowie das Kodieren von Dateien und Bildern.\n\n## Beispiel\n\n```\nHello, world\n→ Base64 SGVsbG8sIHdvcmxk\n→ Base32 JBSWY3DPFQQHO33SNRSA====\n→ Base58 2NEpo7TZsLFA2wMeK\n```\n\n## Datenschutz\n\nDie Umwandlung läuft direkt auf der Seite mit `btoa`, `atob` und einfacher Arithmetik. Es wird keine Anfrage gesendet und nichts gespeichert.",
   "jBXc2sMe": "Warum ist die Base64-Ausgabe etwa 33 % größer als die Eingabe?",
   "7nLDY7Fc": "Base64 stellt jeweils 3 Bytes (24 Bit) als 4 Zeichen zu je 6 Bit dar. Die Ausgabe ist also 4/3 so lang wie die Eingabe, mit =-Auffüllung auf ein Vielfaches von 4 aufgerundet. Aus 12 Bytes werden 16 Zeichen.",
   "k1F2-SMB": "Ist Base64 eine Verschlüsselung?",
@@ -2331,7 +2330,8 @@
   "SGbhQRdy": "Warum lässt sich mein Morsecode nicht dekodieren?",
   "1OQzMibm": "Meist liegt es an einer Sequenz, die nicht in der Tabelle steht, an fehlenden Leerzeichen zwischen Buchstaben oder an anderen Zeichen als Punkten, Strichen, Leerzeichen und Schrägstrichen. Prüfen Sie, ob die Buchstaben durch je ein Leerzeichen und die Wörter durch einen Schrägstrich oder drei Leerzeichen getrennt sind.",
   "NpcwhYcn": "Was ist der Unterschied zwischen Punkt und Strich im Morsecode?",
-  "49rwIuG4": "Nur die Dauer. Ein Strich wird dreimal so lange gehalten wie ein Punkt; in diesem Tool sind es 240 ms gegenüber 80 ms. Der Buchstabe E ist ein einzelner Punkt und T ein einzelner Strich: Die zwei häufigsten Buchstaben im Englischen haben die zwei kürzesten Codes."
+  "49rwIuG4": "Nur die Dauer. Ein Strich wird dreimal so lange gehalten wie ein Punkt; in diesem Tool sind es 240 ms gegenüber 80 ms. Der Buchstabe E ist ein einzelner Punkt und T ein einzelner Strich: Die zwei häufigsten Buchstaben im Englischen haben die zwei kürzesten Codes.",
+  "Xfita4Ah": "Ein Base64-Encoder und -Decoder, der auch Base32 und Base58 beherrscht und UTF-8-Text beim Tippen in beide Richtungen umwandelt, vollständig in Ihrem Browser.\n\n## So verwenden Sie das Tool\n\n1. Wählen Sie **Base64**, **Base32**, **Base32 Nano** oder **Base58** und die Richtung, Kodieren oder Dekodieren.\n2. Geben Sie Text in das linke Feld ein oder fügen Sie ihn dort ein. Das Ergebnis erscheint beim Tippen rechts, mit der Schaltfläche „Kopieren“.\n3. Ist die Eingabe für das gewählte Alphabet ungültig, erklärt eine Fehlermeldung, welche Zeichen erlaubt sind.\n\n## Formate\n\n| Kodierung | Alphabet | Auffüllung | Größe bei 12 Byte |\n| --- | --- | --- | --- |\n| Base64 | `A–Z a–z 0–9 + /` (RFC 4648) | `=` bis zu einem Vielfachen von 4 | 16 Zeichen |\n| Base32 | `A–Z 2–7` (RFC 4648) | `=` bis zu einem Vielfachen von 8 | 24 Zeichen |\n| Base32 Nano | Nano-Alphabet, ohne `0 2 l v` | keine; überzählige Bits am Anfang | 20 Zeichen |\n| Base58 | Bitcoin-Alphabet, ohne `0 O I l` | keine | 17 Zeichen |\n\n- Bei Base64, Base32 und Base58 wird Text als UTF-8 kodiert, sodass auch Nicht-ASCII-Zeichen verarbeitet werden. Das Dekodieren schlägt mit einer klaren Meldung fehl, wenn die Bytes kein gültiges UTF-8 ergeben.\n- Beim Base64-Dekodieren werden das URL-sichere Alphabet (`-` und `_`), fehlende Auffüllung und Zeilenumbrüche akzeptiert.\n- Beim Base32-Dekodieren wird die Groß- und Kleinschreibung nicht beachtet, fehlende Auffüllung wird ignoriert, und Längen, die keine ganzen Bytes ergeben können, werden abgelehnt.\n- Base32 Nano ist die Kodierung in Nano-Adressen (XNO): Aus einem 32 Byte langen öffentlichen Schlüssel werden die 52 Zeichen nach `nano_`. Das Alphabet lautet `13456789abcdefghijkmnopqrstuwxyz`. Umgewandelt werden als Hex geschriebene Bytes, kein Text: Das Kodieren erwartet Hex, und das Dekodieren liefert Hex. Entfernen Sie vor dem Dekodieren das Präfix `nano_`. Beim Dekodieren wird die Groß- und Kleinschreibung nicht beachtet, und Eingaben, deren führende Füllbits nicht null sind, werden abgelehnt.\n- Die Eingabe für Base58 ist auf 64 KB begrenzt, da die Basisumwandlung quadratischen Aufwand hat.\n- Nicht unterstützt: Data-URLs sowie das Kodieren von Dateien und Bildern.\n\n## Beispiel\n\n```\nHello, world\n→ Base64 SGVsbG8sIHdvcmxk\n→ Base32 JBSWY3DPFQQHO33SNRSA====\n→ Base58 2NEpo7TZsLFA2wMeK\n\n48656c6c6f2c20776f726c64 (dieselben 12 Byte in Hex)\n→ Base32 Nano 1k57fjp8yd31gxqq6u56\n```\n\n## Datenschutz\n\nDie Umwandlung läuft auf der Seite mit `btoa`, `atob` und einfacher Arithmetik. Es wird keine Anfrage gesendet und nichts gespeichert."
  },
  "src/data/seo/format.ts": {
   "_PShqJXb": "JavaScript-Beautifier",
@@ -7898,9 +7898,6 @@
   "o19QCffz": "öffnen reader tabellenkalkulation raster sortieren filtern tsv",
   "293VNlXu": "Base64-Encoder / -Decoder",
   "Ny6gjKsz": "Text",
-  "gQzx5j2D": "base64 · 32 · 58",
-  "26XlYzXM": "Base64, Base32 und Base58 in beide Richtungen.",
-  "EVNH1PMl": "base64 base32 base58 kodieren dekodieren",
   "MRc-4Nuv": "JWT-Decoder",
   "UDjhhxIW": "jwt",
   "zk5obWrh": "Header · Payload",
@@ -8518,7 +8515,10 @@
   "XhR95jyP": "internationalization → i18n.",
   "kietZrBI": "Leetspeak-Übersetzer",
   "9OENmPtv": "Text in l33t und zurück.",
-  "63aYw6T_": "binär hexadezimal oktal dezimal basis zahlensystem"
+  "63aYw6T_": "binär hexadezimal oktal dezimal basis zahlensystem",
+  "nmZOuXPI": "base64 · 32 · 58 · nano",
+  "FKQY6qCf": "Base64, Base32 und Base58 in beide Richtungen, dazu das Base32 von Nano für Schlüssel in Hex.",
+  "yU4zXG4-": "base64 base32 base58 nano xno kodieren dekodieren"
  },
  "src/hooks/useWorkerTask.ts": {
   "pGdDGc_7": "Der Worker ist fehlgeschlagen.",
@@ -10296,7 +10296,14 @@
   "_Y5FusfT": "Richtung",
   "eC6BfPB9": "Kodieren",
   "31DTuTe2": "Dekodieren",
-  "wzKMObDi": "Text"
+  "wzKMObDi": "Text",
+  "ER07AXqA": "Kein gültiges Hex: Nur 0–9 und a–f sind erlaubt.",
+  "bwMJ5lMQ": "Kein gültiges Hex: Es ist eine gerade Anzahl von Ziffern nötig, zwei pro Byte.",
+  "H9hORPfK": "Entfernen Sie das Präfix nano_ (oder xrb_): Nur das Base32 danach lässt sich dekodieren. In einer Adresse sind die nächsten 52 Zeichen der öffentliche Schlüssel und die letzten 8 die Prüfsumme.",
+  "LfkeuC4T": "Kein gültiges Nano-Base32: 0, 2, l und v sind nicht im Alphabet enthalten.",
+  "J6PntoW_": "Kein gültiges Nano-Base32: Die Länge ist falsch.",
+  "5dcA4Oog": "Kein gültiges Nano-Base32: Die führenden Füllbits müssen null sein.",
+  "EFOwgMh6": "Base32 Nano"
  },
  "src/pages/Encode-Decode/BcryptGenerator.tsx": {
   "i8tvAi5P": "Kein bcrypt-Hash: erwartet werden $2a$, $2b$ oder $2y$, ein zweistelliger Kostenfaktor und 53 weitere Zeichen (insgesamt 60).",

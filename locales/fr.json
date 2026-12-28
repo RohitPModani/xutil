@@ -2274,7 +2274,6 @@
   "sOWPL2g9": "En général à cause d’un saut de ligne final, de fins de ligne différentes ou d’une marque d’ordre des octets. Les hachages sont calculés sur les octets exacts : un seul caractère invisible produit une empreinte complètement différente.",
   "293VNlXu": "Encodeur / décodeur Base64",
   "gERvqn5k": "Encodeur / décodeur Base64 : Base64, Base32, Base58 | XUtil",
-  "FOHpUgOe": "Un encodeur et décodeur Base64 qui gère aussi Base32 et Base58 et convertit du texte UTF-8 dans les deux sens au fil de la saisie, entièrement dans votre navigateur.\n\n## Mode d’emploi\n\n1. Choisissez **Base64**, **Base32** ou **Base58** et le sens, Encoder ou Décoder.\n2. Saisissez ou collez le texte dans le volet de gauche. Le résultat s’affiche à droite au fil de la saisie, avec un bouton Copier.\n3. Si l’entrée n’est pas valide pour l’alphabet choisi, un message d’erreur indique les caractères autorisés.\n\n## Formats\n\n| Encodage | Alphabet | Remplissage | Taille pour 12 octets |\n| --- | --- | --- | --- |\n| Base64 | `A–Z a–z 0–9 + /` (RFC 4648) | `=` jusqu’à un multiple de 4 | 16 caractères |\n| Base32 | `A–Z 2–7` (RFC 4648) | `=` jusqu’à un multiple de 8 | 24 caractères |\n| Base58 | Alphabet Bitcoin, sans `0 O I l` | aucun | 17 caractères |\n\n- Le texte est encodé en UTF-8, les caractères non ASCII sont donc pris en charge. Le décodage échoue avec un message clair si les octets ne forment pas de l’UTF-8 valide.\n- Le décodage Base64 accepte l’alphabet compatible URL (`-` et `_`), l’absence de remplissage et les sauts de ligne.\n- Le décodage Base32 ne tient pas compte de la casse, ignore l’absence de remplissage et rejette les longueurs qui ne peuvent pas former des octets entiers.\n- L’entrée Base58 est limitée à 64 Ko, car la conversion de base est de complexité quadratique.\n- Non pris en charge : les URL de données, ni l’encodage de fichiers et d’images.\n\n## Exemple\n\n```\nHello, world\n→ Base64 SGVsbG8sIHdvcmxk\n→ Base32 JBSWY3DPFQQHO33SNRSA====\n→ Base58 2NEpo7TZsLFA2wMeK\n```\n\n## Confidentialité\n\nLa conversion s’effectue dans la page avec `btoa`, `atob` et de simples calculs. Aucune requête n’est envoyée et rien n’est conservé.",
   "jBXc2sMe": "Pourquoi la sortie Base64 est-elle environ 33 % plus longue que l’entrée ?",
   "7nLDY7Fc": "Base64 représente chaque groupe de 3 octets (24 bits) par 4 caractères de 6 bits chacun : la sortie fait donc 4/3 de la longueur de l’entrée, arrondie au multiple de 4 supérieur avec un remplissage =. 12 octets deviennent 16 caractères.",
   "k1F2-SMB": "Le Base64 est-il un chiffrement ?",
@@ -2331,7 +2330,8 @@
   "SGbhQRdy": "Pourquoi mon code morse ne se décode-t-il pas ?",
   "1OQzMibm": "Le plus souvent à cause d’une séquence absente de la table, d’espaces manquantes entre les lettres ou de caractères autres que les points, les traits, les espaces et les barres obliques. Vérifiez que les lettres sont séparées par une seule espace et les mots par une barre oblique ou trois espaces.",
   "NpcwhYcn": "Quelle est la différence entre un point et un trait en code morse ?",
-  "49rwIuG4": "Seulement la durée. Un trait est tenu trois fois plus longtemps qu’un point ; dans cet outil, 240 ms contre 80 ms. La lettre E est un point unique et le T un trait unique : les deux lettres les plus fréquentes en anglais ont les deux codes les plus courts."
+  "49rwIuG4": "Seulement la durée. Un trait est tenu trois fois plus longtemps qu’un point ; dans cet outil, 240 ms contre 80 ms. La lettre E est un point unique et le T un trait unique : les deux lettres les plus fréquentes en anglais ont les deux codes les plus courts.",
+  "Xfita4Ah": "Un encodeur et décodeur Base64 qui gère aussi le Base32 et le Base58, et convertit le texte UTF-8 dans les deux sens au fil de la saisie, entièrement dans votre navigateur.\n\n## Mode d’emploi\n\n1. Choisissez **Base64**, **Base32**, **Base32 Nano** ou **Base58**, puis le sens, Encoder ou Décoder.\n2. Saisissez ou collez votre texte dans le volet de gauche. Le résultat apparaît à droite au fil de la saisie, avec un bouton Copier.\n3. Si la saisie n’est pas valide pour l’alphabet choisi, un message d’erreur indique les caractères autorisés.\n\n## Formats\n\n| Encodage | Alphabet | Remplissage | Taille pour 12 octets |\n| --- | --- | --- | --- |\n| Base64 | `A–Z a–z 0–9 + /` (RFC 4648) | `=` jusqu’à un multiple de 4 | 16 caractères |\n| Base32 | `A–Z 2–7` (RFC 4648) | `=` jusqu’à un multiple de 8 | 24 caractères |\n| Base32 Nano | Alphabet Nano, sans `0 2 l v` | aucun ; bits en trop au début | 20 caractères |\n| Base58 | Alphabet Bitcoin, sans `0 O I l` | aucun | 17 caractères |\n\n- En Base64, Base32 et Base58, le texte est encodé en UTF-8, ce qui permet de traiter les caractères non ASCII. Le décodage échoue avec un message clair si les octets ne forment pas un UTF-8 valide.\n- Le décodage Base64 accepte l’alphabet compatible avec les URL (`-` et `_`), l’absence de remplissage et les retours à la ligne.\n- Le décodage Base32 ne tient pas compte de la casse, tolère l’absence de remplissage et rejette les longueurs qui ne peuvent pas former des octets entiers.\n- Base32 Nano est l’encodage utilisé dans les adresses Nano (XNO) : une clé publique de 32 octets devient les 52 caractères qui suivent `nano_`. Son alphabet est `13456789abcdefghijkmnopqrstuwxyz`. Il convertit des octets écrits en hexadécimal, et non du texte : l’encodage prend de l’hexadécimal et le décodage en produit. Retirez le préfixe `nano_` avant de décoder. Le décodage ne tient pas compte de la casse et rejette toute saisie dont les bits de remplissage initiaux ne sont pas nuls.\n- La saisie en Base58 est limitée à 64 KB, car le coût de la conversion de base est quadratique.\n- Non pris en charge : les URL de données et l’encodage de fichiers ou d’images.\n\n## Exemple\n\n```\nHello, world\n→ Base64 SGVsbG8sIHdvcmxk\n→ Base32 JBSWY3DPFQQHO33SNRSA====\n→ Base58 2NEpo7TZsLFA2wMeK\n\n48656c6c6f2c20776f726c64 (les mêmes 12 octets en hexadécimal)\n→ Base32 Nano 1k57fjp8yd31gxqq6u56\n```\n\n## Confidentialité\n\nLa conversion s’effectue dans la page avec `btoa`, `atob` et de simples calculs arithmétiques. Aucune requête n’est envoyée et rien n’est enregistré."
  },
  "src/data/seo/format.ts": {
   "_PShqJXb": "Embellisseur JavaScript",
@@ -7898,9 +7898,6 @@
   "o19QCffz": "ouvrir lecteur tableur grille trier filtrer tsv",
   "293VNlXu": "Encodeur / décodeur Base64",
   "Ny6gjKsz": "texte",
-  "gQzx5j2D": "base64 · 32 · 58",
-  "26XlYzXM": "Base64, Base32 et Base58 dans les deux sens.",
-  "EVNH1PMl": "base64 base32 base58 encoder décoder",
   "MRc-4Nuv": "Décodeur JWT",
   "UDjhhxIW": "jwt",
   "zk5obWrh": "en-tête · charge utile",
@@ -8518,7 +8515,10 @@
   "XhR95jyP": "internationalization → i18n.",
   "kietZrBI": "Traducteur leetspeak",
   "9OENmPtv": "Du texte au l33t, et inversement.",
-  "63aYw6T_": "binaire hexadécimal octal décimal base"
+  "63aYw6T_": "binaire hexadécimal octal décimal base",
+  "nmZOuXPI": "base64 · 32 · 58 · nano",
+  "FKQY6qCf": "Base64, Base32 et Base58 dans les deux sens, ainsi que le Base32 de Nano pour les clés en hexadécimal.",
+  "yU4zXG4-": "base64 base32 base58 nano xno encoder décoder"
  },
  "src/hooks/useWorkerTask.ts": {
   "pGdDGc_7": "Le worker a échoué.",
@@ -10296,7 +10296,14 @@
   "_Y5FusfT": "Sens",
   "eC6BfPB9": "Encoder",
   "31DTuTe2": "Décoder",
-  "wzKMObDi": "Texte"
+  "wzKMObDi": "Texte",
+  "ER07AXqA": "Hexadécimal non valide : seuls les caractères 0–9 et a–f sont autorisés.",
+  "bwMJ5lMQ": "Hexadécimal non valide : il faut un nombre pair de chiffres, deux par octet.",
+  "H9hORPfK": "Retirez le préfixe nano_ (ou xrb_) : seul le Base32 qui le suit se décode. Dans une adresse, les 52 caractères suivants sont la clé publique et les 8 derniers la somme de contrôle.",
+  "LfkeuC4T": "Base32 Nano non valide : 0, 2, l et v ne font pas partie de l’alphabet.",
+  "J6PntoW_": "Base32 Nano non valide : la longueur est incorrecte.",
+  "5dcA4Oog": "Base32 Nano non valide : les bits de remplissage de tête doivent être à zéro.",
+  "EFOwgMh6": "Base32 Nano"
  },
  "src/pages/Encode-Decode/BcryptGenerator.tsx": {
   "i8tvAi5P": "Ce n’est pas un hachage bcrypt : attendu $2a$, $2b$ ou $2y$, un coût à deux chiffres et 53 autres caractères (60 au total).",
