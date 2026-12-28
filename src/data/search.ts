@@ -9,13 +9,13 @@ import { categoryById, tools, type Tool } from './tools';
  */
 /** Lower case without accents. */
 const latin = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f’']/g, '').toLowerCase();
-const STOP = new Set('a an the of for to in into on at by with from and or is are was be my me i you your it its this that how do does did what which when where can could should would want need get find out up please help tool tools online free app website using use some any between per as best am if'.split(' ').concat(STOPS.map(latin)));
+const STOP = new Set('a an the of for to in into on at by with from and or is are was be my me i you your it its this that how do does did what which when where can could should would want need get find out up please help tool tools online free app website using use some any between per as best am if many much whats im ive these those'.split(' ').concat(STOPS.map(latin)));
 
 /** Chinese and Japanese have no spaces: 計算機 is looked up as 計算 and 算機, without the particles between words. */
 const pairs = (w: string) => (w.length < 3 || !/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u.test(w) ? [w] : Array.from({ length: w.length - 1 }, (_, i) => w.slice(i, i + 2)).filter((p) => !/^\p{Script=Hiragana}+$|[をはがのにでと]/u.test(p)));
 const words = (s: string) =>
   NATIVE
-    ? latin(s).normalize('NFKC').replace(/ß/g, 'ss').replace(/ł/g, 'l').replace(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+)/gu, ' $1 ').split(/[^\p{L}\p{N}#+ー]+/u).filter(Boolean).flatMap(pairs)
+    ? latin(s).normalize('NFKC').replace(/ß/g, 'ss').replace(/ł/g, 'l').replace(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+)/gu, ' $1 ').split(/[^\p{L}\p{N}#+ー]+/u).filter(Boolean).flatMap(pairs).filter((w) => !/^[をはがのにでとへも]$/u.test(w))
     : latin(s).split(/[^a-z0-9#+]+/).filter(Boolean);
 
 /** Words that mean the same job, folded to one before anything is compared. */
@@ -62,7 +62,7 @@ const parts = (w: string) => { const tail = TAILS.find((t) => w.length > t.lengt
 /** Words people type for something a tool calls by another name. */
 const SYNONYMS: Record<string, string> = {
   kilogram: 'weight mass', gram: 'weight mass', ounce: 'weight mass', pound: 'weight mass', stone: 'weight', tonne: 'weight', centimetre: 'length', inch: 'length', foot: 'length feet', mile: 'length distance', kilometre: 'length distance', metre: 'length', yard: 'length', litre: 'volume', gallon: 'volume', cup: 'cooking volume', tablespoon: 'cooking', teaspoon: 'cooking', fahrenheit: 'temperature', celsius: 'temperature', kelvin: 'temperature', acre: 'area', hectare: 'area', mph: 'speed', kmh: 'speed', knot: 'speed', psi: 'pressure', bar: 'pressure', joule: 'energy', calorie: 'calories', kwh: 'energy electricity', watt: 'power', horsepower: 'power', megabyte: 'data bytes', gigabyte: 'data bytes', mb: 'data bytes', gb: 'data bytes',
-  tall: 'height',
+  tall: 'height', fast: 'speed pace', far: 'distance', heavy: 'weight', jsn: 'json',
   house: 'mortgage home', home: 'mortgage house', car: 'loan fuel', borrow: 'loan', debt: 'loan credit', wage: 'salary', pay: 'salary', paycheck: 'salary', income: 'salary budget', invest: 'investment sip compound interest', stocks: 'stock', shares: 'stock', restaurant: 'tip', waiter: 'tip', shop: 'discount price', sale: 'discount', coupon: 'discount', off: 'discount',
   birthday: 'age', born: 'age', old: 'age', pregnant: 'due pregnancy ovulation', baby: 'due pregnancy', fat: 'body bmi', lose: 'calories', diet: 'calories macro tdee', drunk: 'alcohol', drink: 'alcohol water', gym: 'rep max plate', run: 'running pace', marathon: 'race pace',
   compress: 'minify', minify: 'compress', decrypt: 'encrypt', string: 'text', scale: 'resize',
@@ -94,6 +94,8 @@ interface Index {
 }
 let index: Index | undefined;
 /** What a match on this word is worth: rare words say more. */
+/** What any tool does, so no job in itself. */
+const PLAIN = new Set(['make', 'calculate', 'convert']);
 const idf = (ix: Index, w: string) => Math.log(1 + tools.length / (ix.post.get(w)?.size ?? 1));
 
 function build(): Index {
@@ -215,12 +217,15 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
   // Chinese and Japanese are cut into pairs of characters, and the pair that straddles two words (缩图 in 压缩图片) means nothing: it is not a word the best tool has failed to meet.
   const runs = query.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]{3,}/gu) ?? [];
   let seams = 0;
+  /** For each word, the tools that hold it plainly. */
+  const held: Set<number>[] = [];
   /** What each word was taken for: itself, or for a misspelt one the likeliest reading, so that "cvs to jsno" still has a direction. */
   const meant = new Map<string, string>();
   list.forEach((w, at) => {
     const best = new Map<number, number>();
     /** Tools that hold the word plainly, and not just a likeness of it somewhere in their description. */
     const plainly = new Set<number>();
+    held.push(plainly);
     let rare = 0;
     const read = readings(ix, w, at === list.length - 1);
     if (!read.length && runs.some((r) => r.includes(w))) seams++;
@@ -248,6 +253,8 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
     const share = met[t] / whole;
     if (share < 0.34) return;
     const name = ix.names[t];
+    // "Word and Character Counter" is no longer a name than "Word Frequency Counter".
+    const span = name.filter((w) => w !== 'and').length;
     let v = s * share * share;
     // "csv to json" is not "json to csv".
     let from = -1;
@@ -255,8 +262,8 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
     for (const w of order) { const k = name.indexOf(w, from + 1); if (k > from) { from = k; inOrder++; } }
     v *= 1 + 0.12 * Math.max(0, inOrder - 1);
     if (name.join(' ') === flat) v *= 1.6;
-    else if (inOrder === order.length && name.length - order.length <= 1) v *= 1.25;
-    v *= 1 - 0.015 * Math.min(8, name.length);
+    else if (inOrder === order.length && span - order.length <= 1) v *= 1.25;
+    v *= 1 - 0.015 * Math.min(8, span);
     if (sides) {
       const [takes, gives] = ix.ends[t];
       if (has(sides[0], takes) && has(sides[1], gives)) { v *= 1.6; forward.add(t); }
@@ -283,6 +290,14 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
   const lacks = (side: string[], set: Set<string>) => side.some((w) => FORMATS.has(w)) && !has(side, set);
   // Not while the last word is still a letter or two: "pdf to wo" is on its way to "word".
   const turned = sides !== null && top >= 0 && typed[typed.length - 1].length > 2 && !forward.has(top) && (out.slice(0, 5).some(([, t]) => backward.has(t)) || lacks(sides[0], ix.ends[top][0]) || lacks(sides[1], ix.ends[top][1]));
-  const loose = best < Infinity && list.length <= 4 && (hit[top] < list.length - seams || turned);
+  // The line is for a job the best tool does not do, not for a sentence with a word to spare. A word that only says "make",
+  // "calculate" or "convert" names no job ("flowchart maker"), and a tool whose own name the query spells out is the one
+  // meant: "make a barcode for my product" means the Barcode Generator. One word is a name only in a sentence ("loan approval"
+  // does not mean the Loan Calculator), and a common word never is: "image upscaler"
+  // does not mean the Image Converter. Nor does "add subtitles to video" mean the Subtitle Converter, which gives no video.
+  const missed = list.filter((w, i) => !held[i].has(top) && !PLAIN.has(fold(w))).length - seams;
+  const named = top < 0 ? [] : ix.names[top].filter((w) => !STOP.has(w) && !PLAIN.has(w));
+  const spelt = named.length > 0 && named.every((w) => order.includes(w)) && (named.length > 1 || (idf(ix, named[0]) >= 5 && typed.length - list.length > 1)) && (sides === null || forward.has(top));
+  const loose = best < Infinity && list.length <= 4 && ((missed > 0 && !spelt) || turned);
   return { tools: [...new Set(out.filter(near).map(([, t]) => tools[t]))].slice(0, limit), loose, vague: !strong.length, exact: own >= 0 };
 }

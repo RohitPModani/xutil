@@ -242,7 +242,9 @@
    "создать qr код": "qr-code-generator",
    "метры в футы": "length-converter",
    "секундомер": "stopwatch",
-   "уменьшить фото": "image-compressor"
+   "уменьшить фото": "image-compressor",
+   "генератор qr кода": "qr-code-generator",
+   "калькулятор ипотеки": "mortgage-calculator"
   },
   "fill": {
    "кредит 250 тыс 5,5% 20 лет": [
@@ -280,7 +282,8 @@
    "二维码生成": "qr-code-generator",
    "米换算英尺": "length-converter",
    "秒表": "stopwatch",
-   "缩小照片": "image-compressor"
+   "缩小照片": "image-compressor",
+   "颜色选择器": "color-picker"
   },
   "fill": {
    "贷款25万 5.5% 20年": [
@@ -319,7 +322,8 @@
    "qrコード作成": "qr-code-generator",
    "メートル フィート 換算": "length-converter",
    "ストップウォッチ": "stopwatch",
-   "写真を小さく": "image-compressor"
+   "写真を小さく": "image-compressor",
+   "画像をPDFに": "images-to-pdf"
   },
   "fill": {
    "ローン 25万円 5.5% 20年": [

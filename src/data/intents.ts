@@ -21,6 +21,13 @@ export const INTENTS: [RegExp, ...string[]][] = [
   [/(image|photo|picture|jpe?g|png).*\d ?(kb|mb)\b/, 'compress-image-to-size', 'image-compressor'],
   [/(make|create|shrink|reduce|compress).*(image|photo|picture|jpe?g|png).*(small|size|kb|mb)|(image|photo|picture).*(smaller|too (big|large))/, 'image-compressor', 'image-resizer'],
   [/(shrink|compress|downsize|optimi[sz]e) (an? |my |the |this |some )?(image|photo|picture|pic|jpe?g|png)s?\b/, 'image-compressor', 'compress-image-to-size'],
+  [/(change|adjust|alter|set|increase) (the )?(size|dimensions|resolution|width|height) of (an? |my |the |this )?(image|photo|picture|pic)\b|(image|photo|picture|pic) (size|dimensions?) (changer|change|editor)|make (an? |my |the |this )?(image|photo|picture|pic) (bigger|larger)/, 'image-resizer'],
+  [/time ?cards?\b|clock(ed|ing)? (in|out)\b|hours (i |i have |i've )?worked/, 'timesheet-calculator'],
+  [/what does .*cron|cron .*(mean|explain|in english|in words|human)|explain .*cron|read (an? |this |my )?cron/, 'cron-parser', 'cron-expression-generator'],
+  [/^(text |online |code )?diff( checker| tool| viewer| compare)?$|diff (two |between )?(texts?|files|strings)/, 'text-compare', 'file-comparer', 'json-diff'],
+  [/(data|digital|computer|disk) storage (unit )?(converter|conversion|units)|storage (unit |size )?converter/, 'bits-to-bytes'],
+  [/\b(ssl|tls)\b.*(check|test|expir|valid|cert)|certificate (checker|check|expiry|expiration)/, 'certificate-decoder'],
+  [/email (verifier|verification)|verify (an? |my |this |the )?emails?\b/, 'email-list-cleaner'],
   [/hei[cf]/, 'heic-to-jpg', 'image-converter'],
   [/(png|jpe?g|svg|image|picture|logo) (to|into|2|as) (an? )?(ico|favicon)/, 'favicon-generator'],
   [/(jpe?g|png|webp|avif|gif|bmp) (to|into|2) (jpe?g|png|webp|avif)/, 'image-converter'],
@@ -34,7 +41,7 @@ export const INTENTS: [RegExp, ...string[]][] = [
   [/(resume|cv|cover letter|essay|letter|report) (to|into|as|in) (an? )?pdf/, 'word-to-pdf', 'text-to-pdf'],
   [/(remove|delete|erase|transparent).*background/, 'remove-image-background-color'],
   [/(gps|location|metadata|exif).*(photo|image|picture)|(photo|image|picture).*(gps|location|metadata|taken)/, 'exif-viewer'],
-  [/(join|merge|combine|put).*pdfs?/, 'merge-pdf'],
+  [/(join|merge|combine).*pdfs?|put .*pdfs? (files? )?(together|into one|in one)/, 'merge-pdf'],
   [/(split|cut|separate|extract pages).*pdf/, 'split-pdf'],
   [/(take|pull|get|save|copy|keep) (some |a few |certain |specific |only |just |one |single |the |a )*pages? .*(out of|from|of) (an? |my |the )?pdf/, 'split-pdf', 'delete-pdf-pages'],
   [/(sign|signature)/, 'signature-pad'],
@@ -92,6 +99,12 @@ export const ABSENT: [RegExp, ...string[]][] = [
   [/^(online |free )?pdf (text )?edit(or|ing)?$|^edit (an? |my |the )?pdf( files?| text| online| documents?)?$|(edit|change|replace|rewrite|correct|fix) (the )?(text|words|typo) (in|on|of) (an? |my |the )?pdf/, 'pdf-to-word', 'word-to-pdf', 'add-image-to-pdf', 'pdf-header-footer', 'watermark-pdf', 'pdf-metadata-editor'],
   // Writing that takes a language model, and checking spelling.
   [/paraphras|rephras|\breword|rewrite (my |this |an? |the )?(text|sentence|essay|paragraph|article)|summari[sz]|(spell|spelling|grammar|punctuation) ?(check|checker|correct|corrector|fix)|proof ?read|plagiari|\bai (writer|writing|text|essay|detector|humani[sz]er)|essay (writer|generator|maker)/, 'readability-checker', 'word-counter'],
+  // Pictures, video and sound made by a model. Nothing comes near.
+  [/(text|script|prompt|image|photo|picture) (to|2|into) video|\bai (video|image|art|photo|picture|music|song|voice|avatar|headshot)s? ?(generator|maker|creator|generation)?$|(image|picture|art|video|music|song) (generator|generation) (from|with) (text|ai|a prompt)|text (to|2|into) (music|song)|deep ?fake/],
+  // A test of the person, not of a device.
+  [/\b(iq|personality|aptitude|mbti|myers.briggs|enneagram) (test|quiz)\b/],
+  // Naming the font in a picture. The nearest reads a font file you already have.
+  [/what(.?s| is)? (this |the |that )?font|font (identifier|finder|detector|recogni[sz]er|matcher)|(identify|find|detect|recogni[sz]e) (an? |this |the |that )?font|font (from|in) (an? |this |the )?(image|picture|photo|screenshot)/, 'font-file-info'],
   // Talking to a language model.
   [/chat ?gpt|\bai (chat|chatbot|assistant)|^chat ?bot$/, 'ai-token-estimator'],
   // Drawing a logo. The nearest draw a small mark from a letter or an emoji.
