@@ -8,9 +8,9 @@ import { PRIVATE } from './pdfFiles';
 
 /* ---- pdf.js, loaded when a tool first runs. Its worker is the packaged file; nothing is fetched from elsewhere. ---- */
 let lib: Promise<typeof import('pdfjs-dist')> | undefined;
-const pdfjs = () => (lib ??= import('pdfjs-dist').then((m) => { m.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href; return m; }));
+export const pdfjs = () => (lib ??= import('pdfjs-dist').then((m) => { m.GlobalWorkerOptions.workerSrc = new URL('pdfjs-dist/build/pdf.worker.min.mjs', import.meta.url).href; return m; }));
 
-async function openPdf(f: File): Promise<PDFDocumentProxy> {
+export async function openPdf(f: File): Promise<PDFDocumentProxy> {
   const m = await pdfjs();
   try {
     // ponytail: no CMap, standard-font or wasm folders are given, so nothing is fetched. Serve them from the package if old CJK files without their own tables matter.
@@ -31,7 +31,7 @@ type Run = { t: string; b: boolean; i: boolean };
 type Item = Run & { x: number; w: number; size: number; rtl: boolean; gap: boolean };
 type Line = { items: Item[]; runs: Run[]; x: number; y: number; size: number; n: number };
 // Some PDF writers store Chinese characters as their look-alike radicals.
-const han = (s: string) => s.replace(/[\u2E80-\u2EF3\u2F00-\u2FD5]/g, (c) => c.normalize('NFKC'));
+export const han = (s: string) => s.replace(/[\u2E80-\u2EF3\u2F00-\u2FD5]/g, (c) => c.normalize('NFKC'));
 type Para = { runs: Run[]; lines: string[]; size: number; page: number; head: number };
 const put = (runs: Run[], t: string, b: boolean, i: boolean) => { const l = runs[runs.length - 1]; if (l && l.b === b && l.i === i) l.t += t; else runs.push({ t, b, i }); };
 const flat = (runs: Run[]) => runs.map((r) => r.t).join('');

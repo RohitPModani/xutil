@@ -20,7 +20,15 @@ export const INTENTS: [RegExp, ...string[]][] = [
   [/(baby|pregnan|conceiv).*(due|when|date)|due date/, 'due-date-calculator'],
   [/(image|photo|picture|jpe?g|png).*\d ?(kb|mb)\b/, 'compress-image-to-size', 'image-compressor'],
   [/(make|create|shrink|reduce|compress).*(image|photo|picture|jpe?g|png).*(small|size|kb|mb)|(image|photo|picture).*(smaller|too (big|large))/, 'image-compressor', 'image-resizer'],
-  [/(jpe?g|png|webp|heic|avif|gif|bmp) (to|into|2) (jpe?g|png|webp|avif)/, 'image-converter'],
+  [/hei[cf]/, 'heic-to-jpg', 'image-converter'],
+  [/(png|jpe?g|svg|image|picture|logo) (to|into|2|as) (an? )?(ico|favicon)/, 'favicon-generator'],
+  [/(jpe?g|png|webp|avif|gif|bmp) (to|into|2) (jpe?g|png|webp|avif)/, 'image-converter'],
+  [/pdf (to|into|2|as) (a |an )?(png|jpe?g|images?|pictures?|photos?)/, 'pdf-to-jpg', 'extract-images-from-pdf'],
+  [/pdf (to|into|2|as) (a |an )?(excel|xlsx?|csv|spreadsheet|table)/, 'pdf-to-excel'],
+  [/(youtube|instagram|tiktok|facebook|vimeo|reels?|shorts).*(mp3|audio|sound|music|song)/, 'video-to-mp3'],
+  [/(youtube|instagram|tiktok|facebook|vimeo|reels?|shorts).*gif/, 'video-to-gif'],
+  [/(hide|protect|obfuscate).*(email|address).*(spam|bots?|scrap|website|web ?page|html)/, 'email-obfuscator'],
+  [/^(?!.*(photo|image|picture|pdf|file)).*((hide|remove|blank|black ?out|mask|censor|redact|anonymi[sz]e|scrub).*(emails?|phone|personal|private|sensitive|confidential)|personal (data|info|details)|\bpii\b)/, 'text-redactor'],
   [/(jpe?g|png|images?|photos?|pictures?) (to|into|2|as) (a )?pdf/, 'images-to-pdf'],
   [/(remove|delete|erase|transparent).*background/, 'remove-image-background-color'],
   [/(gps|location|metadata|exif).*(photo|image|picture)|(photo|image|picture).*(gps|location|metadata|taken)/, 'exif-viewer'],
@@ -67,4 +75,16 @@ export const INTENTS: [RegExp, ...string[]][] = [
   [/(calm|relax|breath|panic|anxi)/, 'breathing-exercise'],
   [/(shares?|stocks?).*(profit|gain|loss)/, 'stock-profit-calculator'],
   [/(currency|exchange rate|usd|eur|gbp|inr).* (to|in|into) (usd|eur|gbp|inr|jpy|dollars?|euros?|pounds?|rupees?)/, 'currency-codes'],
+];
+
+/** Jobs that no tool here does, each with the tools that come nearest. The box says so, and lists those in place of lookalikes. Tried before INTENTS. */
+export const ABSENT: [RegExp, ...string[]][] = [
+  // Reading the words in a picture. Nothing comes near.
+  [/\bocr\b|(image|photo|picture|scan|screenshot|handwriting|jpe?g|png) (to|into|2) (text|word|docx?|excel)|(extract|read|copy|get|grab|recogni[sz]e) (the )?(text|words) (from|in|on) (an? |my |the )?(image|photo|picture|scan|screenshot|jpe?g|png)|text recognition|scanned (pdf|document)/],
+  // Changing a video. "video to gif" and "video to mp3" name tools and are not caught: the verb has to stand alone.
+  [/(compress|shrink|reduce|resize|crop|rotate|flip|trim|cut|clip|merge|join|combine|edit|convert|reverse|mute|stabili[sz]e)\w* (an? |my |the )?(videos?|mp4s?|mov|webm|mkv)( files?| size| clips?)?$|^(videos?|mp4|mov|webm|mkv) (compress|shrink|reduc|resiz|crop|rotat|trim|cut|clip|merg|join|combin|edit|convert)\w*$|make (an? |my |the )?video smaller|reduce (the )?video (file )?size/, 'video-to-gif', 'video-to-mp3', 'video-frame-extractor', 'video-file-size-calculator'],
+  // Changing the words of a PDF.
+  [/^(online |free )?pdf (text )?edit(or|ing)?$|^edit (an? |my |the )?pdf( files?| text| online| documents?)?$|(edit|change|replace|rewrite|correct|fix) (the )?(text|words|typo) (in|on|of) (an? |my |the )?pdf/, 'pdf-to-word', 'word-to-pdf', 'add-image-to-pdf', 'pdf-header-footer', 'watermark-pdf', 'pdf-metadata-editor'],
+  // A picture of another site: a page cannot look at one.
+  [/(screenshot|screen ?shot|screen ?capture|snapshot|capture) (of )?(an? |my |the |full |whole |entire )*(web ?sites?|web ?pages?|urls?|page|site)|(web ?site|web ?page|url|full ?page) (screenshot|screen ?shot|capture)/, 'screenshot-beautifier', 'screen-recorder'],
 ];

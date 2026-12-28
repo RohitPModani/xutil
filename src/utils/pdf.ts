@@ -80,19 +80,73 @@ export const pageSpan = (pages: number[]) => (pages.length > 1 ? `${pages[0]}-${
 
 /* ---- Reading and writing ----------------------------------------------- */
 
+/** The key that `withoutLeftovers` puts in place of /Type. */
+export const LEFTOVER = PDFName.of('Dead');
+
+/**
+ * The bytes pdf-lib can be trusted with. pdf-lib reads a file from top to bottom
+ * and unpacks every object stream it meets, without asking the file's index
+ * (xref) whether that stream is in use. Apple's PDFKit, which Preview saves
+ * with, writes each object out plainly under a new number and still carries the
+ * old object stream and index stream along. Unpacked, their objects take the
+ * place of the live ones that now have those numbers: the title goes and pages
+ * lose their content.
+ *
+ * An index made of plain tables alone cannot point into an object stream, so in
+ * such a file each of them is a leftover. Their /Type becomes /Dead in a copy,
+ * which makes pdf-lib read them as ordinary streams; `loadPdf` then drops them.
+ * A file indexed in any other way comes back as it is.
+ * ponytail: a file indexed by a stream is trusted as before. If one turns up with a dead object stream in it, read the index entries to see which streams are in use.
+ */
+export function withoutLeftovers(bytes: Uint8Array): Uint8Array {
+  const read = (part: Uint8Array) => new TextDecoder('latin1').decode(part);
+  // The last startxref says where the index starts, and a plain table starts with the word xref.
+  let at = Number(/startxref\s+(\d+)\D*$/.exec(read(bytes.subarray(-1024)))?.[1]);
+  if (read(bytes.subarray(at, at + 4)) !== 'xref') return bytes;
+  const text = read(bytes);
+  // Where the objects are, from every table: the trailer after a table names the table of the edit before it.
+  const offsets = new Set<number>();
+  for (const seen = new Set<number>(); ; ) {
+    const trailer = text.indexOf('trailer', at);
+    const dict = text.slice(trailer, text.indexOf('startxref', trailer));
+    // A table that points on to an index stream (a hybrid file) has object streams in use.
+    if (seen.has(at) || !text.startsWith('xref', at) || trailer < 0 || dict.includes('/XRefStm')) return bytes;
+    seen.add(at);
+    for (const [, offset] of text.slice(at, trailer).matchAll(/(\d{10}) \d{5} n/g)) offsets.add(Number(offset));
+    const prev = /\/Prev\s+(\d+)/.exec(dict);
+    if (!prev) break;
+    at = Number(prev[1]);
+  }
+  // Only what the index calls an object is looked at, and only up to the word stream, so no stream's own bytes are ever changed.
+  const head = /(\s*\d+\s+\d+\s+obj\s*<<(?:(?!endobj|stream)[^])*?\/)Type\s*\/(?:ObjStm|XRef)\b(?:(?!endobj|stream)[^])*stream/y;
+  let out = bytes;
+  for (const offset of offsets) {
+    head.lastIndex = offset;
+    const found = head.exec(text);
+    if (!found) continue;
+    if (out === bytes) out = new Uint8Array(bytes);
+    out.set([68, 101, 97, 100], offset + found[1].length); // "Dead" over "Type"
+  }
+  return out;
+}
+
 /**
  * Opens a PDF, turning pdf-lib's errors into a sentence that can follow a file name.
  * pdf-lib stamps its own Producer and modification date on anything it opens;
  * `keepMetadata` stops that, for tools that show or preserve the original values.
  */
 export async function loadPdf(bytes: Uint8Array | ArrayBuffer, keepMetadata = false): Promise<PDFDocument> {
+  const given = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const safe = withoutLeftovers(given);
   let doc: PDFDocument;
   try {
-    doc = await PDFDocument.load(bytes, { updateMetadata: !keepMetadata });
+    doc = await PDFDocument.load(safe, { updateMetadata: !keepMetadata });
   } catch (e) {
     const encrypted = e instanceof Error && /encrypted/i.test(e.message);
     throw new Error(encrypted ? 'is password-protected. Remove the password first.' : 'could not be read as a PDF. It may be damaged.');
   }
+  // The leftovers hold the file's earlier title and author, and pdf-lib writes every object it holds.
+  if (safe !== given) for (const [ref, o] of doc.context.enumerateIndirectObjects()) if (o instanceof PDFStream && o.dict.has(LEFTOVER)) doc.context.delete(ref);
   // A damaged page tree makes pdf-lib throw here, not in load().
   let count = 0;
   try {

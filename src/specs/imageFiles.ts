@@ -90,7 +90,7 @@ const effect = (suffix: string, fields: FieldDef[], f: (p: Px, v: Vals) => Px, a
   },
   about,
 });
-const PRIVATE: [string, string] = ['Is my picture uploaded?', 'No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.'];
+export const PRIVATE: [string, string] = ['Is my picture uploaded?', 'No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.'];
 
 /** Wraps text to a width in the current font. */
 function wrap(ctx: CanvasRenderingContext2D, s: string, width: number) {

@@ -108,8 +108,36 @@ export const HELP: Help[] = [
   },
 ];
 
+const TONGUE = /(english|spanish|french|german|hindi|chinese|japanese|arabic|russian|italian|portuguese|dutch|polish|korean|turkish|urdu|bengali|tamil|marathi)/.source;
+
+/**
+ * Jobs that need a server, which no tool here has. Saying so beats offering
+ * the nearest tools as if they were the answer. These are not help topics:
+ * the "help" reply does not list them.
+ */
+export const ELSEWHERE: Help[] = [
+  {
+    re: /^(what(.?s| is) )?my (public |external |own )?ip( address)?$|^(show|find|check|get|see) my (public )?ip|^ip (address )?(lookup|location|checker|finder)|^whois|^(dns|domain|nameserver) (lookup|check|checker)$|^(internet|wi-?fi|broadband|network|connection|download|upload) speed( test| check)?$|^speed ?test (for |of )?(my )?(internet|wi-?fi|broadband|connection)|^ping( test| check)?( (an? |my |the )?(web ?site|server|host|ip( address)?|domain|url))?$|^(web ?site|web ?page|page|site|server) (speed|load(ing)? (speed|time)|response time|uptime|ping)( test| check| checker| tester)?$|^pagespeed( insights| test)?$|^(test|check|measure) (my |an? |the )?(web ?site|web ?page|page|site) (speed|load(ing)? time)$|^(is )?(my |an? |the )?(web ?site|site) (is )?(down|up)( checker| check)?$|^(web ?site )?(uptime|down ?time) (check|checker|monitor)$|^(live |today'?s? |current )?(currency|money|forex|fx) (convert(er|or)|conversion|exchange|calculator|rates?)( rates?)?$|^(currency )?exchange rates?( today)?$|\b(usd|eur|gbp|inr|jpy|cny|aud|cad|chf|aed|sgd|hkd|nzd|sek|nok|dkk|pln|rub|brl|mxn|zar|krw|sar|thb|idr|myr|pkr|bdt|btc|eth) (to|into|in|2|vs) (usd|eur|gbp|inr|jpy|cny|aud|cad|chf|aed|sgd|hkd|nzd|sek|nok|dkk|pln|rub|brl|mxn|zar|krw|sar|thb|idr|myr|pkr|bdt|btc|eth)\b|\b(dollars?|euros?|rupees?|yen|yuan|pesos?|dirhams?|francs?|bitcoin) (to|into|in) (dollars?|euros?|rupees?|yen|yuan|pesos?|dirhams?|francs?|bitcoin|pounds?)\b|\bpounds? (to|into|in) (dollars?|euros?|rupees?|yen|yuan|pesos?|dirhams?|francs?|bitcoin)\b/,
+    key: 'what is my ip',
+    q: 'Looking something up on the internet',
+    a: 'XUtil cannot do this. Finding your public IP address, looking up a domain, testing a website or a connection, or getting today’s exchange rates means asking a server, and nothing you do here leaves your browser.',
+  },
+  {
+    re: new RegExp(`^(google )?translat(e|or|ion)( this| text| a| my| from| to| into)* ${TONGUE}|${TONGUE} (to|into|2) ${TONGUE}|^(google translate|language translator|translate (a )?(text|sentence|document|page|website))$`),
+    key: 'translate english to spanish',
+    q: 'Translating between languages',
+    a: 'XUtil cannot translate between languages. That takes a server or a very large model, and every tool here runs in your browser alone.',
+  },
+  {
+    re: /(youtube|instagram|tiktok|facebook|twitter|vimeo|reels?|shorts)( videos?)? (to|into|2|as) (mp3|mp4|wav|gif|audio)|(download|save|rip|grab) (a |an |the |my |from )?(youtube|instagram|tiktok|facebook|twitter|vimeo|reels?)|(youtube|instagram|tiktok|facebook|twitter|vimeo|reels?|video) download(er)?/,
+    key: 'youtube to mp3',
+    q: 'Downloading from other sites',
+    a: 'XUtil cannot fetch videos or music from other sites, because that needs a server. Once the file is on your device, the video tools here can take out its sound or make a GIF of it.',
+  },
+];
+
 /** The answer to a question about the site, if that is what was typed. */
 export const helpFor = (q: string) => {
   const low = q.toLowerCase().replace(/[’`]/g, "'").replace(/[?!.\s]+$/, '').replace(/^(hi|hello|hey|please)[, ]+/, '');
-  return low.length < 100 ? HELP.find((h) => h.re.test(low)) : undefined;
+  return low.length < 100 ? [...HELP, ...ELSEWHERE].find((h) => h.re.test(low)) : undefined;
 };

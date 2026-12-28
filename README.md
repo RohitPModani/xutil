@@ -10,7 +10,7 @@
 <h1 align="center">XUtil</h1>
 
 <p align="center">
-  1118 free tools that run entirely in your browser. Nothing you type or open is uploaded.<br>
+  1127 free tools that run entirely in your browser. Nothing you type or open is uploaded.<br>
   <a href="https://xutil.in"><strong>xutil.in</strong></a> · <a href="https://xutil.in/guides">Guides</a> · <a href="#-self-host">Self-host</a> · <a href="CONTRIBUTING.md">Contribute</a>
 </p>
 
@@ -78,7 +78,7 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 ## 🛠️ Available Tools
 
 <!-- tools:start -->
-1118 tools in 21 categories. Each links to its page on [xutil.in](https://xutil.in).
+1127 tools in 21 categories. Each links to its page on [xutil.in](https://xutil.in).
 
 ### [Quick calculators](https://xutil.in/calculators)
 
@@ -631,6 +631,11 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 - [Word to PDF Converter](https://xutil.in/word-to-pdf): A Word document as a PDF, without Word.
 - [PDF to Text Converter](https://xutil.in/pdf-to-text): Every word of a PDF as plain text.
 - [PDF to JPG Converter](https://xutil.in/pdf-to-jpg): Each page of a PDF as a picture.
+- [Compress PDF](https://xutil.in/compress-pdf): Make a PDF smaller by shrinking the pictures in it, with the text left as text.
+- [Unlock PDF](https://xutil.in/unlock-pdf): Remove the password from a PDF that you can open.
+- [Protect PDF](https://xutil.in/protect-pdf): Put a password on a PDF with AES-256 encryption.
+- [Excel to PDF Converter](https://xutil.in/excel-to-pdf): A spreadsheet as a PDF, with one table for each sheet.
+- [PDF to Excel Converter](https://xutil.in/pdf-to-excel): The tables of a PDF as a spreadsheet.
 
 ### [Images](https://xutil.in/image-tools)
 
@@ -697,6 +702,8 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 - [Drawing Board](https://xutil.in/drawing-board): Sketch with mouse, finger or pen.
 - [Signature Pad](https://xutil.in/signature-pad): Sign and save it without background.
 - [Video Frame Extractor](https://xutil.in/video-frame-extractor): Save still pictures from a video.
+- [HEIC to JPG Converter](https://xutil.in/heic-to-jpg): iPhone HEIC photos as JPG, PNG or WebP, several at once.
+- [Video to GIF Converter](https://xutil.in/video-to-gif): A part of a video as an animated GIF.
 
 ### [Audio & device tests](https://xutil.in/audio-device-tools)
 
@@ -757,6 +764,8 @@ To build it yourself, clone the repo and run `docker build -t xutil .`. Without 
 - [Spirit Level](https://xutil.in/spirit-level): Your phone as a bubble level.
 - [Keep Screen Awake](https://xutil.in/keep-screen-awake): Stops the screen from going dark.
 - [Vibration Test](https://xutil.in/vibration-test): Test and design phone vibration.
+- [Video to MP3 Converter](https://xutil.in/video-to-mp3): The sound of a video as an MP3, whole or only a part.
+- [Audio to MP3 Converter](https://xutil.in/audio-to-mp3): WAV, M4A, OGG or FLAC to MP3 at the bitrate you choose.
 
 ### [Files & archives](https://xutil.in/file-tools)
 
@@ -1317,3 +1326,5 @@ After a deploy that changes pages, `npm run indexnow` tells Bing and other Index
 ## 📄 Licence
 
 [MIT](LICENSE) © Rohit P Modani
+
+Two tools load a library under the LGPL-3.0, unchanged and as a file of its own: HEIC to JPG uses [libheif-js](https://www.npmjs.com/package/libheif-js), and the MP3 converters use [@breezystack/lamejs](https://www.npmjs.com/package/@breezystack/lamejs). Each package carries its licence text.

@@ -6,6 +6,7 @@
 // published metrics (digits 556 wide, "A" 667, capitals 718 high, per 1000).
 import ts from 'typescript';
 import { readFileSync } from 'node:fs';
+import pdfkitSample from './pdfkit-sample.mjs';
 import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFNumber, PDFRawStream, PDFString, StandardFonts, decodePDFRawStream, degrees } from 'pdf-lib';
 
 /** A whole src/utils module, transpiled; bare imports are pointed at node_modules. */
@@ -368,6 +369,53 @@ await throws('encrypted: page numbers write nothing', () => P.addPageNumbers(enc
 await throws('encrypted: watermark writes nothing', () => P.watermarkPdf(encrypted, { ...markBase, pages: [1] }), refused);
 await throws('encrypted: remove metadata writes nothing', () => P.removeMetadata(encrypted), refused);
 await throws('damaged: a file that is not a PDF is reported', () => P.rotatePdf(new TextEncoder().encode('not a pdf'), [1], 90), /^could not be read as a PDF/);
+
+/* ---- A file saved again by Apple's PDFKit --------------------------------- */
+
+// pdf-lib alone unpacks the object stream that PDFKit left behind over the live objects: the title goes, and page 1 points at a font where its text was.
+{
+  const pdfkit = Buffer.from(pdfkitSample, 'base64');
+  const pdfkitText = latin1(pdfkit);
+  const words = [hex('Page one alpha'), hex('Page two bravo')];
+  /** The text each of two pages draws, as written in its content stream. */
+  const said = (doc) => [1, 2].map((p) => { try { return /<([0-9A-F]+)> Tj/.exec(contents(doc, p).join(''))?.[1]; } catch (e) { return e.message; } });
+  const saved = await P.loadPdf(pdfkit, true);
+  eq('pdfkit: title and author are the live ones', [P.readMetadata(saved).title, P.readMetadata(saved).author], ['Quarterly Report', 'Anna Example']);
+  eq('pdfkit: each page keeps its own text', said(saved), words);
+  eq('pdfkit: the eight live objects are held, the two leftovers are not', saved.context.enumerateIndirectObjects().map(([ref]) => ref.objectNumber), [1, 2, 3, 4, 5, 6, 7, 8]);
+  eq('pdfkit: the bytes given are not changed', latin1(pdfkit), pdfkitText);
+  const turnedAgain = await reopen(await P.rotatePdf(pdfkit, [1], 90));
+  eq('pdfkit: a rotated copy keeps text, title and turn', [said(turnedAgain), turnedAgain.getTitle(), turnedAgain.getPages().map((p) => p.getRotation().angle)], [words, 'Quarterly Report', [90, 0]]);
+  eq('pdfkit: a kept page is the page asked for', said(await reopen(await P.keepPages(pdfkit, [2, 1]))), [words[1], words[0]]);
+  const numbered = await reopen(await P.addPageNumbers(pdfkit, { position: 'bottom-centre', format: 'n', start: 1, firstPage: 1, size: 10, margin: 20 }));
+  eq('pdfkit: page numbers go on top of the text, not in place of it', said(numbered), words);
+  const bare = await P.removeMetadata(pdfkit);
+  // "Qu" and "An" as PDFKit and pdf-lib write them (UTF-16 in hex), and as plain text.
+  const traces = (t) => ['feff00510075', 'feff0041006e', 'Quarterly', 'Anna'].filter((m) => t.toLowerCase().includes(m.toLowerCase()));
+  // Once in the live Info dictionary, in the open, and once packed inside the leftover object stream.
+  eq('pdfkit: the file holds the title and author twice', [traces(pdfkitText), traces(allStreams(await PDFDocument.load(P.withoutLeftovers(pdfkit))))], [['feff00510075', 'feff0041006e'], ['feff00510075', 'feff0041006e']]);
+  eq('pdfkit: remove metadata leaves neither in the bytes nor in any stream, the leftover one included', [traces(latin1(bare)), traces(allStreams(await reopen(bare))), said(await reopen(bare))], [[], [], words]);
+
+  // Which files are changed before pdf-lib reads them, and how.
+  const marked = P.withoutLeftovers(pdfkit);
+  eq('pdfkit: only the two leftovers are renamed, byte for byte', [marked.length, latin1(marked).match(/\/\w+\s*\/(?:ObjStm|XRef)\b/g), [...marked].filter((b, i) => b !== pdfkit[i]).length], [pdfkit.length, ['/Dead /ObjStm', '/Dead /XRef'], 8]);
+  // The same file after one more edit that appends a table of its own: the first table is found through /Prev.
+  const appended = Buffer.from(`${pdfkitText}xref\n0 1\n0000000000 65535 f \ntrailer\n<< /Size 11 /Root 4 0 R /Info 5 0 R /Prev ${/startxref\s+(\d+)\s+%%EOF\s*$/.exec(pdfkitText)[1]} >>\nstartxref\n${pdfkit.length}\n%%EOF\n`, 'latin1');
+  eq('pdfkit: an edit appended later does not hide the leftovers', [said(await P.loadPdf(appended, true)), P.readMetadata(await P.loadPdf(appended, true)).title], [words, 'Quarterly Report']);
+  // A plain table that points on to an index stream has object streams in use.
+  const hybrid = Buffer.from(pdfkitText.replace(/trailer\s*<</, '$& /XRefStm 16 '), 'latin1');
+  eq('pdfkit: a hybrid file is left as it is', [latin1(hybrid).includes('/XRefStm 16'), P.withoutLeftovers(hybrid) === hybrid], [true, true]);
+  const packed = await PDFDocument.create().then((doc) => (doc.addPage(sizeOf(1)), doc.save()));
+  const plain = await PDFDocument.create().then((doc) => (doc.addPage(sizeOf(1)), doc.save({ useObjectStreams: false })));
+  // An attachment stored as it is can hold the words of an object stream. Those bytes belong to the attachment.
+  const attached = await PDFDocument.create().then((doc) => {
+    doc.addPage(sizeOf(1));
+    doc.context.register(doc.context.stream('9 0 obj\n<< /Type /ObjStm /N 1 /First 4 >>\nstream\n1 0 <<>>\nendstream\nendobj\n'));
+    return doc.save({ useObjectStreams: false });
+  });
+  eq('pdfkit: files without leftovers come back as the same bytes', [packed, plain, attached, ten, encrypted, new Uint8Array(0)].map((b) => P.withoutLeftovers(b) === b), [true, true, true, true, true, true]);
+  eq('pdfkit: and an attachment that looks like an object stream is still there', [latin1(attached).includes('/Type /ObjStm'), (await P.loadPdf(attached)).getPageCount()], [true, 1]);
+}
 
 console.log(bad ? `${bad} of ${total} checks failed` : `all ${total} checks pass`);
 process.exit(bad ? 1 : 0);

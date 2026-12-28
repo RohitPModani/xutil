@@ -41,7 +41,7 @@ async function embed(out: PDFDocument, src: PDFDocument) {
   }
   return list;
 }
-const wrap = (font: Pen, size: number, width: number, s: string): string[] =>
+export const wrap = (font: Pen, size: number, width: number, s: string): string[] =>
   s.split('\n').flatMap((line) => {
     const out: string[] = [];
     let cur = '';
@@ -718,7 +718,7 @@ const specs: Specs = {
 };
 
 /** Undoes PNG row filters, which PDF writers use before compressing. */
-function unfilter(raw: Uint8Array, w: number, h: number, c: number): Uint8Array {
+export function unfilter(raw: Uint8Array, w: number, h: number, c: number): Uint8Array {
   const row = Math.round(w * c);
   const out = new Uint8Array(row * h);
   const bpp = Math.max(1, Math.round(c));

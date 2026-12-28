@@ -2,7 +2,7 @@ import { cut, dB, biquad, fade, fft, gain, join, limit, loudParts, mono, peak, r
 import { check, escapeXml, fix, num, percent, pos, select, unit, type About, type FieldDef, type Out, type Specs, type Vals } from './engine';
 
 /** Decodes anything the browser can play, at the file's own rate where that is known. */
-async function open(file: File): Promise<Sound> {
+export async function open(file: File): Promise<Sound> {
   const bytes = await file.arrayBuffer();
   const v = new DataView(bytes);
   // decodeAudioData converts to the context's rate; reading it from a WAV keeps those untouched.
@@ -17,10 +17,10 @@ async function open(file: File): Promise<Sound> {
   if (!a.length) throw new Error('This file holds no sound.');
   return { rate: a.sampleRate, channels: Array.from({ length: a.numberOfChannels }, (_, i) => a.getChannelData(i) as Float32Array<ArrayBuffer>) };
 }
-const base = (f: File) => f.name.replace(/\.[^.]+$/, '') || 'audio';
+export const base = (f: File) => f.name.replace(/\.[^.]+$/, '') || 'audio';
 const bits = select('bits', 'Save as', [['16', 'WAV, 16 bit'], ['24', 'WAV, 24 bit'], ['32', 'WAV, 32 bit float']]);
 const wav = (s: Sound, name: string, b = '16') => ({ name: `${name}.wav`, blob: new Blob([toWav(s, Number(b) as 16)], { type: 'audio/wav' }) });
-const clock = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
+export const clock = (t: number) => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
 const length = (s: Sound): [string, string] => ['Length', clock(seconds(s))];
 
 /** Four bars of drums and a bass line at 120 BPM, made in the browser. */
@@ -44,10 +44,10 @@ export const sampleSound = (rate = 22050): Sound => {
   }
   return { rate, channels: [l, r] };
 };
-const sampleFile = (name = 'sample.wav', s = sampleSound()) => new File([toWav(s)], name, { type: 'audio/wav' });
+export const sampleFile = (name = 'sample.wav', s = sampleSound()) => new File([toWav(s)], name, { type: 'audio/wav' });
 const AUDIO = 'audio/*,video/mp4,video/webm,.mp3,.wav,.m4a,.ogg,.flac,.aac,.opus';
-const one = { accept: AUDIO, label: 'Audio', hint: 'MP3, WAV, M4A, OGG, FLAC, or the sound of a video, up to 200 MB.', maxMB: 200, sample: async () => [sampleFile()] };
-const LOCAL: [string, string] = ['Is my recording uploaded?', 'No. It is opened and changed in this tab, so it stays private and also works offline.'];
+export const one = { accept: AUDIO, label: 'Audio', hint: 'MP3, WAV, M4A, OGG, FLAC, or the sound of a video, up to 200 MB.', maxMB: 200, sample: async () => [sampleFile()] };
+export const LOCAL: [string, string] = ['Is my recording uploaded?', 'No. It is opened and changed in this tab, so it stays private and also works offline.'];
 const WAV: [string, string] = ['Why is the result a WAV file?', 'WAV keeps the full quality, and every program opens it. Browsers have no built-in MP3 writer.'];
 
 const effect = (suffix: string, fields: FieldDef[], f: (s: Sound, v: Vals) => Sound | { sound: Sound; rows?: Out['rows']; note?: string }, about: About) => ({
