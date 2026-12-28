@@ -1,11 +1,15 @@
 // The search box: phrases must find their tool, questions must get the right
 // answer, and both must be quick enough to run on every keystroke.
-import { bundleTs, categories, loadSpecs, tools } from "./registry.mjs";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { bundleTs, categories, loadSpecs, root, tools } from "./registry.mjs";
 
-const { searchTools } = await bundleTs("src/data/search.ts");
+const { searchTools, learn: teach } = await bundleTs("src/data/search.ts");
 const { INTENTS } = await bundleTs("src/data/intents.ts");
 const { answer, recognise } = await bundleTs("src/utils/answer.ts");
-const { ask } = await bundleTs("src/data/ask.ts");
+const { ask, learn } = await bundleTs("src/data/ask.ts");
+// With the searches people type for each tool, as the page has them a moment after it loads.
+for (const f of [teach, learn]) f(JSON.parse(readFileSync(join(root, "src/data/asks/en.json"), "utf8")));
 const { prefill } = await bundleTs("src/specs/prefill.ts");
 let bad = 0;
 const fail = (m) => { bad++; console.log(`FAIL ${m}`); };
@@ -103,7 +107,9 @@ const NOT_HERE = {
   "youtube to mp3": "Downloading from other sites", "download youtube video": "Downloading from other sites", "instagram video downloader": "Downloading from other sites",
 };
 for (const [q, want] of Object.entries(NOT_HERE)) { const got = ask(q); if (got.help?.q !== want) fail(`“${q}” should be answered by “${want}”, not ${got.help?.q ?? "nothing"}`); }
-for (const q of ["pdf to pptx", "ppt to pdf", "png to svg", "pdf xyzzy", "mp4 to avi", "webm to mp4", "speech to text", "ping pong table", "image upscaler", "colorize photo", "add subtitles to video", "url shortener", "dwg viewer", "remove object from photo", "loan approval", "tip jar", "survey maker", "quiz maker", "certificate maker", "domain name generator"]) if (!ask(q).loose) fail(`“${q}” has no tool, and the box should say so`);
+for (const q of ["pdf to pptx", "ppt to pdf", "png to svg", "pdf xyzzy", "mp4 to avi", "webm to mp4", "speech to text", "ping pong table", "image upscaler", "colorize photo", "add subtitles to video", "url shortener", "dwg viewer", "remove object from photo", "loan approval", "tip jar", "survey maker", "quiz maker", "certificate maker", "domain name generator"]) if (!ask(q).loose && !ask(q).unsure && ask(q).tools.length) fail(`“${q}” has no tool, and the box should say that these are only the closest`);
+// A file type no tool turns into the other is certain, and said outright.
+for (const q of ["pdf to pptx", "ppt to pdf", "png to svg", "mp4 to avi", "webm to mp4"]) if (!ask(q).loose) fail(`“${q}” is a conversion no tool does, and the box should say so`);
 // Jobs no tool does (ABSENT) say so and list the nearest tools chosen by hand, or none.
 const ABSENT_FIRST = { "ocr": undefined, "image to text": undefined, "extract text from image": undefined, "video compressor": "video-to-gif", "compress video": "video-to-gif", "cut video": "video-to-gif", "video converter": "video-to-gif", "pdf editor": "pdf-to-word", "edit pdf": "pdf-to-word", "screenshot website": "screenshot-beautifier", "website screenshot": "screenshot-beautifier", "paraphrase": "readability-checker", "spell check": "readability-checker", "summarize text": "readability-checker", "logo maker": "favicon-generator", "resume template": "word-to-pdf", "chatgpt": "ai-token-estimator", "text to video": undefined, "ai image generator": undefined, "iq test": undefined, "what font is this": "font-file-info", "pdf reader": "pdf-info", "video player": undefined, "file transfer": "zip-file-creator", "business card maker": "vcard-generator", "thumbnail maker": "social-media-image-resizer", "poster maker": "add-text-to-image", "proxy": "nginx-config-generator",
   "dictionary": undefined, "greeting card maker": "add-text-to-image", "form builder": undefined, "chess": "chess-clock", "sticker maker": "address-label-maker", "slideshow maker": "gif-maker", "how do i minify javascript": "javascript-beautifier", "check my grammar": "readability-checker", "split a long video": "video-to-gif" };
@@ -111,14 +117,23 @@ for (const [q, first] of Object.entries(ABSENT_FIRST)) { const got = ask(q); if 
 // A misspelt word is taken for the nearest word of a name or keyword, and for nothing when none is near.
 const TYPOS = { "pasword genrator": "password-generator", "calender": "calendar-generator", "jsno formatter": "json-formatter", "pfd merge": "merge-pdf", "imge resizer": "image-resizer", "cvs to json": "csv-to-json", "pfd to word": "pdf-to-word", "stopwach": "stopwatch", "compres pdf": "compress-pdf", "jsn formater": "json-formatter", "wrod counter": "word-counter", "text compre": "text-compare", "webcam tst": "webcam-test", "pallete generator": "color-shades-generator" };
 for (const [q, want] of Object.entries(TYPOS)) { const got = ask(q).tools; if (got[0]?.slug !== want || got.length > 8) fail(`“${q}” should lead with ${want} and a short list, not ${got.length} tools from ${got[0]?.slug ?? "nothing"}`); }
-for (const q of ["wheather", "ping pong", "xyzzy"]) if (ask(q).tools.length) fail(`“${q}” is no word of any tool, but ${ask(q).tools[0].slug} is offered for it`);
+// Nor is a word that every JavaScript object answers to.
+for (const q of ["wheather", "xyzzy", "valueOf", "hasOwnProperty"]) if (ask(q).tools.length) fail(`“${q}” is no word of any tool, but ${ask(q).tools[0].slug} is offered for it`);
+// A phrase that says more than the search makes its tool a candidate, under the line that these are only the closest.
+for (const [q, slug] of Object.entries({ "transcribe audio": "audio-speed-changer", "distance between cities": "gps-distance-calculator" })) { const got = ask(q); if (!got.unsure || !got.tools.some((t) => t.slug === slug)) fail(`“${q}” should list ${slug} as a near match and say that it is one`); }
+// And a search that names its tool carries no line for a spare word one of its phrases holds.
+for (const q of ["create a strong passphrase", "add a watermark to my photo"]) if (ask(q).loose || ask(q).unsure) fail(`“${q}” names its tool, and the box should not say it is only close`);
+// Sending a file somewhere is a job no tool does; cutting one up to send is the File Splitter's.
+{ const got = ask("need to send a big file in parts"); if (got.loose || got.tools[0]?.slug !== "file-splitter") fail(`“need to send a big file in parts” should lead with file-splitter and not say that no tool does it`); }
+// A misspelt word is a guess, and the box may say that what it lists is only the closest.
+const MISSPELT = /pasword|genrator|jsno|pfd|imge|cvs|tst\b|tempreture/;
 // A tool's own name finds that tool, with no word of there being none.
-for (const t of tools) { const got = ask(t.name); if (got.tools[0]?.slug !== t.slug || got.loose) fail(`“${t.name}” ${got.loose ? "is said to have no tool" : `leads with ${got.tools[0]?.slug ?? "nothing"}, not ${t.slug}`}`); }
+for (const t of tools) { const got = ask(t.name); if (got.tools[0]?.slug !== t.slug || got.loose || got.unsure) fail(`“${t.name}” ${got.loose || got.unsure ? "is said to have no tool" : `leads with ${got.tools[0]?.slug ?? "nothing"}, not ${t.slug}`}`); }
 // Whole sentences: the tool for the job comes first, whatever other words the sentence has.
 const SENTENCES = { "shrink a photo for email": "image-compressor", "check if my password is safe": "password-strength-checker", "how tall is 180 cm in feet": "length-converter", "combine photos into one pdf": "images-to-pdf", "take pages out of a pdf": "split-pdf", "turn a spreadsheet into json": "csv-to-json", "put a watermark on my pdf": "watermark-pdf", "change the size of a picture": "image-resizer", "what does this cron mean": "cron-parser", "time card": "timesheet-calculator", "diff checker": "text-compare",
   "what's my ideal weight": "ideal-weight-calculator", "how many hours did i work": "timesheet-calculator", "compare two pieces of text": "text-compare", "what's the tip on a 45 dollar bill": "tip-calculator", "how much is my loan per month": "loan-calculator", "make a barcode for my product": "barcode-generator", "how fast am i running": "running-pace-calculator", "how many days are left in the year": "event-countdown", "data storage converter": "bits-to-bytes", "flowchart maker": "mermaid-diagram-editor",
   "zodiac sign": "zodiac-sign-calculator", "significant figures": "significant-figures-calculator", "percent change": "percentage-calculator", "protein calculator": "macro-calculator", "how long to pay off my loan": "loan-calculator", "pick a random card": "playing-card-drawer", "how loud is this room": "sound-level-meter", "can i combine two images": "image-collage-maker", "what is 3/4 as a decimal": "fraction-to-decimal", "how to hash a string": "hash-generator", "make a photo square": "image-cropper",
-  "what does this jwt contain": "jwt-decoder", "choose between two options": "decision-maker", "how much will i have when i retire": "retirement-calculator", "pdf split": "split-pdf", "what's 15 times 12": "scientific-calculator", "how to convert png to jpg": "image-converter", "webcam tst": "webcam-test", "email signature": "email-signature-generator", "file signature": "file-signatures", "two factor authentication": "totp-generator",
+  "who goes first": "coin-flipper", "when will i ovulate": "ovulation-calculator", "what does this jwt contain": "jwt-decoder", "choose between two options": "decision-maker", "how much will i have when i retire": "retirement-calculator", "pdf split": "split-pdf", "what's 15 times 12": "scientific-calculator", "how to convert png to jpg": "image-converter", "webcam tst": "webcam-test", "email signature": "email-signature-generator", "file signature": "file-signatures", "two factor authentication": "totp-generator",
   "how do i write a cron job": "cron-expression-generator", "what colour is this hex code": "color-name-finder", "generate random names": "mock-data-generator", "how much is 50 dollars with tax": "sales-tax-calculator", "how much interest will i earn": "compound-interest-calculator", "add days to date": "date-calculator", "i need to blur a face": "pixelate-image", "set a 10 minute timer": "countdown-timer", "markdown editor": "markdown-preview", "unit converter": "length-converter", "how many words is my essay": "word-counter", "ebook reader": "epub-to-text" };
 for (const [q, want] of Object.entries(SENTENCES)) { const got = ask(q).tools; if (got[0]?.slug !== want) fail(`“${q}” should lead with ${want}, not ${got[0]?.slug ?? "nothing"}`); }
 // A sentence that names its tool lists that tool and a few more, not every tool with one of its words.
@@ -132,7 +147,7 @@ const STRAYS = {
   "what's 15 times 12": "time-calculator online-clock", "how to convert png to jpg": "pdf-to-jpg svg-to-png", "zodiac sign": "signature-pad", "significant figures": "signature-pad", "how long to pay off my loan": "days-between-dates", "can i combine two images": "csv-joiner",
 };
 for (const [q, not] of Object.entries(STRAYS)) { const got = ask(q).tools.map((t) => t.slug); for (const slug of not.split(" ")) { if (!tools.some((t) => t.slug === slug)) fail(`STRAYS names ${slug}, which is no tool`); if (got.includes(slug)) fail(`“${q}” lists ${slug}, which has nothing to do with it`); } }
-for (const q of [...Object.keys(FIND), "speed test", "translate", "ip", "dns records", "best pdf merger", "sign pdf", "video to mp3 converter", "pasword genrator", "jsno formatter", "pfd merge", "imge resizer", "cvs to json", "pdf to wo", "rankine", "mortgage payment", "convert my resume to pdf", ...Object.keys(SENTENCES)]) if (ask(q).loose) fail(`“${q}” is said to have no tool, though ${ask(q).tools[0]?.slug} is one`);
+for (const q of [...Object.keys(FIND), "speed test", "translate", "ip", "dns records", "best pdf merger", "sign pdf", "video to mp3 converter", "pasword genrator", "jsno formatter", "pfd merge", "imge resizer", "cvs to json", "pdf to wo", "rankine", "mortgage payment", "convert my resume to pdf", ...Object.keys(SENTENCES)]) if (ask(q).loose || (ask(q).unsure && !MISSPELT.test(q))) fail(`“${q}” is said to have no tool, though ${ask(q).tools[0]?.slug} is one`);
 for (const h of HELP) if (!Object.values(ABOUT).includes(h.q)) fail(`no question is tried for the help answer “${h.q}”`);
 for (const q of [...tools.flatMap((t) => [t.name, t.slug.replace(/-/g, " ")]), ...Object.keys(FIND), ...Object.keys(SAY), ...Object.keys(SEE), "free invoice template", "offline maps", "dark mode colors", "language detector", "save pdf", "password safe", "is 17 a prime", "microphone not working", "sign a pdf", "contact card qr", "app icon", "install size", "keyboard tester", "source code formatter"]) if (helpFor(q)) fail(`“${q}” is a search, but is answered as a question about the site: ${helpFor(q).q}`);
 

@@ -6,10 +6,10 @@
 //   npm run translate -- de ja     only these
 //   npm run translate -- --dry     count what is missing
 //   npm run translate -- de --only=specs/finance    files whose path matches
-import { spawn } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { askClaude, halted, pool, stopOn, usage } from "./claude.mjs";
 import { LOCALES, byRule, extract, faultOf, formsIn, hash } from "./i18n.mjs";
 
 const root = join(import.meta.dirname, "..");
@@ -17,8 +17,6 @@ const args = process.argv.slice(2);
 const dry = args.includes("--dry");
 const wanted = args.filter((a) => !a.startsWith("--"));
 const langs = LOCALES.filter((l) => l.code !== "en" && (!wanted.length || wanted.includes(l.code)));
-const MODEL = process.env.I18N_MODEL ?? "claude-sonnet-5-6";
-const JOBS = Number(process.env.I18N_JOBS ?? 9);
 const BATCH = 11_000;
 
 /* ---- Which strings -------------------------------------------------------- */
@@ -33,45 +31,6 @@ const save = (name, data) => {
   writeFileSync(`${f}.tmp`, `{\n${body}\n}\n`);
   renameSync(`${f}.tmp`, f);
 };
-
-/* ---- The CLI --------------------------------------------------------------- */
-
-const usage = { calls: 0, input: 0, output: 0 };
-const askClaude = (system, prompt) =>
-  new Promise((done, fail) => {
-    // Run outside the repository, with no tools, settings or plugins: only the text goes in.
-    const p = spawn("claude", ["-p", "--model", MODEL, "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence", "--effort", "low", "--system-prompt", system, "--output-format", "json"], { cwd: tmpdir(), env: { ...process.env, MAX_THINKING_TOKENS: "0" } });
-    let out = "";
-    let err = "";
-    const timer = setTimeout(() => p.kill(), 8 * 60_000);
-    p.stdout.on("data", (d) => (out += d));
-    p.stderr.on("data", (d) => (err += d));
-    p.on("close", () => {
-      clearTimeout(timer);
-      try {
-        const r = JSON.parse(out);
-        if (r.is_error) throw new Error(String(r.result).slice(0, 300));
-        usage.calls++;
-        for (const m of Object.values(r.modelUsage ?? {})) { usage.input += m.inputTokens + m.cacheReadInputTokens + m.cacheCreationInputTokens; usage.output += m.outputTokens; }
-        const s = r.result;
-        done(JSON.parse(s.slice(s.search(/[{[]/), Math.max(s.lastIndexOf("}"), s.lastIndexOf("]")) + 1)));
-      } catch (e) {
-        fail(new Error(`${e.message} ${err.slice(0, 200)}`));
-      }
-    });
-    p.stdin.end(prompt);
-  });
-
-/** Runs the jobs `JOBS` at a time. A usage limit or a sign-out stops the rest. */
-let halted = "";
-async function pool(jobs) {
-  const queue = [...jobs];
-  await Promise.all(Array.from({ length: JOBS }, async () => {
-    while (queue.length && !halted) await queue.shift()();
-  }));
-  if (halted) { console.error(`Stopped: ${halted}\nRun the command again to go on from here.`); process.exit(2); }
-}
-const stopOn = (e) => { if (/usage limit|limit reached|hit your limit|authenticate|not logged in|Invalid model|credit/i.test(e.message)) halted = e.message; };
 
 const batches = (items, size = BATCH) => {
   const out = [];
@@ -113,7 +72,7 @@ if (unsure.length) {
           const r = await askClaude(SORT, text);
           answer(list, new Set(r.translate.map((n) => list[n - 1])));
           return;
-        } catch (e) { stopOn(e); if (halted) return; console.error(`sort: ${e.message}`); }
+        } catch (e) { stopOn(e); if (halted()) return; console.error(`sort: ${e.message}`); }
       }
     }));
     const group = (set) => { const o = {}; for (const x of all) if (x.unsure && set.has(x.file + x.id)) (o[x.file] ??= new Set()).add(x.id); return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, [...v]])); };
@@ -185,7 +144,7 @@ for (const phase of [1, 2]) {
     let dirty = 0;
     const put = (x, to) => { (dict[x.file] ??= {})[x.id] = to; if (++dirty % 400 === 0) save(`${l.code}.json`, dict); };
     const run = async (list, why = "") => {
-      if (halted) return;
+      if (halted()) return;
       const text = list.map((x) => x.en).join("\n");
       const terms = names.filter(([en]) => text.includes(en)).slice(0, 60);
       const limits = list.map((x, i) => limitOf(x) && `${i + 1}: at most ${limitOf(x)} characters`).filter(Boolean);
@@ -205,7 +164,7 @@ for (const phase of [1, 2]) {
         r = await askClaude(system(l), prompt);
       } catch (e) {
         stopOn(e);
-        if (halted) return;
+        if (halted()) return;
         // Cut off or malformed: halves are more likely to fit.
         if (list.length > 1) { const mid = list.length >> 1; await run(list.slice(0, mid)); return run(list.slice(mid)); }
         return console.error(`${l.code} ${list[0].file}: ${e.message}`);

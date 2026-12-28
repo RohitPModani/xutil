@@ -1304,6 +1304,7 @@ Thanks to everyone who has contributed:
 - `src/components/` — the shell: `Layout`, `Header` (the five section menus on a desktop, the bottom bar on a phone), `Ask` (the search box, on the home page and with ⌘K / Ctrl K from anywhere), `CategoryTiles`, `ToolFrame` (what every tool renders inside: name, neighbouring tools, explainer) and `SpecPage` (form and result of a tool described in `src/specs/`).
 - `src/pages/<category>/` — one file per tool. Pages render `<ToolPage id="…">` and compose primitives; synchronous tools compute as you type, so there are no Convert buttons.
 - `locales/` — the translations, one file per language. The source stays in English; `scripts/i18n.mjs` puts the translations in while the site is built, once per language, so no page carries text it does not show. [CONTRIBUTING.md](CONTRIBUTING.md#translations) has the details.
+- `src/data/asks/` — the searches people type for each tool, one file per language, written by `npm run asks`. The search box reads them beside names and keywords; they load after the page.
 - `src/data/groups.ts` — the headings of each category page. They also decide which tools are listed beside a tool.
 - `.tastemaker/` — the design lock (palette, type, spacing, motion) and decision log for the current look.
 - `scripts/check-*.mjs` — the logic checks (`npm run check`); `scripts/prerender.mjs` and `scripts/generate-sitemap.mjs` run in the build.

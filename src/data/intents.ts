@@ -137,7 +137,7 @@ export const ABSENT: [RegExp, ...string[]][] = [
   [/^(online |free )?pdf (reader|viewer|opener)$|^(open|view|read) (an? |my |the )?pdf( files?| online)?$/, 'pdf-info', 'pdf-to-text', 'pdf-to-jpg'],
   [/\b(video|media|music|audio|mp3|mp4|movie) player\b/],
   // Sending a file to somebody else. The nearest make it smaller or cut it up first.
-  [/\bfiles? (transfer|sharing|share|sender|hosting)\b|(send|share|transfer) (large |big |my |an? )*files?\b|wetransfer/, 'zip-file-creator', 'file-splitter', 'file-encryption'],
+  [/\bfiles? (transfer|sharing|share|sender|hosting)\b|(send|share|transfer) (large |big |my |an? )*files?\b(?! in (parts|pieces|chunks))|wetransfer/, 'zip-file-creator', 'file-splitter', 'file-encryption'],
   // Laying out something to print or post.
   [/business cards? (maker|generator|creator|designer?|templates?|printing)|(make|design|create|print) (an? |my )?business cards?/, 'vcard-generator', 'qr-code-generator'],
   [/thumbnail (maker|generator|creator|designer?|templates?)|(make|design|create) (an? |my )?(youtube )?thumbnail/, 'social-media-image-resizer', 'add-text-to-image', 'youtube-thumbnail-links'],

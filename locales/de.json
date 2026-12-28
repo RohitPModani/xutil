@@ -17,7 +17,8 @@
   "grp9ktuz": "Keine Treffer für „{0}“.",
   "txWrevtK": "Beschreiben Sie, was Sie haben oder brauchen, etwa „Foto verkleinern“ oder „cm in Fuß“, oder <0>wünschen Sie sich ein neues Tool</0>.",
   "Kr8rX3K4": "wünschen Sie sich ein neues Tool",
-  "EiygorS5": "Kein Tool macht genau das. Diese kommen dem am nächsten, oder Sie können <0>ein neues Tool vorschlagen</0>."
+  "EiygorS5": "Kein Tool macht genau das. Diese kommen dem am nächsten, oder Sie können <0>ein neues Tool vorschlagen</0>.",
+  "xVv-BUMm": "Das sind die nächstliegenden Treffer. Wenn keiner passt, können Sie <0>ein neues Tool vorschlagen</0>."
  },
  "src/components/CommandPalette.tsx": {
   "vOBkFBd_": "Suchen",

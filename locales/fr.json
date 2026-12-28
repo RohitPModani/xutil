@@ -17,7 +17,8 @@
   "grp9ktuz": "Aucun résultat pour « {0} ».",
   "txWrevtK": "Essayez avec ce que vous avez ou ce que vous voulez, par exemple « réduire photo » ou « cm en pieds », ou <0>proposez un nouvel outil</0>.",
   "Kr8rX3K4": "proposer un nouvel outil",
-  "EiygorS5": "Aucun outil ne fait exactement cela. Ceux-ci s’en approchent le plus, ou vous pouvez <0>demander un nouvel outil</0>."
+  "EiygorS5": "Aucun outil ne fait exactement cela. Ceux-ci s’en approchent le plus, ou vous pouvez <0>demander un nouvel outil</0>.",
+  "xVv-BUMm": "Voici les résultats les plus proches. Si aucun ne convient, vous pouvez <0>demander un nouvel outil</0>."
  },
  "src/components/CommandPalette.tsx": {
   "vOBkFBd_": "Rechercher",

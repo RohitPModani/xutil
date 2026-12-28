@@ -68,11 +68,12 @@ if (OUT) {
 
   const box = {};
   if (LANG !== "en") {
-    const { ask } = await bundleTs("src/data/ask.ts");
+    const { ask, learn } = await bundleTs("src/data/ask.ts");
+    learn(JSON.parse(readFileSync(join(root, "src/data/asks", `${LANG}.json`), "utf8")));
     const { answer } = await bundleTs("src/utils/answer.ts");
     const cases = JSON.parse(readFileSync(join(root, "scripts/i18n-cases.json"), "utf8"))[LANG];
     box.say = Object.entries(cases.say).flatMap(([q, want]) => { const got = answer(q, new Date(2026, 11, 28, 12, 0)); return got && figures(got.copy ?? got.value).replaceAll(" ", "").startsWith(want) ? [] : [`“${q}” gives ${got ? `${got.label} = ${got.value}` : "nothing"}, want ${want}`]; });
-    box.find = Object.entries(cases.find).flatMap(([q, slug]) => { const at = ask(q).tools.findIndex((t) => t.slug === slug) + 1; return ask(q).loose ? [`“${q}” finds ${slug}, yet the box says no tool does this`] : at && at < 4 ? [] : [`“${q}” does not find ${slug}: first are ${ask(q).tools.slice(0, 3).map((t) => t.slug).join(", ")}`]; });
+    box.find = Object.entries(cases.find).flatMap(([q, slug]) => { const at = ask(q).tools.findIndex((t) => t.slug === slug) + 1; return ask(q).loose || ask(q).unsure ? [`“${q}” finds ${slug}, yet the box says no tool does this`] : at && at < 4 ? [] : [`“${q}” does not find ${slug}: first are ${ask(q).tools.slice(0, 3).map((t) => t.slug).join(", ")}`]; });
     const { readNumber } = await bundleTs("src/utils/numberInput.ts");
     const comma = !["zh", "ja"].includes(LANG);
     box.numbers = Object.entries({ "1.5": 1.5, "6.125": 6.125, "0.250": 0.25, ...(comma ? { "1,5": 1.5, "1.234,5": 1234.5, "1 234,5": 1234.5, "250.000": 250000, "1.234.567": 1234567, "250 000": 250000, "-1 000": -1000 } : { "250.000": 250 }) }).flatMap(([s, n]) => (readNumber(s).n === n ? [] : [`“${s}” is read as ${readNumber(s).n}, want ${n}`]));

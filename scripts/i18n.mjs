@@ -358,6 +358,8 @@ export function localize(code, path, lang) {
   const { tag, prefix } = localeOf(lang);
   // What the search box understands is its own small table per language.
   if (file === "src/utils/native.ts") code = code.replace("phrases/en.json", `phrases/${lang}.json`);
+  // And the searches people type for each tool are written in each language, not translated.
+  if (file === "src/data/search.ts") code = code.replace("asks/en.json", `asks/${lang}.json`);
   return rewrite(code, file, (en, sink) => ((byRule(file, sink, en) ?? isText(file, hash(en))) ? own[hash(en)] || undefined : undefined), { tag, prefix });
 }
 

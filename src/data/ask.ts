@@ -3,6 +3,7 @@ import { NATIVE } from '../utils/native';
 import { helpFor, type Help } from './help';
 import { ABSENT, INTENTS } from './intents';
 import { ELIDED, rank } from './search';
+export { learn, ready } from './search';
 import { toolBySlug, type Tool } from './tools';
 
 export interface Reply {
@@ -11,8 +12,10 @@ export interface Reply {
   help?: Help;
   /** "a JWT", when something was pasted that is plain to see. */
   seen?: string;
-  /** No tool does quite what was asked; the list holds the nearest ones. */
+  /** No tool does what was asked: a job known to be missing, or a file type no tool turns into the other. The list holds the nearest ones. */
   loose?: boolean;
+  /** The best tool leaves a word of the search unmet, so the list is the nearest ones and may not hold the job. */
+  unsure?: boolean;
   tools: Tool[];
 }
 
@@ -37,6 +40,8 @@ export function ask(query: string, boost?: (id: string) => number): Reply {
   if (absent) first.push(...(absent.slice(1) as string[]));
   let phrase = false;
   if (!absent && phrases) for (const [re, ...slugs] of INTENTS) if (re.test(low)) { first.push(...slugs); phrase = true; break; }
+  // So does a search somebody is known to type for a tool ("who goes first"), where no phrase about the job has named one.
+  if (found.said && !absent && !phrase && found.tools[0]) first.push(found.tools[0].slug);
   // An answer names its tool, but a phrase about a job knows better which one is meant.
   if (said?.tool) first.push(said.tool);
   const lead = [...new Set(first)].map((s) => toolBySlug.get(s)).filter((t): t is Tool => Boolean(t));
@@ -47,5 +52,5 @@ export function ask(query: string, boost?: (id: string) => number): Reply {
   const named = !found.exact && ((converter && !NATIVE && /\s(to|into|in|2)\s/i.test(q)) || (lead.length > 0 && (found.vague || found.loose)));
   // And a job no tool does gets the nearest tools by hand, not by likeness. Where nothing fits, six near ones are enough. After a phrase that names its tool ("how many words is my essay"), five more are.
   const plain = help || absent || named;
-  return { answer: said, help, seen: seen?.what, loose: !said && !help && Boolean(absent || (found.loose && !lead.length)), tools: [...lead, ...(plain ? [] : found.tools.filter((t) => !lead.includes(t)).slice(0, found.loose ? 6 : phrase ? 5 : undefined))] };
+  return { answer: said, help, seen: seen?.what, loose: !said && !help && Boolean(absent || (found.turned && !lead.length)), unsure: !said && !help && !absent && !lead.length && ((found.loose && !found.turned) || Boolean(found.guessed)), tools: [...lead, ...(plain ? [] : found.tools.filter((t) => !lead.includes(t)).slice(0, found.loose ? 6 : phrase ? 5 : undefined))] };
 }

@@ -20,8 +20,19 @@ const words = (s: string) =>
     ? latin(s.replace(ELIDED, ' ')).normalize('NFKC').replace(/ß/g, 'ss').replace(/ł/g, 'l').replace(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+)/gu, ' $1 ').split(/[^\p{L}\p{N}#+ー]+/u).filter(Boolean).flatMap(pairs).filter((w) => !/^[をはがのにでとへも]$/u.test(w))
     : latin(s).split(/[^a-z0-9#+]+/).filter(Boolean);
 
-/** Words that mean the same job, folded to one before anything is compared. */
-const FOLD: Record<string, string> = Object.fromEntries(
+/**
+ * The searches people type for each tool, by slug, in words its name and keywords lack: "who goes first" for the Coin Flipper.
+ * `npm run asks` writes them to src/data/asks, one file a language. They are fetched after the page, so a first search may run without them.
+ */
+let asks: Record<string, string[]> = {};
+export const learn = (a: Record<string, string[]>) => { asks = a; index = undefined; };
+let fetched: Promise<void> | undefined;
+export const ready = () => (fetched ??= import('./asks/en.json').then((m) => learn(m.default)));
+/** The words of a phrase that are looked for, as the index holds them. */
+export const terms = (s: string) => words(s).filter((w) => !STOP.has(w)).map(fold);
+
+/** Words that mean the same job, folded to one before anything is compared. Without a prototype, or "constructor" would be folded to a function. */
+const FOLD: Record<string, string> = Object.assign(Object.create(null), Object.fromEntries(
   Object.entries({
     convert: 'converter converting converted conversion conversions change turn transform',
     calculate: 'calculator calculators calculating calculation calculations calc compute work',
@@ -56,13 +67,13 @@ const FOLD: Record<string, string> = Object.fromEntries(
     metre: 'meter meters metres', litre: 'liter liters litres', kilogram: 'kg kilo kilos kilograms', centimetre: 'cm centimeter centimeters centimetres', inch: 'inches',
     foot: 'feet ft', pound: 'pounds lb lbs', mile: 'miles', kilometre: 'km kilometer kilometers kilometres', gram: 'grams', ounce: 'ounces oz', celsius: 'centigrade', gallon: 'gallons',
   }).concat(Object.entries(JOBS)).flatMap(([to, from]) => from.split(' ').flatMap((f) => (NATIVE ? words(f) : [f]).map((w) => [w, to])))
-);
+));
 /** "rechner" ends "altersrechner": the index holds both parts of such a word. */
 const TAILS = NATIVE ? Object.keys(FOLD).filter((w) => w.length > 4 && /^\p{Script=Latin}+$/u.test(w)) : [];
 const parts = (w: string) => { const tail = TAILS.find((t) => w.length > t.length + 2 && w.endsWith(t)); return tail ? [fold(w), FOLD[tail], fold(w.slice(0, -tail.length))] : [fold(w)]; };
 
 /** Words people type for something a tool calls by another name. */
-const SYNONYMS: Record<string, string> = {
+const SYNONYMS: Record<string, string> = Object.assign(Object.create(null), {
   kilogram: 'weight mass', gram: 'weight mass', ounce: 'weight mass', pound: 'weight mass', stone: 'weight', tonne: 'weight', centimetre: 'length', inch: 'length', foot: 'length feet', mile: 'length distance', kilometre: 'length distance', metre: 'length', yard: 'length', litre: 'volume', gallon: 'volume', cup: 'cooking volume', tablespoon: 'cooking', teaspoon: 'cooking', fahrenheit: 'temperature', celsius: 'temperature', kelvin: 'temperature', acre: 'area', hectare: 'area', mph: 'speed', kmh: 'speed', knot: 'speed', psi: 'pressure', bar: 'pressure', joule: 'energy', calorie: 'calories', kwh: 'energy electricity', watt: 'power', horsepower: 'power', megabyte: 'data bytes', gigabyte: 'data bytes', mb: 'data bytes', gb: 'data bytes',
   tall: 'height', fast: 'speed pace', far: 'distance', heavy: 'weight', jsn: 'json', tst: 'test', retire: 'retirement', pallete: 'palette', nap: 'sleep timer',
   house: 'mortgage home', home: 'mortgage house', car: 'loan fuel', borrow: 'loan', debt: 'loan credit', wage: 'salary', pay: 'salary', paycheck: 'salary', income: 'salary budget', invest: 'investment sip compound interest', stocks: 'stock', shares: 'stock', restaurant: 'tip', waiter: 'tip', shop: 'discount price', sale: 'discount', coupon: 'discount', off: 'discount',
@@ -76,7 +87,7 @@ const SYNONYMS: Record<string, string> = {
   bake: 'baking pan recipe', baking: 'recipe pan', cook: 'cooking recipe', recipe: 'scaler', wall: 'paint wallpaper', paint: 'paint', garden: 'plant mulch fertilizer', petrol: 'fuel', gas: 'fuel', electricity: 'energy cost', electric: 'electricity', dog: 'dog', trip: 'fuel cost',
   website: 'web html', seo: 'meta', link: 'url', address: 'ip url', wifi: 'qr network', network: 'subnet ip', server: 'nginx http', code: 'code', program: 'code', database: 'sql', spreadsheet: 'csv xlsx', excel: 'xlsx csv', word: 'docx', document: 'pdf docx', ebook: 'epub', scan: 'barcode qr reader', zip: 'zip', unzip: 'zip', backup: 'zip',
   game: 'game play', bored: 'game', play: 'game', dice: 'dice', coin: 'coin', lottery: 'lottery', raffle: 'random name', winner: 'random name wheel', teams: 'team', gift: 'santa', space: 'planet orbital', star: 'telescope magnitude', planet: 'orbital weight', chemistry: 'molar', element: 'periodic', atom: 'electron atomic', circuit: 'resistor ohms voltage', battery: 'battery', solar: 'solar',
-};
+});
 
 /** File types. A tool that reads or writes one says so in its name or in what it takes and gives. */
 const FORMATS = new Set('pdf png jpg jpeg gif svg webp ico bmp heic mp3 mp4 wav webm mov mkv avi ogg flac m4a docx xlsx pptx epub zip'.split(' '));
@@ -87,6 +98,10 @@ const fold = (w: string) => FOLD[w] ?? (w.length > 3 && /[^su]s$/.test(w) && !/(
 interface Index {
   /** Word to [tool number, weight], best weight only. */
   post: Map<string, Map<number, number>>;
+  /** Word to the tools somebody's search for them holds it in, each with one bit a phrase (`asks`). */
+  said: Map<string, Map<number, number>>;
+  /** How many words each of a tool's phrases has, not counting those that name no job (PLAIN). */
+  sizes: number[][];
   vocab: string[];
   /** Words from names and keywords: the only ones a misspelt word is taken for. */
   key: Set<string>;
@@ -108,7 +123,11 @@ function anyOrder(typed: string[]): number {
 /** What any tool does, so no part of a tool's name that sets it apart. */
 const PLAIN = new Set(['make', 'calculate', 'convert']);
 const FEW = new Set(['two', 'three', 'both', 'several', 'multiple']);
-const idf = (ix: Index, w: string) => Math.log(1 + tools.length / (ix.post.get(w)?.size ?? 1));
+const idf = (ix: Index, w: string) => Math.log(1 + tools.length / (ix.post.get(w)?.size ?? ix.said.get(w)?.size ?? 1));
+/** What a word is worth where only a phrase holds it: more than in a description, less than in what a tool takes and gives. */
+const ASKED = 3;
+/** And where the phrase says more than the search does: less than in a description. */
+const PARTLY = 2 / 3;
 
 function build(): Index {
   const post: Index['post'] = new Map();
@@ -142,7 +161,14 @@ function build(): Index {
     const both = t.dir === 'both' ? new Set([...takes, ...gives, ...words(t.keywords ?? '').map(fold)]) : null;
     return [both ?? new Set(takes), both ?? new Set(gives)];
   });
-  return { post, vocab: [...post.keys()].sort(), key, names, spans, ends };
+  const said: Index['said'] = new Map();
+  // 30 phrases to a tool: one bit each.
+  const sizes = tools.map((t, i) => (asks[t.slug] ?? []).slice(0, 30).map((p, k) => {
+    const all = new Set(terms(p));
+    for (const w of all) { const m = said.get(w) ?? new Map<number, number>(); if (!said.has(w)) said.set(w, m); m.set(i, (m.get(i) ?? 0) | (1 << k)); }
+    return [...all].filter((w) => !PLAIN.has(w)).length;
+  }));
+  return { post, said, sizes, vocab: [...new Set([...post.keys(), ...said.keys()])].sort(), key, names, spans, ends };
 }
 
 /** Whether two words are at most `max` slips apart; a swap of neighbours is one slip. */
@@ -163,11 +189,11 @@ function slips(a: string, b: string, max: number): number {
   return one[b.length];
 }
 
-/** Index words a typed word stands for, each with how sure that is. */
-function readings(ix: Index, typed: string, last: boolean): [string, number][] {
+/** Index words a typed word stands for, each with how sure that is, and whether they are only guessed from its spelling. */
+function readings(ix: Index, typed: string, last: boolean): [[string, number][], boolean] {
   const w = fold(typed);
   const out: [string, number][] = [];
-  const known = ix.post.has(w);
+  const known = ix.post.has(w) || ix.said.has(w);
   if (known) out.push([w, 1]);
   for (const s of (SYNONYMS[w] ?? '').split(' ')) if (s && ix.post.has(fold(s))) out.push([fold(s), known ? 0.55 : 0.75]);
   // The beginning of a word; mostly the one still being typed.
@@ -183,6 +209,8 @@ function readings(ix: Index, typed: string, last: boolean): [string, number][] {
     const stem = typed.slice(0, Math.max(4, Math.ceil(typed.length * 0.7)));
     for (const v of ix.vocab) if (v !== w && (v.startsWith(stem) || (typed.length > 4 && v.endsWith(typed)))) out.push([v, (known ? 0.3 : 0.6) * (v.startsWith(typed) ? 0 : 1) || 0.01]);
   }
+  // One slip is a slip of the hand. Two, or a word found inside another, may be a word this site has nothing for: "timecode" is not "timezone".
+  let guess = false;
   if (!out.length && typed.length > 2) {
     const max = typed.length > 7 ? 2 : 1;
     // A short word is one slip from too many others, "ping" from "png", "pig" and "ring". Up to four letters, only two swapped
@@ -195,10 +223,11 @@ function readings(ix: Index, typed: string, last: boolean): [string, number][] {
     // "calender" is one slip from "calendar" and two from "cylinder": the nearer word is the one meant.
     const least = Math.min(...close.map(([, , d]) => d));
     for (const [v, sure, d] of close) if (d === least) out.push([v, sure]);
+    guess = least > 1 && out.length > 0;
   }
   // "sheet" is in "spreadsheet". Shorter pieces turn up everywhere: "ping" in "typing".
-  if (!out.length && typed.length > 4) for (const v of ix.key) if (v.includes(typed)) out.push([v, 0.4]);
-  return out;
+  if (!out.length && typed.length > 4) for (const v of ix.key) if (v.includes(typed)) { out.push([v, 0.4]); guess = true; }
+  return [out, guess];
 }
 
 /** Ranked matches for a query; the whole registry when the query is blank. `boost` lifts tools this person uses. */
@@ -208,11 +237,13 @@ export const searchTools = (query: string, limit = 60, boost?: (id: string) => n
  * The same, with `loose` set when even the best match leaves out a word of a
  * short query or does the job the wrong way round: "unlock pdf" where no tool
  * unlocks, "pdf to pptx" where one only goes from PPTX. The box says so
- * instead of presenting the nearest tools as the answer. `vague` is set when
+ * instead of presenting the nearest tools as the answer. `turned` is the second of
+ * those where both ends are file types, which is certain; `guessed` is set when a word of a short query was read by
+ * its spelling alone, and `said` when a phrase of the best tool says the whole query. `vague` is set when
  * the query holds nothing but numbers and words like "what" and "of", and
  * `exact` when it is a tool's whole name.
  */
-export function rank(query: string, limit = 60, boost?: (id: string) => number): { tools: Tool[]; loose: boolean; vague?: boolean; exact?: boolean } {
+export function rank(query: string, limit = 60, boost?: (id: string) => number): { tools: Tool[]; loose: boolean; turned?: boolean; guessed?: boolean; said?: boolean; vague?: boolean; exact?: boolean } {
   const typed = words(query.slice(0, 200)).slice(0, 14);
   if (!typed.length) return { tools: query.trim() ? [] : tools, loose: false };
   const ix = (index ??= build());
@@ -233,12 +264,20 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
   const hit = new Uint8Array(tools.length);
   /** Where a tool holds a word of the query: 3 in its name, 2 in its keywords, 1 in what it takes and gives, 0 in its description. */
   const tier = new Uint8Array(tools.length);
-  let whole = 0;
   // Chinese and Japanese are cut into pairs of characters, and the pair that straddles two words (缩图 in 压缩图片) means nothing: it is not a word the best tool has failed to meet.
   const runs = query.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]{3,}/gu) ?? [];
   const seams = new Set<number>();
   /** For each word, the tools that hold it plainly. */
   const held: Set<number>[] = [];
+  /** Words that are no word of the index and were taken for one spelt something like them. */
+  let guessed = 0;
+  /** For each word, the tools with a phrase that holds it and which of their phrases, what that is worth, and what the tool's own words scored. */
+  const masks: Map<number, number>[] = [];
+  const worths: Map<number, number>[] = [];
+  const bests: Map<number, number>[] = [];
+  /** What each word is worth: by the tools that hold it themselves, and where none does, by the phrases that hold it. */
+  const rares: number[] = [];
+  const heard: number[] = [];
   /** What each word was taken for: itself, or for a misspelt one the likeliest reading, so that "cvs to jsno" still has a direction. */
   const meant = new Map<string, string>();
   list.forEach((w, at) => {
@@ -246,19 +285,52 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
     /** Tools that hold the word plainly, and not just a likeness of it somewhere in their description. */
     const plainly = new Set<number>();
     held.push(plainly);
+    const mask = new Map<number, number>();
+    const worth = new Map<number, number>();
+    masks.push(mask);
+    worths.push(worth);
+    bests.push(best);
     let rare = 0;
-    const read = readings(ix, w, at === list.length - 1);
+    let unowned = 0;
+    const [read, guess] = readings(ix, w, at === list.length - 1);
+    if (guess) guessed++;
     if (!read.length && runs.some((r) => r.includes(w))) seams.add(at);
     meant.set(w, ix.post.has(fold(w)) ? fold(w) : read.reduce((a, b) => (b[1] > a[1] ? b : a), [fold(w), 0])[0]);
     for (const [term, sure] of read) {
       const value = idf(ix, term);
-      rare = Math.max(rare, value * sure);
-      for (const [t, weight] of ix.post.get(term)!) { const s = weight * sure * value; if (s > (best.get(t) ?? 0)) best.set(t, s); if (weight * sure >= 2) plainly.add(t); tier[t] = Math.max(tier[t], weight >= 9 ? 3 : weight >= 6 ? 2 : weight >= 4 ? 1 : 0); }
+      if (ix.post.has(term)) rare = Math.max(rare, value * sure);
+      else unowned = Math.max(unowned, value * sure);
+      for (const [t, weight] of ix.post.get(term) ?? []) { const s = weight * sure * value; if (s > (best.get(t) ?? 0)) best.set(t, s); if (weight * sure >= 2) plainly.add(t); tier[t] = Math.max(tier[t], weight >= 9 ? 3 : weight >= 6 ? 2 : weight >= 4 ? 1 : 0); }
+      if (sure >= 0.55) for (const [t, bits] of ix.said.get(term) ?? []) { mask.set(t, (mask.get(t) ?? 0) | bits); worth.set(t, Math.max(worth.get(t) ?? 0, ASKED * sure * value)); }
     }
-    // A word nobody knows should not sink what the others found.
-    whole += rare || 1;
+    rares.push(rare);
+    heard.push(unowned);
     for (const [t, s] of best) { score[t] += s; met[t] += rare; if (plainly.has(t)) hit[t]++; }
   });
+  // A phrase speaks for its tool when the search holds every word of it: "who goes first" is the Coin Flipper. One that says more than
+  // the search, and with the tool's name holds all of it, makes the tool a candidate and no more: "schema markup" lists the FAQ Schema
+  // Generator for its "schema markup for faqs", and "slow down audio to transcribe" is no promise to "transcribe audio".
+  // Words gathered from several phrases say nothing.
+  /** Tool to the phrases of its that the search holds whole. */
+  const fit = new Map<number, number>();
+  /** And to those that say more than the search. */
+  const more = new Map<number, number>();
+  const counted = new Set<number>();
+  for (const t of new Set(masks.flatMap((m) => [...m.keys()]))) {
+    const whole = ix.sizes[t].reduce((b, n, k) => (n > 0 && list.reduce((c, w, i) => c + (PLAIN.has(meant.get(w)!) ? 0 : ((masks[i].get(t) ?? 0) >> k) & 1), 0) >= n ? b | (1 << k) : b), 0);
+    const wider = list.reduce((m, w, i) => (FEW.has(w) || ix.names[t].includes(meant.get(w)!) ? m : m & (masks[i].get(t) ?? 0)), -1);
+    if (!whole && (!wider || wider === -1)) continue;
+    if (whole) fit.set(t, whole);
+    if (wider && wider !== -1) more.set(t, wider);
+    list.forEach((_, i) => {
+      const m = masks[i].get(t) ?? 0;
+      const s = m & whole ? worths[i].get(t)! : wider !== -1 && m & wider ? worths[i].get(t)! * PARTLY : 0;
+      const had = bests[i].get(t) ?? 0;
+      if (s > had) { score[t] += s - had; if (!had) met[t] += rares[i] || heard[i]; if (!held[i].has(t)) hit[t]++; counted.add(i); }
+    });
+  }
+  // A word nobody knows should not sink what the others found, and nor should one that only a phrase of no use here knows: "password manager" still lists the password tools.
+  const total = rares.reduce((sum, rare, i) => sum + (rare || (counted.has(i) ? heard[i] : 0) || 1), 0);
   const order = list.map((w) => meant.get(w)!);
   const flat = order.join(' ');
   // "pdf to word": what stands before "to" goes in, what stands after comes out.
@@ -268,12 +340,14 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
   const has = (side: string[], set: Set<string>) => side.some((w) => set.has(w));
   const split = cut && [typed.slice(0, cut[0]), typed.slice(cut[1])].map((side) => side.flatMap((w) => [...new Set([fold(w), meant.get(w) ?? fold(w)])].flatMap((m) => [m, ...(SYNONYMS[m] ?? '').split(' ').filter(Boolean).map(fold)])));
   const sides = split && (turn >= 0 || ix.ends.some(([takes, gives]) => has(split[0], takes) && has(split[1], gives))) ? split : null;
+  // A tool that holds every word itself is the plain answer: "pdf page numbers" adds page numbers, though somebody asks PDF Info for the "number of pages".
+  const owned = [...(held[0] ?? [])].some((t) => held.every((h, i) => h.has(t) || FEW.has(list[i])));
   const out: [number, number][] = [];
   const forward = new Set<number>();
   const backward = new Set<number>();
   score.forEach((s, t) => {
     if (!s) return;
-    const share = met[t] / whole;
+    const share = met[t] / total;
     if (share < 0.34) return;
     const name = ix.names[t];
     // "Word and Character Counter" is no longer a name than "Word Frequency Counter".
@@ -292,6 +366,8 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
       if (has(sides[0], takes) && has(sides[1], gives)) { v *= 1.6; forward.add(t); }
       else if (has(sides[0], gives) && has(sides[1], takes)) { v *= 0.55; backward.add(t); }
     }
+    // A tool somebody asks for in these very words comes before one that only shares them, unless it goes the wrong way.
+    if (!owned && fit.has(t) && (!sides || forward.has(t))) v *= 1.5;
     if (boost) v *= 1 + Math.min(0.3, 0.06 * boost(tools[t].id));
     out.push([v, t]);
   });
@@ -322,9 +398,11 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
   // does not mean the Image Converter. Nor does "add subtitles to video" mean the Subtitle Converter, which gives no video.
   // So is a pair that some other tool knows, when the best tool meets the pairs on either side of it: 税计 in 增值税计算.
   const seam = (i: number) => seams.has(i) || (i > 0 && i < list.length - 1 && DENSE.test(list[i]) && list[i - 1].endsWith(list[i][0]) && list[i + 1].startsWith(list[i][1]) && held[i - 1].has(top) && held[i + 1].has(top));
-  const missed = list.filter((w, i) => !held[i].has(top) && !FEW.has(w) && !seam(i)).length;
+  const missed = top >= 0 && !list.every((w, i) => held[i].has(top) || FEW.has(w) || seam(i) || (masks[i].get(top) ?? 0) & (fit.get(top) ?? 0));
   const named = top < 0 ? [] : ix.names[top].filter((w) => !STOP.has(w) && !PLAIN.has(w));
   const spelt = named.length > 0 && named.every((w) => order.includes(w)) && (named.length > 1 || (idf(ix, named[0]) >= 5 && typed.length - list.length > 1)) && (sides === null || forward.has(top));
-  const loose = best < Infinity && strong.length > 0 && list.length <= 4 && ((missed > 0 && !spelt) || turned);
-  return { tools: [...new Set(out.filter(near).map(([, t]) => tools[t]))].slice(0, limit), loose, vague: !strong.length, exact: own >= 0 };
+  // Nor for a word that a phrase of the tool the query names holds: "create a strong passphrase" means the Passphrase Generator, which somebody asks for a "strong memorable password".
+  const backed = named.length > 0 && named.every((w) => order.includes(w)) && list.every((w, i) => held[i].has(top) || FEW.has(w) || seam(i) || (masks[i].get(top) ?? 0) & ((fit.get(top) ?? 0) | (more.get(top) ?? 0)));
+  const loose = best < Infinity && strong.length > 0 && list.length <= 4 && ((missed && !spelt && !backed) || turned);
+  return { tools: [...new Set(out.filter(near).map(([, t]) => tools[t]))].slice(0, limit), loose, turned: loose && turned && sides!.every((side) => side.some((w) => FORMATS.has(w))), guessed: guessed > 0 && own < 0 && strong.length > 0 && list.length <= 4, said: own < 0 && !owned && !turned && strong.length > 1 && fit.has(top) && !missed, vague: !strong.length, exact: own >= 0 };
 }

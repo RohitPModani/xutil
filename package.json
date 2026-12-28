@@ -12,6 +12,7 @@
     "sitemap": "node scripts/generate-sitemap.mjs",
     "indexnow": "node scripts/indexnow.mjs",
     "translate": "node scripts/translate.mjs",
+    "asks": "node scripts/asks.mjs",
     "og-cards": "node scripts/og-cards.mjs",
     "new-tool": "node scripts/new-tool.mjs",
     "check": "for f in scripts/check-*.mjs; do node \"$f\" > /dev/null || { echo \"FAILED: $f\"; exit 1; }; done && echo \"all checks pass\""

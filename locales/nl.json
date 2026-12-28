@@ -17,7 +17,8 @@
   "grp9ktuz": "Niets gevonden voor ‘{0}’.",
   "txWrevtK": "Probeer wat je hebt of wilt, zoals ‘foto verkleinen’ of ‘cm naar voet’, of <0>vraag een nieuwe tool aan</0>.",
   "Kr8rX3K4": "vraag een nieuwe tool aan",
-  "EiygorS5": "Geen tool doet precies dit. Deze komen het dichtst in de buurt, of je kunt <0>een nieuwe tool aanvragen</0>."
+  "EiygorS5": "Geen tool doet precies dit. Deze komen het dichtst in de buurt, of je kunt <0>een nieuwe tool aanvragen</0>.",
+  "xVv-BUMm": "Dit zijn de beste overeenkomsten. Past er geen, dan kun je <0>een nieuwe tool aanvragen</0>."
  },
  "src/components/CommandPalette.tsx": {
   "vOBkFBd_": "Zoeken",

@@ -1,7 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode, type Ref } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { CornerDownLeft, RefreshCw, Search, X } from 'lucide-react';
-import { ask } from '../data/ask';
+import { ask, ready } from '../data/ask';
 import { HELP } from '../data/help';
 import { categoryById, pick, toolBySlug, toolById, toolPath, type Tool } from '../data/tools';
 import { usageBoost, useRecent, useStarred } from '../utils/shelf';
@@ -47,6 +47,9 @@ export function Ask({ query, onQuery, onGo, idle, inputRef, dialog, onRequest }:
   const starred = useStarred();
   const recent = useRecent();
   const blank = !query.trim();
+
+  // The searches people type for each tool arrive after the page: what is on show is read again with them.
+  useEffect(() => void ready().then(() => setAgain((n) => n + 1), () => {}), []);
 
   const reply = useMemo(() => {
     void again;
@@ -193,6 +196,15 @@ export function Ask({ query, onQuery, onGo, idle, inputRef, dialog, onRequest }:
         {reply.loose && flat.length > 0 && (
           <p className="mb-1.5 px-2 text-[13px] text-muted" role="status">
             No tool does exactly this. These come closest, or you can{' '}
+            <button type="button" onClick={onRequest} className="text-link hover:underline">
+              ask for a new tool
+            </button>
+            .
+          </p>
+        )}
+        {reply.unsure && flat.length > 0 && (
+          <p className="mb-1.5 px-2 text-[13px] text-muted" role="status">
+            These are the closest matches. If none fits, you can{' '}
             <button type="button" onClick={onRequest} className="text-link hover:underline">
               ask for a new tool
             </button>

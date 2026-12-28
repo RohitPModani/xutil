@@ -17,7 +17,8 @@
   "grp9ktuz": "Nessun risultato per “{0}”.",
   "txWrevtK": "Prova a descrivere cosa hai o cosa vuoi, per esempio “ridurre foto” o “da cm a piedi”, oppure <0>richiedi un nuovo strumento</0>.",
   "Kr8rX3K4": "richiedi un nuovo strumento",
-  "EiygorS5": "Nessuno strumento fa esattamente questo. Questi sono i più simili, oppure puoi <0>richiedere un nuovo strumento</0>."
+  "EiygorS5": "Nessuno strumento fa esattamente questo. Questi sono i più simili, oppure puoi <0>richiedere un nuovo strumento</0>.",
+  "xVv-BUMm": "Questi sono i risultati più simili. Se nessuno fa al caso tuo, puoi <0>richiedere un nuovo strumento</0>."
  },
  "src/components/CommandPalette.tsx": {
   "vOBkFBd_": "Cerca",
