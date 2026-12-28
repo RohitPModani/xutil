@@ -4,7 +4,7 @@ import { toolById, toolPath } from '../data/tools';
 import { renderMarkdown } from '../utils/markdown';
 import { PageSEO, SITE_URL } from '../components/PageSEO';
 import { ORG } from '../data/site';
-import { ToolCard } from './Home';
+import { ToolCard } from '../components/ToolLinks';
 
 const crumb = 'inline-flex h-6 items-center rounded border border-line bg-surface px-2 text-xs font-medium text-muted transition-colors duration-150 hover:border-primary/60 hover:text-ink';
 
@@ -32,7 +32,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'All tools', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
         { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE_URL}/guides` },
         { '@type': 'ListItem', position: 3, name: guide.title, item: url },
       ],
@@ -49,7 +49,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
       <PageSEO title={guide.seo} description={guide.description} jsonLd={jsonLd} image={`/og/${tool.slug}.jpg`} />
 
       <div className="mb-3 flex flex-wrap gap-2">
-        <Link to="/" className={crumb}>All tools</Link>
+        <Link to="/" className={crumb}>Home</Link>
         <Link to="/guides" className={crumb}>Guides</Link>
       </div>
       <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">{guide.title}</h1>
@@ -83,7 +83,7 @@ export function GuidePage({ guide }: { guide: Guide }) {
   );
 }
 
-const INDEX_DESCRIPTION = 'Short how-to guides for everyday developer tasks, each with the command-line way and a browser tool that does it without uploading anything.';
+const INDEX_DESCRIPTION = 'Short how-to guides for everyday tasks, from merging PDFs to checking a certificate, each with a browser tool that does it without an upload.';
 
 // Mirrored in scripts/prerender.mjs.
 const INDEX_JSON_LD = [
@@ -102,7 +102,7 @@ const INDEX_JSON_LD = [
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'All tools', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
       { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE_URL}/guides` },
     ],
   },
@@ -112,7 +112,7 @@ const INDEX_JSON_LD = [
 export function GuidesIndex() {
   return (
     <>
-      <PageSEO title="Developer How-To Guides | XUtil" description={INDEX_DESCRIPTION} jsonLd={INDEX_JSON_LD} />
+      <PageSEO title="How-To Guides for PDFs, Photos, Data and Code | XUtil" description={INDEX_DESCRIPTION} jsonLd={INDEX_JSON_LD} />
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight text-ink sm:text-3xl">Guides</h1>
         <p className="mt-2 max-w-3xl text-muted">{INDEX_DESCRIPTION}</p>

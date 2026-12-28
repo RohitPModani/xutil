@@ -1,6 +1,6 @@
 // Runs after `vite build`. Writes dist/<tool>/index.html for every route with
 // the title, description, canonical, Open Graph, JSON-LD, the explainer and a
-// nav of every tool already in the HTML, so crawlers that do not run
+// nav already in the HTML, so crawlers that do not run
 // JavaScript (Bing, DuckDuckGo, AI bots, link unfurlers) index the same page
 // a visitor sees. React clears #root on mount, so the static copy is replaced
 // by the live tool. Head tags carry data-rh so react-helmet-async takes them
@@ -8,7 +8,7 @@
 import { marked } from "marked";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { SITE_URL, categories, importTs, loadSeo, root, tools } from "./registry.mjs";
+import { SITE_URL, categories, importTs, loadSeo, neighbours, root, tools } from "./registry.mjs";
 
 const { ORG } = await importTs("src/data/site.ts");
 const seoByKey = await loadSeo();
@@ -43,11 +43,12 @@ const head = ({ title, description, url, jsonLd, image = "/og.png" }) =>
 
 const { guides } = await importTs("src/data/guides.ts");
 
-const allToolsNav = categories
+// The full list, on /tools. The home page shows the few most used in each category.
+const toolsNav = (few) => categories
   .map(
     (c) =>
       `<section><h2><a href="/${c.slug}">${esc(c.title)}</a></h2><ul>${tools
-        .filter((t) => t.category === c.id)
+        .filter((t) => (few ? c.top.split(" ").includes(t.slug) : t.category === c.id))
         .map((t) => `<li><a href="/${t.slug}">${esc(t.name)}</a>: ${esc(t.blurb)}</li>`)
         .join("")}</ul></section>`
   )
@@ -56,15 +57,20 @@ const allToolsNav = categories
     ? `<section><h2><a href="/guides">Guides</a></h2><ul>${guides.map((g) => `<li><a href="/guides/${g.slug}">${esc(g.title)}</a></li>`).join("")}</ul></section>`
     : "");
 
+// Every page but the home page links to the categories only: hundreds of the same
+// links on hundreds of pages would be most of each page's text.
+const categoryNav = `<ul>${categories.map((c) => `<li><a href="/${c.slug}">${esc(c.title)}</a></li>`).join("")}<li><a href="/tools">All tools</a></li>${guides.length ? '<li><a href="/guides">Guides</a></li>' : ""}</ul>`;
+
 const page = ({ title, description, path, jsonLd, body, image }) => {
   const url = `${SITE_URL}${path}`;
   const html = template
     .replace(/<title[^>]*>[^<]*<\/title>/, "")
     .replace(/<meta\s+data-rh="true"\s+name="description"[^>]*>/, "")
-    .replace("</head>", `    ${head({ title, description, url, jsonLd, image })}\n  </head>`)
+    // Functions, because a text with $' or $& in it would otherwise be read as a pattern.
+    .replace("</head>", () => `    ${head({ title, description, url, jsonLd, image })}\n  </head>`)
     .replace(
       '<div id="root"></div>',
-      `<div id="root"><main class="px-4 py-5 sm:px-6 lg:px-8"><div class="prose-tool mx-auto w-full max-w-6xl">${body}<nav aria-label="All tools">${allToolsNav}</nav></div></main></div>`
+      () => `<div id="root"><main class="px-4 py-5 sm:px-6 lg:px-8"><div class="prose-tool mx-auto w-full max-w-6xl">${body}<nav aria-label="Tools">${path === "/" ? toolsNav(true) + categoryNav : path === "/tools" ? toolsNav(false) : categoryNav}</nav></div></main></div>`
     );
   if (!html.includes(`<title data-rh="true">${esc(title)}</title>`)) throw new Error(`prerender: head not injected for ${path}`);
   return html;
@@ -79,37 +85,44 @@ writeFileSync(
     .replace("</head>", '    <meta data-rh="true" name="robots" content="noindex">\n  </head>')
 );
 
+// The saved tools of one browser: also the bare shell, but a page that exists.
+mkdirSync(join(root, "dist/saved"), { recursive: true });
+writeFileSync(
+  join(root, "dist/saved/index.html"),
+  template
+    .replace(/<title[^>]*>[^<]*<\/title>/, '<title data-rh="true">Saved tools | XUtil</title>')
+    .replace("</head>", '    <meta data-rh="true" name="robots" content="noindex">\n  </head>')
+);
+
 // Home. Mirrors the JSON-LD in Home.tsx; the copy is shared through src/data/site.ts.
-const { homeTitle, homeDescription, homeAbout, homeFaq } = await importTs("src/data/site.ts");
+const { homeTitle, homeDescription, homeHeading, homeIntro, homeJsonLd, homeAbout, homeFaq, allToolsTitle, allToolsDescription, allToolsJsonLd } = await importTs("src/data/site.ts");
 writeFileSync(
   join(root, "dist/index.html"),
   page({
     title: homeTitle,
     description: homeDescription,
     path: "/",
-    jsonLd: [
-      {
-        "@context": "https://schema.org",
-        "@type": "WebSite",
-        "@id": `${SITE_URL}/#website`,
-        name: "XUtil",
-        url: `${SITE_URL}/`,
-        description: homeDescription,
-        inLanguage: "en",
-        publisher: ORG,
-      },
-      {
-        "@context": "https://schema.org",
-        "@type": "ItemList",
-        name: "Developer tools",
-        itemListElement: tools.map((t, i) => ({ "@type": "ListItem", position: i + 1, name: t.name, url: `${SITE_URL}/${t.slug}` })),
-      },
-    ],
-    body: `<h1>${tools.length} developer tools, all in your browser</h1><p>Nothing you paste leaves this tab.</p>${homeAbout}<section><h2>Frequently asked questions</h2><dl>${homeFaq.map((f) => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join("")}</dl></section>`,
+    jsonLd: homeJsonLd,
+    body: `<h1>${esc(homeHeading(tools.length))}</h1><p>${esc(homeIntro)}</p>${homeAbout}<section><h2>Frequently asked questions</h2><dl>${homeFaq.map((f) => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join("")}</dl></section>`,
+  })
+);
+
+// Every tool by name. Mirrors AllTools.tsx.
+mkdirSync(join(root, "dist/tools"), { recursive: true });
+writeFileSync(
+  join(root, "dist/tools/index.html"),
+  page({
+    title: allToolsTitle,
+    description: allToolsDescription,
+    path: "/tools",
+    jsonLd: allToolsJsonLd(tools),
+    body: `<h1>All ${tools.length.toLocaleString("en-GB")} tools</h1><p>${esc(allToolsDescription)}</p>`,
   })
 );
 
 // One page per category. Mirrors CategoryPage.tsx.
+const { groups } = await importTs("src/data/groups.ts");
+const bySlug = Object.fromEntries(tools.map((t) => [t.slug, t]));
 const slugs = new Set([...tools.map((t) => t.slug), ...categories.map((c) => c.slug)]);
 for (const c of categories) {
   const content = seoByKey[c.slug];
@@ -145,7 +158,7 @@ for (const c of categories) {
           "@context": "https://schema.org",
           "@type": "BreadcrumbList",
           itemListElement: [
-            { "@type": "ListItem", position: 1, name: "All tools", item: `${SITE_URL}/` },
+            { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
             { "@type": "ListItem", position: 2, name: c.title, item: url },
           ],
         },
@@ -157,7 +170,7 @@ for (const c of categories) {
       ],
       body: [
         `<h1>${esc(content.title)}</h1><p>${esc(intro)}</p>`,
-        `<ul>${items.map((t) => `<li><a href="/${t.slug}">${esc(t.name)}</a>: ${esc(t.blurb)}</li>`).join("")}</ul>`,
+        ...groups[c.id].map(([title, list]) => `<h2>${esc(title)}</h2><ul>${list.split(" ").map((s) => `<li><a href="/${s}">${esc(bySlug[s].name)}</a>: ${esc(bySlug[s].blurb)}</li>`).join("")}</ul>`),
         marked.parse(rest.join("\n\n"), { async: false, gfm: true }),
         `<section><h2>Frequently asked questions</h2><dl>${content.faq.map((f) => `<dt>${esc(f.q)}</dt><dd>${esc(f.a)}</dd>`).join("")}</dl></section>`,
       ].join(""),
@@ -173,12 +186,12 @@ const linkList = (label, items) =>
   items.length ? `<nav aria-label="${esc(label)}"><h2>${esc(label)}</h2><ul>${items.map((t) => `<li><a href="/${t.slug}">${esc(t.name)}</a></li>`).join("")}</ul></nav>` : "";
 
 // Guides and their index. Mirrors GuidePage.tsx.
-const guideIndexDescription = "Short how-to guides for everyday developer tasks, each with the command-line way and a browser tool that does it without uploading anything.";
+const guideIndexDescription = "Short how-to guides for everyday tasks, from merging PDFs to checking a certificate, each with a browser tool that does it without an upload.";
 mkdirSync(join(root, "dist/guides"), { recursive: true });
 writeFileSync(
   join(root, "dist/guides/index.html"),
   page({
-    title: "Developer How-To Guides | XUtil",
+    title: "How-To Guides for PDFs, Photos, Data and Code | XUtil",
     description: guideIndexDescription,
     path: "/guides",
     jsonLd: [
@@ -197,7 +210,7 @@ writeFileSync(
         "@context": "https://schema.org",
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "All tools", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
           { "@type": "ListItem", position: 2, name: "Guides", item: `${SITE_URL}/guides` },
         ],
       },
@@ -226,7 +239,7 @@ for (const g of guides) {
       jsonLd: [
         { "@context": "https://schema.org", "@type": "Article", headline: g.title, description: g.description, url, mainEntityOfPage: url, datePublished: g.published, dateModified: g.updated, image: `${SITE_URL}/og/${tool.slug}.jpg`, author: ORG, publisher: ORG },
         { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
-          { "@type": "ListItem", position: 1, name: "All tools", item: `${SITE_URL}/` },
+          { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
           { "@type": "ListItem", position: 2, name: "Guides", item: `${SITE_URL}/guides` },
           { "@type": "ListItem", position: 3, name: g.title, item: url },
         ] },
@@ -250,7 +263,7 @@ for (const tool of tools) {
   const path = `/${tool.slug}`;
   const url = `${SITE_URL}${path}`;
   const category = categoryById[tool.category];
-  const related = tools.filter((t) => t.category === tool.category && t.id !== tool.id);
+  const related = neighbours(tool);
 
   const jsonLd = [
     {
@@ -259,7 +272,7 @@ for (const tool of tools) {
       name: tool.name,
       url,
       description,
-      applicationCategory: "DeveloperApplication",
+      applicationCategory: category?.app,
       operatingSystem: "Any (browser)",
       isAccessibleForFree: true,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
@@ -270,7 +283,7 @@ for (const tool of tools) {
       "@context": "https://schema.org",
       "@type": "BreadcrumbList",
       itemListElement: [
-        { "@type": "ListItem", position: 1, name: "All tools", item: `${SITE_URL}/` },
+        { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
         { "@type": "ListItem", position: 2, name: category?.title, item: `${SITE_URL}/${category?.slug ?? ""}` },
         { "@type": "ListItem", position: 3, name: tool.name, item: url },
       ],
@@ -306,4 +319,4 @@ for (const tool of tools) {
   writeFileSync(join(root, "dist", tool.slug, "index.html"), page({ title, description, path, jsonLd, body, image }));
 }
 
-console.log(`prerender: ${tools.length + categories.length + guides.length + 2} pages written`);
+console.log(`prerender: ${tools.length + categories.length + guides.length + 4} pages written`);

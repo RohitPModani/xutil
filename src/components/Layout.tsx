@@ -1,8 +1,8 @@
-import { Suspense, useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Suspense, useEffect, useState } from 'react';
+import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import { isModK } from '../utils/platform';
-import { Sidebar, SidebarContent } from './Sidebar';
-import { Topbar } from './Topbar';
+import { categories, categoryPath, sections } from '../data/tools';
+import { Header, TabBar } from './Header';
 import { CommandPalette } from './CommandPalette';
 import { RequestToolDialog } from './RequestToolDialog';
 
@@ -26,37 +26,25 @@ function RouteSkeleton() {
   );
 }
 
-function Drawer({ open, onClose, onRequest }: { open: boolean; onClose: () => void; onRequest: () => void }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (open && !el.open) el.showModal();
-    else if (!open && el.open) el.close();
-  }, [open]);
-  return (
-    <dialog
-      ref={ref}
-      onClose={onClose}
-      onClick={(e) => {
-        if (e.target === e.currentTarget) onClose();
-      }}
-      className="drawer m-0 h-dvh max-h-none w-72 max-w-[85vw] border-r border-line bg-surface p-0 text-ink"
-    >
-      {open && <SidebarContent onClose={onClose} onRequest={onRequest} />}
-    </dialog>
-  );
+/** What pages inside the shell can reach. */
+export interface ShellContext {
+  /** Opens the "Request a tool" dialog. */
+  request: () => void;
 }
+
+const footLink = 'inline-block py-1 text-muted hover:text-ink hover:underline [@media(pointer:coarse)]:py-3';
 
 export default function Layout() {
   const { pathname } = useLocation();
   const [paletteOpen, setPaletteOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
   const [requestOpen, setRequestOpen] = useState(false);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!isModK(e)) return;
+      const at = e.target as HTMLElement;
+      const typing = at.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(at.tagName);
+      const slash = e.key === '/' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey && !document.querySelector('dialog[open]');
+      if (!isModK(e) && !slash) return;
       e.preventDefault();
       setPaletteOpen((v) => !v);
     };
@@ -64,54 +52,65 @@ export default function Layout() {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
-  useEffect(() => {
-    setDrawerOpen(false);
-    // A hash link (tool page → its category) scrolls itself.
-    if (!window.location.hash) window.scrollTo(0, 0);
-  }, [pathname]);
-
-  const openRequest = () => {
-    setDrawerOpen(false);
-    setRequestOpen(true);
-  };
+  const openRequest = () => setRequestOpen(true);
+  const openSearch = () => setPaletteOpen(true);
 
   return (
-    <div className="min-h-dvh lg:flex">
+    <div className="flex min-h-dvh flex-col">
       <a
         href="#main"
+        onClick={(e) => {
+          // Focus without a hash in the address, which would restart the open tool.
+          e.preventDefault();
+          document.getElementById('main')?.focus();
+        }}
         className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-md focus:border focus:border-line focus:bg-panel focus:px-3 focus:py-2 focus:text-sm"
       >
         Skip to content
       </a>
 
-      <Sidebar onRequest={openRequest} />
-      <Drawer open={drawerOpen} onClose={() => setDrawerOpen(false)} onRequest={openRequest} />
+      <Header onSearch={openSearch} />
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar onMenu={() => setDrawerOpen(true)} onSearch={() => setPaletteOpen(true)} />
+      <main id="main" tabIndex={-1} className="mx-auto w-full max-w-[88rem] flex-1 px-4 py-5 outline-none sm:px-6 lg:px-8 lg:py-8">
+        <div key={pathname} className="page-enter">
+          <Suspense fallback={<RouteSkeleton />}>
+            <Outlet context={{ request: openRequest } satisfies ShellContext} />
+          </Suspense>
+        </div>
+      </main>
 
-        <main id="main" className="flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-6">
-          <div key={pathname} className="page-enter mx-auto w-full max-w-6xl">
-            <Suspense fallback={<RouteSkeleton />}>
-              <Outlet />
-            </Suspense>
+      <footer className="border-t border-line bg-surface pb-14 text-sm lg:pb-0">
+        <div className="mx-auto max-w-[88rem] px-4 py-8 sm:px-6 lg:px-8">
+          <nav aria-label="All categories" className="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 lg:grid-cols-5">
+            {sections.map((s) => (
+              <div key={s.id}>
+                <h2 className="mb-1 font-semibold text-ink">{s.title}</h2>
+                <ul>
+                  {categories
+                    .filter((c) => c.section === s.id)
+                    .map((c) => (
+                      <li key={c.id}>
+                        <Link to={categoryPath(c)} className={footLink}>{c.title}</Link>
+                      </li>
+                    ))}
+                </ul>
+              </div>
+            ))}
+          </nav>
+          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4">
+            <p className="w-full text-muted xl:mr-auto xl:w-auto">Everything runs in your browser. What you type and the files you open stay on your device.</p>
+            <Link to="/tools" className={footLink}>All tools</Link>
+            <Link to="/guides" className={footLink}>Guides</Link>
+            <button type="button" onClick={openRequest} className={footLink}>Request a tool</button>
+            <a href="https://github.com/RohitPModani/xutil" target="_blank" rel="noopener noreferrer" className={footLink}>GitHub</a>
+            <a href="https://buymeacoffee.com/rohitmodani" target="_blank" rel="noopener noreferrer" className={footLink}>Buy me a coffee</a>
           </div>
-        </main>
+        </div>
+      </footer>
 
-        <footer className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line px-4 py-3 text-xs text-muted sm:px-6 lg:px-8">
-          <span>Everything runs in your browser. Nothing you paste is sent anywhere.</span>
-          <span className="ml-auto flex items-center gap-4">
-            <button type="button" onClick={openRequest} className="hover:text-ink">
-              Request a tool
-            </button>
-            <a href="https://buymeacoffee.com/rohitmodani" target="_blank" rel="noopener noreferrer" className="hover:text-ink">
-              Buy me a coffee
-            </a>
-          </span>
-        </footer>
-      </div>
-
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} />
+      <TabBar onSearch={openSearch} />
+      <ScrollRestoration />
+      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} onRequest={openRequest} />
       <RequestToolDialog open={requestOpen} onClose={() => setRequestOpen(false)} />
     </div>
   );

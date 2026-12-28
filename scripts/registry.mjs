@@ -1,8 +1,9 @@
 // Reads the tool registry and the explainers without a bundler, for the build
 // scripts that emit sitemap.xml, llms.txt and the prerendered pages.
+import { build } from "esbuild";
 import ts from "typescript";
-import { readFileSync, readdirSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { readFileSync, readdirSync, rmSync } from "node:fs";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -21,20 +22,44 @@ const loadModule = async (file) => {
   return Object.values(await import("data:text/javascript," + encodeURIComponent(js)))[0];
 };
 
-// tools.ts only has type imports, and `load` is never called here, so it
-// evaluates as plain data. New registry fields need no change in this file.
-const registry = await import(
-  "data:text/javascript," +
-    encodeURIComponent(
-      ts.transpileModule(readFileSync(join(root, "src/data/tools.ts"), "utf8"), { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText
-    )
-);
+// Bundled with esbuild, so these modules may import each other. Dynamic imports
+// (each tool's `load`) stay unresolved: they are only read for their path.
+export const bundleTs = async (file) => {
+  const out = join(root, "node_modules/.cache/xutil", file.replace(/[\\/]/g, "_").replace(/\.tsx?$/, `.${process.pid}.mjs`));
+  await build({
+    entryPoints: [join(root, file)],
+    outfile: out,
+    bundle: true,
+    format: "esm",
+    platform: "node",
+    packages: "external",
+    jsx: "automatic",
+    logLevel: "error",
+    plugins: [{ name: "lazy", setup: (b) => b.onResolve({ filter: /.*/ }, (a) => (a.kind === "dynamic-import" ? { path: a.path, external: true } : undefined)) }],
+  });
+  try {
+    return await import(`${pathToFileURL(out)}?v=${Date.now()}`);
+  } finally {
+    // Named after the process, so checks can run side by side.
+    rmSync(out, { force: true });
+  }
+};
+
+const registry = await bundleTs("src/data/tools.ts");
 
 export const categories = registry.categories;
 export const tools = registry.tools.map((t) => ({
   ...t,
-  file: join("src/data", t.load.toString().match(/import\(['"]([^'"]+)/)[1] + ".tsx"),
+  spec: Boolean(t.file),
+  file: t.file ?? join("src/data", t.load.toString().match(/import\(['"]([^'"]+)/)[1] + ".tsx"),
 }));
+export const neighbours = (tool) => registry.neighbours(registry.toolById.get(tool.id));
+
+/** Every tool in src/specs, by slug. */
+export const loadSpecs = async () => {
+  const files = [...new Set(tools.filter((t) => t.spec).map((t) => t.file))];
+  return Object.assign({}, ...(await Promise.all(files.map(async (f) => (await bundleTs(f)).default))));
+};
 
 // A slug that equals another tool's old id would shadow that id's redirect.
 const paths = [...tools.map((t) => t.slug), ...categories.map((c) => c.slug)];
@@ -46,5 +71,8 @@ export const loadSeo = async () => {
   const dir = join(root, "src/data/seo");
   const all = {};
   for (const f of readdirSync(dir).filter((f) => f !== "types.ts")) Object.assign(all, await loadModule(join(dir, f)));
+  const { explain } = await bundleTs("src/specs/engine.ts");
+  const specs = await loadSpecs();
+  for (const t of tools) if (t.spec && specs[t.slug]) all[t.slug] = explain(t.name, specs[t.slug]);
   return all;
 };

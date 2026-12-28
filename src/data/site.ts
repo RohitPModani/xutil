@@ -20,36 +20,80 @@ export const ORG = {
 // Home page copy. Kept as HTML, not Markdown, so the home page does not pull
 // the Markdown renderer into the entry bundle.
 
-export const homeTitle = 'Free Online Developer Tools: JSON, JWT, Base64 | XUtil';
+export const homeTitle = 'XUtil: 1,000+ Free Online Tools and Calculators';
 
 export const homeDescription =
-  'Free developer tools that run in your browser: JWT decoder, JSON formatter, converters, generators. No ads, no cookies, no signup.';
+  'Over 1,000 free tools and calculators for PDFs, photos, money, maths, science, text and code. They run in your browser: no upload, no sign-up, no ads.';
+
+export const homeHeading = (count: number) => `${count.toLocaleString('en-GB')} free tools. Say what you need.`;
+export const homeIntro = 'Calculators, converters, PDF and photo tools, timers, games and more. Everything runs in your browser, so your files and numbers stay on your device.';
+
+// Mirrored into the static HTML by scripts/prerender.mjs.
+export const homeJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
+    name: 'XUtil',
+    url: `${SITE_URL}/`,
+    description: homeDescription,
+    inLanguage: 'en',
+    publisher: ORG,
+  },
+  { '@context': 'https://schema.org', ...ORG },
+];
+
+export const allToolsTitle = 'All Tools A to Z: Calculators, Converters, PDF | XUtil';
+export const allToolsDescription =
+  'Every tool on XUtil by name: calculators, unit converters, PDF, image, audio and file tools, text tools, games and tools for the web.';
+export const allToolsJsonLd = (tools: { name: string; slug: string }[]) => [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'All tools',
+    url: `${SITE_URL}/tools`,
+    description: allToolsDescription,
+    mainEntity: { '@type': 'ItemList', numberOfItems: tools.length, itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SITE_URL}/${t.slug}` })) },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'All tools', item: `${SITE_URL}/tools` },
+    ],
+  },
+];
 
 /** Trusted static HTML. Links use tool and category slugs. */
 export const homeAbout = `<h2>What XUtil is</h2>
-<p>XUtil (xutil.in) is a free, open-source set of developer tools that run entirely in your browser. Paste a token or a JSON document, or drop in an image or a PDF, and the result is worked out on your own device. Nothing you paste is uploaded, and the tools keep working offline once the site has loaded.</p>
+<p>XUtil (xutil.in) is a free, open-source collection of small tools that run entirely in your browser. Work out a mortgage, merge two PDFs, shrink a photo, balance a chemical equation or format some JSON: the work is done on your own device. Nothing you type or open is uploaded, and the tools keep working offline once the site has loaded.</p>
 <h2>What you can do here</h2>
 <ul>
-<li><strong>JSON and data</strong>: <a href="/json-formatter">format and validate JSON</a>, <a href="/json-diff">compare two documents</a>, convert <a href="/yaml-to-json">YAML</a>, <a href="/xml-to-json">XML</a> and <a href="/csv-to-json">CSV</a>, and generate <a href="/json-to-typescript">TypeScript types</a> or <a href="/json-to-go">Go structs</a> from a sample.</li>
-<li><strong>Encoding and security</strong>: <a href="/jwt-decoder">decode a JWT</a>, encode or decode <a href="/base64">Base64</a>, <a href="/hash-generator">hash text</a>, <a href="/password-generator">generate passwords</a> and <a href="/certificate-decoder">read a certificate</a>.</li>
-<li><strong>Code and text</strong>: <a href="/sql-formatter">format SQL</a>, <a href="/regex-tester">test a regular expression</a>, <a href="/curl-converter">convert a curl command</a> and <a href="/text-compare">compare two texts</a>.</li>
-<li><strong>Dates, networks and units</strong>: <a href="/unix-timestamp-converter">convert Unix timestamps</a>, <a href="/cron-expression-generator">write cron expressions</a>, <a href="/cidr-calculator">work out subnets</a> and <a href="/unit-converters">convert units</a>.</li>
-<li><strong>Images and PDF</strong>: <a href="/image-compressor">compress</a>, <a href="/image-resizer">resize</a> and <a href="/image-converter">convert images</a>, <a href="/qr-code-generator">make QR codes</a>, and <a href="/merge-pdf">merge</a> or <a href="/split-pdf">split PDFs</a>.</li>
+<li><strong>Money and everyday life</strong>: plan a <a href="/mortgage-calculator">mortgage</a>, see <a href="/compound-interest-calculator">compound interest</a>, <a href="/split-bill-calculator">split a bill</a>, <a href="/recipe-scaler">scale a recipe</a>, work out your <a href="/bmi-calculator">BMI</a> or <a href="/unit-converters">convert any unit</a>.</li>
+<li><strong>Study and science</strong>: <a href="/equation-solver">solve an equation</a>, <a href="/function-grapher">graph a function</a>, look up the <a href="/periodic-table-lookup">periodic table</a>, find a <a href="/molar-mass-calculator">molar mass</a> or follow a <a href="/projectile-motion-calculator">projectile</a>.</li>
+<li><strong>PDFs, photos and audio</strong>: <a href="/merge-pdf">merge</a> and <a href="/split-pdf">split PDFs</a>, <a href="/image-compressor">compress</a> and <a href="/image-resizer">resize photos</a>, <a href="/audio-trimmer">trim audio</a>, <a href="/screen-recorder">record your screen</a> and <a href="/zip-extractor">open a zip</a>.</li>
+<li><strong>Words and play</strong>: <a href="/word-counter">count words</a>, <a href="/citation-generator">write a citation</a>, test your <a href="/typing-speed-test">typing speed</a> or <a href="/wheel-spinner">spin a wheel</a>.</li>
+<li><strong>Web and code</strong>: <a href="/json-formatter">format JSON</a>, <a href="/jwt-decoder">decode a JWT</a>, <a href="/regex-tester">test a regular expression</a>, <a href="/cidr-calculator">plan a subnet</a> or write <a href="/meta-tag-generator">meta tags</a>.</li>
 </ul>
-<p>Every tool has its own page with an explainer and answers to common questions, and the <a href="/guides">guides</a> walk through whole tasks step by step.</p>`;
+<p>The search box also answers small questions on the spot: sums and percentages, unit conversions, dates, the time in another city, colours and number bases. Every tool has its own page that explains how it works, and there is a list of <a href="/tools">all tools from A to Z</a>.</p>`;
 
 export const homeFaq: FAQ[] = [
   {
     q: 'Is XUtil free to use?',
-    a: 'Yes. Every tool is free, with no account and no ads.',
+    a: 'Yes. Every tool is free, with no account, no ads and no limit on how often you use it.',
   },
   {
-    q: 'Is it safe to paste tokens, passwords or production data?',
-    a: 'The tools process what you paste in your browser and do not send it to a server. The source code is public, so the claim can be checked.',
+    q: 'Are my files uploaded anywhere?',
+    a: 'No. PDFs, photos, recordings and text are processed by your own browser and are not sent to a server. The source code is public, so the claim can be checked.',
   },
   {
-    q: 'Does XUtil work offline?',
-    a: 'Yes. XUtil is a progressive web app: once the site has loaded, the tools keep working without a connection.',
+    q: 'What can I type in the search box?',
+    a: 'The name of a tool, the job you want done, such as “photo smaller”, or a question with an answer, such as “15% of 240”, “5 miles in km” or “days until christmas”. It runs on your device and needs no connection.',
+  },
+  {
+    q: 'Does XUtil work offline and on a phone?',
+    a: 'Yes. XUtil is a progressive web app that works on phones, tablets and computers. Once the site has loaded, the tools keep working without a connection.',
   },
   {
     q: 'Is XUtil open source?',
