@@ -40,6 +40,10 @@ There are two ways. Most tools are a form with a result (a calculator, a convert
 
 Tools that work on files are checked in a real browser: put the case in `scripts/browser-cases.mjs` and run `node scripts/browser-check.mjs --cases <slug>` beside `npm run dev`. Live pages (timers, games, microphone) are in `src/live/`, with cases in `scripts/live-cases.mjs` and `--live`.
 
+A form's figures, choices and dates travel in a copied link, after the `#` (`toLink` and `fromLink` in `src/specs/engine.ts`); text never does, so give a field the type `text` or `area` when it may hold something private.
+
+Questions about the site itself (is it free, is anything uploaded, does it work offline) are answered in the search box from `src/data/help.ts`. Each pattern must be a whole question, never a word a tool could be named with; `node scripts/check-search.mjs` tries every tool name against them.
+
 ### A page of its own
 
 ```bash
@@ -65,7 +69,7 @@ Write everything in English. The build makes one copy of the site for each langu
 - **Translate new text:** `npm run translate` fills in whatever is missing, with the Claude command line tool and your own account. `npm run translate -- de --dry` only counts. The translations are made by a machine, so corrections by native speakers are welcome.
 - **Questions in the search box:** the words for units, months, “off” or “until” are in `src/data/phrases/<code>.json`.
 - **Words that must stay English:** a value that looks like text but is code goes under `keep` in `locales/keep.json`.
-- **Look at one language:** `XUTIL_LANG=de npm run dev`, then open `/de`. `XUTIL_LANGS=en,de npm run build` builds only those.
+- **Look at one language:** `npm run dev` serves them all, so open `/de`. `XUTIL_LANGS=en,de npm run build` builds only those.
 
 `node scripts/check-i18n.mjs` compares every tool in every language with the English one: same fields, same figures. Do not compare a word that is also shown on the page (`if (unit === 'Metres')`); compare a key instead.
 

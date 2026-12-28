@@ -5,7 +5,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 // @ts-expect-error plain JavaScript, shared with the build scripts
 import { localeOf, vitePlugin } from './scripts/i18n.mjs'
 
-// One language per build (scripts/build.mjs); `XUTIL_LANG=de npm run dev` shows one at /de.
+// One language per build (scripts/build.mjs). `npm run dev` has them all: /de, /es and so on.
 const lang = process.env.XUTIL_LANG ?? 'en'
 const { tag, prefix } = localeOf(lang)
 // Where the worker and the manifest go: dist/ or dist/de/.

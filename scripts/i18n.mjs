@@ -363,15 +363,44 @@ export function localize(code, path, lang) {
 
 const inSrc = (id) => id.startsWith(join(root, "src")) && /\.tsx?$/.test(id) && !id.endsWith(".d.ts");
 
-export const vitePlugin = (lang) => ({
-  name: "xutil-i18n",
-  enforce: "pre",
-  transform(code, id) {
-    const path = id.split("?")[0];
-    if (lang !== "en" && inSrc(path)) return { code: localize(code, path, lang), map: null };
-  },
-  transformIndexHtml: (html) => html.replace('<html lang="en">', `<html lang="${localeOf(lang).tag}">`),
-});
+/**
+ * A build has one language. `npm run dev` has them all, so the language links
+ * work there too: a page under /es loads src/ as `…?lang=es`, and each module is
+ * rewritten for the language its address names. English, or `lang`, is the rest.
+ * ponytail: a worker started with `new URL(…)` keeps the server's language in dev.
+ */
+export const vitePlugin = (lang) => {
+  let dev = false;
+  const named = (id) => /[?&]lang=([a-z]+)/.exec(id)?.[1];
+  const known = (code) => LOCALES.some((l) => l.code === code);
+  return {
+    name: "xutil-i18n",
+    enforce: "pre",
+    configResolved(config) {
+      dev = config.command === "serve";
+    },
+    // What a module of one language imports from src/ is of that language too.
+    async resolveId(source, importer, options) {
+      const code = dev && importer && named(importer);
+      if (!code || !known(code) || named(source)) return;
+      const to = await this.resolve(source, importer, { ...options, skipSelf: true });
+      return to && !to.external && inSrc(to.id.split("?")[0]) ? { ...to, id: `${to.id}${to.id.includes("?") ? "&" : "?"}lang=${code}` } : to;
+    },
+    transform(code, id) {
+      const path = id.split("?")[0];
+      const to = (dev && named(id)) || lang;
+      if (to !== "en" && known(to) && inSrc(path)) return { code: localize(code, path, to), map: null };
+    },
+    transformIndexHtml: {
+      order: "pre",
+      handler(html, ctx) {
+        const at = dev && LOCALES.find((l) => l.code !== "en" && new RegExp(`^/${l.code}([/?#]|$)`).test(ctx.originalUrl ?? ctx.path))?.code;
+        const to = at || lang;
+        return html.replace('<html lang="en">', `<html lang="${localeOf(to).tag}">`).replace('src="/src/main.tsx"', at ? `src="/src/main.tsx?lang=${at}"` : 'src="/src/main.tsx"');
+      },
+    },
+  };
+};
 
 export const esbuildPlugin = (lang) => ({
   name: "xutil-i18n",
