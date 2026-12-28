@@ -21,7 +21,7 @@ export const zipped = async (files: Record<string, string>, name: string, type: 
 
 /* ---- Excel ---- */
 const colOf = (ref: string) => [...ref.replace(/\d/g, '')].reduce((a, c) => a * 26 + c.charCodeAt(0) - 64, 0) - 1;
-const colName = (i: number): string => (i < 0 ? '' : colName(Math.floor(i / 26) - 1) + String.fromCharCode(65 + (i % 26)));
+export const colName = (i: number): string => (i < 0 ? '' : colName(Math.floor(i / 26) - 1) + String.fromCharCode(65 + (i % 26)));
 /** Which built-in and custom number formats show a date (d) or a time (t). */
 function dateKind(id: number, code: string): '' | 'd' | 't' | 'dt' {
   if (!code) return (id >= 14 && id <= 17) || (id >= 27 && id <= 36) || (id >= 50 && id <= 58) ? 'd' : (id >= 18 && id <= 21) || (id >= 45 && id <= 47) ? 't' : id === 22 ? 'dt' : '';
@@ -39,7 +39,7 @@ function serial(v: number, kind: string, from1904: boolean): string {
   if (kind === 't') { const s = Math.round(v * 86400); return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`; }
   return kind === 'd' ? iso.toISOString().slice(0, 10) : iso.toISOString().slice(0, 19).replace('T', ' ');
 }
-async function readXlsx(f: File): Promise<{ name: string; rows: string[][] }[]> {
+export async function readXlsx(f: File): Promise<{ name: string; rows: string[][] }[]> {
   const z = await unzip(f, 'Excel file (.xlsx)');
   const book = xml(z['xl/workbook.xml']);
   const sheets = all(book, 'sheet');

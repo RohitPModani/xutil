@@ -284,7 +284,7 @@ const WEIGHTS = ['Thin', 'Extra light', 'Light', 'Regular', 'Medium', 'Semi-bold
 const WIDTHS = ['Ultra condensed', 'Extra condensed', 'Condensed', 'Semi-condensed', 'Normal', 'Semi-expanded', 'Expanded', 'Extra expanded', 'Ultra expanded'];
 /* ---- Video ---- */
 /** Two seconds of a drawn clock, red for the first second and blue after it. */
-async function sampleVideo(): Promise<File[]> {
+export async function sampleVideo(): Promise<File[]> {
   const c = document.createElement('canvas');
   [c.width, c.height] = [320, 180];
   const g = c.getContext('2d');

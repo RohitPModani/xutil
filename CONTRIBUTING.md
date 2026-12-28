@@ -38,7 +38,7 @@ There are two ways. Most tools are a form with a result (a calculator, a convert
 3. **Known answers** in `scripts/spec-cases/<group>.mjs`, taken from a standard, a textbook or another program. `node scripts/check-specs.mjs <slug>` runs them, together with a few dozen awkward values for each field.
 4. **A heading** in `src/data/groups.ts`, so the tool is listed on its category page.
 
-Tools that work on files are checked in a real browser: put the case in `scripts/browser-cases.mjs` and run `node scripts/browser-check.mjs --cases <slug>` beside `npm run dev`. Live pages (timers, games, microphone) are in `src/live/`, with cases in `scripts/live-cases.mjs` and `--live`.
+Tools that work on files are checked in a real browser: put the case in `scripts/browser-cases.mjs`, or in a file of its own under `scripts/browser-cases/`, and run `node scripts/browser-check.mjs --cases <slug>` beside `npm run dev`. Live pages (timers, games, microphone) are in `src/live/`, with cases in `scripts/live-cases.mjs` and `--live`.
 
 A form's figures, choices and dates travel in a copied link, after the `#` (`toLink` and `fromLink` in `src/specs/engine.ts`); text never does, so give a field the type `text` or `area` when it may hold something private.
 

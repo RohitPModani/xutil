@@ -52,6 +52,8 @@ export default defineConfig({
           '**/*-definition-*.js',
           '**/{mermaid.core,elk,cytoscape.esm,cynefin,dagre,cose-bilkent,katex,bpmnIcons,swimlanes,render,sizeCapture,grid,diagram}-*.js',
           '**/chunk-[A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9][A-Z0-9]-*.js',
+          // The PDF reader, the PDF password library, the HEIC decoder and the MP3 encoder (3 MB together) serve a few tools each: fetched and cached when one of those first runs.
+          '**/{pdfjs,pdf-password,libheif-bundle,lamejs}-*.js',
         ],
         // Pages come from the network whenever it answers, so a deploy shows on the
         // next page load instead of after the new worker has precached every file.
@@ -104,7 +106,11 @@ export default defineConfig({
   css: {
     postcss: './postcss.config.js',
   },
+  // Loaded only when their tool first runs. Named here so the dev server has them ready and does not reload the page at that moment.
+  optimizeDeps: { include: ['@cantoo/pdf-lib', '@breezystack/lamejs', 'libheif-js/libheif-wasm/libheif-bundle.mjs'] },
   build: {
     outDir: 'dist',
+    // Names for two libraries whose chunks would otherwise be called "pdf" and "index", so the list above can leave them out.
+    rollupOptions: { output: { manualChunks: (id) => (id.includes('/pdfjs-dist/') ? 'pdfjs' : id.includes('/@cantoo/pdf-lib/') ? 'pdf-password' : undefined) } },
   },
 })

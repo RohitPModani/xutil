@@ -1115,4 +1115,21 @@ export const specTools: Tool[] = [
     ['pdf-to-text', 'PDF to Text Converter', 'pdf', 'text', 'Every word of a PDF as plain text.', 'pdf to txt extract text copy words from pdf'],
     ['pdf-to-jpg', 'PDF to JPG Converter', 'pdf', 'jpg · png', 'Each page of a PDF as a picture.', 'pdf to image png jpeg convert pages pictures screenshot'],
   ]),
+  ...group('pdfSecure', 'pdf', () => import('../specs/pdfSecure'), [
+    ['compress-pdf', 'Compress PDF', 'pdf', 'smaller pdf', 'Make a PDF smaller by shrinking the pictures in it, with the text left as text.', 'reduce pdf size shrink smaller file size email attachment optimize kb mb'],
+    ['unlock-pdf', 'Unlock PDF', 'pdf · password', 'pdf', 'Remove the password from a PDF that you can open.', 'remove pdf password decrypt unprotect unlock restrictions printing copying owner password'],
+    ['protect-pdf', 'Protect PDF', 'pdf', 'locked pdf', 'Put a password on a PDF with AES-256 encryption.', 'password protect encrypt lock secure add password to pdf aes'],
+  ]),
+  ...group('pdfTables', 'pdf', () => import('../specs/pdfTables'), [
+    ['excel-to-pdf', 'Excel to PDF Converter', 'xlsx · csv', 'pdf', 'A spreadsheet as a PDF, with one table for each sheet.', 'xlsx to pdf csv to pdf xlsm tsv spreadsheet sheet table print landscape'],
+    ['pdf-to-excel', 'PDF to Excel Converter', 'pdf', 'xlsx · csv', 'The tables of a PDF as a spreadsheet.', 'pdf to xlsx pdf to csv extract table bank statement price list invoice spreadsheet'],
+  ]),
+  ...group('imageMore', 'image', () => import('../specs/imageMore'), [
+    ['heic-to-jpg', 'HEIC to JPG Converter', 'heic · heif', 'jpg · png · webp', 'iPhone HEIC photos as JPG, PNG or WebP, several at once.', 'heic to jpeg heic to png heif hif iphone photo convert apple'],
+    ['video-to-gif', 'Video to GIF Converter', 'mp4 · webm · mov', 'animated gif', 'A part of a video as an animated GIF.', 'mp4 to gif webm to gif mov clip animation meme screen recording'],
+  ]),
+  ...group('mp3', 'device', () => import('../specs/mp3'), [
+    ['video-to-mp3', 'Video to MP3 Converter', 'mp4 · webm · mov', 'mp3', 'The sound of a video as an MP3, whole or only a part.', 'mp4 to mp3 extract audio from video webm mov soundtrack music'],
+    ['audio-to-mp3', 'Audio to MP3 Converter', 'wav · m4a · ogg · flac', 'mp3', 'WAV, M4A, OGG or FLAC to MP3 at the bitrate you choose.', 'wav to mp3 m4a to mp3 flac to mp3 ogg to mp3 convert bitrate 320 kbps'],
+  ]),
 ];

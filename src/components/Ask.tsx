@@ -190,6 +190,15 @@ export function Ask({ query, onQuery, onGo, idle, inputRef, dialog, onRequest }:
               ))}
           </div>
         )}
+        {reply.loose && flat.length > 0 && (
+          <p className="mb-1.5 px-2 text-[13px] text-muted" role="status">
+            No tool does exactly this. These come closest, or you can{' '}
+            <button type="button" onClick={onRequest} className="text-link hover:underline">
+              ask for a new tool
+            </button>
+            .
+          </p>
+        )}
         {seen && <p className="mb-1.5 px-2 text-[13px] text-muted">This looks like {seen}. Press Enter to open it in {reply.tools[0].name}.</p>}
 
         <div id={`${uid}list`} ref={listRef} role="listbox" aria-label={blank ? 'Suggested tools' : 'Matching tools'} className={cn(!dialog && flat.length > 0 && 'rounded-lg border border-line bg-panel p-1.5')}>

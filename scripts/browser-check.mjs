@@ -100,7 +100,9 @@ const wanted = (slug) => !only.length || only.some((o) => slug.includes(o));
 
 try {
   if (cases) {
-    const list = (await import('./browser-cases.mjs')).default;
+    // The big file, and one small file for each newer group of tools.
+    const more = readdirSync(new URL('./browser-cases/', import.meta.url)).filter((f) => f.endsWith('.mjs'));
+    const list = Object.assign({}, (await import('./browser-cases.mjs')).default, ...(await Promise.all(more.map((f) => import(`./browser-cases/${f}`)))).map((m) => m.default));
     const t = await tab();
     const engine = `const E = await import('/src/specs/engine.ts');
       const specs = Object.assign({}, ...(await Promise.all(${JSON.stringify([...new Set(tools.filter((x) => x.spec && list[x.slug]).map((x) => x.file))])}.map(f => import('/' + f).then(m => m.default, () => ({}))))));`;

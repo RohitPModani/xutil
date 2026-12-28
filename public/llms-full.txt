@@ -1,6 +1,6 @@
 # XUtil: full tool documentation
 
-> 1118 free tools that run entirely in the browser. Index: https://xutil.in/llms.txt
+> 1127 free tools that run entirely in the browser. Index: https://xutil.in/llms.txt
 
 # JSON Formatter & Validator
 
@@ -49376,3 +49376,336 @@ A4 at 150 DPI is 1240 × 1754 pixels, enough for a screen. Choose 300 DPI for pr
 **Is my PDF uploaded?**
 
 No. It is read and written in this tab. That suits contracts, bills and other private papers.
+
+# Compress PDF
+
+URL: https://xutil.in/compress-pdf
+
+Make a PDF smaller in your browser by shrinking the pictures inside it, while the text stays sharp and selectable and nothing is uploaded.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Strength**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Pictures are scaled down to a largest side of 2,400, 1,600 or 1,100 pixels and saved again as JPEG. A picture is replaced only when that makes it clearly smaller.
+- Text, fonts and line drawings are not touched, so they stay sharp and can still be selected and searched.
+- Pictures with see-through parts, print colours (CMYK), a colour table, and one-bit fax scans are left as they are.
+- A PDF made of text alone has little to give. It comes back unchanged unless storing it more tightly saves something.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Will the quality drop?**
+
+Only in the pictures. Light is hard to tell from the original on a screen. Strong shows in photos and scans. Keep the original until you have looked at the result.
+
+**Why did my PDF not get smaller?**
+
+It holds no pictures, or they are already small, or they are stored in a form this tool leaves alone. Text and fonts cannot be squeezed much further.
+
+**Is my PDF uploaded?**
+
+No. It is read and written in this tab. That suits contracts, bills and other private papers.
+
+# Unlock PDF
+
+URL: https://xutil.in/unlock-pdf
+
+Remove the password from a PDF that you can open, and the limits on printing, copying and editing with it, in your browser with nothing uploaded.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Password**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- You must know the password. This tool does not guess or crack passwords.
+- A PDF that opens freely but will not print or copy is unlocked with Password left empty.
+- The unlocked copy holds the same pages, text, bookmarks and form fields. Only the encryption is taken away.
+- It reads the standard password protection of PDF: RC4, AES-128 and AES-256. A file locked with a certificate cannot be opened here.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**I forgot the password. Can this tool open the file?**
+
+No. It removes a password that you type in. Without the password the contents cannot be read.
+
+**Which password do I need?**
+
+The one that opens the file. The owner password, which sets what readers may do, works as well.
+
+**Is my PDF uploaded?**
+
+No. It is read and written in this tab. That suits contracts, bills and other private papers.
+
+# Protect PDF
+
+URL: https://xutil.in/protect-pdf
+
+Put a password on a PDF in your browser with AES-256 encryption, and choose whether readers may print, copy or edit it, with nothing uploaded.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Password**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- The file is encrypted with AES-256, the strongest protection PDF has. Without the password it cannot be opened, and a long password is what makes that hold.
+- The limits on printing, copying and editing are a request. Adobe Reader and most others respect it, some programs ignore it, and anyone with the password can take the limits off again.
+- A forgotten password cannot be recovered, so keep it somewhere safe.
+- Plain letters, digits and signs are the safe choice for the password. Some PDF readers, Apple’s among them, refuse accented letters and emoji, and readers from before about 2010 cannot open these files at all.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Can the password be recovered if I forget it?**
+
+No. The file never leaves your device and the password is stored nowhere, so nobody can open the file without it.
+
+**Do the limits on printing and copying really hold?**
+
+Only in readers that respect them. They stop casual use, not someone determined. The password is what protects the contents.
+
+**Is my PDF uploaded?**
+
+No. It is read and written in this tab. That suits contracts, bills and other private papers.
+
+# Excel to PDF Converter
+
+URL: https://xutil.in/excel-to-pdf
+
+Turn an Excel workbook or a CSV file into a PDF in your browser, with one table for each sheet and the first row repeated at the top of every page.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Paper**, **Orientation** and **Font size (pt)**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Each column is as wide as its content needs. Long cells wrap, and rows run on over as many pages as it takes.
+- A table too wide for the page is set in smaller letters, down to 6 pt. If it is still too wide, its columns go on in a further table, and a note under the result says so.
+- Values are shown as the file stores them: numbers in full, dates as 2025-01-31, and formulas as their last result, which is not worked out again.
+- Colours, merged cells, pictures and charts are not carried over. Text outside Western European alphabets is placed as pictures, so it cannot be selected.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why does a number look different from Excel?**
+
+Excel shows numbers rounded or formatted, such as 1,234.50 or 25%. The file stores 1234.5 and 0.25, and that is what the PDF shows.
+
+**Does it open old .xls files?**
+
+No. Save them as .xlsx in Excel or LibreOffice first.
+
+**Are my files uploaded?**
+
+No. They are read in this tab and never leave your device, so it also works offline.
+
+# PDF to Excel Converter
+
+URL: https://xutil.in/pdf-to-excel
+
+Turn the tables of a PDF into an Excel or CSV file in your browser: rows and columns are found by where the text stands, and figures become numbers.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Format**, **Sheets** and **Numbers**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- It suits statements, price lists and reports whose text stands in columns. Each page becomes a sheet, or all pages go into one.
+- Rows are found by the line the text stands on, and columns by the white gaps that run down the page, not by drawn lines.
+- A cell that wraps over several lines comes out as several rows, and text that runs across columns lands in the column where it starts.
+- Figures such as 1,234.56 become numbers. Codes with leading zeros, dates and figures with a currency sign stay text.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Does it read scanned PDFs?**
+
+No. A scan is a picture of each page and holds no text. This tool does not read pictures of text.
+
+**Why are two columns joined into one?**
+
+Columns are told apart by the white gap between them. Where the text of several rows reaches into that gap, the two come out as one. Split them in the spreadsheet afterwards.
+
+**Is my PDF uploaded?**
+
+No. It is read and written in this tab. That suits contracts, bills and other private papers.
+
+# HEIC to JPG Converter
+
+URL: https://xutil.in/heic-to-jpg
+
+Convert HEIC and HEIF photos from an iPhone to JPG, PNG or WebP in your browser, several at once, without uploading them to a server.
+
+## How to use
+
+1. Choose or drop your files, or press **Try a sample**. They are read in this tab and not uploaded.
+2. Set **Save as** and **Quality**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Safari opens HEIC by itself. In other browsers a decoder of about 2 MB (libheif) is loaded from this site with the first photo, and nothing is sent anywhere.
+- Each photo keeps its size in pixels and is turned the way the phone held it. JPG fills see-through parts with white.
+- Date, camera and place (EXIF) are not carried over, so the new files do not say where a photo was taken.
+- A file that holds several pictures, such as a burst, gives its main picture only. The wide colours of an iPhone (Display P3) are brought to sRGB, which every screen and program shows alike.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Which format should I choose?**
+
+JPG opens everywhere and is small. PNG keeps every pixel exactly and is several times larger. WebP is the smallest, but older programs do not open it.
+
+**Why do iPhones save HEIC at all?**
+
+It needs about half the space of JPG for the same quality. To get JPG straight from the camera, choose Most Compatible under Settings, Camera, Formats.
+
+**Is my picture uploaded?**
+
+No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
+
+# Video to GIF Converter
+
+URL: https://xutil.in/video-to-gif
+
+Turn a part of a video into an animated GIF in your browser: choose the start, the length, the frames a second and the width, with no watermark.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Start at (seconds)**, **Length (seconds)**, **Frames a second** and **Width (px)**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- A GIF made here is at most 15 seconds long and 640 px wide, with 5 to 15 frames a second, and never wider than the video itself. More than that makes files of many megabytes.
+- Every frame gets the 256 colours that suit it best. GIF cannot hold more, so soft gradients may show bands.
+- Which videos open depends on your browser: MP4 and WebM play almost everywhere, MOV in Safari and often in Chrome.
+- Keep this tab in front while the GIF is made. In a tab in the background, browsers slow the work to about one frame a second.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why is the GIF so much larger than the video?**
+
+A GIF stores nearly every frame in full, while a video stores only what changes. A smaller width, fewer frames a second and a shorter length all help.
+
+**How do I find the right start?**
+
+Play the video, note the second at which your part begins and enter it as the start. Fractions such as 12.5 work as well.
+
+**Is my video uploaded?**
+
+No. It is opened and turned into a GIF in this tab, so it also works offline. Close the tab and nothing is left.
+
+# Video to MP3 Converter
+
+URL: https://xutil.in/video-to-mp3
+
+Take the sound out of an MP4, WebM or MOV video and save it as an MP3 in your browser, whole or only the part between two times, without an upload.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Bitrate**, **Channels**, **Start (seconds)** and **End (seconds)**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Your browser reads the sound track at 44,100 Hz, and it is written as an MP3 with a constant bitrate. The video itself is not changed.
+- Most videos hold AAC sound, which has already lost some detail, and MP3 loses a little more. 192 kbps is enough for music and 96 kbps for speech.
+- Tags such as title, artist and cover picture are not carried over.
+- The whole video is held in memory while it is read, so a film of more than an hour may be too much for a phone.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Can it take the sound from a video on a website?**
+
+No. It works on a video file that is on your device and cannot fetch anything from a link.
+
+**Why does my video fail?**
+
+Either it has no sound track, or your browser cannot play its format. MP4 and WebM work nearly everywhere, and MOV works where the browser knows what is inside.
+
+**Is my recording uploaded?**
+
+No. It is opened and changed in this tab, so it stays private and also works offline.
+
+# Audio to MP3 Converter
+
+URL: https://xutil.in/audio-to-mp3
+
+Convert WAV, M4A, OGG and FLAC files to MP3 in your browser at 96 to 320 kbps, in stereo or mono, several files at once and without an upload.
+
+## How to use
+
+1. Choose or drop your files, or press **Try a sample**. They are read in this tab and not uploaded.
+2. Set **Bitrate**, **Channels** and **Sample rate**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- MP3 leaves out a little each time it is written, so converting an MP3 or AAC file again cannot make it sound better.
+- 192 kbps is a sensible choice for music and 96 kbps for speech. A minute at 192 kbps takes 1.4 MB.
+- Tags such as title, artist and cover picture are not carried over.
+- A WAV keeps its own sample rate where MP3 has it, and other rates go to the next one up. Every other format is read at 44,100 Hz.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Which bitrate should I choose?**
+
+192 kbps suits music and 96 kbps suits speech. 320 kbps is the highest that MP3 allows and gives the largest files.
+
+**Does a WAV or FLAC lose quality as an MP3?**
+
+Yes, a little. MP3 drops detail that is hard to hear, which is why the file gets so much smaller, and below 256 kbps the encoder also turns the volume down by 3 to 5 per cent so that peaks do not distort. Keep the original if you want to edit it later.
+
+**Is my recording uploaded?**
+
+No. It is opened and changed in this tab, so it stays private and also works offline.

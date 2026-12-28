@@ -129,9 +129,9 @@ export const groups: Record<CategoryId, [heading: string, slugs: string][]> = {
     ['Places on the map', 'coordinate-converter gps-distance-calculator'],
   ],
   image: [
-    ['Size, shape and format', 'image-compressor image-resizer image-converter fit-image-to-size rotate-flip-image round-image-corners add-border-to-image image-splitter image-dpi-changer image-to-bmp-converter svg-to-png passport-photo-maker image-cropper image-trimmer social-media-image-resizer compress-image-to-size'],
+    ['Size, shape and format', 'image-compressor image-resizer image-converter heic-to-jpg fit-image-to-size rotate-flip-image round-image-corners add-border-to-image image-splitter image-dpi-changer image-to-bmp-converter svg-to-png passport-photo-maker image-cropper image-trimmer social-media-image-resizer compress-image-to-size'],
     ['Colour and effects', 'image-filter-editor grayscale-image invert-image-colors blur-image sharpen-image pixelate-image duotone-image image-dithering halftone-generator image-color-replacer remove-image-background-color normal-map-generator image-opacity-changer photo-to-sketch image-vignette image-noise image-edge-detector'],
-    ['Make something new', 'image-collage-maker meme-generator gif-maker gif-speed-changer sprite-sheet-generator favicon-generator image-watermark image-to-ascii-art drawing-board signature-pad screenshot-beautifier gif-frame-extractor video-frame-extractor add-text-to-image'],
+    ['Make something new', 'image-collage-maker meme-generator gif-maker video-to-gif gif-speed-changer sprite-sheet-generator favicon-generator image-watermark image-to-ascii-art drawing-board signature-pad screenshot-beautifier gif-frame-extractor video-frame-extractor add-text-to-image'],
     ['QR codes and barcodes', 'qr-code-generator barcode-generator barcode-reader'],
     ['Inspect and compare', 'exif-viewer image-difference-checker color-picker color-palette-from-image contrast-checker color-blind-image-simulator image-histogram remove-exif-data image-channel-splitter'],
     ['Hidden messages', 'hide-text-in-image find-hidden-text-in-image'],
@@ -144,7 +144,8 @@ export const groups: Record<CategoryId, [heading: string, slugs: string][]> = {
     ['SVG shapes and placeholders', 'svg-wave-generator svg-blob-generator placeholder-image-generator emoji-favicon-generator initials-avatar-generator'],
   ],
   pdf: [
-    ['Convert', 'pdf-to-word word-to-pdf pdf-to-text pdf-to-jpg'],
+    ['Convert', 'pdf-to-word word-to-pdf pdf-to-text pdf-to-jpg excel-to-pdf pdf-to-excel'],
+    ['Compress and protect', 'compress-pdf unlock-pdf protect-pdf'],
     ['Combine and split', 'merge-pdf split-pdf interleave-pdf split-pdf-pages-in-half pdf-overlay'],
     ['Arrange pages', 'reorder-pdf-pages rotate-pdf delete-pdf-pages add-blank-pages-to-pdf crop-pdf pdf-page-resizer pdf-pages-per-sheet pdf-booklet-maker pdf-poster-maker'],
     ['Add to a PDF', 'add-page-numbers-to-pdf pdf-header-footer watermark-pdf add-image-to-pdf'],
@@ -160,7 +161,7 @@ export const groups: Record<CategoryId, [heading: string, slugs: string][]> = {
     ['Read an export or a log', 'whatsapp-chat-analyzer gpx-analyzer har-file-analyzer access-log-analyzer gps-file-converter torrent-file-viewer font-file-info'],
   ],
   device: [
-    ['Edit audio', 'audio-trimmer audio-joiner volume-booster audio-speed-changer pitch-shifter audio-fade-tool silence-remover audio-reverser audio-loop-maker audio-equalizer echo-reverb-generator audio-to-wav-converter stereo-to-mono-converter audio-channel-splitter'],
+    ['Edit audio', 'audio-trimmer audio-joiner volume-booster audio-speed-changer pitch-shifter audio-fade-tool silence-remover audio-reverser audio-loop-maker audio-equalizer echo-reverb-generator audio-to-wav-converter audio-to-mp3 video-to-mp3 stereo-to-mono-converter audio-channel-splitter'],
     ['Look into audio', 'bpm-detector waveform-generator spectrogram-generator audio-analyzer sound-level-meter'],
     ['Record and speak', 'voice-recorder screen-recorder text-to-speech'],
     ['Play and practise music', 'metronome instrument-tuner virtual-piano drum-machine bpm-tapper ear-training'],

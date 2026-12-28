@@ -1,6 +1,6 @@
 # XUtil
 
-> 1118 free tools that run entirely in the browser: calculators for money, health, maths, science and engineering, unit converters, PDF, image, audio and file tools, text tools, timers, games, and tools for developers. No ads, no accounts, no data leaves the page.
+> 1127 free tools that run entirely in the browser: calculators for money, health, maths, science and engineering, unit converters, PDF, image, audio and file tools, text tools, timers, games, and tools for developers. No ads, no accounts, no data leaves the page.
 
 Every tool is a single page. The result appears as you type or as soon as a file is chosen, and can be copied or downloaded. Each page ends with an explainer that gives the formula or method and answers common questions.
 
@@ -560,6 +560,11 @@ XUtil fits when someone needs to calculate, convert, edit or generate something 
 - [Word to PDF Converter](https://xutil.in/word-to-pdf): A Word document as a PDF, without Word.
 - [PDF to Text Converter](https://xutil.in/pdf-to-text): Every word of a PDF as plain text.
 - [PDF to JPG Converter](https://xutil.in/pdf-to-jpg): Each page of a PDF as a picture.
+- [Compress PDF](https://xutil.in/compress-pdf): Make a PDF smaller by shrinking the pictures in it, with the text left as text.
+- [Unlock PDF](https://xutil.in/unlock-pdf): Remove the password from a PDF that you can open.
+- [Protect PDF](https://xutil.in/protect-pdf): Put a password on a PDF with AES-256 encryption.
+- [Excel to PDF Converter](https://xutil.in/excel-to-pdf): A spreadsheet as a PDF, with one table for each sheet.
+- [PDF to Excel Converter](https://xutil.in/pdf-to-excel): The tables of a PDF as a spreadsheet.
 
 ## Images
 
@@ -626,6 +631,8 @@ XUtil fits when someone needs to calculate, convert, edit or generate something 
 - [Drawing Board](https://xutil.in/drawing-board): Sketch with mouse, finger or pen.
 - [Signature Pad](https://xutil.in/signature-pad): Sign and save it without background.
 - [Video Frame Extractor](https://xutil.in/video-frame-extractor): Save still pictures from a video.
+- [HEIC to JPG Converter](https://xutil.in/heic-to-jpg): iPhone HEIC photos as JPG, PNG or WebP, several at once.
+- [Video to GIF Converter](https://xutil.in/video-to-gif): A part of a video as an animated GIF.
 
 ## Audio & device tests
 
@@ -686,6 +693,8 @@ XUtil fits when someone needs to calculate, convert, edit or generate something 
 - [Spirit Level](https://xutil.in/spirit-level): Your phone as a bubble level.
 - [Keep Screen Awake](https://xutil.in/keep-screen-awake): Stops the screen from going dark.
 - [Vibration Test](https://xutil.in/vibration-test): Test and design phone vibration.
+- [Video to MP3 Converter](https://xutil.in/video-to-mp3): The sound of a video as an MP3, whole or only a part.
+- [Audio to MP3 Converter](https://xutil.in/audio-to-mp3): WAV, M4A, OGG or FLAC to MP3 at the bitrate you choose.
 
 ## Files & archives
 

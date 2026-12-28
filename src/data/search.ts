@@ -9,7 +9,7 @@ import { categoryById, tools, type Tool } from './tools';
  */
 /** Lower case without accents. */
 const latin = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f’']/g, '').toLowerCase();
-const STOP = new Set('a an the of for to in into on at by with from and or is are was be my me i you your it its this that how do does did what which when where can could should would want need get find out up please help tool tools online free app website using use some any between per as'.split(' ').concat(STOPS.map(latin)));
+const STOP = new Set('a an the of for to in into on at by with from and or is are was be my me i you your it its this that how do does did what which when where can could should would want need get find out up please help tool tools online free app website using use some any between per as best'.split(' ').concat(STOPS.map(latin)));
 
 /** Chinese and Japanese have no spaces: 計算機 is looked up as 計算 and 算機, without the particles between words. */
 const pairs = (w: string) => (w.length < 3 || !/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u.test(w) ? [w] : Array.from({ length: w.length - 1 }, (_, i) => w.slice(i, i + 2)).filter((p) => !/^\p{Script=Hiragana}+$|[をはがのにでと]/u.test(p)));
@@ -27,13 +27,15 @@ const FOLD: Record<string, string> = Object.fromEntries(
     check: 'checker checking validator validate validating validation verify verifier tester test testing',
     decode: 'decoder decoding',
     encode: 'encoder encoding',
-    encrypt: 'encrypting encrypted encryption decrypt decrypting decryption',
+    encrypt: 'encrypting encrypted encryption',
+    decrypt: 'decrypting decrypted decryption',
     format: 'formatter formatting formatted beautify beautifier prettify pretty tidy',
-    compress: 'compressor compressing compression shrink shrinking smaller reduce minify minifier minifying',
+    compress: 'compressor compressing compression shrink shrinking smaller reduce',
+    minify: 'minifier minifying minified uglify',
     merge: 'merger merging combine combining combiner join joining joiner stitch unite',
     split: 'splitter splitting separate divide',
     image: 'images picture pictures photo photos pic pics photograph img',
-    audio: 'sound song songs music mp3 wav',
+    audio: 'sound song songs music',
     color: 'colour colours colors',
     math: 'maths mathematics',
     remove: 'remover removing delete deleting erase strip clean',
@@ -62,8 +64,9 @@ const SYNONYMS: Record<string, string> = {
   kilogram: 'weight mass', gram: 'weight mass', ounce: 'weight mass', pound: 'weight mass', stone: 'weight', tonne: 'weight', centimetre: 'length', inch: 'length', foot: 'length feet', mile: 'length distance', kilometre: 'length distance', metre: 'length', yard: 'length', litre: 'volume', gallon: 'volume', cup: 'cooking volume', tablespoon: 'cooking', teaspoon: 'cooking', fahrenheit: 'temperature', celsius: 'temperature', kelvin: 'temperature', acre: 'area', hectare: 'area', mph: 'speed', kmh: 'speed', knot: 'speed', psi: 'pressure', bar: 'pressure', joule: 'energy', calorie: 'energy calories', kwh: 'energy electricity', watt: 'power', horsepower: 'power', megabyte: 'data bytes', gigabyte: 'data bytes', mb: 'data bytes', gb: 'data bytes',
   house: 'mortgage home', home: 'mortgage house', car: 'loan fuel', borrow: 'loan', debt: 'loan credit', wage: 'salary', pay: 'salary', paycheck: 'salary', income: 'salary budget', invest: 'investment sip compound interest', stocks: 'stock', shares: 'stock', restaurant: 'tip', waiter: 'tip', shop: 'discount price', sale: 'discount', coupon: 'discount', off: 'discount',
   birthday: 'age', born: 'age', old: 'age', pregnant: 'due pregnancy ovulation', baby: 'due pregnancy', fat: 'body bmi', lose: 'calories', diet: 'calories macro tdee', drunk: 'alcohol', drink: 'alcohol water', gym: 'rep max plate', run: 'running pace', marathon: 'race pace',
+  compress: 'minify', minify: 'compress', decrypt: 'encrypt', string: 'text',
   password: 'passphrase', secret: 'encode password aes', hide: 'steganography encode', lock: 'encode password', safe: 'password',
-  background: 'background', transparent: 'background', passport: 'passport', selfie: 'image', heic: 'image converter', jpg: 'jpeg image', jpeg: 'jpg image', png: 'image', webp: 'image', gif: 'gif', logo: 'favicon image', drawing: 'draw drawing board', sketch: 'drawing board', sign: 'signature', signature: 'signature',
+  background: 'background', transparent: 'background', passport: 'passport', selfie: 'image', heic: 'image', heif: 'heic image', mp3: 'audio', wav: 'audio', m4a: 'audio', flac: 'audio', mp4: 'video', mov: 'video', webm: 'video', mkv: 'video', avi: 'video', youtube: 'video', doc: 'docx word', xls: 'xlsx', ppt: 'pptx', powerpoint: 'pptx', jpg: 'jpeg image', jpeg: 'jpg image', png: 'image', webp: 'image', gif: 'gif', logo: 'favicon image', drawing: 'draw drawing board', sketch: 'drawing board', sign: 'signature', signature: 'signature',
   cut: 'trim split crop trimmer', trim: 'trimmer cut', loud: 'volume decibel', louder: 'volume booster', guitar: 'tuner chord', piano: 'piano', microphone: 'mic', mic: 'microphone', camera: 'webcam', monitor: 'screen', display: 'screen', phone: 'device', laptop: 'device keyboard', computer: 'device',
   time: 'clock', clock: 'time', timer: 'countdown stopwatch', alarm: 'alarm', sleep: 'sleep', holiday: 'date', weekday: 'day week', deadline: 'days date countdown',
   essay: 'word counter citation', homework: 'math', exam: 'grade', school: 'grade', student: 'grade gpa', university: 'gpa', reference: 'citation', bibliography: 'citation', spelling: 'word', capital: 'case', uppercase: 'case', lowercase: 'case', dictionary: 'word', sum: 'scientific average', average: 'mean', mean: 'average', graph: 'chart plot grapher', chart: 'graph plot', plot: 'chart graph', equation: 'solver', solve: 'solver equation', probability: 'chance odds', chance: 'probability', odds: 'probability',
@@ -72,6 +75,8 @@ const SYNONYMS: Record<string, string> = {
   game: 'game play', bored: 'game', play: 'game', dice: 'dice', coin: 'coin', lottery: 'lottery', raffle: 'random name', winner: 'random name wheel', teams: 'team', gift: 'santa', space: 'planet orbital', star: 'telescope magnitude', planet: 'orbital weight', chemistry: 'molar', element: 'periodic', atom: 'electron atomic', circuit: 'resistor ohms voltage', battery: 'battery', solar: 'solar',
 };
 
+/** File types. A tool that reads or writes one says so in its name or in what it takes and gives. */
+const FORMATS = new Set('pdf png jpg jpeg gif svg webp ico bmp heic mp3 mp4 wav webm mov mkv avi ogg flac m4a docx xlsx pptx epub zip'.split(' '));
 const AMOUNT = new Set('years year months month weeks days hours minutes kg lb lbs cm km miles people percent lakh crore million thousand'.split(' '));
 
 const fold = (w: string) => FOLD[w] ?? (w.length > 3 && /[^su]s$/.test(w) && !/(ss|us|is)$/.test(w) ? (FOLD[w.slice(0, -1)] ?? w.slice(0, -1)) : w);
@@ -110,7 +115,11 @@ function build(): Index {
   const ends = tools.map((t): [Set<string>, Set<string>] => {
     const name = words(t.name);
     const k = name.indexOf('to');
-    return [new Set([...words(t.in ?? ''), ...(k > 0 ? name.slice(0, k) : [])].map(fold)), new Set([...words(t.out), ...(k > 0 ? name.slice(k + 1) : [])].map(fold))];
+    const takes = [...words(t.in ?? ''), ...(k > 0 ? name.slice(0, k) : [])].map(fold);
+    const gives = [...words(t.out), ...(k > 0 ? name.slice(k + 1) : [])].map(fold);
+    // A two-way tool takes what it gives: "roman to number" suits the Roman Numeral Converter as well as "number to roman".
+    const both = t.dir === 'both' ? new Set([...takes, ...gives, ...words(t.keywords ?? '').map(fold)]) : null;
+    return [both ?? new Set(takes), both ?? new Set(gives)];
   });
   return { post, vocab: [...post.keys()].sort(), names, ends };
 }
@@ -163,9 +172,17 @@ function readings(ix: Index, typed: string, last: boolean): [string, number][] {
 }
 
 /** Ranked matches for a query; the whole registry when the query is blank. `boost` lifts tools this person uses. */
-export function searchTools(query: string, limit = 60, boost?: (id: string) => number): Tool[] {
+export const searchTools = (query: string, limit = 60, boost?: (id: string) => number): Tool[] => rank(query, limit, boost).tools;
+
+/**
+ * The same, with `loose` set when even the best match leaves out a word of a
+ * short query or does the job the wrong way round: "unlock pdf" where no tool
+ * unlocks, "pdf to pptx" where one only goes from PPTX. The box says so
+ * instead of presenting the nearest tools as the answer.
+ */
+export function rank(query: string, limit = 60, boost?: (id: string) => number): { tools: Tool[]; loose: boolean } {
   const typed = words(query.slice(0, 200)).slice(0, 14);
-  if (!typed.length) return query.trim() ? [] : tools;
+  if (!typed.length) return { tools: query.trim() ? [] : tools, loose: false };
   const ix = (index ??= build());
   // "base 64" is written as one word in most names.
   for (let i = typed.length - 1; i > 0; i--) if (ix.post.has(typed[i - 1] + typed[i]) && typed[i].length < 5 && /\d/.test(typed[i])) typed.splice(i - 1, 2, typed[i - 1] + typed[i]);
@@ -175,6 +192,7 @@ export function searchTools(query: string, limit = 60, boost?: (id: string) => n
   const list = strong.length ? strong : typed;
   const score = new Float64Array(tools.length);
   const met = new Float64Array(tools.length);
+  const hit = new Uint8Array(tools.length);
   let whole = 0;
   list.forEach((w, at) => {
     const best = new Map<number, number>();
@@ -186,7 +204,7 @@ export function searchTools(query: string, limit = 60, boost?: (id: string) => n
     }
     // A word nobody knows should not sink what the others found.
     whole += rare || 1;
-    for (const [t, s] of best) { score[t] += s; met[t] += rare; }
+    for (const [t, s] of best) { score[t] += s; met[t] += rare; hit[t]++; }
   });
   const order = list.map(fold);
   const flat = order.join(' ');
@@ -195,6 +213,8 @@ export function searchTools(query: string, limit = 60, boost?: (id: string) => n
   const sides = turn < 0 ? null : [typed.slice(0, turn), typed.slice(turn + 1)].map((side) => side.flatMap((w) => [fold(w), ...(SYNONYMS[fold(w)] ?? '').split(' ').filter(Boolean).map(fold)]));
   const has = (side: string[], set: Set<string>) => side.some((w) => set.has(w));
   const out: [number, number][] = [];
+  const forward = new Set<number>();
+  const backward = new Set<number>();
   score.forEach((s, t) => {
     if (!s) return;
     const share = met[t] / whole;
@@ -211,8 +231,8 @@ export function searchTools(query: string, limit = 60, boost?: (id: string) => n
     v *= 1 - 0.015 * Math.min(8, name.length);
     if (sides) {
       const [takes, gives] = ix.ends[t];
-      if (has(sides[0], takes) && has(sides[1], gives)) v *= 1.6;
-      else if (has(sides[0], gives) && has(sides[1], takes)) v *= 0.55;
+      if (has(sides[0], takes) && has(sides[1], gives)) { v *= 1.6; forward.add(t); }
+      else if (has(sides[0], gives) && has(sides[1], takes)) { v *= 0.55; backward.add(t); }
     }
     if (boost) v *= 1 + Math.min(0.3, 0.06 * boost(tools[t].id));
     out.push([v, t]);
@@ -223,5 +243,10 @@ export function searchTools(query: string, limit = 60, boost?: (id: string) => n
   out.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
   // The long tail of weak matches only gets in the way.
   const floor = (out.find(([v]) => v < Infinity)?.[0] ?? 0) * 0.12;
-  return [...new Set(out.filter(([v]) => v >= floor).map(([, t]) => tools[t]))].slice(0, limit);
+  const [best, top] = out[0] ?? [Infinity, -1];
+  // "png to svg" where the only tool for the pair goes from SVG to PNG, and "webm to mp4" where nothing gives an MP4.
+  const lacks = (side: string[], set: Set<string>) => side.some((w) => FORMATS.has(w)) && !has(side, set);
+  const turned = sides !== null && top >= 0 && !forward.has(top) && (out.slice(0, 5).some(([, t]) => backward.has(t)) || lacks(sides[0], ix.ends[top][0]) || lacks(sides[1], ix.ends[top][1]));
+  const loose = best < Infinity && list.length <= 4 && (hit[top] < list.length || turned);
+  return { tools: [...new Set(out.filter(([v]) => v >= floor).map(([, t]) => tools[t]))].slice(0, limit), loose };
 }
