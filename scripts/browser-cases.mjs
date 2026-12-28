@@ -111,7 +111,7 @@ export default {
     const all = await read((await run({ t: long, s: 'a5', f: 'Courier' })).files[0]);
     eq(all.flatMap((q) => q.words.map((w) => w.t)).join('').replace(/ /g, ''), long.replace(/ /g, ''), 'no word is lost');
     eq(all.every((q) => q.words.every((w) => w.x1 <= q.w - 56.6 + 1 && w.y1 <= q.h - 50 && w.y >= 50)), true, 'all inside the margins');
-    await fails(run({ t: 'Привет' }), /Western European/); await fails(run({ s: 'a5', m: 80 }), /no room/);
+    eq((await read((await run({ t: 'Привет, 世界' })).files[0])).length, 1, 'other scripts are drawn as a picture'); await fails(run({ s: 'a5', m: 80 }), /no room/);
   },
   'pdf-page-resizer': async ({ run, read, eq, near, same, make, turned }) => {
     const f = await make(2); const src = await read(f); let out = await read((await run({ s: 'letter' }, [f])).files[0]);

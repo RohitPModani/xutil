@@ -1,0 +1,331 @@
+{
+ "de": {
+  "say": {
+   "15% von 2.450": "3675",
+   "20% Rabatt auf 85": "68",
+   "18% Trinkgeld auf 64,50": "1161",
+   "wie viele km sind 5 Meilen": "804672",
+   "12,5 kg in Pfund": "2755778277",
+   "30 Grad Celsius in Fahrenheit": "86",
+   "50 Quadratmeter in Quadratfuß": "5381955208",
+   "Tage bis Weihnachten": "362",
+   "in 90 Tagen": "20270328",
+   "welcher Tag ist der 4. Juli 2026": "",
+   "geboren am 12. Mai 1990": "36",
+   "3 mal 4": "12",
+   "Uhrzeit in Tokio": "",
+   "15 Uhr London in Tokio": "0000"
+  },
+  "find": {
+   "kredit rechner": "loan-calculator",
+   "prozentrechner": "percentage-calculator",
+   "pdf zusammenfügen": "merge-pdf",
+   "bild verkleinern": "image-compressor",
+   "passwort erstellen": "password-generator",
+   "wörter zählen": "word-counter",
+   "bmi": "bmi-calculator",
+   "alter berechnen": "age-calculator",
+   "json formatieren": "json-formatter",
+   "qr code erstellen": "qr-code-generator",
+   "meter in fuß": "length-converter",
+   "stoppuhr": "stopwatch",
+   "Foto verkleinern": "image-compressor"
+  },
+  "fill": {
+   "Kredit 250.000 € 5,5% 20 Jahre": [
+    "loan-calculator",
+    "250000 5.5 20"
+   ]
+  }
+ },
+ "es": {
+  "say": {
+   "15% de 2.450": "3675",
+   "20% de descuento en 85": "68",
+   "cuántos km son 5 millas": "804672",
+   "12,5 kg en libras": "2755778277",
+   "30 grados celsius en fahrenheit": "86",
+   "días hasta Navidad": "362",
+   "cuántos días faltan para el 1 de enero": "4",
+   "hace 30 días": "20261128",
+   "nací el 12 de mayo de 1990": "36",
+   "3 por 4": "12",
+   "raíz cuadrada de 144": "12",
+   "hora en Tokio": ""
+  },
+  "find": {
+   "calculadora de préstamos": "loan-calculator",
+   "calcular porcentaje": "percentage-calculator",
+   "unir pdf": "merge-pdf",
+   "comprimir imagen": "image-compressor",
+   "generar contraseña": "password-generator",
+   "contar palabras": "word-counter",
+   "imc": "bmi-calculator",
+   "calcular edad": "age-calculator",
+   "formatear json": "json-formatter",
+   "crear codigo qr": "qr-code-generator",
+   "metros a pies": "length-converter",
+   "cronómetro": "stopwatch"
+  },
+  "fill": {
+   "préstamo 250.000 € 5,5% 20 años": [
+    "loan-calculator",
+    "250000 5.5 20"
+   ]
+  }
+ },
+ "fr": {
+  "say": {
+   "15 % de 2 450": "3675",
+   "20% de réduction sur 85": "68",
+   "combien de km font 5 miles": "804672",
+   "12,5 kg en livres": "2755778277",
+   "30 degrés celsius en fahrenheit": "86",
+   "jours avant Noël": "362",
+   "combien de jours avant le 1er janvier": "4",
+   "il y a 30 jours": "20261128",
+   "né le 12 mai 1990": "36",
+   "3 fois 4": "12",
+   "1 Go en Mo": "1000",
+   "heure à Tokyo": ""
+  },
+  "find": {
+   "calcul prêt": "loan-calculator",
+   "calcul pourcentage": "percentage-calculator",
+   "fusionner pdf": "merge-pdf",
+   "compresser image": "image-compressor",
+   "générer mot de passe": "password-generator",
+   "compter les mots": "word-counter",
+   "imc": "bmi-calculator",
+   "calculer âge": "age-calculator",
+   "formater json": "json-formatter",
+   "créer qr code": "qr-code-generator",
+   "mètres en pieds": "length-converter",
+   "chronomètre": "stopwatch"
+  },
+  "fill": {
+   "prêt 250 000 € 5,5 % 20 ans": [
+    "loan-calculator",
+    "250000 5.5 20"
+   ]
+  }
+ },
+ "it": {
+  "say": {
+   "15% di 2.450": "3675",
+   "20% di sconto su 85": "68",
+   "quanti km sono 5 miglia": "804672",
+   "12,5 kg in libbre": "2755778277",
+   "30 gradi celsius in fahrenheit": "86",
+   "giorni a Natale": "362",
+   "quanti giorni mancano al 1 gennaio": "4",
+   "giorni dal 1 dicembre 2026": "27",
+   "30 giorni fa": "20261128",
+   "nato il 12 maggio 1990": "36",
+   "3 per 4": "12",
+   "ora a Tokyo": ""
+  },
+  "find": {
+   "calcolo prestito": "loan-calculator",
+   "calcolo percentuale": "percentage-calculator",
+   "unire pdf": "merge-pdf",
+   "comprimere immagine": "image-compressor",
+   "generare password": "password-generator",
+   "contare parole": "word-counter",
+   "imc": "bmi-calculator",
+   "calcolare età": "age-calculator",
+   "formattare json": "json-formatter",
+   "creare codice qr": "qr-code-generator",
+   "metri in piedi": "length-converter",
+   "cronometro": "stopwatch"
+  },
+  "fill": {
+   "prestito 250.000 € 5,5% 20 anni": [
+    "loan-calculator",
+    "250000 5.5 20"
+   ]
+  }
+ },
+ "nl": {
+  "say": {
+   "15% van 2.450": "3675",
+   "20% korting op 85": "68",
+   "hoeveel km is 5 mijl": "804672",
+   "12,5 kg in pound": "2755778277",
+   "30 graden celsius in fahrenheit": "86",
+   "dagen tot kerst": "362",
+   "30 dagen geleden": "20261128",
+   "geboren op 12 mei 1990": "36",
+   "3 keer 4": "12",
+   "15 uur Londen in Tokio": "0000"
+  },
+  "find": {
+   "lening berekenen": "loan-calculator",
+   "percentage berekenen": "percentage-calculator",
+   "pdf samenvoegen": "merge-pdf",
+   "afbeelding verkleinen": "image-compressor",
+   "wachtwoord maken": "password-generator",
+   "woorden tellen": "word-counter",
+   "bmi": "bmi-calculator",
+   "leeftijd berekenen": "age-calculator",
+   "json opmaken": "json-formatter",
+   "qr code maken": "qr-code-generator",
+   "meter naar voet": "length-converter",
+   "stopwatch": "stopwatch"
+  },
+  "fill": {
+   "lening 250.000 € 5,5% 20 jaar": [
+    "loan-calculator",
+    "250000 5.5 20"
+   ]
+  }
+ },
+ "pl": {
+  "say": {
+   "15% z 2 450": "3675",
+   "20% rabatu od 85": "68",
+   "ile km to 5 mil": "804672",
+   "12,5 kg w funtach": "2755778277",
+   "30 stopni celsjusza w fahrenheita": "86",
+   "dni do świąt": "362",
+   "ile dni do 1 stycznia": "4",
+   "30 dni temu": "20261128",
+   "urodzony 12 maja 1990": "36",
+   "3 razy 4": "12",
+   "czas w Tokio": ""
+  },
+  "find": {
+   "kalkulator kredytowy": "loan-calculator",
+   "kalkulator procentów": "percentage-calculator",
+   "połączyć pdf": "merge-pdf",
+   "kompresja zdjęć": "image-compressor",
+   "generator haseł": "password-generator",
+   "licznik słów": "word-counter",
+   "bmi": "bmi-calculator",
+   "kalkulator wieku": "age-calculator",
+   "formatowanie json": "json-formatter",
+   "kod qr": "qr-code-generator",
+   "metry na stopy": "length-converter",
+   "stoper": "stopwatch"
+  },
+  "fill": {
+   "kredyt 250 000 zł 5,5% 20 lat": [
+    "loan-calculator",
+    "250000 5.5 20"
+   ]
+  }
+ },
+ "ru": {
+  "say": {
+   "15% от 2 450": "3675",
+   "скидка 20% на 85": "68",
+   "сколько км в 5 милях": "804672",
+   "12,5 кг в фунтах": "2755778277",
+   "30 градусов цельсия в фаренгейтах": "86",
+   "дней до нового года": "4",
+   "дней до Рождества": "10",
+   "30 дней назад": "20261128",
+   "родился 12 мая 1990": "36",
+   "3 умножить на 4": "12",
+   "время в Токио": ""
+  },
+  "find": {
+   "кредитный калькулятор": "loan-calculator",
+   "калькулятор процентов": "percentage-calculator",
+   "объединить pdf": "merge-pdf",
+   "сжать изображение": "image-compressor",
+   "генератор паролей": "password-generator",
+   "подсчет слов": "word-counter",
+   "имт": "bmi-calculator",
+   "калькулятор возраста": "age-calculator",
+   "форматировать json": "json-formatter",
+   "создать qr код": "qr-code-generator",
+   "метры в футы": "length-converter",
+   "секундомер": "stopwatch",
+   "уменьшить фото": "image-compressor"
+  },
+  "fill": {
+   "кредит 250 тыс 5,5% 20 лет": [
+    "loan-calculator",
+    "250000 5.5 20"
+   ]
+  }
+ },
+ "zh": {
+  "say": {
+   "2450的15%": "3675",
+   "85打8折": "68",
+   "5英里等于多少公里": "804672",
+   "12.5公斤等于多少磅": "2755778277",
+   "摄氏30度等于华氏多少度": "86",
+   "距离圣诞节还有多少天": "362",
+   "30天前": "20261128",
+   "2026年7月4日是星期几": "",
+   "1990年5月12日出生": "36",
+   "3乘以4": "12",
+   "东京时间": "",
+   "伦敦下午3点是东京几点": "0000",
+   "伦敦上午9点是东京几点": "1800"
+  },
+  "find": {
+   "贷款计算": "loan-calculator",
+   "百分比计算": "percentage-calculator",
+   "合并pdf": "merge-pdf",
+   "压缩图片": "image-compressor",
+   "生成密码": "password-generator",
+   "字数统计": "word-counter",
+   "bmi": "bmi-calculator",
+   "年龄计算": "age-calculator",
+   "json格式化": "json-formatter",
+   "二维码生成": "qr-code-generator",
+   "米换算英尺": "length-converter",
+   "秒表": "stopwatch",
+   "缩小照片": "image-compressor"
+  },
+  "fill": {
+   "贷款25万 5.5% 20年": [
+    "loan-calculator",
+    "250000 5.5 20"
+   ]
+  }
+ },
+ "ja": {
+  "say": {
+   "2450の15%": "3675",
+   "85の20%オフ": "68",
+   "5マイルは何キロ": "804672",
+   "12.5キロは何ポンド": "2755778277",
+   "摂氏30度は華氏何度": "86",
+   "クリスマスまであと何日": "362",
+   "30日前": "20261128",
+   "2026年7月4日は何曜日": "",
+   "1990年5月12日生まれ": "36",
+   "3かける4": "12",
+   "東京の時間": "",
+   "15時ロンドンは東京で何時": "0000",
+   "午後3時ロンドンは東京で何時": "0000",
+   "ロンドンの午前9時は東京で何時": "1800"
+  },
+  "find": {
+   "ローン計算": "loan-calculator",
+   "パーセント計算": "percentage-calculator",
+   "pdf結合": "merge-pdf",
+   "画像圧縮": "image-compressor",
+   "パスワード生成": "password-generator",
+   "文字数カウント": "word-counter",
+   "bmi": "bmi-calculator",
+   "年齢計算": "age-calculator",
+   "json整形": "json-formatter",
+   "qrコード作成": "qr-code-generator",
+   "メートル フィート 換算": "length-converter",
+   "ストップウォッチ": "stopwatch",
+   "写真を小さく": "image-compressor"
+  },
+  "fill": {
+   "ローン 25万円 5.5% 20年": [
+    "loan-calculator",
+    "250000 5.5 20"
+   ]
+  }
+ }
+}

@@ -6,15 +6,20 @@
 //
 //   npm run dev
 //   node scripts/browser-check.mjs [--cases | --live | --shell] [part of a slug ...] [--base http://localhost:5173]
+//   XUTIL_LANG=de node scripts/browser-check.mjs --base http://localhost:4173/de   (every page of one language, from `npm run preview`)
+// With XUTIL_LANG set for the dev server too, --cases tries only the awkward values of the file tools, in that language.
 import { execFile, spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { categories, tools } from './registry.mjs';
+import { hash, loadLocale } from './i18n.mjs';
+import { LANG, categories, tools } from './registry.mjs';
 
 const args = process.argv.slice(2);
 const at = args.indexOf('--base');
 const base = at >= 0 ? args.splice(at, 2)[1] : 'http://localhost:5173';
+const prefix = new URL(base).pathname.replace(/\/$/, '');
+const sampleLabel = LANG === 'en' ? 'Try a sample' : Object.values(loadLocale(LANG)).map((f) => f[hash('Try a sample')]).find(Boolean);
 const cases = args.includes('--cases');
 const live = args.includes('--live');
 const shell = args.includes('--shell');
@@ -156,7 +161,7 @@ try {
         };
         const turned = async (f, by) => new File([await P.rotatePdf(new Uint8Array(await f.arrayBuffer()), [1], by)], f.name, { type: 'application/pdf' });
         const fails = async (p, re) => { try { await p; out.push('should have failed with ' + re); } catch (e) { if (!re.test(e.message)) out.push('failed with ' + e.message + ', want ' + re); } };
-        try { await (${list[slug].toString()})({ run, pixels, at, image, eq, near, fails, specs, E, hear, sound, sine, tone, S, P, make, read, same, turned, raw, text, pack }); } catch (e) { out.push('threw ' + (e.stack ?? e)); }
+        if (${LANG === 'en'}) try { await (${list[slug].toString()})({ run, pixels, at, image, eq, near, fails, specs, E, hear, sound, sine, tone, S, P, make, read, same, turned, raw, text, pack }); } catch (e) { out.push('threw ' + (e.stack ?? e)); }
         // Awkward values, one field at a time.
         const files = await spec.files?.sample() ?? [];
         for (const f of spec.fields) {
@@ -175,7 +180,7 @@ try {
               if (/NaN|undefined|Infinity|∞/.test(text)) out.push(f.k + '=' + v + ' shows ' + text.slice(0, 200));
               if (!o.files?.length && !o.text && !o.rows?.length && !o.svg) out.push(f.k + '=' + v + ' gives nothing');
               if (o.files?.some(x => !x.blob.size)) out.push(f.k + '=' + v + ' gives an empty file');
-            } catch (e) { if (e.constructor !== Error || !/[.?)]$/.test(e.message)) out.push(f.k + '=' + v + ' threw ' + e.constructor.name + ': ' + e.message); }
+            } catch (e) { if (e.constructor !== Error || !/[.?)。？）]$/.test(e.message)) out.push(f.k + '=' + v + ' threw ' + e.constructor.name + ': ' + e.message); }
             const ms = performance.now() - t0;
             if (ms > 6000) out.push(f.k + '=' + v + ' took ' + Math.round(ms) + ' ms');
           }
@@ -262,16 +267,17 @@ try {
           const wait = (ok, ms) => new Promise(r => { const t0 = performance.now(); const f = () => ok() ? r(true) : performance.now() - t0 > ms ? r(false) : setTimeout(f, 25); f(); });
           const out = [];
           const was = document.title;
-          history.pushState(null, '', ${JSON.stringify(`/${slug}`)});
+          history.pushState(null, '', ${JSON.stringify(`${prefix}/${slug}`)});
           dispatchEvent(new PopStateEvent('popstate'));
           const name = ${JSON.stringify(file ?? '')};
           if (!await wait(() => { const h = document.querySelector('main h1, h1'); return h && (name ? h.textContent.trim() === name : ${slug ? 'document.title !== was' : 'true'}); }, 15000)) return ['no heading "' + name + '", but "' + document.querySelector('h1')?.textContent + '"'];
           await wait(() => !document.querySelector('[aria-busy=true]'), 3000);
           await new Promise(r => setTimeout(r, 60));
-          const sample = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === 'Try a sample');
+          const sample = [...document.querySelectorAll('button')].find(b => b.textContent.trim() === ${JSON.stringify(sampleLabel)});
           if (sample) {
+            const before = document.querySelectorAll('main button').length;
             sample.click();
-            if (!await wait(() => [...document.querySelectorAll('main button, main dl, main table, main textarea[readonly]')].some(b => b.tagName !== 'BUTTON' || /^Download/.test(b.textContent.trim())), 20000)) out.push('the sample gives no result: ' + document.querySelector('main')?.innerText.slice(0, 300));
+            if (!await wait(() => ${LANG !== 'en'} && document.querySelectorAll('main button').length > before || [...document.querySelectorAll('main button, main dl, main table, main textarea[readonly]')].some(b => b.tagName !== 'BUTTON' || /^Download/.test(b.textContent.trim())), 20000)) out.push('the sample gives no result: ' + document.querySelector('main')?.innerText.slice(0, 300));
             await new Promise(r => setTimeout(r, 100));
           }
           const wide = () => { const d = document.documentElement; return d.scrollWidth > d.clientWidth + 1 ? d.scrollWidth + ' px wide on a screen of ' + d.clientWidth + ' (' + [...document.querySelectorAll('main *')].filter(e => e.getBoundingClientRect().right > d.clientWidth + 1 && !e.closest('.overflow-x-auto, .overflow-auto, .overflow-hidden')).slice(0, 2).map(e => e.tagName + '.' + String(e.className).slice(0, 60)).join(' ') + ')' : ''; };
