@@ -1,6 +1,8 @@
 /** Phrases that name a job without naming the tool. First match wins; tried on the lower-case query. */
 export const INTENTS: [RegExp, ...string[]][] = [
   [/how old|age (am|is|was)|(was|am|were) born|my age/, 'age-calculator'],
+  [/pay(ing)? ?off .*card|card pay ?off/, 'credit-card-payoff-calculator'],
+  [/pay(ing)? ?off .*(loan|debt|mortgage)|(loan|debt|mortgage) pay ?off|how long .*(loan|debt|mortgage)/, 'loan-calculator', 'amortization-schedule-calculator', 'credit-card-payoff-calculator'],
   [/(days?|weeks?|long|months?) (until|till|to|since|between|left)|count ?down to/, 'days-between-dates', 'event-countdown'],
   [/(what|which) (day|weekday)|day (of the week|was|is)/, 'day-of-week-calculator'],
   [/(split|share|divide).*(bill|dinner|cheque|check\b)|bill.*(split|share)/, 'split-bill-calculator', 'tip-calculator'],
@@ -23,6 +25,19 @@ export const INTENTS: [RegExp, ...string[]][] = [
   [/(shrink|compress|downsize|optimi[sz]e) (an? |my |the |this |some )?(image|photo|picture|pic|jpe?g|png)s?\b/, 'image-compressor', 'compress-image-to-size'],
   [/(change|adjust|alter|set|increase) (the )?(size|dimensions|resolution|width|height) of (an? |my |the |this )?(image|photo|picture|pic)\b|(image|photo|picture|pic) (size|dimensions?) (changer|change|editor)|make (an? |my |the |this )?(image|photo|picture|pic) (bigger|larger)/, 'image-resizer'],
   [/time ?cards?\b|clock(ed|ing)? (in|out)\b|hours (i |i have |i've )?worked/, 'timesheet-calculator'],
+  [/flow ?charts?( maker| generator| creator| builder| tool)?$|(make|draw|create) (an? )?flow ?chart/, 'mermaid-diagram-editor'],
+  [/(percent|percentage|%) (change|increase|decrease|difference|growth)|(change|increase|decrease) (in|as an?) (percent|percentage)/, 'percentage-calculator'],
+  [/^(daily )?protein (calculator|intake|needs?|requirements?)|how much protein/, 'macro-calculator', 'tdee-calculator'],
+  [/(pick|draw|deal) (an? |me |some |\d+ )?(random |playing )*cards?\b|random (playing )?cards?\b|deck of cards/, 'playing-card-drawer'],
+  [/how loud|(noise|sound|volume) level|(decibel|db|sound|noise) meter|measure (the )?(noise|sound|loudness)/, 'sound-level-meter', 'decibel-calculator'],
+  [/^(?!.*pdf).*(combine|merge|join|stitch) .*(images?|photos?|pictures?|pics?)\b/, 'image-collage-maker'],
+  [/(fraction|\d+\/\d+) (to|as|into|in) (an? )?decimal/, 'fraction-to-decimal', 'decimal-to-fraction'],
+  [/(decimal|\d*\.\d+) (to|as|into|in) (an? )?fraction/, 'decimal-to-fraction', 'fraction-to-decimal'],
+  [/hash (an? |my |this |the )?(string|text|word|message)\b/, 'hash-generator'],
+  [/(two|2|multi).?(factor|step) ?(auth\w*|verification|codes?)?|\b(2fa|mfa)\b/, 'totp-generator'],
+  [/when (can|will|should|could) i retire|(have|need|save|saved) .*(when i retire|for retirement|to retire)|retirement (savings|fund|plan|planner|planning|income)/, 'retirement-calculator', 'fire-calculator'],
+  [/(make|crop) (an? |my |the |this )?(image|photo|picture|pic) (into )?(an? )?(square|circle|circular|round)\b|square (photo|image|picture|crop)|crop (to|into) (an? )?(square|circle)/, 'image-cropper', 'fit-image-to-size', 'round-image-corners'],
+  [/(seo|site|website) (audit|auditor|crawler)/, 'meta-tag-checker', 'heading-structure-checker'],
   [/what does .*cron|cron .*(mean|explain|in english|in words|human)|explain .*cron|read (an? |this |my )?cron/, 'cron-parser', 'cron-expression-generator'],
   [/^(text |online |code )?diff( checker| tool| viewer| compare)?$|diff (two |between )?(texts?|files|strings)/, 'text-compare', 'file-comparer', 'json-diff'],
   [/(data|digital|computer|disk) storage (unit )?(converter|conversion|units)|storage (unit |size )?converter/, 'bits-to-bytes'],
@@ -44,7 +59,7 @@ export const INTENTS: [RegExp, ...string[]][] = [
   [/(join|merge|combine).*pdfs?|put .*pdfs? (files? )?(together|into one|in one)/, 'merge-pdf'],
   [/(split|cut|separate|extract pages).*pdf/, 'split-pdf'],
   [/(take|pull|get|save|copy|keep) (some |a few |certain |specific |only |just |one |single |the |a )*pages? .*(out of|from|of) (an? |my |the )?pdf/, 'split-pdf', 'delete-pdf-pages'],
-  [/(sign|signature)/, 'signature-pad'],
+  [/^(?!.*\b(e-?mail|gmail|outlook|file|files)\b).*(\bsignatures?\b|\be-?sign\b|\bsign (an? |my |the |this )?(pdf|documents?|docs?|forms?|contracts?|papers?|letters?|name|online|here)\b|^sign$)/, 'signature-pad'],
   [/(record).*(screen)|screen ?cast/, 'screen-recorder'],
   [/(record).*(voice|audio|sound|myself)/, 'voice-recorder'],
   [/(test|check|try).*(mic|microphone)|(mic|microphone).*(work|test)/, 'microphone-test'],
@@ -105,6 +120,17 @@ export const ABSENT: [RegExp, ...string[]][] = [
   [/\b(iq|personality|aptitude|mbti|myers.briggs|enneagram) (test|quiz)\b/],
   // Naming the font in a picture. The nearest reads a font file you already have.
   [/what(.?s| is)? (this |the |that )?font|font (identifier|finder|detector|recogni[sz]er|matcher)|(identify|find|detect|recogni[sz]e) (an? |this |the |that )?font|font (from|in) (an? |this |the )?(image|picture|photo|screenshot)/, 'font-file-info'],
+  // Opening a file to read or play it: the browser does that itself.
+  [/^(online |free )?pdf (reader|viewer|opener)$|^(open|view|read) (an? |my |the )?pdf( files?| online)?$/, 'pdf-info', 'pdf-to-text', 'pdf-to-jpg'],
+  [/\b(video|media|music|audio|mp3|mp4|movie) player\b/],
+  // Sending a file to somebody else. The nearest make it smaller or cut it up first.
+  [/\bfiles? (transfer|sharing|share|sender|hosting)\b|(send|share|transfer) (large |big |my |an? )*files?\b|wetransfer/, 'zip-file-creator', 'file-splitter', 'file-encryption'],
+  // Laying out something to print or post.
+  [/business cards? (maker|generator|creator|designer?|templates?|printing)|(make|design|create|print) (an? |my )?business cards?/, 'vcard-generator', 'qr-code-generator'],
+  [/thumbnail (maker|generator|creator|designer?|templates?)|(make|design|create) (an? |my )?(youtube )?thumbnail/, 'social-media-image-resizer', 'add-text-to-image', 'youtube-thumbnail-links'],
+  [/(poster|flyer|banner|brochure|leaflet|infographic) (maker|generator|creator|designer?|templates?)|(make|design|create) (an? |my )?(poster|flyer|banner|brochure|leaflet|infographic)/, 'add-text-to-image', 'image-collage-maker', 'pdf-poster-maker'],
+  // Browsing by way of another machine. The nearest write the settings for one you run yourself.
+  [/^(web |free |online |http |https )?prox(y|ies)( server| site| browser| list)?$/, 'nginx-config-generator', 'ssh-config-generator'],
   // Talking to a language model.
   [/chat ?gpt|\bai (chat|chatbot|assistant)|^chat ?bot$/, 'ai-token-estimator'],
   // Drawing a logo. The nearest draw a small mark from a letter or an emoji.

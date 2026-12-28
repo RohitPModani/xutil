@@ -65,7 +65,8 @@
    "formatear json": "json-formatter",
    "crear codigo qr": "qr-code-generator",
    "metros a pies": "length-converter",
-   "cronómetro": "stopwatch"
+   "cronómetro": "stopwatch",
+   "cambiar tamaño de imagen": "image-resizer"
   },
   "fill": {
    "préstamo 250.000 € 5,5% 20 años": [
@@ -244,7 +245,8 @@
    "секундомер": "stopwatch",
    "уменьшить фото": "image-compressor",
    "генератор qr кода": "qr-code-generator",
-   "калькулятор ипотеки": "mortgage-calculator"
+   "калькулятор ипотеки": "mortgage-calculator",
+   "случайное число": "random-number-generator"
   },
   "fill": {
    "кредит 250 тыс 5,5% 20 лет": [
@@ -283,7 +285,8 @@
    "米换算英尺": "length-converter",
    "秒表": "stopwatch",
    "缩小照片": "image-compressor",
-   "颜色选择器": "color-picker"
+   "颜色选择器": "color-picker",
+   "PDF拆分": "split-pdf"
   },
   "fill": {
    "贷款25万 5.5% 20年": [
@@ -323,7 +326,9 @@
    "メートル フィート 換算": "length-converter",
    "ストップウォッチ": "stopwatch",
    "写真を小さく": "image-compressor",
-   "画像をPDFに": "images-to-pdf"
+   "画像をPDFに": "images-to-pdf",
+   "消費税計算": "sales-tax-calculator",
+   "画像 変換": "image-converter"
   },
   "fill": {
    "ローン 25万円 5.5% 20年": [

@@ -9,7 +9,7 @@ import { categoryById, tools, type Tool } from './tools';
  */
 /** Lower case without accents. */
 const latin = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f’']/g, '').toLowerCase();
-const STOP = new Set('a an the of for to in into on at by with from and or is are was be my me i you your it its this that how do does did what which when where can could should would want need get find out up please help tool tools online free app website using use some any between per as best am if many much whats im ive these those'.split(' ').concat(STOPS.map(latin)));
+const STOP = new Set('a an the of for to in into on at by with from and or is are was be my me i you your it its this that how do does did what which when where can could should would want need get find out up please help tool tools online free app website using use some any between per as best am if many much whats im ive these those will have has had'.split(' ').concat(STOPS.map(latin)));
 
 /** Chinese and Japanese have no spaces: 計算機 is looked up as 計算 and 算機, without the particles between words. */
 const pairs = (w: string) => (w.length < 3 || !/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u.test(w) ? [w] : Array.from({ length: w.length - 1 }, (_, i) => w.slice(i, i + 2)).filter((p) => !/^\p{Script=Hiragana}+$|[をはがのにでと]/u.test(p)));
@@ -41,7 +41,7 @@ const FOLD: Record<string, string> = Object.fromEntries(
     remove: 'remover removing delete deleting erase strip clean',
     edit: 'editor editing',
     view: 'viewer viewing open opener read reader',
-    compare: 'comparer comparison comparing difference differences diff versus vs',
+    compare: 'comparer comparison comparing difference differences diff versus vs compre',
     resize: 'resizer resizing',
     rotate: 'rotating rotation flip',
     translate: 'translator translation translating',
@@ -62,7 +62,7 @@ const parts = (w: string) => { const tail = TAILS.find((t) => w.length > t.lengt
 /** Words people type for something a tool calls by another name. */
 const SYNONYMS: Record<string, string> = {
   kilogram: 'weight mass', gram: 'weight mass', ounce: 'weight mass', pound: 'weight mass', stone: 'weight', tonne: 'weight', centimetre: 'length', inch: 'length', foot: 'length feet', mile: 'length distance', kilometre: 'length distance', metre: 'length', yard: 'length', litre: 'volume', gallon: 'volume', cup: 'cooking volume', tablespoon: 'cooking', teaspoon: 'cooking', fahrenheit: 'temperature', celsius: 'temperature', kelvin: 'temperature', acre: 'area', hectare: 'area', mph: 'speed', kmh: 'speed', knot: 'speed', psi: 'pressure', bar: 'pressure', joule: 'energy', calorie: 'calories', kwh: 'energy electricity', watt: 'power', horsepower: 'power', megabyte: 'data bytes', gigabyte: 'data bytes', mb: 'data bytes', gb: 'data bytes',
-  tall: 'height', fast: 'speed pace', far: 'distance', heavy: 'weight', jsn: 'json',
+  tall: 'height', fast: 'speed pace', far: 'distance', heavy: 'weight', jsn: 'json', tst: 'test', retire: 'retirement',
   house: 'mortgage home', home: 'mortgage house', car: 'loan fuel', borrow: 'loan', debt: 'loan credit', wage: 'salary', pay: 'salary', paycheck: 'salary', income: 'salary budget', invest: 'investment sip compound interest', stocks: 'stock', shares: 'stock', restaurant: 'tip', waiter: 'tip', shop: 'discount price', sale: 'discount', coupon: 'discount', off: 'discount',
   birthday: 'age', born: 'age', old: 'age', pregnant: 'due pregnancy ovulation', baby: 'due pregnancy', fat: 'body bmi', lose: 'calories', diet: 'calories macro tdee', drunk: 'alcohol', drink: 'alcohol water', gym: 'rep max plate', run: 'running pace', marathon: 'race pace',
   compress: 'minify', minify: 'compress', decrypt: 'encrypt', string: 'text', scale: 'resize',
@@ -89,13 +89,23 @@ interface Index {
   /** Words from names and keywords: the only ones a misspelt word is taken for. */
   key: Set<string>;
   names: string[][];
+  /** How many words each name has. */
+  spans: number[];
   /** What each tool takes and what it gives, so that "pdf to word" is not "word to pdf". */
   ends: [Set<string>, Set<string>][];
 }
 let index: Index | undefined;
 /** What a match on this word is worth: rare words say more. */
-/** What any tool does, so no job in itself. */
+const DENSE = /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]{2}$/u;
+let shuffled: Map<string, number> | undefined;
+/** The one tool whose name is these two words in either order, or -1. With three words the order may be a direction: "speech to text" is not Text to Speech. */
+function anyOrder(typed: string[]): number {
+  shuffled ??= tools.reduce((m, t, i) => { const k = words(t.name).sort().join(' '); return m.set(k, m.has(k) ? -1 : i); }, new Map<string, number>());
+  return typed.length === 2 ? shuffled.get([...typed].sort().join(' ')) ?? -1 : -1;
+}
+/** What any tool does, so no part of a tool's name that sets it apart. */
 const PLAIN = new Set(['make', 'calculate', 'convert']);
+const FEW = new Set(['two', 'three', 'both', 'several', 'multiple']);
 const idf = (ix: Index, w: string) => Math.log(1 + tools.length / (ix.post.get(w)?.size ?? 1));
 
 function build(): Index {
@@ -107,6 +117,8 @@ function build(): Index {
     if (!post.has(w)) post.set(w, m);
     if ((m.get(t) ?? 0) < weight) m.set(t, weight);
   };
+  // How many words a name has. "and" is none, and Chinese and Japanese are cut into overlapping pairs, about two to a word.
+  const spans = tools.map((t) => { const all = words(t.name); const cut = all.filter((w) => DENSE.test(w)).length; return all.filter((w) => w !== 'and').length - cut + Math.ceil((cut + 1) / 2) - (cut ? 0 : 1); });
   const names = tools.map((t, i) => {
     const name = words(t.name).map(fold);
     const slug = words(t.slug).map(fold);
@@ -128,7 +140,7 @@ function build(): Index {
     const both = t.dir === 'both' ? new Set([...takes, ...gives, ...words(t.keywords ?? '').map(fold)]) : null;
     return [both ?? new Set(takes), both ?? new Set(gives)];
   });
-  return { post, vocab: [...post.keys()].sort(), key, names, ends };
+  return { post, vocab: [...post.keys()].sort(), key, names, spans, ends };
 }
 
 /** Whether two words are at most `max` slips apart; a swap of neighbours is one slip. */
@@ -205,8 +217,10 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
   // "base 64" is written as one word in most names.
   for (let i = typed.length - 1; i > 0; i--) if (ix.post.has(typed[i - 1] + typed[i]) && typed[i].length < 5 && /\d/.test(typed[i])) typed.splice(i - 1, 2, typed[i - 1] + typed[i]);
   const said = typed.join(' ');
-  // In "loan 250k at 5% for 20 years" the amounts belong to the form, not to the search.
-  const strong = typed.filter((w, i) => !STOP.has(w) && !/^\d+[a-z]{0,2}$/.test(w) && !(/^\d+$/.test(typed[i - 1] ?? '') && (AMOUNT.has(w) || isUnit(w))));
+  // In "loan 250k at 5% for 20 years" the amounts belong to the form, not to the search, and "15 times 12" is a sum.
+  // Nor does the verb that closes a question: "what does this jwt contain", "how does a cron work".
+  const closes = (w: string, i: number) => i > 2 && i === typed.length - 1 && /^(what|how)$/.test(typed[0]) && /^(does|do|did)$/.test(typed[1]) && /^(mean|means|contain|contains|say|says|do|work|works)$/.test(w);
+  const strong = typed.filter((w, i) => !STOP.has(w) && !closes(w, i) && !/^\d+[a-z]{0,2}$/.test(w) && !(/^\d+$/.test(typed[i - 1] ?? '') && (AMOUNT.has(w) || isUnit(w) || /^(times|plus|minus|multiplied|divided|x)$/.test(w))));
   const list = strong.length ? strong : typed;
   const score = new Float64Array(tools.length);
   const met = new Float64Array(tools.length);
@@ -242,7 +256,8 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
   const order = list.map((w) => meant.get(w)!);
   const flat = order.join(' ');
   // "pdf to word": what stands before "to" goes in, what stands after comes out.
-  const turn = typed.findIndex((w, i) => i > 0 && i < typed.length - 1 && /^(to|into|2)$/.test(w));
+  // The "to" of "how to convert png to jpg" is not that one: nothing stands before it.
+  const turn = typed.findIndex((w, i) => i > 0 && i < typed.length - 1 && /^(to|into|2)$/.test(w) && typed.slice(0, i).some((p) => !STOP.has(p)));
   const sides = turn < 0 ? null : [typed.slice(0, turn), typed.slice(turn + 1)].map((side) => side.flatMap((w) => [...new Set([fold(w), meant.get(w) ?? fold(w)])].flatMap((m) => [m, ...(SYNONYMS[m] ?? '').split(' ').filter(Boolean).map(fold)])));
   const has = (side: string[], set: Set<string>) => side.some((w) => set.has(w));
   const out: [number, number][] = [];
@@ -254,7 +269,7 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
     if (share < 0.34) return;
     const name = ix.names[t];
     // "Word and Character Counter" is no longer a name than "Word Frequency Counter".
-    const span = name.filter((w) => w !== 'and').length;
+    const span = ix.spans[t];
     let v = s * share * share;
     // "csv to json" is not "json to csv".
     let from = -1;
@@ -273,7 +288,9 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
     out.push([v, t]);
   });
   // Somebody who types a tool's whole name wants that tool.
-  const own = tools.findIndex((t) => words(t.name).join(' ') === said);
+  const whole1 = tools.findIndex((t) => words(t.name).join(' ') === said);
+  // Two words in either order too, where only one tool has them: "pdf split", "PDF拆分".
+  const own = whole1 >= 0 ? whole1 : anyOrder(typed);
   if (own >= 0) out.push([Infinity, own]);
   out.sort((a, b) => b[0] - a[0] || a[1] - b[1]);
   const [best, top] = out[0] ?? [Infinity, -1];
@@ -290,14 +307,14 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
   const lacks = (side: string[], set: Set<string>) => side.some((w) => FORMATS.has(w)) && !has(side, set);
   // Not while the last word is still a letter or two: "pdf to wo" is on its way to "word".
   const turned = sides !== null && top >= 0 && typed[typed.length - 1].length > 2 && !forward.has(top) && (out.slice(0, 5).some(([, t]) => backward.has(t)) || lacks(sides[0], ix.ends[top][0]) || lacks(sides[1], ix.ends[top][1]));
-  // The line is for a job the best tool does not do, not for a sentence with a word to spare. A word that only says "make",
-  // "calculate" or "convert" names no job ("flowchart maker"), and a tool whose own name the query spells out is the one
+  // The line is for a job the best tool does not do, not for a sentence with a word to spare. "Two" and "several" name no
+  // job ("choose between two options"), and a tool whose own name the query spells out is the one
   // meant: "make a barcode for my product" means the Barcode Generator. One word is a name only in a sentence ("loan approval"
   // does not mean the Loan Calculator), and a common word never is: "image upscaler"
   // does not mean the Image Converter. Nor does "add subtitles to video" mean the Subtitle Converter, which gives no video.
-  const missed = list.filter((w, i) => !held[i].has(top) && !PLAIN.has(fold(w))).length - seams;
+  const missed = list.filter((w, i) => !held[i].has(top) && !FEW.has(w)).length - seams;
   const named = top < 0 ? [] : ix.names[top].filter((w) => !STOP.has(w) && !PLAIN.has(w));
   const spelt = named.length > 0 && named.every((w) => order.includes(w)) && (named.length > 1 || (idf(ix, named[0]) >= 5 && typed.length - list.length > 1)) && (sides === null || forward.has(top));
-  const loose = best < Infinity && list.length <= 4 && ((missed > 0 && !spelt) || turned);
+  const loose = best < Infinity && strong.length > 0 && list.length <= 4 && ((missed > 0 && !spelt) || turned);
   return { tools: [...new Set(out.filter(near).map(([, t]) => tools[t]))].slice(0, limit), loose, vague: !strong.length, exact: own >= 0 };
 }

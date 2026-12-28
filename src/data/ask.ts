@@ -28,10 +28,13 @@ export function ask(query: string, boost?: (id: string) => number): Reply {
   const converter = q.length < 80 ? converterFor(q) ?? converterFor(asked(q).replace(/^[\d.,\s]+/, '')) : undefined;
   if (converter) first.push(converter);
   const low = q.toLowerCase();
-  const absent = q.length < 200 && !seen ? ABSENT.find(([re]) => re.test(low)) : undefined;
-  if (absent) first.push(...(absent.slice(1) as string[]));
-  else if (q.length < 200) for (const [re, ...slugs] of INTENTS) if (re.test(low)) { first.push(...slugs); break; }
   const found = seen && q.length > 60 ? { tools: [], loose: false } : rank(q, 60, boost);
+  // A tool's whole name means that tool, whatever job its words would otherwise stand for: "PDF Poster Maker", "Zodiac Sign Calculator".
+  const phrases = q.length < 200 && !found.exact;
+  if (found.exact && found.tools[0]) first.unshift(found.tools[0].slug);
+  const absent = phrases && !seen ? ABSENT.find(([re]) => re.test(low)) : undefined;
+  if (absent) first.push(...(absent.slice(1) as string[]));
+  else if (phrases) for (const [re, ...slugs] of INTENTS) if (re.test(low)) { first.push(...slugs); break; }
   // An answer names its tool, but a phrase about a job knows better which one is meant.
   if (said?.tool) first.push(said.tool);
   const lead = [...new Set(first)].map((s) => toolBySlug.get(s)).filter((t): t is Tool => Boolean(t));
