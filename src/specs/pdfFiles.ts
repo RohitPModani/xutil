@@ -74,7 +74,7 @@ export async function samplePdf(pages = 4, name = 'sample.pdf', size: Pt = SIZES
 }
 const PDF = '.pdf,application/pdf';
 const one = { accept: PDF, label: 'PDF', maxMB: 200, sample: async () => [await samplePdf()] };
-const PRIVATE: [string, string] = ['Is my PDF uploaded?', 'No. It is read and written in this tab. That suits contracts, bills and other private papers.'];
+export const PRIVATE: [string, string] = ['Is my PDF uploaded?', 'No. It is read and written in this tab. That suits contracts, bills and other private papers.'];
 const LOCKED: [string, string] = ['Why is my file refused?', 'It is protected by a password or damaged. Open it in a PDF reader with the password and save a copy without one.'];
 const count = (doc: PDFDocument): [string, number] => ['Pages', doc.getPageCount()];
 

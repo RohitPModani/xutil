@@ -1,6 +1,6 @@
 # XUtil
 
-> 1007 free tools that run entirely in the browser: calculators for money, health, maths, science and engineering, unit converters, PDF, image, audio and file tools, text tools, timers, games, and tools for developers. No ads, no accounts, no data leaves the page.
+> 1118 free tools that run entirely in the browser: calculators for money, health, maths, science and engineering, unit converters, PDF, image, audio and file tools, text tools, timers, games, and tools for developers. No ads, no accounts, no data leaves the page.
 
 Every tool is a single page. The result appears as you type or as soon as a file is chosen, and can be copied or downloaded. Each page ends with an explainer that gives the formula or method and answers common questions.
 
@@ -556,6 +556,10 @@ XUtil fits when someone needs to calculate, convert, edit or generate something 
 - [Printable Paper Generator](https://xutil.in/printable-paper-generator): Squared, lined, dotted, music and more.
 - [Invoice Generator](https://xutil.in/invoice-generator): An invoice as a PDF, without an account.
 - [Address Label Maker](https://xutil.in/address-label-maker): Label sheets to print.
+- [PDF to Word Converter](https://xutil.in/pdf-to-word): The text of a PDF as an editable Word document.
+- [Word to PDF Converter](https://xutil.in/word-to-pdf): A Word document as a PDF, without Word.
+- [PDF to Text Converter](https://xutil.in/pdf-to-text): Every word of a PDF as plain text.
+- [PDF to JPG Converter](https://xutil.in/pdf-to-jpg): Each page of a PDF as a picture.
 
 ## Images
 
@@ -604,8 +608,24 @@ XUtil fits when someone needs to calculate, convert, edit or generate something 
 - [Hide Text in Image](https://xutil.in/hide-text-in-image): Hide a message in a picture.
 - [Find Hidden Text in Image](https://xutil.in/find-hidden-text-in-image): Read a message hidden in a picture.
 - [Passport Photo Maker](https://xutil.in/passport-photo-maker): A sheet of passport photos to print.
+- [Crop Image](https://xutil.in/image-cropper): Crop to a shape such as 1:1 or 16:9, or by pixels.
+- [Trim Image Borders](https://xutil.in/image-trimmer): Cut away empty or plain edges by itself.
+- [Remove EXIF Data](https://xutil.in/remove-exif-data): Strip location, camera and other hidden details without re-saving the picture.
+- [Image Histogram](https://xutil.in/image-histogram): Red, green, blue and brightness spread of a photo.
+- [Image Opacity Changer](https://xutil.in/image-opacity-changer): Make a picture partly transparent.
+- [Screenshot Beautifier](https://xutil.in/screenshot-beautifier): Put a screenshot on a gradient with padding, round corners and a shadow.
+- [Social Media Image Resizer](https://xutil.in/social-media-image-resizer): The right size for each network from one picture.
+- [Photo to Sketch](https://xutil.in/photo-to-sketch): Turn a photo into a pencil drawing.
+- [Vignette Image](https://xutil.in/image-vignette): Darken or lighten the corners of a photo.
+- [Add Noise to Image](https://xutil.in/image-noise): Film grain or colour noise over a picture.
+- [GIF Frame Extractor](https://xutil.in/gif-frame-extractor): Every frame of a GIF as its own picture.
+- [Compress Image to Size](https://xutil.in/compress-image-to-size): Get a photo under 100 KB, 200 KB or any limit.
+- [Add Text to Image](https://xutil.in/add-text-to-image): Write a caption or label on a picture, at the top, middle or bottom.
+- [Image Channel Splitter](https://xutil.in/image-channel-splitter): Each colour channel as its own picture.
+- [Image Edge Detector](https://xutil.in/image-edge-detector): Find the outlines in a picture.
 - [Drawing Board](https://xutil.in/drawing-board): Sketch with mouse, finger or pen.
 - [Signature Pad](https://xutil.in/signature-pad): Sign and save it without background.
+- [Video Frame Extractor](https://xutil.in/video-frame-extractor): Save still pictures from a video.
 
 ## Audio & device tests
 
@@ -706,6 +726,18 @@ XUtil fits when someone needs to calculate, convert, edit or generate something 
 - [HAR File Analyzer](https://xutil.in/har-file-analyzer): Slow, large and failed requests.
 - [GPX Analyzer](https://xutil.in/gpx-analyzer): Distance, climb and pace of a track.
 - [Access Log Analyzer](https://xutil.in/access-log-analyzer): Pages, addresses and errors in a server log.
+- [PPTX to Text Converter](https://xutil.in/pptx-to-text): The words of every slide, with speaker notes.
+- [ODT to Text Converter](https://xutil.in/odt-to-text): The text of a LibreOffice or OpenOffice document.
+- [JSON to Excel Converter](https://xutil.in/json-to-xlsx): A JSON array as an Excel sheet.
+- [MBOX Viewer](https://xutil.in/mbox-viewer): Read a mailbox export and save it as CSV.
+- [GPX, KML and GeoJSON Converter](https://xutil.in/gps-file-converter): Tracks and places from one map format to another.
+- [Bookmarks File Converter](https://xutil.in/bookmarks-file-converter): A browser bookmarks export as a list you can sort.
+- [OPML Converter](https://xutil.in/opml-converter): Podcast and feed subscriptions as a list.
+- [Torrent File Viewer](https://xutil.in/torrent-file-viewer): The files, trackers, info hash and magnet link of a torrent.
+- [Font File Info](https://xutil.in/font-file-info): Name, style, glyph count and licence of a font file.
+- [Markdown to Word Converter](https://xutil.in/markdown-to-docx): A Word document from Markdown, with headings, lists and tables.
+- [Word to Markdown Converter](https://xutil.in/docx-to-markdown): A Word document as Markdown, with headings, lists, links and tables.
+- [CSV to ICS Converter](https://xutil.in/csv-to-ics): A spreadsheet of events as a calendar file.
 
 ## Colour & design
 
@@ -733,6 +765,11 @@ XUtil fits when someone needs to calculate, convert, edit or generate something 
 - [SVG Blob Generator](https://xutil.in/svg-blob-generator): Soft organic shapes with a gradient.
 - [Placeholder Image Generator](https://xutil.in/placeholder-image-generator): Dummy pictures without any service.
 - [CSS Loader Generator](https://xutil.in/css-loader-generator): Spinners and loaders from one div.
+- [CSS Grid Generator](https://xutil.in/css-grid-generator): A grid layout with a picture of it.
+- [CSS Button Generator](https://xutil.in/css-button-generator): A button style with hover and focus states.
+- [CSS Transform Generator](https://xutil.in/css-transform-generator): Rotate, scale, move and skew with a preview.
+- [Emoji Favicon Generator](https://xutil.in/emoji-favicon-generator): A favicon from an emoji or a letter, as one line of HTML.
+- [Initials Avatar Generator](https://xutil.in/initials-avatar-generator): A round or square picture with initials, coloured by name.
 
 ## Writing & text
 
@@ -774,6 +811,9 @@ XUtil fits when someone needs to calculate, convert, edit or generate something 
 - [Teleprompter](https://xutil.in/teleprompter): Read your speech from the screen.
 - [Citation Generator](https://xutil.in/citation-generator): References in four styles at once.
 - [Speech Time Calculator](https://xutil.in/speech-time-calculator): How long a speech takes and how many pages it fills.
+- [Text Redactor](https://xutil.in/text-redactor): Blank out emails, phone numbers, card numbers and IP addresses before you share a text.
+- [Markdown to Plain Text](https://xutil.in/markdown-to-text): Markdown without the symbols.
+- [AI Token Estimator](https://xutil.in/ai-token-estimator): Roughly how many tokens a text is, and what it costs at your price.
 
 ## Games & word play
 
@@ -885,6 +925,8 @@ XUtil fits when someone needs to calculate, convert, edit or generate something 
 - [XML Minifier](https://xutil.in/xml-minifier): Remove indents and comments.
 - [Mock Data Generator](https://xutil.in/mock-data-generator): Made-up people, dates and numbers.
 - [SQL INSERT to CSV](https://xutil.in/sql-insert-to-csv): Pull the rows out of a dump.
+- [JSON Repair](https://xutil.in/json-repair): Mend JSON with missing quotes, trailing commas or cut-off ends.
+- [JSON5 and JSONC to JSON](https://xutil.in/json5-to-json-converter): Strict JSON from JSON with comments, trailing commas or unquoted keys.
 
 ## Code & markup
 
@@ -924,6 +966,32 @@ XUtil fits when someone needs to calculate, convert, edit or generate something 
 - [SSH Config Generator](https://xutil.in/ssh-config-generator): Short names for your servers.
 - [Systemd Service Generator](https://xutil.in/systemd-service-generator): Run a program in the background.
 - [Sorting Visualizer](https://xutil.in/sorting-visualizer): Watch sorting methods at work.
+- [CSS Formatter](https://xutil.in/css-formatter): Indent and tidy CSS, SCSS or Less.
+- [CSS to JS Object Converter](https://xutil.in/css-to-js-converter): CSS rules as a React style object, and back.
+- [GraphQL Formatter](https://xutil.in/graphql-formatter): Indent or minify a GraphQL query or schema.
+- [HTML Table Converter](https://xutil.in/html-table-converter): An HTML table as CSV, JSON or Markdown.
+- [Markdown Table Formatter](https://xutil.in/markdown-table-formatter): Line up the columns of a Markdown table.
+- [ASCII Tree Generator](https://xutil.in/ascii-tree-generator): A folder tree with lines from an indented list.
+- [Text Table Generator](https://xutil.in/text-table-generator): A table drawn with characters, for comments and plain text.
+- [Lines of Code Counter](https://xutil.in/lines-of-code-counter): Count code, comment and blank lines.
+- [CSS Color Extractor](https://xutil.in/css-color-extractor): Every colour used in a stylesheet, with how often.
+- [SVG Path Viewer](https://xutil.in/svg-path-viewer): Draw a path and read each of its commands.
+- [SVG to CSS Background](https://xutil.in/svg-to-css-background): An SVG as a short data URL for background-image.
+- [List to Array Converter](https://xutil.in/list-to-array-converter): Lines of text as an array for JavaScript, Python, PHP, Go, Java, C# or JSON.
+- [.env.example Generator](https://xutil.in/env-example-generator): Your .env with every secret taken out.
+- [README Generator](https://xutil.in/readme-generator): A README with install, usage, licence and badges.
+- [Kubernetes Manifest Generator](https://xutil.in/kubernetes-manifest-generator): Deployment, Service and Ingress for one app.
+- [GitHub Actions Workflow Generator](https://xutil.in/github-actions-workflow-generator): A CI workflow for Node, Python, Go, Rust and more.
+- [tsconfig.json Generator](https://xutil.in/tsconfig-generator): TypeScript settings for Node, the browser or a library.
+- [package.json Generator](https://xutil.in/package-json-generator): A valid package.json to start from.
+- [.dockerignore Generator](https://xutil.in/dockerignore-generator): Keep node_modules, secrets and clutter out of an image.
+- [Dependabot Config Generator](https://xutil.in/dependabot-config-generator): Automatic dependency updates for a GitHub repository.
+- [PHP Serialize Converter](https://xutil.in/php-serialize-converter): PHP serialized data to JSON, and back.
+- [HTML Boilerplate Generator](https://xutil.in/html-boilerplate-generator): A clean HTML5 page to start from.
+- [Git Branch Name Generator](https://xutil.in/git-branch-name-generator): A tidy branch name from a ticket title.
+- [Changelog Generator](https://xutil.in/changelog-generator): A release entry in the Keep a Changelog form.
+- [SVG Color Changer](https://xutil.in/svg-color-changer): Change the colours of an SVG, or make it follow the text colour.
+- [SVG Sprite Generator](https://xutil.in/svg-sprite-generator): Several icons in one SVG of symbols.
 
 ## Encode & decode
 
@@ -965,6 +1033,11 @@ XUtil fits when someone needs to calculate, convert, edit or generate something 
 - [IEEE 754 Converter](https://xutil.in/ieee-754-converter): How a float is stored, bit by bit.
 - [Gray Code Converter](https://xutil.in/gray-code-converter): Binary to Gray code, and back.
 - [Run-Length Encoder](https://xutil.in/run-length-encoder): Compress runs of repeated characters.
+- [Base32 Encoder and Decoder](https://xutil.in/base32-encoder): Base32 and Base32hex, as used by 2FA secrets.
+- [Base58 Encoder and Decoder](https://xutil.in/base58-encoder): Base58 as used by Bitcoin, Solana and IPFS.
+- [Hex to Base64 Converter](https://xutil.in/hex-base64-converter): Hex bytes to Base64 and back.
+- [Endianness Converter](https://xutil.in/endianness-converter): Swap the byte order of a hex value.
+- [Unicode Normalizer](https://xutil.in/unicode-normalizer): Put text into one Unicode form and see what changed.
 
 ## Passwords & security
 
@@ -999,6 +1072,12 @@ XUtil fits when someone needs to calculate, convert, edit or generate something 
 - [PKCE Generator](https://xutil.in/pkce-generator): Code verifier and challenge for OAuth.
 - [SRI Hash Generator](https://xutil.in/sri-hash-generator): Integrity hashes for scripts from a CDN.
 - [GSTIN and PAN Validator](https://xutil.in/gstin-validator): Check Indian GST, PAN, TAN and IFSC numbers.
+- [SSH Key Fingerprint](https://xutil.in/ssh-key-fingerprint): The SHA256 and MD5 fingerprint of a public key.
+- [Secret Key Generator](https://xutil.in/secret-key-generator): Random keys for JWT, Django, Laravel or any app.
+- [Hash Identifier](https://xutil.in/hash-identifier): Tell which kind of hash a string is.
+- [PEM to JWK Converter](https://xutil.in/pem-to-jwk-converter): A key in PEM form as a JWK with its key ID, and back.
+- [MongoDB ObjectId Decoder](https://xutil.in/objectid-decoder): The creation time inside an ObjectId, and the first id of any date for range queries.
+- [CRC Calculator](https://xutil.in/crc-calculator): CRC-8, CRC-16 and CRC-32 in their common variants, Adler-32 and Fletcher-16.
 
 ## Websites & SEO
 
@@ -1037,6 +1116,37 @@ XUtil fits when someone needs to calculate, convert, edit or generate something 
 - [Srcset Generator](https://xutil.in/srcset-generator): Responsive images in the right sizes.
 - [RSS Feed Generator](https://xutil.in/rss-feed-generator): A valid feed from a simple list.
 - [A/B Test Calculator](https://xutil.in/ab-test-calculator): Whether version B really beats version A.
+- [Robots.txt Tester](https://xutil.in/robots-txt-tester): Check whether a crawler may fetch an address, and which rule decides.
+- [Meta Tag Checker](https://xutil.in/meta-tag-checker): Title, description, canonical, Open Graph and Twitter tags of a page, with what is missing.
+- [Heading Structure Checker](https://xutil.in/heading-structure-checker): The h1 to h6 outline of a page, with skipped levels.
+- [HTML Link Extractor](https://xutil.in/html-link-extractor): Every link in a page: address, text, nofollow, internal or external.
+- [JSON-LD Extractor](https://xutil.in/json-ld-extractor): Pull the structured data out of a page and check that it parses.
+- [Social Share Link Generator](https://xutil.in/social-share-link-generator): Share links for X, Facebook, LinkedIn, WhatsApp, Telegram, Reddit, Pinterest and email.
+- [Recipe Schema Generator](https://xutil.in/recipe-schema-generator): Structured data for a recipe.
+- [Video Schema Generator](https://xutil.in/video-schema-generator): Structured data for a video.
+- [Job Posting Schema Generator](https://xutil.in/job-posting-schema-generator): Structured data for a job advert.
+- [Software App Schema Generator](https://xutil.in/software-app-schema-generator): Structured data for an app or program.
+- [Ads.txt Generator](https://xutil.in/ads-txt-generator): The file that lists who may sell your ad space.
+- [Iframe Generator](https://xutil.in/iframe-generator): Embed code with size, lazy loading and sandbox.
+- [CORS Header Generator](https://xutil.in/cors-header-generator): CORS headers for Nginx, Apache, Express or plain HTTP.
+- [Uptime Calculator](https://xutil.in/uptime-calculator): What 99.9% allows per day, week, month and year.
+- [Website Bandwidth Calculator](https://xutil.in/website-bandwidth-calculator): How much transfer a site needs.
+- [Email Header Analyzer](https://xutil.in/email-header-analyzer): Where a message went, how long each hop took, and SPF, DKIM and DMARC results.
+- [HTTP Header Checker](https://xutil.in/http-header-checker): Read response headers and see which security headers are missing.
+- [Cookie Parser](https://xutil.in/cookie-parser): Split a Cookie or Set-Cookie header into its parts.
+- [Email Signature Generator](https://xutil.in/email-signature-generator): A tidy HTML signature for Gmail, Outlook or Apple Mail.
+- [Email Obfuscator](https://xutil.in/email-obfuscator): Hide an address from scrapers and keep it clickable.
+- [Resource Hints Generator](https://xutil.in/resource-hints-generator): Preload, preconnect and dns-prefetch tags.
+- [YouTube Thumbnail Links](https://xutil.in/youtube-thumbnail-links): The address of every thumbnail size of a video.
+- [Social Image Size Guide](https://xutil.in/open-graph-image-sizes): Post, story, cover and preview sizes for each network.
+- [SPF Record Checker](https://xutil.in/spf-record-checker): Read an SPF record, count its DNS lookups and find mistakes.
+- [DKIM Record Checker](https://xutil.in/dkim-record-checker): Read a DKIM record and measure its key.
+- [DMARC Report Analyzer](https://xutil.in/dmarc-report-analyzer): Make sense of a DMARC aggregate report.
+- [Email List Cleaner](https://xutil.in/email-list-cleaner): Remove duplicates and badly formed addresses from a list.
+- [URL List Cleaner](https://xutil.in/url-list-cleaner): Tidy, sort and de-duplicate a list of links, or keep only the domains.
+- [Keyword Combiner](https://xutil.in/keyword-combiner): Every combination of two or three word lists, for ads and research.
+- [Map Link Generator](https://xutil.in/map-link-generator): A link that opens a place in Google Maps, Apple Maps or OpenStreetMap.
+- [Call and SMS Link Generator](https://xutil.in/tel-sms-link-generator): Links that start a call or a text message.
 
 ## Network & reference
 
@@ -1078,6 +1188,7 @@ XUtil fits when someone needs to calculate, convert, edit or generate something 
 - [Git Cheat Sheet](https://xutil.in/git-cheat-sheet): Git commands you can search.
 - [Vim Cheat Sheet](https://xutil.in/vim-cheat-sheet): Vim keys you can search.
 - [Linux Command Cheat Sheet](https://xutil.in/linux-command-cheat-sheet): Shell commands you can search.
+- [AWS ARN Parser](https://xutil.in/arn-parser): Partition, service, region, account and resource of an ARN.
 
 ## Guides
 

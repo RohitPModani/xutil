@@ -439,3 +439,41 @@ export function gifTimes(b: Uint8Array): { delays: { at: number; ms: number }[];
   }
   return { delays, loop, width: b[6] | (b[7] << 8), height: b[8] | (b[9] << 8) };
 }
+
+/* ---- Trimming, grain and histograms ------------------------------------------- */
+
+/** The box left when edges that are see-through, or have the colour of the top-left pixel, are cut away. Null when nothing else is there. */
+export function trimBox(p: Px, tolerance: number): { x: number; y: number; w: number; h: number } | null {
+  const d = p.data;
+  const ta = tolerance * 2.55;
+  const solid = d[3] > ta;
+  const empty = (i: number) => d[i + 3] <= ta || (solid && Math.sqrt(((d[i] - d[0]) ** 2 + (d[i + 1] - d[1]) ** 2 + (d[i + 2] - d[2]) ** 2) / 195075) * 100 <= tolerance);
+  let [l, t, r, b] = [p.width, p.height, -1, -1];
+  for (let y = 0, i = 0; y < p.height; y++) for (let x = 0; x < p.width; x++, i += 4) if (!empty(i)) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; b = y; }
+  return r < 0 ? null : { x: l, y: t, w: r - l + 1, h: b - t + 1 };
+}
+
+/** Grain. The same seed gives the same picture. `amount` is 0 to 100; `colour` shifts each channel on its own. */
+export function addNoise(p: Px, amount: number, colour: boolean, seed: number): Px {
+  let a = seed >>> 0;
+  // mulberry32
+  const rand = () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const out: Px = { data: new Uint8ClampedArray(p.data), width: p.width, height: p.height };
+  const k = amount * 2.55;
+  for (let i = 0; i < out.data.length; i += 4) {
+    const g = (rand() + rand() - 1) * k;
+    for (let c = 0; c < 3; c++) out.data[i + c] += colour && c ? (rand() + rand() - 1) * k : g;
+  }
+  return out;
+}
+
+/** How many pixels have each value of red, green, blue and brightness. Fully see-through pixels are left out. */
+export function histogram(p: Px) {
+  const [r, g, b, l] = [0, 1, 2, 3].map(() => new Array<number>(256).fill(0));
+  let n = 0;
+  for (let i = 0; i < p.data.length; i += 4) {
+    if (!p.data[i + 3]) continue;
+    n++; r[p.data[i]]++; g[p.data[i + 1]]++; b[p.data[i + 2]]++; l[Math.round(luma(p.data[i], p.data[i + 1], p.data[i + 2]))]++;
+  }
+  return { r, g, b, l, n };
+}

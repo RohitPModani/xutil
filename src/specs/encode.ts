@@ -47,7 +47,7 @@ const shiftLetters = (t: string, f: (index: number, i: number) => number) => {
 
 /** Big-integer base conversion that keeps leading zero bytes. */
 const BASE62 = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
-function toBase(b: Uint8Array, alphabet: string): string {
+export function toBase(b: Uint8Array, alphabet: string): string {
   const n = alphabet.length;
   const d: number[] = [];
   for (const byte of b) {
@@ -62,7 +62,7 @@ function toBase(b: Uint8Array, alphabet: string): string {
   const zeros = b.every((x) => x === 0) ? b.length : b.findIndex((x) => x !== 0);
   return alphabet[0].repeat(zeros) + d.reverse().map((x) => alphabet[x]).join('');
 }
-function fromBase(s: string, alphabet: string): Uint8Array {
+export function fromBase(s: string, alphabet: string): Uint8Array {
   const n = alphabet.length;
   const d: number[] = [];
   for (const ch of s) {

@@ -57,7 +57,7 @@ That creates a working page in `src/pages/<folder>/`, adds the tool to the regis
 3. **Fill in the registry entry**: `blurb` (one sentence), `in` and `out` (what goes in and comes out, for search and screen readers, such as `jwt → header · payload`), and `keywords` for search.
 4. **Write the explainer** in `src/data/seo/community.ts`: a `seo` title of 60 characters or fewer, a first paragraph of 100 to 160 characters (it becomes the meta description), the How to use / What it does / Example / Privacy sections, and three or four FAQs. `npm run check` lists anything missing. Add the slug to `src/data/groups.ts` too.
 5. **Add checks** for the logic in a `scripts/check-*.mjs` file. The existing ones show how to import a page's helpers and assert on them. Use independently known answers (an RFC test vector, a command-line tool's output), not values produced by the code under test.
-6. **Social card** (optional): `npm run og-cards` renders `public/og/<slug>.jpg` with headless Chrome (set `CHROME=/path/to/chrome` if it is not in the default place). If you cannot run it, leave it; the build falls back to the site card and the maintainer will add one.
+6. **Social card**: `npm run og-cards` renders `public/og/<slug>.jpg` with headless Chrome (set `CHROME=/path/to/chrome` if it is not in the default place). The build stops at a tool without one, so if you cannot run it, say so in the pull request and the maintainer will add the card.
 
 `README.md`, `public/sitemap.xml`, `public/llms.txt`, `public/_redirects` and `nginx/redirects.conf` are generated from the registry during `npm run build`; commit them as they come out.
 

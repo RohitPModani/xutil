@@ -144,8 +144,8 @@ queue.push(...langs);
 await work();
 const result = (lang) => JSON.parse(readFileSync(join(out, `${lang}.json`), "utf8"));
 const en = result("en");
-/** These take a word in the visitor's language, or draw it on a canvas, which Node has not. */
-const OWN_WORDS = new Set(["periodic-table-lookup", "electron-configuration-calculator", "invoice-generator", "language-codes", "linux-command-cheat-sheet", "git-cheat-sheet", "vim-cheat-sheet"]);
+/** These take a word in the visitor's language, draw it on a canvas, which Node has not, or (the last) are tried with keys made afresh on each run. */
+const OWN_WORDS = new Set(["periodic-table-lookup", "electron-configuration-calculator", "invoice-generator", "language-codes", "linux-command-cheat-sheet", "git-cheat-sheet", "vim-cheat-sheet", "pem-to-jwk-converter"]);
 /** Chinese and Japanese order a sentence differently and write "December" and "one" with digits, and a billion as 10 億: every English figure has to be there. */
 const holds = (en, to) => { const list = (s) => String(s).split(/[\s,]+/).filter(Boolean); const left = list(to); return list(en).every((w) => { const i = left.findIndex((x) => x === w || (w.length === 1 && x.startsWith(w) && /^.0+$/.test(x))); if (i < 0) return false; left.splice(i, 1); return true; }); };
 let runs = 0;

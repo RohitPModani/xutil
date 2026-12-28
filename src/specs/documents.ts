@@ -5,7 +5,7 @@ import { bytesOf, decode, file, HERE, readText, size, textFile, writeCsv } from 
 
 const stem = (n: string) => n.replace(/(?!^)\.[^.]*$/, '');
 const enc = new TextEncoder();
-async function unzip(f: File, what: string): Promise<Record<string, Uint8Array>> {
+export async function unzip(f: File, what: string): Promise<Record<string, Uint8Array>> {
   const b = await bytesOf(f);
   if (b[0] === 0xd0 && b[1] === 0xcf) throw new Error(`This is an old or password-protected ${what}. Save it again in the new format without a password.`);
   if (b[0] !== 0x50 || b[1] !== 0x4b) throw new Error(`This is not a ${what}.`);
@@ -13,11 +13,11 @@ async function unzip(f: File, what: string): Promise<Record<string, Uint8Array>>
   let total = 0;
   return new Promise((ok, no) => z.unzip(b, { filter: (x) => { total += x.originalSize; return total < 5e8; } }, (e, d) => (e || total >= 5e8 ? no(new Error(`This ${what} is damaged or too large.`)) : ok(d))));
 }
-const xml = (b: Uint8Array | undefined, type: DOMParserSupportedType = 'application/xml') => { const d = new DOMParser().parseFromString(b ? decode(b).text : '<x/>', type); if (type !== 'text/html' && d.querySelector('parsererror')) throw new Error('The file is damaged.'); return d; };
-const all = (d: Document | Element, tag: string) => [...d.getElementsByTagNameNS('*', tag)];
+export const xml = (b: Uint8Array | undefined, type: DOMParserSupportedType = 'application/xml') => { const d = new DOMParser().parseFromString(b ? decode(b).text : '<x/>', type); if (type !== 'text/html' && d.querySelector('parsererror')) throw new Error('The file is damaged.'); return d; };
+export const all = (d: Document | Element, tag: string) => [...d.getElementsByTagNameNS('*', tag)];
 /** Attribute whatever its prefix. */
-const attr = (e: Element, name: string) => [...e.attributes].find((a) => a.localName === name)?.value ?? '';
-const zipped = async (files: Record<string, string>, name: string, type: string) => new File([(await loadZip()).zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, enc.encode(v)]))) as BlobPart], name, { type });
+export const attr = (e: Element, name: string) => [...e.attributes].find((a) => a.localName === name)?.value ?? '';
+export const zipped = async (files: Record<string, string>, name: string, type: string) => new File([(await loadZip()).zipSync(Object.fromEntries(Object.entries(files).map(([k, v]) => [k, enc.encode(v)]))) as BlobPart], name, { type });
 
 /* ---- Excel ---- */
 const colOf = (ref: string) => [...ref.replace(/\d/g, '')].reduce((a, c) => a * 26 + c.charCodeAt(0) - 64, 0) - 1;
@@ -79,7 +79,7 @@ const NS = 'http://schemas.openxmlformats.org';
 const HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 /** What XML 1.0 allows, escaped. */
 const xe = (s: string) => escapeXml(s.replace(/[^\t\n\r\u0020-\ud7ff\ue000-\ufffd\u{10000}-\u{10ffff}]/gu, ''));
-function xlsxParts(sheets: { name: string; rows: string[][] }[], numbers: boolean, bold: boolean): Record<string, string> {
+export function xlsxParts(sheets: { name: string; rows: string[][] }[], numbers: boolean, bold: boolean): Record<string, string> {
   const cell = (v: string, ref: string, s: number) => {
     // 007 and long numbers such as card or phone numbers would lose digits.
     if (numbers && /^-?(0|[1-9]\d{0,14})(\.\d+)?$/.test(v) && v.replace(/\D/g, '').length <= 15) return `<c r="${ref}"${s ? ` s="${s}"` : ''}><v>${v}</v></c>`;
@@ -99,7 +99,7 @@ function xlsxParts(sheets: { name: string; rows: string[][] }[], numbers: boolea
     })),
   };
 }
-const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+export const XLSX = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
 /* ---- Contacts, calendars and mail: lines that are folded and escaped alike ---- */
 interface Line { name: string; params: string; value: string }
@@ -114,9 +114,9 @@ const td = (charset: string) => { try { return new TextDecoder(charset); } catch
 
 /* ---- Email ---- */
 const unB64 = (s: string) => { const c = s.replace(/[^A-Za-z0-9+/]/g, ''); try { return Uint8Array.from(atob(c.slice(0, c.length - (c.length % 4 === 1 ? 1 : 0))), (x) => x.charCodeAt(0)); } catch { return new Uint8Array(0); } };
-const latin = (b: Uint8Array) => { let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return s; };
+export const latin = (b: Uint8Array) => { let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return s; };
 const bin = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0));
-const words = (s: string) => s.replace(/(=\?[^?]+\?[bq]\?[^?]*\?=)\s+(?==\?)/gi, '$1').replace(/=\?([^?]+)\?([bq])\?([^?]*)\?=/gi, (_, cs: string, k: string, v: string) => (/b/i.test(k) ? td(cs).decode(unB64(v)) : quoted(v.replace(/_/g, ' '), cs)));
+export const words = (s: string) => s.replace(/(=\?[^?]+\?[bq]\?[^?]*\?=)\s+(?==\?)/gi, '$1').replace(/=\?([^?]+)\?([bq])\?([^?]*)\?=/gi, (_, cs: string, k: string, v: string) => (/b/i.test(k) ? td(cs).decode(unB64(v)) : quoted(v.replace(/_/g, ' '), cs)));
 interface Part { head: Map<string, string>; type: string; param: (k: string, of?: string) => string; body: string; parts: Part[] }
 /** A message or one part of it, held as one character per byte. */
 function mime(raw: string, depth = 0): Part {
@@ -186,7 +186,7 @@ function docxText(z: Record<string, Uint8Array>, md: boolean): string {
 const top = (m: Map<string, number>, k = 10) => [...m].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, k);
 const add = (m: Map<string, number>, k: string, by = 1) => m.set(k, (m.get(k) ?? 0) + by);
 const bars = (rows: [string, number][], title: string): string => { const most = Math.max(1, ...rows.map((r) => r[1])); const w = 640 / rows.length; return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 190" font-family="sans-serif" font-size="11"><title>${escapeXml(title)}</title><rect width="680" height="190" fill="#fff"/>${rows.map(([l, v], i) => `<rect x="${fix(20 + i * w + w * 0.12, 1)}" y="${fix(160 - (v / most) * 135, 1)}" width="${fix(w * 0.76, 1)}" height="${fix((v / most) * 135, 1)}" fill="#1f7a99"/><text x="${fix(20 + (i + 0.5) * w, 1)}" y="176" text-anchor="middle" fill="#333">${escapeXml(l)}</text>`).join('')}<text x="20" y="15" fill="#333">${escapeXml(title)}</text></svg>`; };
-const one = (label: string, accept: string, sample: () => Promise<File[]>, maxMB = 100) => ({ accept, label, maxMB, sample });
+export const one = (label: string, accept: string, sample: () => Promise<File[]>, maxMB = 100) => ({ accept, label, maxMB, sample });
 
 const CHAT = '12/01/2025, 09:15 - Messages and calls are end-to-end encrypted.\n12/01/2025, 09:16 - Anna: Good morning 🌞\n12/01/2025, 09:17 - Ben: Morning! Coffee?\n12/01/2025, 09:18 - Anna: Yes please\nat ten?\n13/01/2025, 18:40 - Ben: <Media omitted>\n13/01/2025, 21:05 - Anna: Nice 😂😂\n';
 const GPX = `<?xml version="1.0"?><gpx version="1.1" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Lake walk</name><trkseg>${Array.from({ length: 41 }, (_, i) => `<trkpt lat="${(47 + 0.01 * Math.sin((i / 40) * 2 * Math.PI)).toFixed(6)}" lon="${(8 + 0.015 * Math.cos((i / 40) * 2 * Math.PI)).toFixed(6)}"><ele>${Math.round(400 + 60 * Math.sin((i / 40) * Math.PI))}</ele><time>2025-05-01T08:${String(i).padStart(2, '0')}:00Z</time></trkpt>`).join('')}</trkseg></trk></gpx>`;

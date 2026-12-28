@@ -1,6 +1,6 @@
 # XUtil: full tool documentation
 
-> 1007 free tools that run entirely in the browser. Index: https://xutil.in/llms.txt
+> 1118 free tools that run entirely in the browser. Index: https://xutil.in/llms.txt
 
 # JSON Formatter & Validator
 
@@ -36509,6 +36509,566 @@ If size, light, background and expression follow the rules. Some countries accep
 
 No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
 
+# Crop Image
+
+URL: https://xutil.in/image-cropper
+
+Crop one image or many to a square, 4:5, 16:9 or your own shape, or cut a number of pixels from each edge, and save as PNG, JPEG or WebP.
+
+## How to use
+
+1. Choose or drop your files, or press **Try a sample**. They are read in this tab and not uploaded.
+2. Set **Crop**, **Shape**, **Keep** and **Save as**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- The largest area of the chosen shape that fits the picture is kept. Nothing is stretched.
+- “Keep” decides which part stays: the middle, or the part at one edge.
+- Cutting by pixels suits screenshots, where a bar of known height has to go.
+- PNG keeps every pixel as it was. JPEG and WebP compress the picture again.
+
+## Example
+
+```
+640 × 420 px cropped to 1:1
+420 × 420 px
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Which shape do social networks use?**
+
+A square of 1:1 works everywhere. Portrait posts use 4:5, stories 9:16 and videos 16:9.
+
+**Can I move the frame by hand?**
+
+Not here. The image resizer has a crop frame that you can drag.
+
+**Is my picture uploaded?**
+
+No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
+
+# Trim Image Borders
+
+URL: https://xutil.in/image-trimmer
+
+Trim an image by itself: edges that are transparent or have the colour of the top left pixel are cut away, with a tolerance and a margin to leave.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Tolerance (0 to 100)**, **Margin to leave (px)** and **Save as**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- The colour of the top left pixel counts as background. Rows and columns that hold nothing else are cut away.
+- Tolerance 0 cuts only the exact colour. Raise it for scans and JPEGs, where the background is not quite even.
+- The margin keeps that many pixels of the old edge on every side, as far as the image has them.
+- An image of one colour is left as it is.
+
+## Example
+
+```
+800 × 560 px with a white margin
+640 × 420 px
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**A thin edge stays. What helps?**
+
+Raise the tolerance. Shadows and JPEG noise near the edge differ slightly from the background.
+
+**Does it cut inside the picture?**
+
+No. It only moves the four edges inwards until each one touches something.
+
+**Is my picture uploaded?**
+
+No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
+
+# Remove EXIF Data
+
+URL: https://xutil.in/remove-exif-data
+
+Remove EXIF data from JPEG, PNG and WebP photos: GPS position, camera, date and comments go, while the picture itself is copied byte for byte.
+
+## How to use
+
+1. Choose or drop your files, or press **Try a sample**. They are read in this tab and not uploaded.
+2. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- The picture is not compressed again. Only the blocks that hold hidden details are left out of the file.
+- From a JPEG that is EXIF, XMP, IPTC, comments and thumbnails. From a PNG the text, time and EXIF chunks. From a WebP the EXIF and XMP chunks.
+- The colour profile stays unless you tick the box, because colours can shift without it.
+- A note saying which way is up is kept, since a phone photo would otherwise lie on its side.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Does this remove the place where a photo was taken?**
+
+Yes. The GPS position is part of the EXIF block, and the whole block is removed.
+
+**Does the quality change?**
+
+No. The picture data is the same bytes as before, unless you ask for sideways photos to be turned.
+
+**Is my picture uploaded?**
+
+No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
+
+# Image Histogram
+
+URL: https://xutil.in/image-histogram
+
+See the histogram of a photo: how red, green, blue and brightness are spread from dark to light, with the share of clipped shadows and highlights.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Dark tones are on the left and light ones on the right. The height shows how many pixels have that tone.
+- Clipped means brightness 0 to 2 or 253 to 255, where no detail is left to bring back.
+- The verdict is a rule of thumb: a mean below 80 counts as underexposed and above 175 as overexposed. A night scene is rightly dark.
+- Grey is brightness, weighted as the eye sees it. Fully see-through pixels are left out.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What does a good histogram look like?**
+
+There is no single shape. It should not pile up at either end unless the scene is meant to be very dark or very bright.
+
+**Why is one colour further right than the others?**
+
+The picture has a cast of that colour in its light parts, such as red at sunset.
+
+**Is my picture uploaded?**
+
+No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
+
+# Image Opacity Changer
+
+URL: https://xutil.in/image-opacity-changer
+
+Change the opacity of an image: make a logo, stamp or photo partly transparent by a percentage and save it as a PNG or WebP that keeps it.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Opacity (%)** and **Save as**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- The transparency of every pixel is multiplied by the percentage, so parts that were see-through before stay so.
+- 100 per cent changes nothing and 0 makes the whole picture invisible.
+- JPEG has no transparency, so the result is saved as PNG or WebP.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What is a good value for a watermark?**
+
+20 to 40 per cent is visible without hiding the picture below.
+
+**Why does my picture look paler, not see-through?**
+
+The viewer shows a white background behind it. Put it on something coloured to see the effect.
+
+**Is my picture uploaded?**
+
+No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
+
+# Screenshot Beautifier
+
+URL: https://xutil.in/screenshot-beautifier
+
+Put a screenshot on a gradient or a plain colour with padding, round corners, a soft shadow and a window bar, at the resolution it already has.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Background**, **Padding (% of the width)**, **Round corners (px)**, **Shadow (0 to 100)** and **Save as**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- The screenshot is not scaled, so text stays as sharp as it was. The background is added around it.
+- Padding is a share of the width, so the frame looks the same on small and large screenshots.
+- The window bar is drawn above the screenshot and makes the picture a little taller.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Which format should I save?**
+
+PNG keeps text sharp. JPEG is smaller but smears fine letters a little.
+
+**Can I use my own background colour?**
+
+Yes. Choose “Plain colour” and pick one.
+
+**Is my picture uploaded?**
+
+No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
+
+# Social Media Image Resizer
+
+URL: https://xutil.in/social-media-image-resizer
+
+Resize one picture for Instagram, X, Facebook, LinkedIn, YouTube and Pinterest at once: tick the sizes and get one file for each of them.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Fit** and **Save as**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- “Fill the shape” enlarges the picture until the shape is full and cuts what sticks out, evenly from both sides.
+- The other two choices keep the whole picture and fill the empty space with a blurred copy or a colour.
+- The sizes are the ones the networks recommend at the time of writing. They show other sizes too, only less sharp or cropped.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Which size is the link preview?**
+
+1200 × 630 px. Facebook, LinkedIn, chat apps and most other sites read it from the Open Graph tags of a page.
+
+**My subject is cut off. What can I do?**
+
+Choose a fit that keeps the whole picture, or crop it yourself first with the image cropper.
+
+**Is my picture uploaded?**
+
+No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
+
+# Photo to Sketch
+
+URL: https://xutil.in/photo-to-sketch
+
+Turn a photo into a pencil sketch in your browser, with control over the width and darkness of the lines, in grey or with colour pencils.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Strength (px)**, **Darkness (0 to 100)** and **Save as**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- The grey picture is divided by a blurred copy of itself, the colour dodge that photo editors use for this effect.
+- Even areas turn white like paper, and lines stay where light meets dark.
+- More strength gives wider, softer strokes. More darkness makes faint lines stronger.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Which photos work best?**
+
+Clear outlines on a calm background, such as portraits, buildings and objects.
+
+**The result is nearly white. What helps?**
+
+Raise the darkness, then the strength. Photos with little contrast give faint lines.
+
+**Is my picture uploaded?**
+
+No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
+
+# Vignette Image
+
+URL: https://xutil.in/image-vignette
+
+Add a vignette to a photo: darken or lighten it towards the corners, with the amount, the size of the clear middle and the softness you choose.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Corners**, **Amount (%)**, **Size of the clear middle (%)**, **Softness (%)** and **Save as**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- The middle stays as it is up to the chosen size, measured from the centre to the corners.
+- Softness is how far the change takes to reach its full amount. With 0 the edge is hard.
+- Dark corners draw the eye to the middle. Light ones give a faded, old look.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How much is enough?**
+
+For photos 20 to 40 per cent is hardly noticed and still works. More looks like an effect.
+
+**Can I remove a vignette from a lens?**
+
+Partly. Choose “Lighter” with a small amount and a large softness.
+
+**Is my picture uploaded?**
+
+No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
+
+# Add Noise to Image
+
+URL: https://xutil.in/image-noise
+
+Add film grain or colour noise to an image, with the amount you choose and a seed, so that the same settings give exactly the same picture again.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Kind**, **Amount (%)**, **Seed** and **Save as**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Film grain makes each pixel a little lighter or darker. Colour noise shifts red, green and blue each on their own.
+- Small shifts are more frequent than large ones, as in real grain.
+- A little grain hides the bands in smooth gradients and takes the plastic look off rendered pictures.
+- Save as PNG to keep the grain exactly. JPEG smears it and makes the file large.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What is the seed for?**
+
+It starts the random numbers. Change it for a different pattern, or keep it to repeat a result.
+
+**How much grain looks natural?**
+
+5 to 15 per cent for a film look. More reads as an effect.
+
+**Is my picture uploaded?**
+
+No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
+
+# GIF Frame Extractor
+
+URL: https://xutil.in/gif-frame-extractor
+
+Extract every frame of an animated GIF as a PNG file in your browser, with a table of how long each one is shown, and download them as a ZIP.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Each picture is saved as you see it while the GIF plays, in full size, also where the file stores only the part that changes.
+- The times are those written in the file. Browsers play anything of 10 ms or less at 100 ms.
+- PNG keeps the colours exactly. At most 300 pictures are taken out of one GIF.
+- It needs a browser that can decode single pictures of an animation: current Chrome, Edge and Firefox can.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How do I put the pictures together again?**
+
+Open them in the GIF maker on this site, in the order of their numbers.
+
+**Why are some pictures the same?**
+
+Many GIFs repeat a picture to hold it for longer.
+
+**Is my GIF uploaded?**
+
+No. It is taken apart in this tab.
+
+# Compress Image to Size
+
+URL: https://xutil.in/compress-image-to-size
+
+Compress an image to a size in KB: the picture is saved at the best quality that fits under 20, 50, 100, 200 or 500 KB, or any limit you type.
+
+## How to use
+
+1. Choose or drop your files, or press **Try a sample**. They are read in this tab and not uploaded.
+2. Set **Target size**, **One KB is** and **Save as**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- The quality is searched in eight steps, so the file comes out as close under the limit as the picture allows.
+- When even the lowest quality is too large, the picture is made smaller in pixels, step by step, until it fits.
+- The result is never over the limit. One KB counts as 1000 bytes unless you choose 1024.
+- A file that already fits is given back unchanged.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why did my picture get fewer pixels?**
+
+The limit was too small for its full size, even at low quality. A larger limit keeps every pixel.
+
+**JPEG or WebP?**
+
+JPEG is accepted by every form. WebP looks better at the same size, where it is allowed.
+
+**Is my picture uploaded?**
+
+No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
+
+# Add Text to Image
+
+URL: https://xutil.in/add-text-to-image
+
+Add text to an image: write a caption of one or several lines in any of nine places, with font, size, colour and an outline or band to keep it readable.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Text**, **Place**, **Margin (% of the width)**, **Size (% of the width)** and **Font**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- The size and the margin follow the width, so the caption looks alike on small and large pictures.
+- Lines that are too long wrap by themselves, and a line break starts a new line.
+- An outline or a band behind the text keeps it readable on a busy photo.
+- Impact is on most computers. Phones without it use a similar bold font.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Can I add two different texts?**
+
+Add the first one, save, then open the result here again for the second.
+
+**Can I use emoji?**
+
+Yes. They look as on your device.
+
+**Is my picture uploaded?**
+
+No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
+
+# Image Channel Splitter
+
+URL: https://xutil.in/image-channel-splitter
+
+Split an image into its colour channels: red, green, blue and alpha each come back as a greyscale PNG, or tinted in their own colour, for textures and masks.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- In each file white means the channel is full at that point and black means it is empty.
+- The alpha file is made only when the picture has see-through parts.
+- The files are PNG, so every value is kept exactly.
+- Fully see-through pixels have no colour left, so they are black in the colour files.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What is a channel?**
+
+A screen mixes every colour from red, green and blue light. A channel is the share of one of them at each pixel.
+
+**How do I use the alpha file?**
+
+As a mask: white is solid and black is see-through.
+
+**Is my picture uploaded?**
+
+No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
+
+# Image Edge Detector
+
+URL: https://xutil.in/image-edge-detector
+
+Detect the edges in an image with the Sobel operator: outlines come out as white lines on black or as black line art on white, with a threshold and a blur.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Threshold (0 to 100)**, **Blur first (px)**, **Look** and **Save as**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- The Sobel operator measures how fast the brightness changes at each pixel, across and down.
+- A higher threshold drops faint edges, which removes noise and texture.
+- A slight blur first calms grain, so the lines are cleaner.
+- Pure black and white gives hard lines without greys.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**The result is full of specks. What helps?**
+
+Raise the blur to 2 or 3 px, then raise the threshold.
+
+**Can I print it as a colouring page?**
+
+Yes. Choose black lines on white and pure black and white.
+
+**Is my picture uploaded?**
+
+No. It is opened and changed in this tab, so it also works offline. Close the tab and nothing is left.
+
 # Audio Trimmer
 
 URL: https://xutil.in/audio-trimmer
@@ -44904,3 +45464,3915 @@ Read one page aloud with a stopwatch and divide the words by the minutes.
 **How many words fit on a page?**
 
 About 500 with single and 250 with double line spacing, at 12 points.
+
+# Robots.txt Tester
+
+URL: https://xutil.in/robots-txt-tester
+
+A robots.txt tester that says whether a crawler may fetch an address and shows the line that decides, following the rules of RFC 9309.
+
+## How to use
+
+1. Type or paste into **robots.txt**, or press **Try an example**.
+2. Adjust **Path or address** and **Crawler** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- The group that names the crawler is used, and the group for * only when none does. Groups with the same name are joined.
+- Among the rules that match, the one with the longest path wins, and Allow wins a tie. * stands for any characters and $ for the end of the address.
+- Names are compared without regard to case, paths with it. Percent-encoding is brought to one form first, so /caf%C3%A9 and /café are the same.
+- Google’s extra crawlers fall back to the Googlebot group when none names them. Test both names to see that.
+
+## Example
+
+```
+Disallow: /search and Allow: /search/about
+/search/about/team is allowed: the longer rule wins
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Does blocking a page keep it out of search results?**
+
+No. It stops crawling, but the address can still be listed if others link to it. Use a noindex tag on a page that may be crawled.
+
+**What if no rule matches?**
+
+Then the address may be fetched. The same holds when robots.txt is empty or missing.
+
+**Is the order of the rules important?**
+
+Not under RFC 9309, which Google and Bing follow. Some older crawlers take the first rule that matches.
+
+# Meta Tag Checker
+
+URL: https://xutil.in/meta-tag-checker
+
+A meta tag checker that reads the HTML of a page and lists its title, description, canonical, Open Graph and Twitter tags, with what is missing.
+
+## How to use
+
+1. Type or paste into **HTML of the page**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- It reads the title, the meta description, the canonical link, robots, viewport, lang, charset, and the Open Graph and Twitter tags.
+- A title over 60 characters or a description over 160 is marked, because search results usually cut them there. The true limit is a width in pixels.
+- Twitter tags other than twitter:card are optional: X uses the Open Graph title, description and picture when they are absent.
+- Only the HTML you paste is read. Tags that a script adds later are not seen, and neither are HTTP headers.
+
+## Example
+
+```
+A page without og:description, og:url and og:type
+To fix: 3
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How do I get the HTML of a page?**
+
+Open the page, press Ctrl+U (Cmd+Option+U on a Mac) and copy everything. Or right-click and choose “View page source”.
+
+**Is a missing robots tag a problem?**
+
+No. Without it search engines index the page and follow its links, which is what most pages want.
+
+**Does the description affect ranking?**
+
+Not directly. It is often shown under the title in results, so a clear one brings more visits.
+
+# Heading Structure Checker
+
+URL: https://xutil.in/heading-structure-checker
+
+A heading structure checker that draws the h1 to h6 outline of a page and marks a missing h1, several h1, skipped levels and empty headings.
+
+## How to use
+
+1. Type or paste into **HTML**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Every h1 to h6 tag is listed in the order of the page, indented by its level.
+- A heading that is more than one level below the one before it is marked as a skip, such as an h4 straight after an h2. Going back up by any number of levels is fine.
+- A heading that holds only a picture takes the alt text of the picture. Headings inside comments and scripts are left out.
+- Headings made with CSS or with role="heading" are not seen: only real heading tags count.
+
+## Example
+
+```
+h1, h2, h4
+The h4 skips from h2 to h4
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**May a page have more than one h1?**
+
+HTML allows it and search engines cope, but one h1 that names the page is clearer for screen reader users.
+
+**Why do skipped levels matter?**
+
+People who use a screen reader move through a page by its headings. A missing level suggests that a part of the page is missing.
+
+**Do headings affect ranking?**
+
+A little. They mainly help readers and search engines to see what each part of the page is about.
+
+# HTML Link Extractor
+
+URL: https://xutil.in/html-link-extractor
+
+An HTML link extractor that lists every link in a page with its address, text, rel and target, and tells internal links from external ones.
+
+## How to use
+
+1. Type or paste into **HTML**, or press **Try an example**.
+2. Adjust **Address of the page** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Every a tag with an href is listed. Short addresses such as /about or ../page are completed with the address of the page.
+- A link is internal when its host is the host of the page, with or without www. Links to mailto, tel and the like are counted as other.
+- The text of a link that holds only a picture is the alt text of that picture.
+- Links that a script adds later, links in comments and a base tag in the page are not read.
+
+## Example
+
+```
+<a href="/about" rel="nofollow">About</a> on https://example.com/blog/
+https://example.com/about, internal, nofollow
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What do nofollow, sponsored and ugc mean?**
+
+They tell search engines not to count the link as a recommendation: sponsored for paid links, ugc for links written by visitors, nofollow for any other case.
+
+**Why is a subdomain shown as external?**
+
+Only the same host counts as internal. blog.example.com and example.com are different hosts.
+
+**Does it check whether the links work?**
+
+No. That would mean fetching each address, and this page sends nothing anywhere.
+
+# JSON-LD Extractor
+
+URL: https://xutil.in/json-ld-extractor
+
+A JSON-LD extractor that pulls every block of structured data out of the HTML of a page, checks that each one parses and lists its types.
+
+## How to use
+
+1. Type or paste into **HTML**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Every script tag of the type application/ld+json is read, parsed and written out again with indents.
+- The types are taken from @type at the top of a block, of each entry of a list and of each entry of @graph.
+- A block that does not parse is shown with the reason and the line of the page it starts on. Search engines ignore such a block entirely.
+- It checks that the JSON is sound, not that the properties suit the type. Use Google’s Rich Results Test for that.
+
+## Example
+
+```
+A page with an Article block and a block with a stray comma
+Blocks 2, parse 1, do not parse 1
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What breaks JSON-LD most often?**
+
+A comma after the last entry, quotes inside a text that are not escaped, and line breaks inside a text.
+
+**Does it read Microdata or RDFa?**
+
+No, only JSON-LD, which is the form Google recommends.
+
+**May a page have several blocks?**
+
+Yes. Each is read by itself, and @id can tie them together.
+
+# Social Share Link Generator
+
+URL: https://xutil.in/social-share-link-generator
+
+A social share link generator that writes plain share links for X, Facebook, LinkedIn, WhatsApp, Telegram, Reddit, Pinterest and email.
+
+## How to use
+
+1. Fill in **Address to share**, **Text**, **Hashtags for X**, **Via, an X account** and **Picture for Pinterest**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- Each link opens the share window of its network with your address and text filled in. Put it in the href of an ordinary link or button.
+- Addresses and text are percent-encoded, so spaces, ampersands and other alphabets arrive intact.
+- Facebook and LinkedIn take only the address. They read the title and picture from the Open Graph tags of the page.
+- Plain links need no script from the networks, so they set no cookies and do not slow the page.
+
+## Example
+
+```
+https://example.com/a b
+https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fexample.com%2Fa%2520b
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why does Facebook ignore my text?**
+
+Facebook does not let a link fill in the post. It shows the title, description and picture from the Open Graph tags of the page.
+
+**How do I open the link in a small window?**
+
+Add target="_blank" and rel="noopener" to the link. A small pop-up needs a line of script with window.open.
+
+**Can I count the clicks?**
+
+Add tracking parameters such as utm_source to the address before you make the links.
+
+# Recipe Schema Generator
+
+URL: https://xutil.in/recipe-schema-generator
+
+A recipe schema generator that writes Recipe JSON-LD with times, ingredients, steps, calories and rating, ready to paste into the page.
+
+## How to use
+
+1. Type or paste into **Ingredients** and **Steps**, or press **Try an example**.
+2. Adjust **Recipe**, **Address of the picture**, **Description** and **Author** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Google needs the name and a picture. Times, yield, ingredients, steps and the rest are recommended and make a richer result.
+- Minutes are written as ISO 8601 durations: 90 minutes becomes PT1H30M. The total time is preparation plus cooking.
+- Each line of the steps becomes a HowToStep. A number or a dash at the start of a line is dropped.
+- The page must show the same recipe to its readers. Ratings must come from real visitors.
+
+## Example
+
+```
+Preparation 20 minutes, cooking 45 minutes
+"prepTime": "PT20M", "cookTime": "PT45M", "totalTime": "PT1H5M"
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Where do I put the code?**
+
+Anywhere in the HTML of the page that shows the recipe, once.
+
+**Why must I say how much it makes?**
+
+Calories are given for one serving, so Google asks for the number of servings whenever calories are present.
+
+**How many pictures should I give?**
+
+One is enough. Google prefers the same picture in three shapes: 16:9, 4:3 and 1:1.
+
+# Video Schema Generator
+
+URL: https://xutil.in/video-schema-generator
+
+A video schema generator that writes VideoObject JSON-LD with title, preview picture, upload date, length and addresses for the page of a video.
+
+## How to use
+
+1. Fill in **Title**, **Description**, **Address of the preview picture**, **Uploaded** and **Length**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- Google needs the title, a preview picture and the upload date. The description, length and the address of the file or player are recommended.
+- The length is written as an ISO 8601 duration: 4:05 becomes PT4M5S.
+- Give the upload date with its offset from UTC, such as 2026-01-15T08:00:00+00:00. A date alone is taken as midnight in Google’s own time zone.
+- The address of the file must point at the video itself, such as an mp4, and the address of the player at the embed address.
+
+## Example
+
+```
+Length 1:02:30
+"duration": "PT1H2M30S"
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Do I need this for a YouTube video on my page?**
+
+It helps. It tells search engines that the page is about the video, and gives them the title and preview picture you chose.
+
+**Which address do I give for a YouTube video?**
+
+The player address, which looks like https://www.youtube.com/embed/ followed by the video ID.
+
+**Can I mark chapters?**
+
+Yes, with Clip entries under hasPart. This page does not write them.
+
+# Job Posting Schema Generator
+
+URL: https://xutil.in/job-posting-schema-generator
+
+A job posting schema generator that writes JobPosting JSON-LD with place or remote work, pay range, dates and kind of work for a job advert.
+
+## How to use
+
+1. Type or paste into **Description**, or press **Try an example**.
+2. Adjust **Job title**, **Posted**, **Apply until** and **Employer** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Google needs the title, the description, the date posted, the employer and the place of work. Pay, kind of work and the last day to apply are recommended.
+- A fully remote job has no place of work. It is marked TELECOMMUTE, with the country where applicants must live.
+- Two different pay figures are written as a range, one figure as a single value, each with its currency and period.
+- Use it on the page of one job, not on a list of jobs, and take the advert down or set the last day when the job is filled.
+
+## Example
+
+```
+Pay 28,000 to 32,000 GBP a year
+"minValue": 28000, "maxValue": 32000, "unitText": "YEAR"
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Will the job show in Google’s job search?**
+
+It can, once Google has crawled the page. The advert must be open to applications on that page.
+
+**What about a job that is partly remote?**
+
+Give the place of work and leave “Fully remote” off. Say in the description how many days are at home.
+
+**Must I give the pay?**
+
+No, but adverts with pay are shown with it, and some countries now require it by law.
+
+# Software App Schema Generator
+
+URL: https://xutil.in/software-app-schema-generator
+
+A software app schema generator that writes SoftwareApplication JSON-LD with price, rating, category and operating system for an app page.
+
+## How to use
+
+1. Fill in **Name**, **Type**, **Category**, **Operating system** and **Description**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- Google needs the name, an offer with a price, and a rating or a review. The category and operating system are recommended.
+- A free app has the price 0. The currency is still written, as Google asks for it.
+- The categories are the ones Google lists for applicationCategory.
+- The rating must be the one shown on the page and come from real users, not from a store you do not control.
+
+## Example
+
+```
+Free, rated 4.6 by 8,864 users
+"price": 0, "ratingValue": 4.6, "ratingCount": 8864
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Where do I put the code?**
+
+In the HTML of the page that presents the app, once.
+
+**Can I use the rating from the App Store?**
+
+Only if the page shows that rating and says where it comes from. Google wants ratings that visitors can check on the page.
+
+**What about a game?**
+
+Choose the category Games. For a rich result Google asks for VideoGame together with another type, which this page does not write.
+
+# Ads.txt Generator
+
+URL: https://xutil.in/ads-txt-generator
+
+An ads.txt generator that checks each seller line and writes the file that tells advertisers who may sell the ad space of your site.
+
+## How to use
+
+1. Type or paste into **Sellers**, or press **Try an example**.
+2. Adjust **Domain of the owner**, **Domain of the manager**, **Contact** and **Subdomains with their own file** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Each line holds the domain of the ad system, your publisher ID there, DIRECT or RESELLER, and the certification ID of the ad system if it has one.
+- Every line is checked: the domain, the number of parts and the kind of account. Repeated lines are written once.
+- OWNERDOMAIN and MANAGERDOMAIN come from version 1.1 of the IAB standard. Contact and subdomain lines are optional.
+- Save the result as ads.txt in the top folder of the site, so that it opens at example.com/ads.txt.
+
+## Example
+
+```
+google.com, pub-0000000000000000, direct, f08c47fec0942fa0
+google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What is the difference between DIRECT and RESELLER?**
+
+DIRECT means that you hold the account with the ad system yourself. RESELLER means that another company sells your space through its account.
+
+**Where do I find the lines?**
+
+Each ad network gives you its line when you sign up. Copy it exactly: one wrong character and buyers ignore the line.
+
+**Is app-ads.txt the same?**
+
+The lines are the same. The file is named app-ads.txt and lies on the developer website named in the app store.
+
+# Iframe Generator
+
+URL: https://xutil.in/iframe-generator
+
+An iframe generator that writes embed code with a title, lazy loading, a sandbox and a wrapper that keeps the shape on every screen width.
+
+## How to use
+
+1. Fill in **Address**, **Title for screen readers**, **Width**, **Height** and **Sandbox**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- The wrapper uses the CSS property aspect-ratio, so the frame fills the width it is given, up to the width you set, and keeps its shape.
+- loading="lazy" makes the browser fetch the frame only when the reader scrolls near it.
+- The sandbox takes rights away from the embedded page. Strict allows nothing; each further step gives back scripts, forms and the page’s own cookies and storage.
+- A title is always written, because screen readers announce a frame by it.
+
+## Example
+
+```
+600 by 400
+aspect-ratio: 3 / 2
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why does the frame stay empty?**
+
+Many sites forbid embedding with the headers X-Frame-Options or Content-Security-Policy. Only the owner of that site can change this.
+
+**Which sandbox should I choose?**
+
+The strictest one with which the embedded page still works. Start with Strict and go up a step when something is missing.
+
+**Should the first frame on a page load lazily?**
+
+No. Lazy loading suits frames further down. One that is visible at once should load straight away.
+
+# CORS Header Generator
+
+URL: https://xutil.in/cors-header-generator
+
+A CORS header generator that writes the Access-Control headers for chosen origins, methods and headers as plain HTTP, Nginx, Apache or Express.
+
+## How to use
+
+1. Fill in **Origins allowed**, **Methods**, **Request headers**, **Response headers scripts may read** and **Remember the answer for (seconds)**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- It writes Access-Control-Allow-Origin, Allow-Methods, Allow-Headers, Expose-Headers, Allow-Credentials and Max-Age, and answers the OPTIONS request that browsers send first.
+- A response may name one origin only. With several, the configuration compares the Origin of the request with your list, sends that one back and adds Vary: Origin.
+- Credentials together with * are refused, because browsers reject that pair. The same holds for * as methods or headers.
+- Browsers cap Max-Age: Chrome at 7,200 seconds and Firefox at 86,400. The Express code uses the cors package.
+
+## Example
+
+```
+https://app.example.com, GET and POST
+Access-Control-Allow-Origin: https://app.example.com
+Access-Control-Allow-Methods: GET, POST
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Does CORS protect my API?**
+
+No. It only tells browsers which other websites may read the answers. Programs outside a browser ignore it, so access still needs a login or a key.
+
+**Why does the browser send an OPTIONS request?**
+
+Before a request with JSON, custom headers or methods such as PUT, the browser asks whether it is allowed. The answer needs the same headers and no body.
+
+**Do GET, HEAD and POST need to be listed?**
+
+No. They are always allowed, as are a few simple headers. Listing them does no harm.
+
+# Uptime Calculator
+
+URL: https://xutil.in/uptime-calculator
+
+An uptime calculator that turns a percentage such as 99.9% into the downtime it allows per day, week, month and year, and works backwards too.
+
+## How to use
+
+1. Fill in **Work out** and **Uptime**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- Allowed downtime is the period multiplied by the share that may be down: 0.1% of a day is 86.4 seconds.
+- A month is counted as 30.44 days and a year as 365.25 days, the long-run averages.
+- The other direction divides the downtime by the length of a month to give the percentage.
+- It does not know how a contract counts planned maintenance or partial outages. Read the agreement for that.
+
+## Example
+
+```
+Uptime 99.9%
+A day: 1 minute 26.4 seconds
+A month: 43 minutes 50 seconds
+A year: 8 hours 45 minutes 57.6 seconds
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What does “three nines” mean?**
+
+An uptime of 99.9%, which allows about 8 hours 46 minutes of downtime a year. Four nines, 99.99%, allows about 53 minutes.
+
+**Why does my provider quote a slightly different figure?**
+
+Some count a month as 30 days or the real calendar month. At 99.9% the difference is under a minute.
+
+**Does planned maintenance count as downtime?**
+
+That depends on the agreement. Many exclude maintenance that was announced in advance.
+
+# Website Bandwidth Calculator
+
+URL: https://xutil.in/website-bandwidth-calculator
+
+A website bandwidth calculator that turns monthly visitors, pages per visit and page size into GB a month, with average and peak Mbit/s.
+
+## How to use
+
+1. Fill in **Visitors a month**, **Pages per visit**, **Average page size**, **Size in** and **Served from cache or CDN**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- Transfer is visitors × pages per visit × page size. The cached share is taken off to give what your own server sends.
+- The average rate spreads that over a month of 30.44 days. The peak is the average times the factor you set.
+- A GB is counted as 1,000 MB, as hosting companies bill it.
+- It leaves out bots, downloads, video and API calls, which can outweigh the pages themselves.
+
+## Example
+
+```
+50,000 visitors × 3 pages × 2.2 MB = 330 GB
+60% from a CDN leaves 132 GB for your server
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How do I find my average page size?**
+
+Open the network panel of your browser, reload the page with the cache switched off and read the transferred total at the bottom.
+
+**What peak factor should I use?**
+
+Five suits a site with a normal daily rhythm. Use ten or more if a newsletter or a television mention sends everyone at once.
+
+**Is bandwidth the same as transfer?**
+
+Hosts use both words for the GB sent in a month. Strictly, bandwidth is the rate in Mbit/s and transfer is the amount.
+
+# Email Header Analyzer
+
+URL: https://xutil.in/email-header-analyzer
+
+An email header analyser that lists each server a message passed, how long every hop took, and what SPF, DKIM and DMARC said about the sender.
+
+## How to use
+
+1. Type or paste into **Headers**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Folded lines are joined first, as RFC 5322 describes. Each server adds its Received line at the top, so the route is read from the bottom up.
+- A delay is the time on one hop minus the time on the one before, with time zones taken into account.
+- SPF, DKIM and DMARC verdicts come from the topmost Authentication-Results line, which your own mail provider wrote.
+- It reads what the headers say and cannot prove them. Lines below the first server you trust may have been forged by the sender.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Where do I find the raw headers?**
+
+In Gmail open the message, press the three dots and choose “Show original”. In Outlook open File, then Properties. In Apple Mail choose View, Message, All Headers.
+
+**Why is a delay negative?**
+
+The clocks of two servers differ by a few seconds. It is harmless.
+
+**The From and Return-Path domains differ. Is it spam?**
+
+Not by itself. Newsletters and shop systems send through a mailing service with its own bounce address. A DMARC pass for the From domain is the stronger sign.
+
+# HTTP Header Checker
+
+URL: https://xutil.in/http-header-checker
+
+An HTTP header checker that reads pasted response headers, reports which security headers are missing or weak, and sums up cookies and caching.
+
+## How to use
+
+1. Type or paste into **Response headers**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- It looks for six headers: Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, framing rules, Referrer-Policy and Permissions-Policy.
+- A policy is called weak when its script rule allows inline scripts or eval without a nonce or hash. HSTS is called short below six months.
+- Cookies are checked for Secure, HttpOnly and SameSite, and Server or X-Powered-By lines for version numbers.
+- It reads only what you paste and fetches nothing. With several responses, as from curl -IL, the last one is used.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How do I get the headers?**
+
+Run curl -I https://example.com in a terminal, or open the network panel of your browser, click the page request and copy the response headers.
+
+**Do I need all six headers?**
+
+HSTS, nosniff and a framing rule suit almost every site. A Content-Security-Policy takes more work but does the most against injected scripts.
+
+**Is X-Frame-Options still needed?**
+
+The frame-ancestors rule of a Content-Security-Policy replaces it. Sending both does no harm.
+
+# Cookie Parser
+
+URL: https://xutil.in/cookie-parser
+
+A cookie parser that splits a Cookie or Set-Cookie header into names, values and attributes, shows each lifetime and warns about unsafe settings.
+
+## How to use
+
+1. Type or paste into **Cookie header**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- A Cookie header is split at semicolons into name and value pairs. A Set-Cookie line holds one cookie followed by its attributes.
+- Max-Age wins over Expires when both are present, as browsers do. Neither means the cookie lasts until the browser closes.
+- Warnings cover SameSite=None without Secure and the rules for the __Host- and __Secure- name prefixes.
+- Values are shown as sent, with a URL-decoded copy where that differs. It does not decode Base64 or signed tokens.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What is the difference between Cookie and Set-Cookie?**
+
+A server sends Set-Cookie to store a cookie, with attributes such as Path and Secure. The browser sends back only names and values in the Cookie header.
+
+**What does the __Host- prefix do?**
+
+Browsers accept such a cookie only with Secure, with Path=/ and without Domain, so a subdomain cannot overwrite it.
+
+**Why is the lifetime capped at 400 days?**
+
+The current cookie standard asks browsers to limit how long a cookie may live. Chrome already does.
+
+# Email Signature Generator
+
+URL: https://xutil.in/email-signature-generator
+
+An email signature generator that builds a plain HTML signature from tables and inline styles, so it looks the same in Gmail, Outlook and Apple Mail.
+
+## How to use
+
+1. Fill in **Name**, **Role**, **Company**, **Phone** and **Email**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- The layout is one table with a style on every cell. Mail programs strip style sheets and many CSS rules, but keep these.
+- Phone, email and website become links. Everything you type is escaped, so a stray < cannot break the markup.
+- It uses Arial, which every device has, because mail programs do not load web fonts reliably.
+- There is no logo: an image must be hosted somewhere public, and many readers block images by default.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How do I add it to Gmail?**
+
+Download the file, open it in a browser, select and copy the signature, then paste it under Settings, General, Signature.
+
+**How do I add it to Outlook?**
+
+Copy it from the browser in the same way and paste it under Signatures in the settings. New Outlook and Outlook on the web keep the formatting.
+
+**Why not use a more modern layout?**
+
+Outlook for Windows draws mail with the Word engine, which ignores flexbox and grid. Tables are the layout it handles reliably.
+
+# Email Obfuscator
+
+URL: https://xutil.in/email-obfuscator
+
+An email obfuscator that writes your address four ways that are harder for scrapers to read, and says honestly how much protection each gives.
+
+## How to use
+
+1. Fill in **Email address** and **Link text**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- Entities write every character as a number, such as &#64; for the @ sign. Browsers show the address as normal.
+- The script keeps the name and the domain apart and joins them in the visitor’s browser into a working mailto link.
+- The CSS method stores the address backwards and lets the browser draw it right to left.
+- None of these stops a scraper that runs a full browser. They cut the amount of spam and do not end it.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Which method should I use?**
+
+The script hides the address best and keeps it clickable. Use the entity link where scripts are not allowed.
+
+**Do entities still work against spam?**
+
+Only against the crudest scrapers. Decoding entities takes one line of code.
+
+**Is a contact form better?**
+
+It hides the address completely, but needs a server and its own spam protection.
+
+# Resource Hints Generator
+
+URL: https://xutil.in/resource-hints-generator
+
+A resource hints generator that writes preload, preconnect, dns-prefetch, prefetch and modulepreload link tags, plus the matching HTTP Link header.
+
+## How to use
+
+1. Type or paste into **Addresses**, or press **Try an example**.
+2. Adjust **Hint** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- With “Choose for me”, a bare origin gets preconnect, an .mjs file modulepreload, a page prefetch and any other file preload.
+- For preload the as value comes from the file extension: font, style, script, image or track, and fetch for anything else.
+- Fonts always get crossorigin, because browsers fetch fonts without credentials and would otherwise download the file twice.
+- It cannot see your page, so it cannot tell which files matter. Preload only what the first screen needs.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What is the difference between preload and prefetch?**
+
+Preload fetches a file the current page needs soon, at high priority. Prefetch fetches something for a likely next page when the browser is idle.
+
+**When do I add crossorigin to preconnect?**
+
+When the connection will carry fonts or fetch requests, as with fonts.gstatic.com. Write crossorigin after the address on that line.
+
+**Tags or the Link header?**
+
+Both work. The header reaches the browser before the HTML is parsed, and servers can send it as an early hint.
+
+# YouTube Thumbnail Links
+
+URL: https://xutil.in/youtube-thumbnail-links
+
+A YouTube thumbnail link builder that reads the video ID from any link and lists the address of every thumbnail size, in JPEG and WebP.
+
+## How to use
+
+1. Fill in **YouTube link**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- The 11-character video ID is read from watch, youtu.be, shorts, embed and live links, or typed alone.
+- Each address follows YouTube’s fixed pattern: i.ytimg.com/vi/ID/size.jpg, and vi_webp with .webp for the WebP copies.
+- Nothing is requested from YouTube, so the page cannot tell whether the video or a given size exists.
+- A thumbnail belongs to the person who uploaded the video. Ask before using it elsewhere.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why does maxresdefault give an error?**
+
+It exists only for videos uploaded in high definition. Use sddefault or hqdefault, which nearly every video has.
+
+**Why does hqdefault have black bars?**
+
+The 4:3 sizes (default, hqdefault and sddefault) pad a widescreen picture. mqdefault and maxresdefault are 16:9.
+
+**Is the link checked?**
+
+Only its form. The ID must be 11 letters, digits, hyphens or underscores.
+
+# Social Image Size Guide
+
+URL: https://xutil.in/open-graph-image-sizes
+
+A social image size guide with the recommended pixels and aspect ratio for posts, stories, covers and link previews on eight social networks.
+
+## How to use
+
+1. Fill in **Network**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- The sizes are the widely published recommendations: large enough to stay sharp on a phone, in the shape each network crops to.
+- A 1200 × 630 image set as og:image serves as the link preview on Facebook, LinkedIn, WhatsApp and most chat apps.
+- Keep text and faces near the middle. Profile pictures are cut to a circle and covers are cropped differently on phones.
+- Networks change sizes without notice, and it leaves out advertising formats, which have their own rules.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What size should an og:image be?**
+
+1200 × 630 pixels, a ratio of 1.91:1. Keep the file small, because some apps skip large preview images.
+
+**Can I use one image everywhere?**
+
+For link previews, yes: 1200 × 630 works almost everywhere. Posts and stories need their own shapes.
+
+**Does X read Open Graph tags?**
+
+Yes. Without twitter:image it falls back to og:image. Add twitter:card with summary_large_image for the wide preview.
+
+# CSS Formatter
+
+URL: https://xutil.in/css-formatter
+
+A CSS formatter that indents and tidies CSS, SCSS or Less with two spaces, four spaces or tabs, and can put a blank line between rules.
+
+## How to use
+
+1. Type or paste into **CSS**, or press **Try an example**.
+2. Adjust **Indent** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Each declaration goes on its own line and nested blocks such as media queries and SCSS rules are indented one level more.
+- The formatter is js-beautify. It works on tokens, not a full parse, so it never rejects input and does not report mistakes.
+- Values, colours and the order of properties are left as they are. Comments are kept.
+
+## Example
+
+```
+a{color:red;margin:0}
+
+a {
+  color: red;
+  margin: 0
+}
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Does it change what the CSS does?**
+
+No. Only spaces and line breaks change.
+
+**Does it work with SCSS and Less?**
+
+Yes. Nesting, variables and mixins are indented like ordinary rules.
+
+**Will it find errors?**
+
+No. A missing brace is not reported, the lines after it are just indented oddly.
+
+# CSS to JS Object Converter
+
+URL: https://xutil.in/css-to-js-converter
+
+A CSS to JS converter that turns CSS rules into a React style object with camelCase names, and turns a style object back into plain CSS.
+
+## How to use
+
+1. Type or paste into **CSS or style object**, or press **Try an example**.
+2. Adjust **Direction** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Property names become camelCase. Vendor prefixes follow React: -webkit-box becomes WebkitBox and -ms-transform becomes msTransform. Custom properties keep their name in quotes.
+- With pixel values as numbers, 8px becomes 8. Properties that React treats as bare numbers, such as lineHeight, opacity and zIndex, keep their px in a string so the meaning does not change.
+- Plain declarations give one flat object. Rules give an object keyed by selector, with media queries nested, as CSS-in-JS libraries expect.
+- Going back, a bare number gets px unless the property is one of the unitless ones. Values that are variables or expressions are refused, since they cannot be worked out here.
+
+## Example
+
+```
+margin-top: 8px;
+background-color: #fff;
+
+const style = {
+  marginTop: 8,
+  backgroundColor: '#fff',
+};
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Can I use the object as a React style prop?**
+
+Yes for plain declarations. An object keyed by selectors is for a CSS-in-JS library such as Emotion or styled-components.
+
+**What happens to !important?**
+
+It is kept in the text of the value. React ignores it in inline styles.
+
+**Why is a property missing?**
+
+It was declared twice in one rule. An object can hold a name once, so the later value is kept.
+
+# GraphQL Formatter
+
+URL: https://xutil.in/graphql-formatter
+
+A GraphQL formatter that indents a query or schema with two spaces, or minifies it to one line, and says which bracket is not closed.
+
+## How to use
+
+1. Type or paste into **GraphQL**, or press **Try an example**.
+2. Adjust **Output** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Each field goes on its own line and each level of braces is indented by two spaces. Arguments, lists and input objects stay on one line.
+- Strings, block strings in triple quotes and comments are kept exactly as written. Commas, which GraphQL ignores, are put back only between arguments and list items.
+- Minifying removes comments, commas and every space that is not needed, by the same rule as the reference implementation, graphql-js.
+- The text is split into tokens and brackets are matched. It is not checked against a schema, so a misspelt field or a wrong type is not reported.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Does it work for schemas as well as queries?**
+
+Yes. Types, inputs, enums, interfaces, unions, directives and their descriptions are laid out the same way.
+
+**Why minify a query?**
+
+A shorter query makes a smaller request, which matters when it is sent in a URL.
+
+**Is my query sent anywhere?**
+
+No. It is formatted in your browser.
+
+# HTML Table Converter
+
+URL: https://xutil.in/html-table-converter
+
+An HTML table converter that turns a pasted table into CSV, JSON or a Markdown table, reading header cells, entities and merged columns.
+
+## How to use
+
+1. Type or paste into **HTML**, or press **Try an example**.
+2. Adjust **Output**, **Table number** and **Merged columns** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- The first row is taken as the header. In JSON each later row becomes an object keyed by it. A blank header becomes column_3 and a repeated one gets _2.
+- Links, bold and other tags inside a cell are removed and the text is kept. Entities such as &amp; are decoded.
+- A cell with colspan fills that many columns. Rowspan is not expanded, and a table inside a table is not untangled.
+- Short rows are padded with empty cells so every row has the same number of columns.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How do I get the HTML of a table?**
+
+Right-click the table in your browser, choose Inspect, then copy the outer HTML of the table element.
+
+**Can I open the CSV in Excel?**
+
+Yes. Download it and open it, or paste it into a sheet and split on commas.
+
+**What happens to cells with commas?**
+
+In CSV they are put in double quotes, which every spreadsheet understands.
+
+# Markdown Table Formatter
+
+URL: https://xutil.in/markdown-table-formatter
+
+A Markdown table formatter that pads every column to the same width, keeps the alignment row and escaped pipes, and can also make it compact.
+
+## How to use
+
+1. Type or paste into **Markdown table**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Cells are split on pipes. A pipe written as \| stays inside its cell.
+- The alignment row is kept: :-- is left, :-: is centred, --: is right, and the cells in that column are padded the same way.
+- Chinese, Japanese and Korean characters and emoji count as two columns wide, as they are drawn in a fixed-width font.
+- Rows with too few cells are filled with empty ones. Text before or after the table should be left out.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Does the padding change how the table looks when shown?**
+
+No. Markdown ignores the extra spaces. They only make the source easier to read.
+
+**Why does my table not line up in my editor?**
+
+The editor is using a font where letters differ in width. Use a fixed-width font.
+
+**What is compact for?**
+
+It gives the shortest table that still works, which is handy for long tables kept in a file.
+
+# ASCII Tree Generator
+
+URL: https://xutil.in/ascii-tree-generator
+
+An ASCII tree generator that turns an indented list of folders and files into a tree drawn with lines, ready for a README or a code comment.
+
+## How to use
+
+1. Type or paste into **Indented list**, or press **Try an example**.
+2. Adjust **Lines** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- A line indented further than the one above is inside it. A line at the same indent is beside it.
+- Any step works, two spaces, four or a tab, as long as each line matches a level already used above it.
+- A name with items inside it is taken to be a folder and gets a slash when that option is on.
+- Lines at the outer level are printed without a branch, as the root of the tree.
+
+## Example
+
+```
+app
+  src
+    main.js
+  README.md
+
+app/
+├── src/
+│   └── main.js
+└── README.md
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**When should I use plain ASCII?**
+
+When the tree goes somewhere that may not show box characters, such as an old terminal or a source file saved in a narrow encoding.
+
+**Can I paste a Markdown bullet list?**
+
+Yes. A leading -, * or + is dropped and the indent sets the level.
+
+**Why is there an error about indentation?**
+
+A line moved back to an indent that no earlier line used, or tabs and spaces are mixed. Line it up with a line above.
+
+# Text Table Generator
+
+URL: https://xutil.in/text-table-generator
+
+A text table generator that draws CSV or TSV as a boxed table in Unicode, ASCII, Markdown or reStructuredText, with numbers lined up on the right.
+
+## How to use
+
+1. Type or paste into **CSV or TSV**, or press **Try an example**.
+2. Adjust **Style** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Commas, tabs, semicolons and pipes are recognised as separators by themselves. Quoted cells may hold the separator.
+- A column is numeric when every filled cell below the header is a number, with or without a sign, thousands commas, a currency sign or a per cent sign.
+- Wide characters such as Chinese, Japanese, Korean and emoji count as two columns. Line breaks inside a cell become spaces.
+- The reStructuredText grid puts a line between every row and a double line under the header, as Sphinx expects.
+
+## Example
+
+```
+Item,Qty
+Tea,12
+
+┌──────┬─────┐
+│ Item │ Qty │
+├──────┼─────┤
+│ Tea  │  12 │
+└──────┴─────┘
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why do the lines not meet on my screen?**
+
+The text is shown in a font where characters differ in width. Put it in a code block or use a fixed-width font.
+
+**Which style should I use in a code comment?**
+
+ASCII is the safest. It uses only +, - and |, which every editor and encoding shows the same way.
+
+**Can I paste from a spreadsheet?**
+
+Yes. Copied cells arrive separated by tabs, which are read as TSV.
+
+# Lines of Code Counter
+
+URL: https://xutil.in/lines-of-code-counter
+
+A lines of code counter that splits pasted source into code, comment and blank lines for C-like languages, Python, HTML, SQL, shell and CSS.
+
+## How to use
+
+1. Type or paste into **Code**, or press **Try an example**.
+2. Adjust **Language** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- A line with code and a comment counts as code. A line counts as a comment only when it holds nothing else.
+- Comment markers inside strings are not comments, so the // in "https://example.com" does not count.
+- In Python a triple-quoted string that starts its line is counted as a docstring, which is a comment. One that is assigned to a name is code.
+- The comment share is comment lines out of code and comment lines together. Blank lines are left out of it.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why does my editor show a different total?**
+
+Editors count a last empty line after the final line break. Here a file that ends with a line break has no extra line.
+
+**How are blank lines inside a comment counted?**
+
+As blank, the way cloc counts them.
+
+**Which choice fits a language that is not listed?**
+
+Pick the one with the same comment marks. Swift and Kotlin are C-like, R and TOML use # like the shell.
+
+# CSS Color Extractor
+
+URL: https://xutil.in/css-color-extractor
+
+A CSS colour extractor that lists every colour in a stylesheet as hex, counts how often each is used and sorts them with the most used first.
+
+## How to use
+
+1. Type or paste into **CSS**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- It reads hex colours of 3, 4, 6 and 8 digits, rgb() and hsl() in the comma and the space form with or without alpha, and the 148 named colours.
+- Different spellings of one colour are counted together: #0a7, #00AA77 and rgb(0 170 119) are one entry. A colour that is partly see-through is written with eight digits.
+- Only the values of declarations are read, so an id selector such as #fed is not mistaken for a colour. Comments, strings and url() are skipped.
+- Colours that need working out are left out: var(), calc(), color-mix(), currentColor, transparent, and oklch() or lab(). Names are not read in font, animation and grid properties, where they may be something else.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What is it useful for?**
+
+Finding near-duplicate colours before tidying a stylesheet, or pulling a palette out of a theme.
+
+**Why are there fewer colours than I expected?**
+
+The same colour written in different ways is one entry. The table shows each spelling that was found.
+
+**Does it read SCSS or Less variables?**
+
+Yes. A line such as $brand: #0a7; is a value like any other.
+
+# SVG Path Viewer
+
+URL: https://xutil.in/svg-path-viewer
+
+An SVG path viewer that draws path data fitted to its bounding box, gives its size, and lists every command with what it does in absolute coordinates.
+
+## How to use
+
+1. Type or paste into **Path data**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- All commands are read: M, L, H, V, C, S, Q, T, A and Z, in capitals for absolute positions and small letters for positions counted from the current point.
+- The bounding box is exact. Curves are followed to where they turn round, and arcs to their outermost points, so control points that lie outside the shape do not widen it.
+- The table turns each command into its absolute form. A smooth curve, S or T, is shown with the control point it takes from the curve before it.
+- The box is that of the line itself. The width of a stroke is not added.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What do capital and small letters mean?**
+
+A capital letter takes positions measured from the corner of the drawing. A small letter takes them from where the last command ended.
+
+**Why are there numbers without a letter?**
+
+More numbers after a full set repeat the same command. After M they are read as lines.
+
+**What can I use the bounding box for?**
+
+As the viewBox of an SVG, so that the shape fills it with no empty edge.
+
+# SVG to CSS Background
+
+URL: https://xutil.in/svg-to-css-background
+
+An SVG to CSS background converter that makes a short URL-encoded data URL for background-image, adds a missing xmlns and compares it with Base64.
+
+## How to use
+
+1. Type or paste into **SVG**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Only the characters that would break the URL are escaped: #, %, <, >, double quotes, braces and anything outside plain ASCII. Spaces and slashes stay readable.
+- Double quotes around attributes become single quotes, so the whole URL fits inside url("…") without escapes.
+- Comments, the XML declaration and line breaks are removed. The drawing itself is not optimised, so run it through an SVG optimiser first if size matters.
+- An SVG used as an image needs xmlns="http://www.w3.org/2000/svg" on its root. It is added when missing.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why not Base64?**
+
+Base64 makes any file a third larger. SVG is text, so escaping a few characters is shorter and still compresses well.
+
+**Can I change the colour from CSS?**
+
+No. A background image is a separate document, so currentColor and page styles do not reach it. Put the colour in the SVG, or use it as a mask.
+
+**Does it work in every browser?**
+
+Yes, in all current browsers.
+
+# List to Array Converter
+
+URL: https://xutil.in/list-to-array-converter
+
+A list to array converter that turns lines of text into an array for JavaScript, TypeScript, Python, PHP, Go, Ruby, Java, C# or JSON, quoted correctly.
+
+## How to use
+
+1. Type or paste into **List, one item per line**, or press **Try an example**.
+2. Adjust **Language** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Each line becomes one item. Quotes and backslashes inside an item are escaped in the way the chosen language needs.
+- A line counts as a number when it is plain digits with an optional minus sign and decimal part, up to 15 digits. So 007 and phone numbers with spaces stay text.
+- Go, Java and C# need one type for the array. It is int when every item is a small whole number, a decimal type when every item is a number, and a general type when numbers and text are mixed.
+- In those three languages a whole number too large for a 32-bit int is written with .0 so that the code compiles.
+
+## Example
+
+```
+apple
+O'Brien
+42
+
+const items = ['apple', 'O\'Brien', 42];
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How do I keep numbers as text?**
+
+Turn off Leave numbers unquoted. Every item is then a quoted string.
+
+**Why is there no comma after the last item?**
+
+JSON does not allow one, so it is left out everywhere except Go, which needs it when the items are on separate lines.
+
+**Can it read a comma-separated line?**
+
+No. Put each item on its own line first, for which the site has a find and replace tool.
+
+# .env.example Generator
+
+URL: https://xutil.in/env-example-generator
+
+A .env.example generator that takes the values out of your .env and keeps the keys, comments and order, so the file is safe to commit.
+
+## How to use
+
+1. Type or paste into **.env file**, or press **Try an example**.
+2. Adjust **Replace values with** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Comments, blank lines, the order of the keys and any export in front of a key stay as they are.
+- Values in quotes may run over several lines, and a comment after a value is kept.
+- With the box ticked, a value stays when it is true, false, a number of up to six digits, localhost or a name such as development, and the key does not sound secret. Keys that hold words such as key, token, secret or password always lose their value.
+- Read the result before you commit it. A comment can hold a secret too, and comments are not changed.
+
+## Example
+
+```
+PORT=3000
+API_KEY=abc123
+
+PORT=3000
+API_KEY=
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What is a .env.example file for?**
+
+It lists every variable the project needs, without the real values. A new developer copies it to .env and fills it in.
+
+**Is my .env sent anywhere?**
+
+No. The text is read in this tab only and nothing is uploaded.
+
+**Why does it refuse a line?**
+
+A line that is not KEY=value, a comment or blank could be part of a secret, so it is not passed through. Fix it or remove it.
+
+# README Generator
+
+URL: https://xutil.in/readme-generator
+
+A README generator that builds a clean README.md from your project name, description, install and usage commands, features, licence and badges.
+
+## How to use
+
+1. Type or paste into **Usage** and **Features**, or press **Try an example**.
+2. Adjust **Project name**, **Description**, **Install command** and **Licence** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- A section appears only when its field is filled in, so there are no empty headings to delete.
+- Install and usage text go into code blocks. Features become a list, one line each.
+- The badges are plain Markdown image links to shields.io for the repository you name. This page does not load them. The CI badge expects a workflow file called ci.yml.
+- It writes the README only. The licence text itself belongs in a file called LICENSE.
+
+## Example
+
+```
+Bike Tracker, npm install bike-tracker
+# Bike Tracker … ## Installation … ## Usage
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What should a README hold?**
+
+What the project does, how to install it and how to use it, in that order. Most readers stop after the first screen.
+
+**Do the badges work for a private repository?**
+
+No. shields.io can read public repositories only.
+
+**Can I change the result?**
+
+Yes. It is plain Markdown. Edit the text in your editor, add sections such as a changelog or screenshots, and commit it.
+
+# Kubernetes Manifest Generator
+
+URL: https://xutil.in/kubernetes-manifest-generator
+
+A Kubernetes manifest generator that writes the Deployment, Service and Ingress YAML for one app, with matching labels, resources and health checks.
+
+## How to use
+
+1. Type or paste into **Environment variables**, or press **Try an example**.
+2. Adjust **App name**, **Image**, **Replicas** and **Container port** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- The three objects share the label app.kubernetes.io/name, so the Service finds the pods and the Ingress finds the Service. The Service listens on port 80 and sends traffic to the container port.
+- Names are checked against the rules Kubernetes applies: lower-case letters, digits and hyphens, at most 63 characters. Quantities such as 250m and 128Mi are checked, and a limit may not be below its request.
+- Values of environment variables are written as text, so true and 3000 get quotes. Put passwords in a Secret, not here.
+- It leaves out the namespace, TLS and the ingress class. Add ingressClassName if your cluster has no default class.
+
+## Example
+
+```
+web, ghcr.io/example/web:1.4.2, 2 replicas
+kind: Deployment … kind: Service … kind: Ingress
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What is the difference between a request and a limit?**
+
+The request is what the scheduler sets aside for the pod. The limit is the most it may use: above the memory limit the container is stopped, above the CPU limit it is slowed down.
+
+**Which Service type do I need?**
+
+ClusterIP when an Ingress or other pods reach the app. LoadBalancer when the cloud should give it an address of its own. NodePort opens a port on every node.
+
+**Why two probes on the same path?**
+
+The readiness probe decides whether the pod gets traffic. The liveness probe restarts a container that stops answering.
+
+# GitHub Actions Workflow Generator
+
+URL: https://xutil.in/github-actions-workflow-generator
+
+A GitHub Actions workflow generator that writes a CI file for Node, Python, Go, Rust, Java, PHP, Ruby or .NET with a version matrix and caching.
+
+## How to use
+
+1. Fill in **Language**, **Versions**, **Package manager** and **Branches**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- Save the file as .github/workflows/ci.yml in your repository. It runs one job for each version in the list.
+- It uses the official actions: checkout v4, setup-node v4, setup-python v5, setup-go v5, setup-java v4, setup-dotnet v4 and cache v4. PHP and Ruby use the setup actions their communities maintain, and pnpm uses its own.
+- A step is left out where the language has no usual command for it: lint for Java, build for PHP and Ruby. The commands assume common tools, such as ruff and pytest for Python, so change them to match your project.
+- With pnpm, remove the version line if package.json already names a packageManager. The job may only read the repository, which is enough for CI.
+
+## Example
+
+```
+Node.js, 22 and 24, npm
+uses: actions/setup-node@v4
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why are the versions in quotes?**
+
+Without quotes YAML reads 3.10 as the number 3.1, and the job would install the wrong version.
+
+**What does fail-fast: false do?**
+
+The other versions keep running when one fails, so you see every version that breaks.
+
+**Does the cache need a lock file?**
+
+Yes. The setup actions build the cache key from package-lock.json, requirements.txt, pom.xml and the like, and stop with an error when none is found.
+
+# tsconfig.json Generator
+
+URL: https://xutil.in/tsconfig-generator
+
+A tsconfig.json generator that writes TypeScript settings for a Node.js app, a browser or React app with a bundler, or a library with declarations.
+
+## How to use
+
+1. Fill in **Project**, **Target**, **Strictness**, **Source folder** and **Output folder**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- Node.js apps and libraries get module and moduleResolution NodeNext, which follow the type field of package.json. Apps with a bundler such as Vite get ESNext with Bundler and noEmit, as the bundler writes the files.
+- Only pairs that TypeScript accepts together are written. The file holds no comments, so any tool that reads plain JSON can load it.
+- Strict turns on the strict family of checks. The extra checks add noUncheckedIndexedAccess, exactOptionalPropertyTypes and warnings for unused names. Loose turns strict off and lets JavaScript files in.
+- It leaves out paths, project references and the types list. With NodeNext, relative imports need the .js ending.
+
+## Example
+
+```
+Node.js app, ES2022, strict
+"module": "NodeNext", "moduleResolution": "NodeNext"
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Which target should I choose?**
+
+ES2022 runs on every Node.js version still supported and on current browsers. With a bundler the target matters little, as the bundler decides what is shipped.
+
+**Why NodeNext and not CommonJS?**
+
+NodeNext reads the type field of package.json and checks imports the way Node.js resolves them. It writes CommonJS or ES modules to match.
+
+**Why is skipLibCheck on?**
+
+It skips checking the declaration files of your dependencies. Builds are faster and clashes between two packages do not stop your own code.
+
+# package.json Generator
+
+URL: https://xutil.in/package-json-generator
+
+A package.json generator that checks the name and version against the npm rules and writes a valid file with type, scripts, licence and engines.
+
+## How to use
+
+1. Type or paste into **Scripts**, or press **Try an example**.
+2. Adjust **Name**, **Version**, **Description** and **Entry file** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- The name follows the npm rules: lower case, at most 214 characters, no dot or underscore at the start, with an optional @scope/ in front.
+- The version must be valid semantic versioning, and the Node.js version a valid range. Both are checked the way npm checks them.
+- A repository written as owner/name becomes a GitHub address. Fields you leave blank are left out of the file.
+- It does not look up whether the name is free on npm, and it adds no dependencies. Install those with npm install, which writes them into the file.
+
+## Example
+
+```
+bike-tracker, 1.0.0, ES modules
+{ "name": "bike-tracker", "version": "1.0.0", "type": "module" }
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Module or CommonJS?**
+
+ES modules for new code: files use import and export. Choose CommonJS when the code uses require and you do not want to change it.
+
+**What does private do?**
+
+npm refuses to publish a package marked private. Use it for apps and sites that are never meant for the registry.
+
+**Which licence name is valid?**
+
+An SPDX identifier such as MIT or Apache-2.0. UNLICENSED means nobody else may use the code, which is not the same as the Unlicense.
+
+# .dockerignore Generator
+
+URL: https://xutil.in/dockerignore-generator
+
+A .dockerignore generator that keeps node_modules, build output, Git history, env files and editor clutter out of your Docker build context.
+
+## How to use
+
+1. Fill in . The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- Save it as .dockerignore, with the dot, next to the Dockerfile. Docker reads it before it sends the folder to the builder.
+- Unlike .gitignore, a pattern counts from the top of the folder only. Patterns for things that can sit deeper, such as node_modules in a monorepo, start with **/.
+- Env files are left out but .env.example is let through. Build folders such as dist and target are left out because the image should build them itself.
+- Documentation and tests are off at first. Some builds need README.md, and a test stage needs the tests.
+
+## Example
+
+```
+Node.js, Git folder
+**/node_modules
+.git
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why do I need a .dockerignore?**
+
+Without it COPY . . takes everything: the Git history, local packages and your .env with its passwords. Builds are slower and secrets end up in the image.
+
+**Does it make the image smaller?**
+
+Yes, when the Dockerfile copies the whole folder. It also keeps the cache valid when only an ignored file changes.
+
+**Can I ignore the Dockerfile itself?**
+
+Yes. Docker still reads it for the build, it only cannot be copied into the image.
+
+# Dependabot Config Generator
+
+URL: https://xutil.in/dependabot-config-generator
+
+A Dependabot config generator that writes .github/dependabot.yml for npm, pip, Docker, GitHub Actions and more, with schedule, limit and groups.
+
+## How to use
+
+1. Fill in **Directory**, **Check**, **Day** and **Open pull requests at most**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- Save the file as .github/dependabot.yml on the default branch. Dependabot then opens pull requests for outdated dependencies.
+- Each ticked ecosystem gets its own entry with the same directory, schedule and limit. GitHub Actions always uses the directory /, where Dependabot looks in .github/workflows.
+- With grouping on, minor and patch updates of one ecosystem arrive in a single pull request. Major updates still come one by one.
+- It leaves out reviewers, labels, ignore rules and private registries. Add them to the entry that needs them.
+
+## Example
+
+```
+npm, weekly on Monday
+package-ecosystem: npm … interval: weekly
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Does this also turn on security updates?**
+
+No. Security updates are a setting of the repository. This file controls version updates, and its groups apply to those.
+
+**What does the limit do?**
+
+It caps how many version update pull requests one ecosystem may have open at once. Dependabot waits until you merge or close some.
+
+**Which name do I use for pnpm or Yarn?**
+
+npm. That entry covers npm, pnpm and Yarn. In the same way pip covers Poetry and pip-compile.
+
+# PHP Serialize Converter
+
+URL: https://xutil.in/php-serialize-converter
+
+A PHP serialize converter that turns serialized data, such as a WordPress option value, into readable JSON and turns JSON back into serialized text.
+
+## How to use
+
+1. Type or paste into **PHP serialized text or JSON**, or press **Try an example**.
+2. Adjust **Direction** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- It reads text (s), whole numbers (i), decimals (d), true and false (b), null (N), arrays (a) and objects (O), nested as deep as 200 levels.
+- An array whose keys run 0, 1, 2 becomes a JSON list. Any other array becomes a JSON object. A PHP object becomes a JSON object with its class name under __class.
+- Text lengths are counted in bytes of UTF-8, as PHP does. When a length is wrong, the error gives the position, which is the usual damage after a search and replace in a database.
+- References (r, R), custom serialisation (C) and enums (E) are not read. Whole numbers above 2 to the power 53 lose digits. JSON objects list keys that are whole numbers first, so the order of a mixed array can change.
+
+## Example
+
+```
+a:2:{i:0;s:3:"red";i:1;s:4:"blue";}
+["red", "blue"]
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why does unserialize() fail after I changed a web address in the database?**
+
+Each text carries its length in bytes. A plain search and replace changes the text but not the number. Convert to JSON here, edit, and convert back to get correct lengths.
+
+**Is it safe to paste data from a live site?**
+
+Nothing leaves this tab, and no PHP runs, so objects in the data cannot start any code.
+
+**What happens to private properties?**
+
+PHP marks them with a prefix between two zero bytes. The prefix is dropped, so only the property name is shown.
+
+# Base32 Encoder and Decoder
+
+URL: https://xutil.in/base32-encoder
+
+A Base32 encoder and decoder for text or hex bytes, with the standard, Base32hex, Crockford and z-base-32 alphabets and optional padding.
+
+## How to use
+
+1. Type or paste into **Input**, or press **Try an example**.
+2. Adjust **Convert** and **Alphabet** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Every five bits become one of 32 characters, so five bytes give eight characters and the result is 60% longer.
+- Decoding ignores case, spaces, hyphens and missing = signs. Crockford also reads O as 0 and I or L as 1.
+- Decoded bytes are shown as text when they are valid UTF-8, and as hex otherwise.
+- The check symbol of Crockford and the Base32 of Bitcoin addresses (Bech32) are left out.
+
+## Example
+
+```
+foobar
+MZXW6YTBOI======
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Is a 2FA secret Base32?**
+
+Yes. Authenticator apps take the secret in the standard alphabet, usually without padding. Decode it here to see the bytes as hex.
+
+**Which alphabet should I choose?**
+
+Standard, unless the other system names one. Base32hex keeps the sort order, Crockford avoids letters that look like digits, and z-base-32 is easier to read aloud.
+
+**Why does my text fail to decode?**
+
+It may use another alphabet, or a character was lost in copying. The standard alphabet has no 0, 1, 8 or 9.
+
+# Base58 Encoder and Decoder
+
+URL: https://xutil.in/base58-encoder
+
+A Base58 encoder and decoder for text or hex bytes with the Bitcoin, Flickr and Ripple alphabets, and Base58Check with its checksum verified.
+
+## How to use
+
+1. Type or paste into **Input**, or press **Try an example**.
+2. Adjust **Convert** and **Alphabet** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Base58 treats the bytes as one large number and writes it with 58 characters, leaving out 0, O, I and l because they are easy to confuse.
+- Each zero byte at the start becomes one copy of the first character of the alphabet, which is 1 for Bitcoin.
+- Base58Check adds the first four bytes of SHA-256 applied twice. When decoding, the checksum is tested and the bytes before it are shown as hex.
+- It does not build an address from a public key. Give it the version byte and hash yourself.
+
+## Example
+
+```
+Hello World!
+2NEpo7TZRRrLZSi2U
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Is Base58 the same everywhere?**
+
+No. Bitcoin, Solana and IPFS share one alphabet. Flickr swaps capitals and small letters, and Ripple uses an order of its own.
+
+**How do I check a Bitcoin address?**
+
+Choose Base58 to text or hex and tick Base58Check. A legacy address decodes to 21 bytes: one version byte and a 20-byte hash.
+
+**Does it handle Ripple addresses with a checksum?**
+
+The alphabet is right, and Ripple uses the same double SHA-256 checksum, so the box works for those too.
+
+# Hex to Base64 Converter
+
+URL: https://xutil.in/hex-base64-converter
+
+A hex to Base64 converter that also turns Base64 or Base64URL back into hex, accepts 0x, spaces and colons, and shows the number of bytes.
+
+## How to use
+
+1. Type or paste into **Input**, or press **Try an example**.
+2. Adjust **Convert** and **Base64 kind** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Hex writes each byte as two digits and Base64 writes three bytes as four characters, so the same data is a third shorter in Base64.
+- Hex input may carry 0x, spaces, colons, commas or hyphens. An odd number of digits is reported, not guessed at.
+- Base64 input may be standard or Base64URL, with or without the = signs at the end.
+- The bytes are not read as text, so keys, hashes and other binary values pass through unchanged.
+
+## Example
+
+```
+48 65 6c 6c 6f
+SGVsbG8=
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**When do I need this?**
+
+When one system shows a key, hash or signature in hex and another wants Base64, as with SHA-256 digests in HTTP headers and integrity attributes.
+
+**What is Base64URL?**
+
+The same encoding with - and _ in place of + and /, and without = at the end, so it is safe in links and in JWTs.
+
+**Why is my hex rejected?**
+
+It has a character outside 0–9 and a–f, or an odd number of digits. A leading zero may have been dropped.
+
+# SSH Key Fingerprint
+
+URL: https://xutil.in/ssh-key-fingerprint
+
+An SSH key fingerprint tool that gives the SHA256 and MD5 fingerprint, type, size and comment of a public key, exactly as ssh-keygen -lf prints them.
+
+## How to use
+
+1. Type or paste into **Public key**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- The fingerprint is a hash of the key data, the Base64 part in the middle of the line. SHA256 is shown in Base64 without padding, MD5 as 16 pairs of hex digits.
+- The size is read from the key itself: the length of the modulus for RSA, the curve for ECDSA, and always 256 for Ed25519.
+- Only public keys are read, and the work is done in your browser. The key is not sent anywhere. A private key is refused.
+- The comment at the end is not part of the fingerprint, so the same key with another comment gives the same result.
+
+## Example
+
+```
+ssh-ed25519 AAAAC3… deploy@example.com
+256 SHA256:T1AvHAjdxGbf… deploy@example.com (ED25519)
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How do I check this on my own machine?**
+
+Run `ssh-keygen -lf ~/.ssh/id_ed25519.pub`. For the old form add `-E md5`.
+
+**Why does GitHub show a different format?**
+
+GitHub and current OpenSSH show SHA256. Older systems and some cloud consoles show MD5 with colons. Both describe the same key.
+
+**Is it safe to share a fingerprint?**
+
+Yes. Neither the fingerprint nor the public key is secret. Only the private key must stay with you.
+
+# Secret Key Generator
+
+URL: https://xutil.in/secret-key-generator
+
+A secret key generator for JWT signing secrets, API keys, Laravel APP_KEY and Django SECRET_KEY values, made in your browser as hex or Base64.
+
+## How to use
+
+1. Set **Format** and **Length in bytes**.
+2. Press **New key** for a new result.
+3. Copy the result, or press the button again until you like it.
+
+## What it does
+
+- The bytes come from crypto.getRandomValues, the browser’s cryptographic generator. Nothing is sent anywhere, and the key is gone when you close the tab.
+- Every byte carries 8 bits of entropy. 32 bytes give 256 bits, which is enough for HS256 and for AES-256.
+- A Laravel key is `base64:` followed by 32 random bytes in Base64. A Django key is 50 characters from the set Django itself uses, about 282 bits.
+- Hex doubles the length and Base64 adds a third, but the entropy stays the same. It depends only on the number of random bytes.
+
+## Example
+
+```
+32 bytes as hex
+64 characters, 256 bits of entropy
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How long should a JWT secret be?**
+
+At least as long as the hash: 32 bytes for HS256, 48 for HS384 and 64 for HS512.
+
+**Is it safe to make a key on a web page?**
+
+This page makes it on your device and does not send it. For production keys, a command such as `openssl rand -hex 32` on the server itself is the cautious choice.
+
+**Hex or Base64?**
+
+They hold the same bytes. Hex is easier to read and check. Base64 is shorter. Use what your framework expects.
+
+# Hash Identifier
+
+URL: https://xutil.in/hash-identifier
+
+A hash identifier that reads the length, alphabet and prefix of a pasted hash and lists the kinds it can be, such as MD5, SHA-256, bcrypt or Argon2.
+
+## How to use
+
+1. Fill in **Hash**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- Password hashes such as bcrypt, Argon2 and the $1$, $5$ and $6$ crypt formats name themselves in a prefix, so those are read with certainty, with their cost settings.
+- A bare hex hash gives away only its length. 32 digits can be MD5, NTLM or MD4, and 64 can be SHA-256 or SHA3-256. The list is ordered by how common each kind is.
+- The hash is examined in your browser and is not sent anywhere. Nothing is cracked or looked up.
+- A JWT or a UUID is recognised too, so that you know it is not a hash at all.
+
+## Example
+
+```
+5f4dcc3b5aa765d61d8327deb882cf99
+MD5, or NTLM (32 hex digits)
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Can it tell MD5 from NTLM?**
+
+No, and no tool can from the hash alone. Both are 32 hex digits. The source tells you: Windows account stores hold NTLM.
+
+**What does the bcrypt cost mean?**
+
+The number after the second $ sign. Cost 12 means 4,096 rounds, and each step up doubles the time for one guess.
+
+**Can I get the password back from a hash?**
+
+Not by reversing it. A hash can only be guessed at, which is why slow, salted kinds such as bcrypt and Argon2 are used for passwords.
+
+# PEM to JWK Converter
+
+URL: https://xutil.in/pem-to-jwk-converter
+
+A PEM to JWK converter for RSA, elliptic curve and Ed25519 keys that also turns a JWK back into PEM and adds the RFC 7638 thumbprint as the key ID.
+
+## How to use
+
+1. Type or paste into **PEM or JWK**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- The conversion uses the Web Crypto functions of your browser. The key never leaves the tab: it is not sent, stored or logged.
+- PEM must be `BEGIN PUBLIC KEY` (SPKI) or `BEGIN PRIVATE KEY` (PKCS#8). For `BEGIN RSA PRIVATE KEY`, `BEGIN EC PRIVATE KEY` or a certificate, the error tells you the openssl command that converts it.
+- The `kid` is the SHA-256 thumbprint of RFC 7638, taken over the public parts only, so the public and the private key of a pair get the same one.
+- PEM does not say what a key is for, so the JWK has no `alg` or `use`. Add them yourself where your server wants them, for example "alg": "RS256" and "use": "sig".
+
+## Example
+
+```
+-----BEGIN PUBLIC KEY----- (EC P-256)
+{ "kty": "EC", "crv": "P-256", "x": "…", "y": "…", "kid": "…" }
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How do I make a JWKS from this?**
+
+Put the public JWK in a list: {"keys": [ … ]}. Never put a private JWK, one with a "d" member, in it.
+
+**Is it safe to paste a private key?**
+
+The page works without sending anything, and you can check that in the network tab of your browser. Even so, convert production keys on a machine you trust.
+
+**Why does my key give an error?**
+
+Most often it is in the older PKCS#1 form, is a certificate, or is locked with a passphrase. The message says which, and how to convert it.
+
+# CSS Grid Generator
+
+URL: https://xutil.in/css-grid-generator
+
+A CSS grid generator that turns columns, rows, gaps and alignment into the grid CSS and its HTML, with a picture of the cells drawn to scale.
+
+## How to use
+
+1. Fill in **Column sizing**, **Columns**, **Rows**, **Column gap (px)** and **Row gap (px)**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- Equal columns use `repeat(n, 1fr)`, so they share the width that is left after the gaps.
+- With auto-fit the browser fits as many columns of the smallest width as the container holds and stretches them to fill the row. No media query is needed.
+- The picture draws column widths and gaps to scale for the container width you give. Row height depends on the content, so every row is drawn at one fixed height.
+- Your own track list takes px, fr, %, rem, em and auto. It does not take minmax() or repeat(), and named grid areas are left out.
+
+## Example
+
+```
+3 columns, 2 rows, gap 16 px
+grid-template-columns: repeat(3, 1fr);
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What does 1fr mean?**
+
+One share of the space left after fixed tracks and gaps. Tracks of 1fr and 2fr split that space one to two.
+
+**What is the difference between auto-fit and auto-fill?**
+
+Both fit as many columns as they can. When there are fewer boxes than columns, auto-fit stretches the boxes over the whole row and auto-fill keeps the empty columns.
+
+**Why does the gap sometimes have two values?**
+
+The first is the gap between rows and the second the gap between columns. One value sets both.
+
+# CSS Button Generator
+
+URL: https://xutil.in/css-button-generator
+
+A CSS button generator for colours, padding, corners, border and shadow, with hover, focus and disabled states and a check of the text contrast.
+
+## How to use
+
+1. Fill in **Text colour**, **Background**, **Padding, top and bottom (px)**, **Padding, left and right (px)** and **Rounded corners (px)**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- The hover colour is the background with red, green and blue each reduced by the percentage you set.
+- The focus ring uses :focus-visible, so it shows for keyboard users and not after every mouse click.
+- Contrast is worked out with the WCAG 2 formula for the text on the normal and on the hover background. Anything under 4.5:1 gets a warning.
+- The :disabled rule works on a button element. A link styled as a button needs aria-disabled and a rule of its own. Gradients, icons and pressed states are left out.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why :focus-visible and not :focus?**
+
+:focus also matches after a mouse click, which is why outlines get removed. :focus-visible matches only when the browser judges that a ring helps, as with the Tab key.
+
+**What contrast does button text need?**
+
+WCAG AA asks for 4.5:1 for normal text and 3:1 for large text, which is 24 px or more, or about 19 px or more in bold.
+
+**Can I use the class on a link?**
+
+Yes. The display and text-decoration lines are there so that a link looks the same as a button element.
+
+# CSS Transform Generator
+
+URL: https://xutil.in/css-transform-generator
+
+A CSS transform generator for rotate, scale, move, skew and a 3D tilt, with a live preview, the transform CSS and the matching 2D matrix() to copy.
+
+## How to use
+
+1. Fill in **Rotate (°)**, **Scale X**, **Scale Y**, **Move right (px)** and **Move down (px)**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- The functions are written in the order move, rotate, skew, scale. Each one works in the coordinates left by the one before it, so another order gives another result.
+- Parts that change nothing, such as rotate(0deg) or scale(1), are left out.
+- The 2D matrix is the product of the single matrices in that order, rounded to six decimal places. It does the same in one function.
+- A 3D tilt puts perspective() in front, and then there is no 2D matrix. The separate translate, rotate and scale properties are not used.
+
+## Example
+
+```
+Rotate 90°, scale 2, move 10 px right and 20 px down
+transform: translate(10px, 20px) rotate(90deg) scale(2);
+matrix(0, 2, -2, 0, 10, 20)
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What do the six numbers in matrix() mean?**
+
+matrix(a, b, c, d, e, f) sends a point to x′ = a·x + c·y + e and y′ = b·x + d·y + f. The last two are the move in pixels.
+
+**Does the order of the functions matter?**
+
+Yes. rotate() written before translate() moves the box along the turned axis. translate() written first moves it straight and then turns it on the spot.
+
+**What does transform-origin change?**
+
+The fixed point for rotate, scale and skew. The default is the centre of the box. It has no effect on a plain move.
+
+# PPTX to Text Converter
+
+URL: https://xutil.in/pptx-to-text
+
+Get the words out of a PowerPoint file in your browser: every slide in order with its title, bullet points, tables and speaker notes, as text or Markdown.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **As**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Slides come in the order of the show, not the order in which they were made.
+- Bullet levels are kept as indents, and tables become rows.
+- Pictures, charts, hidden text in diagrams and slide numbers are left out.
+- The word count covers titles, text and the notes you include.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Can it open old .ppt files?**
+
+No. Save the file as .pptx first, in PowerPoint, Keynote or LibreOffice.
+
+**Does it read Google Slides?**
+
+Yes, once you download the slides as a PowerPoint file.
+
+**Are my files uploaded?**
+
+No. They are read in this tab and never leave your device, so it also works offline.
+
+# ODT to Text Converter
+
+URL: https://xutil.in/odt-to-text
+
+Get the text out of a LibreOffice or OpenOffice document in your browser: paragraphs, headings, lists and tables, without installing an office program.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- List items start with a dash and are indented by their level.
+- Tables are written row by row, with a tab between cells.
+- Tabs and line breaks inside a paragraph are kept.
+- Footnotes, comments, pictures, headers and footers are left out, and so is text that was deleted with tracked changes.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Does it read spreadsheets or presentations?**
+
+No. It reads text documents: .odt, .ott and flat .fodt files.
+
+**Can it open a document with a password?**
+
+No. Save the document again without the password first.
+
+**Are my files uploaded?**
+
+No. They are read in this tab and never leave your device, so it also works offline.
+
+# JSON to Excel Converter
+
+URL: https://xutil.in/json-to-xlsx
+
+Turn a JSON file into an Excel workbook in your browser: a list of objects becomes a sheet with a header row, and numbers stay numbers.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- The header row holds every key that appears in any object, in the order they are first seen.
+- Numbers and true or false keep their type. Text stays text, so dates and codes such as 0044 are not changed.
+- Lists and objects inside a row are written as JSON text in one cell.
+- An object whose values are all lists becomes one sheet for each key.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why is a long number slightly different?**
+
+JSON numbers with more than 15 digits cannot be held exactly. Put such numbers in quotes to keep every digit.
+
+**Does it open in Google Sheets and LibreOffice?**
+
+Yes.
+
+**Are my files uploaded?**
+
+No. They are read in this tab and never leave your device, so it also works offline.
+
+# MBOX Viewer
+
+URL: https://xutil.in/mbox-viewer
+
+Open an mbox mailbox from Gmail Takeout or Thunderbird in your browser, see the date, sender, recipient and subject of every message, and save the list as CSV.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Save message number as .eml**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Messages are told apart by the “From ” line that starts each one in an mbox file.
+- Encoded names and subjects, such as =?utf-8?Q?Caf=C3=A9?=, are shown as readable text.
+- Dates are converted to UTC so that the list sorts correctly.
+- Enter a message number to save that one message as an .eml file, which any mail program opens.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Where do I get an mbox file?**
+
+Google Takeout gives one for Gmail. In Thunderbird each folder is a file without an ending in the profile folder.
+
+**How large can the mailbox be?**
+
+Up to 500 MB. A mailbox of 100 MB takes a few seconds.
+
+**Are my files uploaded?**
+
+No. They are read in this tab and never leave your device, so it also works offline.
+
+# GPX, KML and GeoJSON Converter
+
+URL: https://xutil.in/gps-file-converter
+
+Convert places, tracks and routes between GPX, KML and GeoJSON in your browser, keeping names, descriptions, heights and times where the format has them.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Convert to**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Waypoints, placemarks and points become each other, and so do tracks, routes and lines.
+- Heights are kept in all three formats. Times of track points are kept in GPX, in KML as a gx:Track and in GeoJSON as coordTimes.
+- KML and GeoJSON do not tell tracks from routes, so their lines become tracks in GPX.
+- Areas, styles, icons and heart rate data are left out. A KMZ file is opened and its KML is read.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Which format does my app want?**
+
+Garmin, Strava and most walking apps read GPX. Google Earth and Google My Maps read KML. Web maps and GIS programs read GeoJSON.
+
+**Are the coordinates changed?**
+
+No. Every figure is written as it was read, only in the order the format asks for.
+
+**Are my files uploaded?**
+
+No. They are read in this tab and never leave your device, so it also works offline.
+
+# Bookmarks File Converter
+
+URL: https://xutil.in/bookmarks-file-converter
+
+Turn the bookmarks.html file from Chrome, Firefox, Edge or Safari into CSV, JSON or Markdown, with the folder and the date each bookmark was added.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Save as**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Folders inside folders are joined with a slash, such as Bookmarks bar / Reading.
+- Dates are in UTC, in a form that sorts correctly in a spreadsheet.
+- A duplicate is an address that appears more than once. Both entries are kept.
+- Icons stored in the file are left out.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How do I export my bookmarks?**
+
+In Chrome and Edge open the bookmark manager and choose “Export bookmarks”. In Firefox choose “Export Bookmarks to HTML”. In Safari choose File, Export, Bookmarks.
+
+**Can I import the result into a browser?**
+
+No. Browsers import only the HTML file.
+
+**Are my files uploaded?**
+
+No. They are read in this tab and never leave your device, so it also works offline.
+
+# OPML Converter
+
+URL: https://xutil.in/opml-converter
+
+Turn an OPML export from a podcast app or feed reader into CSV, a Markdown list or a plain list of feed addresses, with titles, sites and folders.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Save as**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Every entry with a feed address counts as a feed. Entries without one are folders.
+- Folders inside folders are joined with a slash.
+- The plain list has one feed address on each line, ready to paste into another program.
+- A duplicate is a feed address that appears more than once.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Where do I get an OPML file?**
+
+Most podcast apps and feed readers have “Export subscriptions” or “Export OPML” in their settings.
+
+**Can it make an OPML file from a list?**
+
+Not here.
+
+**Are my files uploaded?**
+
+No. They are read in this tab and never leave your device, so it also works offline.
+
+# Torrent File Viewer
+
+URL: https://xutil.in/torrent-file-viewer
+
+Open a .torrent file in your browser to see its files and sizes, trackers, piece size, creation date, info hash and the magnet link made from it.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- The info hash is the SHA-1 of the info part of the file, byte for byte. It is what a magnet link and a tracker use to name the torrent.
+- Version 2 and hybrid torrents also show their SHA-256 hash, and the magnet link carries both.
+- A private torrent asks programs to use its trackers only.
+- Nothing is downloaded: the file only describes the content.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Is the magnet link the same as the torrent?**
+
+It names the same content. A program that opens it fetches the list of files from other peers first.
+
+**Why does the size differ from my download?**
+
+Padding entries that some programs add between files are not counted.
+
+**Are my files uploaded?**
+
+No. They are read in this tab and never leave your device, so it also works offline.
+
+# Font File Info
+
+URL: https://xutil.in/font-file-info
+
+See what is inside a TTF, OTF or WOFF font file: family, style, version, designer, licence, glyph count, weight and the axes of a variable font.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Names come from the name table of the font, in English where the font has it.
+- Weight and width are the classes the font declares, which is what CSS matches font-weight and font-stretch against.
+- A variable font lists each axis with its lowest, highest and default value.
+- WOFF2 files show only their format, outlines and size, because their tables are packed with Brotli.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**May I use the font on my website?**
+
+Read the licence shown here and the one that came with the font. The tool only shows what the file says.
+
+**Why is the family name different from the file name?**
+
+Programs show the name stored inside the font, not the name of the file.
+
+**Are my files uploaded?**
+
+No. They are read in this tab and never leave your device, so it also works offline.
+
+# Video Frame Extractor
+
+URL: https://xutil.in/video-frame-extractor
+
+Save still pictures from a video in your browser: one every few seconds or at the times you list, as JPEG or PNG in the full size of the video.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Take a picture**, **Seconds between pictures**, **Save as** and **JPEG quality**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- The pictures have the size of the video itself, so nothing is scaled.
+- At most 200 pictures are made at once. Leave more seconds between them for a long video.
+- Which formats work depends on your browser: MP4 and WebM play almost everywhere, MOV in Safari and often in Chrome.
+- PNG keeps every pixel as it is. JPEG files are much smaller.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why is the picture a little before or after the time I asked for?**
+
+A video holds only so many pictures a second, so the nearest one is used.
+
+**Can I get every single frame?**
+
+Enter the time of one frame as the gap, such as 0.04 seconds for 25 frames a second. A browser cannot promise to hit each frame exactly.
+
+**Are my files uploaded?**
+
+No. They are read in this tab and never leave your device, so it also works offline.
+
+# SPF Record Checker
+
+URL: https://xutil.in/spf-record-checker
+
+Paste an SPF record to see what each term means, how many DNS lookups it costs and which mistakes would make receivers reject it.
+
+## How to use
+
+1. Type or paste into **SPF record**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- The record is read by the rules of RFC 7208: each mechanism is listed with its qualifier and what it allows.
+- include, a, mx, ptr, exists and redirect each cost one DNS lookup, and a receiver stops with a permanent error after ten.
+- Nothing is looked up, so the lookups inside included records are not counted and the addresses behind a name are not shown.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What is the limit of 10 DNS lookups?**
+
+A receiver may make at most ten DNS queries while checking one SPF record, counting those inside included records. Beyond that the check ends in a permanent error and the mail is treated as unauthenticated.
+
+**Should I end with -all or ~all?**
+
+Both tell receivers that unlisted senders are not yours. -all asks for a hard fail and ~all for a soft fail. With DMARC in place the two are treated almost the same; never use +all.
+
+**Why is ptr discouraged?**
+
+It makes the receiver do slow reverse DNS queries that often fail, and RFC 7208 says it should not be published. List the addresses or use a and mx instead.
+
+# DKIM Record Checker
+
+URL: https://xutil.in/dkim-record-checker
+
+Paste a DKIM TXT record to read its tags, measure the public key in bits and find revoked, weak or badly copied keys.
+
+## How to use
+
+1. Type or paste into **DKIM record**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- The record is split into its tags as RFC 6376 describes, and quoted strings split across several lines are joined first.
+- For RSA the p value is decoded and its ASN.1 structure is read as far as the modulus, whose length is the key size; an Ed25519 key is always 32 bytes.
+- Nothing is looked up, so paste the record itself; the tool cannot tell whether it is published under the right selector.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How long should a DKIM key be?**
+
+Use 2048 bits. RFC 8301 tells receivers to reject RSA keys shorter than 1024 bits, and 1024-bit keys are accepted but no longer thought safe.
+
+**What does an empty p= mean?**
+
+It means the key has been revoked. Mail signed with that selector fails DKIM, which is the right way to retire an old key.
+
+**What is t=y?**
+
+It says the domain is still testing DKIM. Receivers may then treat a failed signature as if the mail were unsigned, so remove the flag once signing works.
+
+# DMARC Report Analyzer
+
+URL: https://xutil.in/dmarc-report-analyzer
+
+Paste a DMARC aggregate report to see who sent mail as your domain, from which addresses, and how much of it passed or failed.
+
+## How to use
+
+1. Type or paste into **Aggregate report (XML)**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- The XML is read in the format of RFC 7489 Appendix C: the reporter, the period in UTC, your published policy and one row for each record.
+- A row counts as passing when its evaluated DKIM or SPF result is pass, which is how DMARC itself decides.
+- The report is read in your browser and is not uploaded; unzip a .zip or .gz attachment first and paste the XML inside.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Where do these reports come from?**
+
+Mail providers send them once a day to the address in the rua tag of your DMARC record. Each one covers the mail they received that claimed to be from your domain.
+
+**What does a failing source mean?**
+
+Either a service of yours sends mail without proper SPF or DKIM, or someone else is using your domain. Look up the address to tell which.
+
+**Why does a row pass with SPF failing?**
+
+DMARC needs only one of the two. A forwarded message usually fails SPF but still passes through its DKIM signature.
+
+# Email List Cleaner
+
+URL: https://xutil.in/email-list-cleaner
+
+Paste a list of email addresses to remove duplicates and badly formed entries, and get a clean list sorted the way you want.
+
+## How to use
+
+1. Type or paste into **Addresses**, or press **Try an example**.
+2. Adjust **Order** and **Format** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Entries may be separated by new lines, commas or semicolons, and the address is taken out of forms such as Name <a@example.com>.
+- The domain is put in lower case and two addresses that differ only in capitals count as one; the first spelling is kept.
+- Addresses with a likely typing mistake in the domain, such as gmial.com, are kept but listed for you to check.
+- The list stays in your browser, and no mail is sent, so a well formed address may still not exist.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Does this check that a mailbox exists?**
+
+No. It checks only how the address is written. The only sure test of a mailbox is to send it a message and see whether it bounces.
+
+**Are capital letters significant?**
+
+The domain never is. The part before the @ can be in theory, but almost no mail service treats it so, and the tool counts such addresses as duplicates.
+
+**Why was an address removed?**
+
+The table gives the reason for each one: no @ sign, a space, dots in the wrong place, a domain without a dot, or a length over the 254 characters that mail allows.
+
+# URL List Cleaner
+
+URL: https://xutil.in/url-list-cleaner
+
+Paste a list of links to tidy, sort and de-duplicate them, strip tracking parameters, or keep only the hostnames or domains.
+
+## How to use
+
+1. Type or paste into **Links**, or press **Try an example**.
+2. Adjust **Output** and **Trailing slash** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Each line is read with the URL parser browsers use: the scheme and host are put in lower case and default ports such as :443 are dropped.
+- Tracking parameters and fragments can be removed before links are compared, so two links to the same page count as one.
+- Domains are worked out without the public suffix list, by keeping the last two labels, or three for endings such as co.uk.
+- Lines that are not http or https links are left out and listed.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Which tracking parameters are removed?**
+
+Any parameter that starts with utm_, and gclid, fbclid, msclkid, dclid, mc_cid, mc_eid and igshid. All other parameters stay as they are.
+
+**Are http and https links the same?**
+
+No. They are kept apart, as are www and non-www hostnames, because a server may answer them differently.
+
+**Does a trailing slash matter?**
+
+To a server /shoes and /shoes/ are two addresses, though most sites serve the same page for both. Choose Remove to treat them as one.
+
+# Keyword Combiner
+
+URL: https://xutil.in/keyword-combiner
+
+Combine two or three lists of words into every possible keyword, joined your way and wrapped for broad, phrase or exact match.
+
+## How to use
+
+1. Type or paste into **First list**, **Second list** and **Third list (optional)**, or press **Try an example**.
+2. Adjust **Join with** and **Match type** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Every entry of the first list is joined to every entry of the second, and then of the third when it is filled in.
+- The number of keywords is the lengths of the lists multiplied together, so three lists of ten give 1,000.
+- Phrase match puts each keyword in quotation marks and exact match in square brackets, as Google Ads expects.
+- At most 10,000 keywords are shown, and repeated lines within a list are used once.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What are the match types?**
+
+Broad match is the bare keyword and reaches related searches. Phrase match, in quotation marks, needs the meaning of the phrase. Exact match, in square brackets, needs the same meaning as the keyword.
+
+**Is the order of the lists kept?**
+
+Yes. A keyword always starts with an entry of the first list and ends with one of the last. Swap the lists to get the other order.
+
+**Can I leave the third list empty?**
+
+Yes. With two lists filled in you get every pair, and the third is used only when it has at least one line.
+
+# Map Link Generator
+
+URL: https://xutil.in/map-link-generator
+
+A map link generator that turns an address or coordinates into links for Google Maps, Apple Maps and OpenStreetMap, plus a geo: URI.
+
+## How to use
+
+1. Fill in **Place or coordinates** and **Zoom**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- Two numbers separated by a comma or a space are read as latitude and longitude in decimal degrees. Anything else is treated as a place to search for.
+- The Google links use the Maps URLs format with api=1, which opens the app on a phone and the website elsewhere. The directions link starts from where the reader is.
+- For coordinates, the Apple Maps link centres the map and drops a pin, the OpenStreetMap link places a marker, and the geo: URI opens the map app that the device prefers.
+- Nothing is looked up, so a misspelt address gives a link that finds nothing. Open each link once before you share it.
+
+## Example
+
+```
+51.5007, -0.1246
+→ https://www.google.com/maps/search/?api=1&query=51.5007%2C-0.1246
+→ geo:51.5007,-0.1246
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Which comes first, latitude or longitude?**
+
+Latitude, then longitude. Latitude runs from −90 to 90 and longitude from −180 to 180, with south and west written as negative numbers.
+
+**What is a geo: URI?**
+
+It is a standard link, defined in RFC 5870, that holds coordinates and no map service. Android opens it in the map app of your choice. Browsers on a computer often do nothing with it.
+
+**Does the Apple Maps link work without an iPhone?**
+
+Yes. On Apple devices it opens the Maps app, and elsewhere it opens Apple Maps on the web.
+
+# Call and SMS Link Generator
+
+URL: https://xutil.in/tel-sms-link-generator
+
+A call and SMS link generator that turns a phone number and an optional message into tel: and sms: links with ready HTML.
+
+## How to use
+
+1. Type or paste into **Message**, or press **Try an example**.
+2. Adjust **Phone number**, **Link text for the call** and **Link text for the message** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Spaces, brackets, dots and dashes are removed from the number, since a tel: link is most reliable as plain digits after a plus sign. A “(0)” after the country code is dropped.
+- The message is percent-encoded and added as ?&body=, the form that both iPhones and Android phones accept.
+- The HTML escapes your link text and writes & as &amp; inside the href, so it can be pasted into a page as it is.
+- A number without a country code works only inside its own country. WhatsApp links are a separate tool.
+
+## Example
+
+```
++44 20 7946 0958
+→ tel:+442079460958
+→ sms:+442079460958?&body=Hi
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why is there a ?& before body?**
+
+iPhones once wanted sms:number&body= and Android wants sms:number?body=. Writing ?&body= is read correctly by both.
+
+**Do these links work on a computer?**
+
+Only if a calling or messaging app has registered for them, such as a softphone or a paired phone. On a phone they open the dialler or the messages app.
+
+**Does tapping the link place the call at once?**
+
+No. The phone shows the number and waits for the person to confirm, and a message link opens a draft that they still have to send.
+
+# Text Redactor
+
+URL: https://xutil.in/text-redactor
+
+A text redactor that replaces email addresses, phone numbers, card numbers, IP addresses, links, IBANs and your own words with labels.
+
+## How to use
+
+1. Type or paste into **Text** and **Your own words or names**, or press **Try an example**.
+2. Adjust **Replace with** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- It looks for patterns: an @ with a domain, 7 to 15 digits written as a phone number, 13 to 19 digits that pass the Luhn check, IPv4 and IPv6 addresses, links, IBANs with valid check digits and US social security numbers written as 000-00-0000.
+- Pattern matching cannot find names or street addresses by itself. List those under your own words, one per line, and read the result before you share it.
+- Numbered labels give the same value the same label each time, so a reader can still tell that two mentions are the same person.
+- A long number written like a phone number is replaced as one. Dates and decimal numbers are left alone.
+
+## Example
+
+```
+Write to tomasz.novak@example.com or call +44 7700 900123
+→ Write to [EMAIL] or call [PHONE]
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Does it find every piece of personal data?**
+
+No. It finds data with a fixed shape, such as an email address or a card number. Names, addresses, dates of birth and job titles have no fixed shape, so list them yourself and check the result.
+
+**Is my text sent anywhere?**
+
+No. The matching runs in your browser, and the text never leaves this tab.
+
+**Why was a number replaced that is not a phone number?**
+
+Any 7 to 15 digits written in the usual phone groupings count as a phone number. Untick Phone numbers if your text is full of other long numbers.
+
+# Markdown to Plain Text
+
+URL: https://xutil.in/markdown-to-text
+
+A Markdown to plain text converter that removes heading marks, emphasis, link syntax and HTML tags and keeps the words, lists and code.
+
+## How to use
+
+1. Type or paste into **Markdown**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Headings, bold, italic and strikethrough lose their marks. A link keeps its text, and its address too if you tick the box. An image leaves its alt text.
+- Lists keep a dash or their number, and task boxes stay as [x] and [ ]. Table rows become lines with a tab between cells, ready to paste into a spreadsheet.
+- Code blocks and inline code keep their text exactly. HTML tags and comments are removed, and escapes such as \* and &amp; become the character they stand for.
+- It reads GitHub-flavoured Markdown. Rules between sections and link definitions are dropped.
+
+## Example
+
+```
+## To pack
+- **Tent** & [poles](https://example.com)
+→
+To pack
+
+- Tent & poles
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What happens to tables?**
+
+Each row becomes one line and the cells are separated by tabs. Pasted into a spreadsheet, they land in separate columns.
+
+**Are HTML tags removed too?**
+
+Yes. Tags and comments are taken out and the words between them are kept.
+
+**Can I keep the link addresses?**
+
+Tick the box and each link becomes its text followed by the address in brackets. A link whose text is already its address is written once.
+
+# AI Token Estimator
+
+URL: https://xutil.in/ai-token-estimator
+
+An AI token estimator that turns pasted text into a rough token count, its share of a context window and the cost at your own price.
+
+## How to use
+
+1. Type or paste into **Text**, or press **Try an example**.
+2. Adjust **Context window**, **Input price per million tokens** and **Output price per million tokens** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- This is an estimate. Each model has its own tokeniser, and an exact count comes only from your provider’s tokeniser or the usage figures in its reply.
+- English prose is counted at about 4 characters, or 0.75 words, per token. Digits, punctuation and symbols cost more, which is why code and tables come out higher.
+- Chinese, Japanese and Korean characters are counted at about one token each or a little more. Other alphabets, such as Cyrillic or Arabic, are counted at about two characters per token, and emoji at two tokens.
+- Cost is the estimate times the price per million tokens that you type. No prices are built in, because they change.
+
+## Example
+
+```
+“hello world” is 11 characters
+11 ÷ 4 = 2.75, so about 3 tokens (likely 2 to 4)
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How accurate is the estimate?**
+
+For plain English it is usually within a tenth or two of the real count. For code, numbers and other scripts the real count can sit anywhere in the range shown.
+
+**Why is there no list of model prices?**
+
+Prices change often and differ between providers. Type the input and output price per million tokens from the current price list.
+
+**What is a context window?**
+
+It is the most tokens a model can read at once, counting your prompt, any files and the reply. A text that fills most of the window leaves little room for an answer.
+
+# JSON Repair
+
+URL: https://xutil.in/json-repair
+
+A JSON repair tool that mends single quotes, unquoted keys, trailing or missing commas, comments and cut-off ends, and lists each fix.
+
+## How to use
+
+1. Type or paste into **Broken JSON**, or press **Try an example**.
+2. Adjust **Indentation** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- It reads the text with a forgiving parser, never by running it, and writes strict JSON with the indentation you choose.
+- It mends single and curly quotes, bare keys, missing and trailing commas, comments, Python True, False and None, and values such as undefined, which become null.
+- JSON cut off part-way is closed, text around the JSON is dropped, and several objects in a row are put in one list.
+- Where the text stops making sense, such as a bracket closed by the wrong kind, it gives the line and column and changes nothing.
+
+## Example
+
+```
+{name: 'Asha', tags: ['a' 'b',]}
+{"name": "Asha", "tags": ["a", "b"]}
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Can it fix JSON from ChatGPT or another AI model?**
+
+Usually. It removes the sentence before the JSON and the code fence around it, closes a reply that was cut off and mends the quotes and commas.
+
+**Does it change my data?**
+
+Only the syntax. Keys, text and numbers are kept as written, long numbers included. Values JSON cannot hold, such as undefined, become null and are listed.
+
+**Is my JSON sent anywhere?**
+
+No. The repair runs in your browser, so the text never leaves your device.
+
+# JSON5 and JSONC to JSON
+
+URL: https://xutil.in/json5-to-json-converter
+
+A JSON5 and JSONC to JSON converter that strips comments and trailing commas, quotes keys, rewrites hex numbers and reports errors by line.
+
+## How to use
+
+1. Type or paste into **JSON5 or JSONC**, or press **Try an example**.
+2. Adjust **Indentation** and **Infinity and NaN** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- It accepts comments, trailing commas, single-quoted strings, unquoted keys, hex numbers, a leading plus sign, numbers that start or end with a point, and strings continued over a line with a backslash.
+- The result is strict JSON with two spaces, four spaces, a tab or no spacing at all.
+- A real mistake, such as a missing comma, is not guessed at. The message gives its line and column.
+- JSON has no Infinity or NaN, so choose whether they stop the conversion or become null.
+
+## Example
+
+```
+{unquoted: 'yes', hex: 0xFF, list: [1, 2,],}
+{"unquoted": "yes", "hex": 255, "list": [1, 2]}
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What is the difference between JSON5 and JSONC?**
+
+JSONC is JSON with comments, and usually trailing commas, as in tsconfig.json and VS Code settings. JSON5 also allows single quotes, unquoted keys and more number forms. This page reads both.
+
+**Why does my file fail here but work in my editor?**
+
+It probably has a real syntax error that the editor forgives. Use the line and column in the message, or try JSON Repair, which guesses at what was meant.
+
+**Are the comments kept?**
+
+No. JSON has no comments, so they are removed. Keep the original file if you need them.
+
+# MongoDB ObjectId Decoder
+
+URL: https://xutil.in/objectid-decoder
+
+A MongoDB ObjectId decoder that shows the creation time, random bytes and counter inside an id, and builds an ObjectId from any date for queries.
+
+## How to use
+
+1. Fill in **Direction** and **ObjectId**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- An ObjectId is 12 bytes: four of Unix time in seconds, five random bytes chosen once by the process, and a three-byte counter.
+- The other direction writes the seconds of your date followed by sixteen zeros. That is the smallest id of that second, so $gte finds everything created from then on.
+- A date without a time zone is read as UTC. The time is the clock of the machine that made the id, to the second.
+- Ids made before MongoDB 3.4 hold a machine id and a process id where the random bytes now sit.
+
+## Example
+
+```
+507f1f77bcf86cd799439011
+2012-10-17 21:13:27 UTC
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How do I find documents created after a date?**
+
+Choose Date to ObjectId, enter the date and copy the range query. It compares _id, which is always indexed, so no separate date field is needed.
+
+**Is the time in an ObjectId reliable?**
+
+It is the clock of the client or server that created the id. It is right to the second where that clock was right, and a client can supply any id it likes.
+
+**Can I tell which server made an id?**
+
+No. Since MongoDB 3.4 the five middle bytes are random and stay the same only while one process runs.
+
+# CRC Calculator
+
+URL: https://xutil.in/crc-calculator
+
+A CRC calculator for text or hex bytes that gives CRC-8, the common CRC-16 variants, CRC-32, CRC-32C, Adler-32 and Fletcher-16 in hex and decimal.
+
+## How to use
+
+1. Type or paste into **Text or hex**, or press **Try an example**.
+2. Adjust **Input** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Text is turned into UTF-8 bytes first. Hex input may carry 0x, spaces, colons or commas.
+- Each CRC follows the published parameters for its name: polynomial, start value, bit order and final XOR. All match the standard check values for 123456789.
+- CRC-16 has many variants that give different answers for the same bytes, so compare with the one your protocol names. Modbus sends its CRC low byte first.
+- These sums catch accidental damage. They do not protect against tampering, which needs a hash such as SHA-256.
+
+## Example
+
+```
+123456789
+CRC-16/MODBUS 0x4B37, CRC-32 0xCBF43926
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Which CRC-16 does Modbus use?**
+
+CRC-16/MODBUS: polynomial 0x8005 reflected, start value 0xFFFF and no final XOR. On the wire the low byte is sent first, so 0x4B37 travels as 37 4B.
+
+**Why does my CRC not match?**
+
+Most often the variant differs, or the input does. Check whether the other side counts a line ending, and whether your bytes are text or hex.
+
+**What is the check value of a CRC?**
+
+It is the CRC of the nine ASCII characters 123456789. Catalogues list it for each variant so that an implementation can be tested.
+
+# Endianness Converter
+
+URL: https://xutil.in/endianness-converter
+
+An endianness converter that reverses the byte order of a hex value, whole or per 16, 32 or 64-bit word, and shows both orders as numbers.
+
+## How to use
+
+1. Fill in **Hex value** and **Swap**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- Big-endian stores the most significant byte first and little-endian stores it last. Swapping turns one into the other.
+- The value may carry 0x, spaces, colons or underscores. Bytes are moved whole, so the two digits of a byte keep their order.
+- Swapping per word reverses each group of 2, 4 or 8 bytes and leaves the groups where they are, which suits a dump of many values.
+- For up to 8 bytes both orders are also shown as unsigned decimal numbers. Signed values and bit order within a byte are left out.
+
+## Example
+
+```
+0x12345678
+78563412
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Which byte order does my computer use?**
+
+x86 and almost all ARM systems are little-endian. Network protocols are big-endian, which is why it is also called network byte order.
+
+**Why is my value wrong after reading a file?**
+
+The file was probably written in the other byte order. If 0x12345678 reads as 0x78563412, swap the bytes when you read it.
+
+**Does it reverse the bits as well?**
+
+No. Only whole bytes change places. The bits inside each byte stay as they are.
+
+# Unicode Normalizer
+
+URL: https://xutil.in/unicode-normalizer
+
+A Unicode normalizer that puts text into NFC, NFD, NFKC or NFKD, counts code points and UTF-8 bytes for each, and lists the characters that change.
+
+## How to use
+
+1. Type or paste into **Text**, or press **Try an example**.
+2. Adjust **Form** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- The same letter can be stored in more than one way: é is one code point, or e followed by a combining accent. Normalising picks one way.
+- NFC joins letters and accents and NFD splits them. NFKC and NFKD also replace look-alikes such as ligatures, circled digits and full-width letters with plain ones.
+- The table shows each character that changes with its code points before and after, for the form you choose.
+- It uses the Unicode tables built into your browser, so the newest characters depend on how recent the browser is.
+
+## Example
+
+```
+e + U+0301
+é (U+00E9) in NFC
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Which form should I use?**
+
+NFC for storing and sending text: it is what the web expects. Use NFKC when comparing names or search terms, since it also folds look-alike characters.
+
+**Why are two strings that look the same not equal?**
+
+One probably holds a joined letter and the other a letter plus a combining mark. Put both into NFC before comparing them.
+
+**Does normalising lose information?**
+
+NFC and NFD do not: one can be turned into the other. NFKC and NFKD do, because a ligature or a circled digit becomes ordinary characters.
+
+# AWS ARN Parser
+
+URL: https://xutil.in/arn-parser
+
+An AWS ARN parser that splits an Amazon Resource Name into partition, service, region, account ID, resource type and resource ID.
+
+## How to use
+
+1. Fill in **ARN**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- An ARN is arn, partition, service, region, account ID and resource, joined by colons. Everything after the fifth colon is the resource.
+- The resource is split at its first slash or colon into a type and an id, so role/Admin and function:resize both work, and paths stay whole.
+- S3 ARNs leave the region and account empty, so the bucket and the object key are shown in place of a type and an id.
+- It reads the text only. It does not check that the resource exists or that the service uses that format.
+
+## Example
+
+```
+arn:aws:iam::123456789012:role/Admin
+Service iam, account 123456789012, type role, id Admin
+```
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why are the region and account empty in an S3 ARN?**
+
+Bucket names are unique across a whole partition, so neither is needed. IAM ARNs leave the region empty for the same reason: IAM is global.
+
+**What is the partition?**
+
+A group of regions kept apart from the others. aws is the standard one, aws-cn covers the China regions and aws-us-gov covers GovCloud in the United States.
+
+**What does a star in an ARN mean?**
+
+It is a wildcard in a policy. arn:aws:s3:::my-bucket/* matches every object in the bucket, though not the bucket itself.
+
+# HTML Boilerplate Generator
+
+URL: https://xutil.in/html-boilerplate-generator
+
+An HTML boilerplate generator that builds a clean, valid HTML5 starter page with the meta tags, links and landmarks you tick.
+
+## How to use
+
+1. Fill in **Title**, **Description**, **Language**, **Colour scheme** and **Script**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- The page starts with the doctype, the language and the character set, which every HTML page needs.
+- The title and description are escaped, so characters such as &, < and quotes cannot break the markup.
+- The colour scheme tag tells the browser which themes the page supports, so form controls and scrollbars match before any CSS loads.
+- File names such as styles.css, main.js and /favicon.ico are placeholders. Change them to match your project.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why is there a skip link?**
+
+It lets keyboard and screen reader users jump past the header to the main content. Style it to show only when focused.
+
+**Module or deferred script?**
+
+Both run after the page is parsed. A module script can use import and runs in strict mode, so choose it for new code.
+
+**Do I still need the viewport tag?**
+
+Yes. Without it, phones draw the page at desktop width and shrink it.
+
+# Git Branch Name Generator
+
+URL: https://xutil.in/git-branch-name-generator
+
+A Git branch name generator that turns a ticket and a title into a tidy, valid branch name with the git switch command to create it.
+
+## How to use
+
+1. Fill in **Type**, **Ticket**, **Title**, **Separator after the type** and **Longest name**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- The title is put in lower case, accents are removed, and everything other than a to z and 0 to 9 becomes a hyphen.
+- Hyphens never repeat and never start or end the name. A long title is cut at a whole word.
+- The result uses only letters, digits, hyphens and one slash, so it meets every Git rule for branch names: no spaces, no two dots, no ~ ^ : ? * [ or backslash, and no .lock ending.
+- Titles written only in a script other than Latin leave nothing to keep, so type a short English title for them.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why is the ticket kept in capitals?**
+
+Jira, Linear and GitHub link a branch to its ticket by the exact key, such as ABC-123, so it is left as written.
+
+**Should I use a slash or a hyphen?**
+
+A slash groups branches into folders in most Git tools, as in feature/…. Use a hyphen if a tool of yours cannot handle slashes.
+
+**What does git switch -c do?**
+
+It creates the branch and moves to it. On Git older than 2.23, use git checkout -b with the same name.
+
+# Changelog Generator
+
+URL: https://xutil.in/changelog-generator
+
+A changelog generator that writes a release entry in the Keep a Changelog 1.1.0 form, with dated version, sections and a compare link.
+
+## How to use
+
+1. Type or paste into **Added**, **Changed**, **Deprecated**, **Removed**, **Fixed** and **Security**, or press **Try an example**.
+2. Adjust **Version**, **Date**, **Repository address** and **Previous version** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Write one change per line. A leading hyphen or star is removed, and each line becomes a list item.
+- Sections come in the order Added, Changed, Deprecated, Removed, Fixed, Security. Empty ones are left out.
+- The version must be a valid Semantic Versioning number. The date is written as year, month, day.
+- The compare link assumes your tags are named with a v, such as v1.2.0. Change the link if yours are not.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Where does the entry go?**
+
+Paste it at the top of CHANGELOG.md, below the header and above the last release. Put the link line with the other links at the bottom.
+
+**What is Keep a Changelog?**
+
+It is a widely used convention for changelogs written for people: newest release first, one section for each kind of change, and a date for each version.
+
+**What if this is the first release?**
+
+Leave the previous version empty. The link then points to the release tag, since there is nothing to compare with.
+
+# SVG Color Changer
+
+URL: https://xutil.in/svg-color-changer
+
+An SVG colour changer that lists every fill and stroke colour in an icon and swaps one or all of them for a new colour or currentColor.
+
+## How to use
+
+1. Type or paste into **SVG**, or press **Try an example**.
+2. Adjust **Colour to replace** and **Replace with** if the defaults do not suit.
+3. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Colours are read from fill, stroke, stop-color, flood-color, lighting-color and color, both as attributes and inside style attributes and <style> blocks.
+- Colours are compared by value, so #F00, #ff0000, red and rgb(255, 0, 0) count as one colour.
+- The values none, transparent, inherit, currentColor and url(#…) are never changed, so gradients and cut-outs keep working.
+- Shapes with no fill at all are drawn black by default. They hold no colour to replace, so give them a fill first.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**What does currentColor do?**
+
+It makes the shape take the CSS color of the element around it. An inline icon then matches the text beside it, and changes with hover and dark mode.
+
+**Why is my icon still black on the page?**
+
+currentColor only works for inline SVG. An SVG loaded with <img> or as a background is a separate document, so it cannot see the page colour.
+
+**Does it change gradients?**
+
+Yes. The stop-color of each gradient stop is listed and replaced like any other colour. The url(#…) reference that points to the gradient stays.
+
+# SVG Sprite Generator
+
+URL: https://xutil.in/svg-sprite-generator
+
+An SVG sprite generator that joins several icons into one hidden SVG of symbols and gives the use snippet that shows each icon.
+
+## How to use
+
+1. Type or paste into **SVG icons**, or press **Try an example**.
+2. The result updates as you type. Copy or download it from the panel.
+
+## What it does
+
+- Each icon becomes a <symbol> with its own id and viewBox. An icon with only a width and height gets a viewBox made from them.
+- The size, class and xmlns of each icon are dropped. Its fill and stroke settings move to the symbol, so line icons still draw as lines.
+- Names come from the --- name line before an icon, then from its id, then from its place in the list. Repeated names get a number.
+- Ids inside the icons, such as gradients, are not renamed. Make sure two icons do not share one.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How do I use the sprite?**
+
+Paste the sprite once near the top of <body>. Then put the use snippet wherever the icon should appear, and size it with CSS.
+
+**Can I keep the sprite in a separate file?**
+
+Yes. Save it as sprite.svg without the style attribute and point to it with <use href="sprite.svg#name"/>. The file must come from the same site.
+
+**How do I change the icon colour?**
+
+Use currentColor for fill or stroke in the icons. Each one then takes the CSS color of the element it is used in.
+
+# Emoji Favicon Generator
+
+URL: https://xutil.in/emoji-favicon-generator
+
+An emoji favicon generator that turns an emoji or a letter into an SVG icon and a one-line link tag you can paste into any HTML page.
+
+## How to use
+
+1. Fill in **Emoji or letters**, **Background** and **Text colour**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- The link tag holds the whole icon as a data URL, so there is no file to upload. Paste it inside <head>.
+- The URL is percent-encoded, so the emoji, #, < and > survive being pasted into HTML.
+- An emoji is drawn by the visitor’s own system font, so it looks a little different on Windows, Android and Apple devices.
+- The text colour applies to letters. Emoji keep their own colours.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Does it work in every browser?**
+
+Chrome, Edge and Firefox show SVG favicons. Safari does not, so add a favicon.ico or a PNG icon after this line as a fallback.
+
+**Can I use the SVG as a file?**
+
+Yes. Save the SVG text as favicon.svg and link it with <link rel="icon" href="/favicon.svg" type="image/svg+xml">.
+
+**Why is my emoji cut off?**
+
+Some emoji are wider than others. Choose a background shape, which draws the emoji smaller with room around it.
+
+# Initials Avatar Generator
+
+URL: https://xutil.in/initials-avatar-generator
+
+An initials avatar generator that makes an SVG profile picture from a name, with a colour that stays the same for the same name.
+
+## How to use
+
+1. Fill in **Name**, **Shape** and **Size in pixels**. The fields open with an example, so change the ones that matter.
+2. The result updates as you type.
+3. Copy any value with the button beside it, or press **Reset** to start again.
+
+## What it does
+
+- The initials are the first letter of the first word and of the last word. A single word gives one letter.
+- The colour is picked from twelve by a hash of the name in lower case, so Asha Kumar and asha kumar always get the same one.
+- The text is white or near black, whichever has the higher contrast with the background by the WCAG formula.
+- Names in any script work. Letters without capitals, such as Chinese or Arabic ones, are kept as written.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Will the same name always get the same colour?**
+
+Yes. The colour comes only from the letters of the name, so it is the same on every device and every visit.
+
+**Can I choose my own colour?**
+
+Yes. Untick the box and pick a background. The text colour still changes to stay readable.
+
+**How do I use the SVG?**
+
+Save it as a file and use it as an image, or paste the markup straight into your HTML. It scales to any size without blur.
+
+# Markdown to Word Converter
+
+URL: https://xutil.in/markdown-to-docx
+
+Turn a Markdown file into a Word document in your browser, with real headings, lists, tables, links and code that Word, Pages and Google Docs open.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Page size**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Headings use the heading styles of Word, so the navigation pane and a table of contents work.
+- Numbered and bulleted lists are real lists, nested as in the Markdown.
+- Pictures are not embedded: their description stays as text.
+- Blocks of raw HTML are kept as plain text.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Does it open in Google Docs and Pages?**
+
+Yes. It is an ordinary .docx file.
+
+**Can I change the fonts afterwards?**
+
+Yes. Change the styles Normal and Heading 1 to 6 in Word and the whole document follows.
+
+**Are my files uploaded?**
+
+No. They are read in this tab and never leave your device, so it also works offline.
+
+# Word to Markdown Converter
+
+URL: https://xutil.in/docx-to-markdown
+
+Turn a Word document into clean Markdown in your browser: headings, bold and italics, links, nested lists, tables and code, with no upload at all.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Headings come from the heading styles of the document, not from the size of the text.
+- Numbered lists keep their numbers, and bulleted lists become dashes.
+- Text deleted with tracked changes is left out, and inserted text is kept.
+- Pictures, headers, footers and footnotes are not included.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why is a heading missing?**
+
+Text that is only made large and bold is not a heading. Give it a heading style in Word and convert again.
+
+**Can it open .doc files?**
+
+No. Save the file as .docx first, for example with LibreOffice.
+
+**Are my files uploaded?**
+
+No. They are read in this tab and never leave your device, so it also works offline.
+
+# CSV to ICS Converter
+
+URL: https://xutil.in/csv-to-ics
+
+Turn a spreadsheet of events into one calendar file in your browser, ready to import into Google Calendar, Outlook or Apple Calendar.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Dates such as 03/04/2025 mean** and **Times are**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- The first row names the columns: Subject, Start Date, Start Time, End Date, End Time, All Day Event, Description and Location, as Google Calendar uses them.
+- One Start and one End column with a date and time such as 2025-03-31T14:30 work as well.
+- An event with no start time lasts the whole day.
+- Times are written without a time zone unless you choose UTC, so 09:00 stays 09:00 wherever the file is opened.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why does it say a row cannot be read?**
+
+A date or time in that row is not written in a way that is sure to be understood. The message names the row and the column.
+
+**How do I import the file?**
+
+In Google Calendar choose “Import” in the settings. In Outlook and Apple Calendar open the file.
+
+**Are my files uploaded?**
+
+No. They are read in this tab and never leave your device, so it also works offline.
+
+# PDF to Word Converter
+
+URL: https://xutil.in/pdf-to-word
+
+Turn a PDF into an editable Word file in your browser: the text comes over as paragraphs, with headings, bold and italics, and nothing is uploaded.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Lines are joined into paragraphs, and words split with a hyphen at the end of a line are put together again.
+- Larger letters become Word headings, so the document has an outline you can restyle.
+- The exact layout, pictures and tables are not carried over. A table arrives as lines of text.
+- Text in any script comes through as it is, including Chinese, Japanese, Arabic and Hebrew.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Will the Word file look like the PDF?**
+
+No. You get the text with its headings and paragraphs, ready to edit. Columns, pictures and fonts are not rebuilt.
+
+**Does it read scanned PDFs?**
+
+No. A scan is a picture of each page and holds no text. This tool does not read pictures of text.
+
+**Is my PDF uploaded?**
+
+No. It is read and written in this tab. That suits contracts, bills and other private papers.
+
+# Word to PDF Converter
+
+URL: https://xutil.in/word-to-pdf
+
+Turn a Word file into a PDF without Word, in your browser: headings, bold and italics, lists, tables and page breaks are kept, on A4 or Letter paper.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Paper**, **Margin (mm)** and **Font size (pt)**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Headings are set larger and bold, lists keep their bullets and numbers, and tables are drawn as a simple grid.
+- The text is set in one clean sans-serif font. The fonts, pictures, headers, footers and exact spacing of the original are not reproduced.
+- Lines with letters outside Western European alphabets, such as Cyrillic or Chinese, are placed as pictures, so that text cannot be selected.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Will the PDF look exactly like my document in Word?**
+
+No. The words and their structure are kept, and the pages are set afresh. For an exact copy, use “Save as PDF” in Word or LibreOffice.
+
+**Can it open old .doc files?**
+
+No. Save the file as .docx first, for example with LibreOffice.
+
+**Are my files uploaded?**
+
+No. They are read in this tab and never leave your device, so it also works offline.
+
+# PDF to Text Converter
+
+URL: https://xutil.in/pdf-to-text
+
+Get every word out of a PDF as plain text in your browser, page by page, with lines joined into paragraphs or kept as they are laid out.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Lines**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- Joined lines read well in an editor, and words split with a hyphen at the end of a line are put together again.
+- Lines as laid out suit lists, addresses and poems. Wide gaps in a line become tabs.
+- Pictures are left out, and a table arrives as lines of text.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**Why are some words in the wrong order?**
+
+The text is read in the order the PDF stores it. A few files store it out of order, mostly ones with many boxes and columns.
+
+**Does it read scanned PDFs?**
+
+No. A scan is a picture of each page and holds no text. This tool does not read pictures of text.
+
+**Is my PDF uploaded?**
+
+No. It is read and written in this tab. That suits contracts, bills and other private papers.
+
+# PDF to JPG Converter
+
+URL: https://xutil.in/pdf-to-jpg
+
+Turn each page of a PDF into a JPG or PNG picture in your browser, at 72 to 300 DPI, for all pages or just the ones you name.
+
+## How to use
+
+1. Choose or drop a file, or press **Try a sample**. It is read in this tab and not uploaded.
+2. Set **Format**, **Resolution**, **JPG quality** and **Pages**.
+3. The result updates by itself. Download it from the panel.
+
+## What it does
+
+- 150 DPI suits screens and email. 300 DPI suits print, and makes larger files.
+- PNG keeps text and lines sharp. JPG gives smaller files for pages with photos.
+- One run makes up to 60 pages. Enter a page range such as 61-120 for the next ones.
+- A page is at most 16 megapixels, so very large sheets come out at a lower resolution.
+
+## Privacy
+
+Everything is worked out in your browser. Nothing you enter is uploaded or stored.
+
+## FAQ
+
+**How do I get only one page?**
+
+Type its number into Pages, for example 3. Ranges such as 1-3, 5 work too.
+
+**Which resolution should I choose?**
+
+A4 at 150 DPI is 1240 × 1754 pixels, enough for a screen. Choose 300 DPI for printing.
+
+**Is my PDF uploaded?**
+
+No. It is read and written in this tab. That suits contracts, bills and other private papers.

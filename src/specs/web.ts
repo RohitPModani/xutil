@@ -7,8 +7,8 @@ const wide = (s: string) => {
   for (const c of s) w += /[ijl'|.,:;!]/.test(c) ? 250 : /[ft\s()[\]/\\I-]/.test(c) ? 285 : /[rJ"]/.test(c) ? 340 : /[mM]/.test(c) ? 833 : /[wW@%]/.test(c) ? 860 : /[A-HK-Z&OQG]/.test(c) ? 690 : /[^\u0000-\u024f]/.test(c) ? 1000 : 545;
   return w / 1000;
 };
-const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
-const link = (s: string, what = 'address'): string => {
+export const clean = (s: string) => s.trim().replace(/\s+/g, ' ');
+export const link = (s: string, what = 'address'): string => {
   const t = s.trim();
   let u: URL;
   try { u = new URL(t); } catch { throw new Error(`Enter the full ${what}, such as https://example.com/page.`); }
@@ -20,9 +20,9 @@ const urls = (s: string, max = 50_000) => {
   if (v.length > max) throw new Error(`Enter at most ${max.toLocaleString('en')} addresses.`);
   return v.map((x, i) => { try { return link(x); } catch { throw new Error(`Line ${i + 1} is not a full address: ${x.slice(0, 60)}. Start with https://.`); } });
 };
-const opt = <T>(k: string, v: T | '' | null | undefined): Record<string, T> => (v === '' || v === null || v === undefined || Number.isNaN(v) ? {} : { [k]: v } as Record<string, T>);
+export const opt = <T>(k: string, v: T | '' | null | undefined): Record<string, T> => (v === '' || v === null || v === undefined || Number.isNaN(v) ? {} : { [k]: v } as Record<string, T>);
 /** `<` is escaped so that no text can close the script element. */
-const ld = (o: object): Out => {
+export const ld = (o: object): Out => {
   const j = JSON.stringify({ '@context': 'https://schema.org', ...o }, null, 2).replace(/</g, '\\u003c');
   return { text: `<script type="application/ld+json">\n${j}\n</script>`, textLabel: 'JSON-LD', file: 'schema.html' };
 };
@@ -30,7 +30,7 @@ const pairs = (s: string, q: string): [string, string][] => {
   const v = s.split(/\n\s*\n/).map((b) => linesOf(b.trim())).filter((b) => b[0]?.trim());
   return v.map((b) => { if (b.length < 2) throw new Error(`“${b[0].slice(0, 40)}” has no ${q}. Write it on the next line, with an empty line between the pairs.`); return [clean(b[0]), b.slice(1).join('\n').trim()]; });
 };
-const iso = (s: string, what: string) => { const t = s.trim(); if (t && !/^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?(Z|[+-]\d\d:\d\d)?)?$/.test(t)) throw new Error(`Write the ${what} like 2026-03-31T19:00.`); if (t && Number.isNaN(Date.parse(t.slice(0, 10)))) throw new Error(`The ${what} is not a real date.`); return t; };
+export const iso = (s: string, what: string) => { const t = s.trim(); if (t && !/^\d{4}-\d\d-\d\d(T\d\d:\d\d(:\d\d)?(Z|[+-]\d\d:\d\d)?)?$/.test(t)) throw new Error(`Write the ${what} like 2026-03-31T19:00.`); if (t && Number.isNaN(Date.parse(t.slice(0, 10)))) throw new Error(`The ${what} is not a real date.`); return t; };
 const icsText = (s: string) => s.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/([;,])/g, '\\$1');
 /** Lines of calendars and contacts may hold 75 bytes; the rest goes on, indented. */
 const fold = (l: string) => { const out: string[] = []; let [cur, n] = ['', 0]; for (const c of l) { const b = new TextEncoder().encode(c).length; if (n + b > (out.length ? 74 : 75)) { out.push(cur); [cur, n] = ['', 0]; } cur += c; n += b; } return [...out, cur].join('\r\n '); };

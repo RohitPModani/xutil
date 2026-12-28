@@ -81,6 +81,8 @@ interface Index {
   post: Map<string, Map<number, number>>;
   vocab: string[];
   names: string[][];
+  /** What each tool takes and what it gives, so that "pdf to word" is not "word to pdf". */
+  ends: [Set<string>, Set<string>][];
 }
 let index: Index | undefined;
 /** What a match on this word is worth: rare words say more. */
@@ -105,7 +107,12 @@ function build(): Index {
     for (const w of words(categoryById.get(t.category)!.title)) put(fold(w), i, 1.5);
     return name;
   });
-  return { post, vocab: [...post.keys()].sort(), names };
+  const ends = tools.map((t): [Set<string>, Set<string>] => {
+    const name = words(t.name);
+    const k = name.indexOf('to');
+    return [new Set([...words(t.in ?? ''), ...(k > 0 ? name.slice(0, k) : [])].map(fold)), new Set([...words(t.out), ...(k > 0 ? name.slice(k + 1) : [])].map(fold))];
+  });
+  return { post, vocab: [...post.keys()].sort(), names, ends };
 }
 
 /** Whether two words are at most `max` slips apart; a swap of neighbours is one slip. */
@@ -183,6 +190,10 @@ export function searchTools(query: string, limit = 60, boost?: (id: string) => n
   });
   const order = list.map(fold);
   const flat = order.join(' ');
+  // "pdf to word": what stands before "to" goes in, what stands after comes out.
+  const turn = typed.findIndex((w, i) => i > 0 && i < typed.length - 1 && /^(to|into|2)$/.test(w));
+  const sides = turn < 0 ? null : [typed.slice(0, turn), typed.slice(turn + 1)].map((side) => side.flatMap((w) => [fold(w), ...(SYNONYMS[fold(w)] ?? '').split(' ').filter(Boolean).map(fold)]));
+  const has = (side: string[], set: Set<string>) => side.some((w) => set.has(w));
   const out: [number, number][] = [];
   score.forEach((s, t) => {
     if (!s) return;
@@ -198,6 +209,11 @@ export function searchTools(query: string, limit = 60, boost?: (id: string) => n
     if (name.join(' ') === flat) v *= 1.6;
     else if (inOrder === order.length && name.length - order.length <= 1) v *= 1.25;
     v *= 1 - 0.015 * Math.min(8, name.length);
+    if (sides) {
+      const [takes, gives] = ix.ends[t];
+      if (has(sides[0], takes) && has(sides[1], gives)) v *= 1.6;
+      else if (has(sides[0], gives) && has(sides[1], takes)) v *= 0.55;
+    }
     if (boost) v *= 1 + Math.min(0.3, 0.06 * boost(tools[t].id));
     out.push([v, t]);
   });

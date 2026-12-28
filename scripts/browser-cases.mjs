@@ -66,6 +66,191 @@ export default {
   'hide-text-in-image': async ({ run, specs, pixels, at, eq, fails, image }) => { const t = 'Grüße 👋 '.repeat(200); const r = await run({ t }); const back = await specs['find-hidden-text-in-image'].run({ files: [new File([r.files[0].blob], 'x.png')], n: {}, s: {}, b: {} }).catch((e) => ({ text: e.message })); eq(back.text, t); const [a, b] = [await pixels((await specs['hide-text-in-image'].files.sample())[0]), await pixels(r.files[0])]; eq(a.data.reduce((m, v, i) => Math.max(m, Math.abs(v - b.data[i])), 0), 1); await fails(run({ t }, [await image(20, 20, () => {})]), /can hide/); },
   'find-hidden-text-in-image': async ({ run, eq, image }) => { eq((await run()).text, 'Meet me at the old bridge at noon.'); const r = await run({}, [await image(5, 5, () => {})]); eq([r.text, /No text/.test(r.note)], [undefined, true]); },
   'passport-photo-maker': async ({ run, pixels, eq }) => { let r = await run(); let p = await pixels(r.files[0]); eq([r.rows[0][1], p.width, p.height], [8, 1795, 1205]); r = await run({ q: 'one' }); p = await pixels(r.files[0]); eq([p.width, p.height], [413, 531]); r = await run({ p: '51x51', q: '297x210' }); eq(r.rows[0][1], 15); },
+  'image-cropper': async ({ run, pixels, at, image, eq, fails }) => {
+    const f = await image(40, 20, (g) => { g.fillStyle = '#00f'; g.fillRect(0, 0, 40, 20); g.fillStyle = '#f00'; g.fillRect(0, 0, 10, 20); g.fillStyle = '#0f0'; g.fillRect(30, 0, 10, 20); });
+    let p = await pixels((await run({}, [f])).files[0]); eq([p.width, p.height, at(p, 0, 0), at(p, 19, 19)], [20, 20, [0, 0, 255, 255], [0, 0, 255, 255]], 'middle square');
+    p = await pixels((await run({ k: 'l' }, [f])).files[0]); eq([p.width, at(p, 0, 0), at(p, 19, 0)], [20, [255, 0, 0, 255], [0, 0, 255, 255]], 'left');
+    p = await pixels((await run({ k: 'r' }, [f])).files[0]); eq(at(p, 19, 19), [0, 255, 0, 255], 'right');
+    p = await pixels((await run({ a: '16:9' }, [f])).files[0]); eq([p.width, p.height], [36, 20], '16:9');
+    p = await pixels((await run({ a: 'own', aw: 1, ah: 2 }, [f])).files[0]); eq([p.width, p.height], [10, 20], 'own shape');
+    const r = await run({ m: 'e', l: 10, t: 2, r: 5, b: 3 }, [f, f]); p = await pixels(r.files[1]);
+    eq([r.files.length, p.width, p.height, at(p, 0, 0), at(p, 24, 14), r.table.rows[0]], [2, 25, 15, [0, 0, 255, 255], [0, 255, 0, 255], ['test.png', '40 × 20', '25 × 15']], 'by pixels');
+    await fails(run({ m: 'e', l: 30, r: 10 }, [f]), /Nothing of the image/);
+  },
+  'remove-exif-data': async ({ run, pixels, at, eq, raw, image, specs, fails }) => {
+    const segments = (b) => { const m = []; for (let i = 2; b[i] === 0xff && b[i + 1] !== 0xda; i += 2 + ((b[i + 2] << 8) | b[i + 3])) m.push(b[i + 1]); return m; };
+    const src = (await specs['remove-exif-data'].files.sample())[0];
+    const before = await raw(src);
+    let r = await run({}, [src]); const after = await raw(r.files[0]);
+    eq([segments(before).includes(0xe1), segments(after).includes(0xe1), before.length - after.length, r.rows[1][1], r.table.rows[0].slice(1)], [true, false, 158, 158, ['removed', 'removed', 'none', 158]], 'jpeg');
+    const [a, b] = [await pixels(src), await pixels(r.files[0])]; eq([b.width, b.height, a.data.every((v, i) => v === b.data[i])], [640, 420, true], 'same pixels');
+    // A photo that lies on its side keeps only the note saying so, or is drawn upright on request.
+    const jp = await raw(await image(20, 10, (g) => { g.fillStyle = '#0f0'; g.fillRect(0, 0, 20, 10); }, 'image/jpeg'));
+    const exif = [0xff, 0xe1, 0, 0x22, 0x45, 0x78, 0x69, 0x66, 0, 0, 0x4d, 0x4d, 0, 0x2a, 0, 0, 0, 8, 0, 1, 1, 0x12, 0, 3, 0, 0, 0, 1, 0, 6, 0, 0, 0, 0, 0, 0];
+    const side = new File([jp.slice(0, 2), Uint8Array.from([...exif, 0xff, 0xfe, 0, 5, 104, 105, 33]), jp.slice(2)], 'b.jpg', { type: 'image/jpeg' });
+    r = await run({}, [side]); let o = await raw(r.files[0]);
+    eq([o.length, segments(o).includes(0xfe), /still show upright/.test(r.note), (await pixels(r.files[0])).width], [jp.length + 36, false, true, 10], 'the note on which way is up stays');
+    r = await run({ u: 1 }, [side]); o = await raw(r.files[0]); const t = await pixels(r.files[0]); eq([segments(o).includes(0xe1), t.width, t.height], [false, 10, 20], 'turned upright');
+    // PNG: a text chunk goes, and the rest is the same bytes.
+    const png = await raw(await image(8, 8, (g) => { g.fillStyle = '#f00'; g.fillRect(0, 0, 8, 8); }));
+    const chunk = [0, 0, 0, 9, ...[...'tEXtTitle\0abc'].map((c) => c.charCodeAt(0)), 0, 0, 0, 0];
+    r = await run({}, [new File([png.slice(0, 33), Uint8Array.from(chunk), png.slice(33)], 'a.png')]);
+    const back = await raw(r.files[0]); eq([back.length, back.every((v, i) => v === png[i]), r.files[0].name, r.rows[1][1]], [png.length, true, 'a-clean.png', 21], 'png');
+    // WebP: Chrome writes the extended form with a colour profile. With EXIF and XMP chunks added and flagged, cleaning gives the first file back.
+    const w = await raw(await image(8, 8, (g) => { g.fillStyle = '#00f'; g.fillRect(0, 0, 8, 8); }, 'image/webp'));
+    const s4 = (s) => [...s].map((c) => c.charCodeAt(0)); const words = (b) => new TextDecoder('latin1').decode(b);
+    const ext = Uint8Array.from([...w, ...s4('EXIF'), 3, 0, 0, 0, 1, 2, 3, 0, ...s4('XMP '), 2, 0, 0, 0, 60, 62]); ext[20] |= 0x0c; new DataView(ext.buffer).setUint32(4, ext.length - 8, true);
+    r = await run({}, [new File([ext], 'a.webp', { type: 'image/webp' })]); o = await raw(r.files[0]);
+    eq([words(w.slice(12, 16)), w[20], o.length, o.every((v, i) => v === w[i]), r.rows[1][1], r.files[0].name], ['VP8X', 0x20, w.length, true, 22, 'a-clean.webp'], 'webp');
+    r = await run({ i: 1 }, [new File([ext], 'a.webp', { type: 'image/webp' })]); o = await raw(r.files[0]); const q = await pixels(r.files[0]);
+    eq([words(o).includes('ICCP'), o[20], new DataView(o.buffer).getUint32(4, true), q.width, at(q, 4, 4)[2] > 200], [false, 0, o.length - 8, 8, true], 'webp without its colour profile');
+    await fails(run({}, [new File(['hello'], 'a.txt')]), /Only JPEG, PNG and WebP/);
+  },
+  'image-trimmer': async ({ run, pixels, at, image, eq }) => {
+    const f = await image(40, 30, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 40, 30); g.fillStyle = '#f00'; g.fillRect(10, 5, 20, 10); });
+    let r = await run({ t: 0 }, [f]); let p = await pixels(r.files[0]);
+    eq([p.width, p.height, at(p, 0, 0), at(p, 19, 9), r.rows.slice(1).map((x) => String(x[1].copy ?? x[1]))], [20, 10, [255, 0, 0, 255], [255, 0, 0, 255], ['10', '5', '10', '15']], 'white edges');
+    p = await pixels((await run({ t: 0, m: 3 }, [f])).files[0]); eq([p.width, p.height, at(p, 2, 2), at(p, 3, 3)], [26, 16, [255, 255, 255, 255], [255, 0, 0, 255]], 'margin');
+    p = await pixels((await run({ t: 0, m: 100 }, [f])).files[0]); eq([p.width, p.height], [40, 30], 'the margin stops at the edge');
+    p = await pixels((await run({}, [await image(20, 20, (g) => { g.fillStyle = '#00f'; g.fillRect(4, 6, 3, 2); })])).files[0]); eq([p.width, p.height, at(p, 0, 0)], [3, 2, [0, 0, 255, 255]], 'see-through edges');
+    const n = await image(20, 20, (g) => { g.fillStyle = '#fff'; g.fillRect(0, 0, 20, 20); g.fillStyle = '#f8f8f8'; g.fillRect(0, 0, 20, 3); g.fillStyle = '#000'; g.fillRect(5, 5, 10, 10); });
+    p = await pixels((await run({ t: 0 }, [n])).files[0]); eq([p.width, p.height], [20, 17], 'exact colour only');
+    p = await pixels((await run({ t: 5 }, [n])).files[0]); eq([p.width, p.height], [10, 10], 'tolerance');
+    r = await run({}, [await image(10, 10, (g) => { g.fillStyle = '#123456'; g.fillRect(0, 0, 10, 10); })]); p = await pixels(r.files[0]); eq([p.width, p.height, /nothing to trim/.test(r.note)], [10, 10, true], 'one colour');
+    p = await pixels((await run()).files[0]); eq([p.width, p.height], [640, 420], 'sample');
+  },
+  'screenshot-beautifier': async ({ run, pixels, at, image, eq, near }) => {
+    const f = await image(200, 100, (g) => { g.fillStyle = '#f00'; g.fillRect(0, 0, 200, 100); });
+    const plain = { bg: 'c', c: '#0000ff', p: 10, r: 0, s: 0 };
+    let p = await pixels((await run({ ...plain, w: '' }, [f])).files[0]);
+    eq([p.width, p.height, at(p, 0, 0), at(p, 19, 19), at(p, 20, 20), at(p, 219, 119), at(p, 220, 120)], [240, 140, [0, 0, 255, 255], [0, 0, 255, 255], [255, 0, 0, 255], [255, 0, 0, 255], [0, 0, 255, 255]], 'the screenshot keeps its pixels');
+    p = await pixels((await run({ ...plain, r: 16 }, [f])).files[0]);
+    eq([p.width, p.height, at(p, 20, 20), at(p, 120, 32), at(p, 120, 46), at(p, 120, 140)], [240, 164, [0, 0, 255, 255], [235, 235, 237, 255], [255, 0, 0, 255], [255, 0, 0, 255]], 'window bar and round corners');
+    near(at(p, 34, 32)[1], 95, 8, 'first dot is red');
+    p = await pixels((await run({ ...plain, s: 100, w: '' }, [f])).files[0]); eq([at(p, 120, 123)[2] < 235, at(p, 2, 2)[2] > 250], [true, true], 'shadow under the card only');
+    p = await pixels((await run()).files[0]); eq([p.width, p.height], [742, 548], 'sample'); near(at(p, 0, 0)[1], 154, 3, 'gradient starts');
+  },
+  'social-media-image-resizer': async ({ run, pixels, at, image, eq, fails }) => {
+    const f = await image(200, 100, (g) => { g.fillStyle = '#f00'; g.fillRect(0, 0, 100, 100); g.fillStyle = '#00f'; g.fillRect(100, 0, 100, 100); });
+    const off = { ig: '', ip: '', is: '', x: '', fb: '', li: '', yt: '', pin: '', og: '' };
+    let r = await run({ ...off, ig: 1, is: 1, yt: 1 }, [f]); const got = await Promise.all(r.files.map(pixels));
+    eq([r.files.map((x) => x.name), got.map((p) => [p.width, p.height])], [['test-instagram-post-1080x1080.png', 'test-instagram-story-1080x1920.png', 'test-youtube-thumbnail-1280x720.png'], [[1080, 1080], [1080, 1920], [1280, 720]]]);
+    eq([at(got[0], 100, 540), at(got[0], 980, 540), at(got[0], 100, 5)], [[255, 0, 0, 255], [0, 0, 255, 255], [255, 0, 0, 255]], 'filled from the middle');
+    r = await run({ ...off, ig: 1, m: 'c', c: '#00ff00' }, [f]); const p = await pixels(r.files[0]);
+    eq([at(p, 540, 100), at(p, 100, 540), at(p, 980, 540), at(p, 540, 1000)], [[0, 255, 0, 255], [255, 0, 0, 255], [0, 0, 255, 255], [0, 255, 0, 255]], 'whole picture on a colour');
+    r = await run({ ...off, fb: 1, og: 1 }, [f]); eq(r.files.map((x) => x.name), ['test-facebook-post-1200x630.png', 'test-open-graph-1200x630.png'], 'same size, two names');
+    eq((await run()).files.length, 4, 'sample'); await fails(run(off), /at least one size/);
+  },
+  'image-opacity-changer': async ({ run, pixels, at, image, eq, near }) => {
+    const f = await image(4, 4, (g) => { g.fillStyle = '#ff0000'; g.fillRect(0, 0, 4, 2); g.fillStyle = 'rgb(0 0 255 / 0.5)'; g.fillRect(0, 2, 4, 2); });
+    const r = await run({ o: 50 }, [f]); let p = await pixels(r.files[0]);
+    eq([at(p, 1, 0), r.files[0].name, r.files[0].blob.type], [[255, 0, 0, 128], 'test-50pct.png', 'image/png']); near(at(p, 1, 3)[3], 64, 1, 'half of half'); near(at(p, 1, 3)[2], 255, 2, 'colour stays');
+    eq([at(await pixels((await run({ o: 100 }, [f])).files[0]), 1, 0), at(await pixels((await run({ o: 0 }, [f])).files[0]), 1, 0)[3]], [[255, 0, 0, 255], 0], '100 and 0');
+    p = await pixels((await run({ o: 25, fmt: 'image/webp' }, [f])).files[0]); near(at(p, 1, 0)[3], 64, 1, 'webp');
+  },
+  'image-histogram': async ({ run, image, eq, fails }) => {
+    const flat = (c) => image(10, 10, (g) => { g.fillStyle = c; g.fillRect(0, 0, 10, 10); });
+    const read = (r) => r.rows.map((x) => (x[1].copy === undefined ? x[1] : Number(x[1].copy)));
+    let r = await run({}, [await image(10, 10, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 5, 10); g.fillStyle = '#fff'; g.fillRect(5, 0, 5, 10); })]);
+    eq([read(r), r.svg.startsWith('<svg xmlns'), r.svg.split('<path ').length - 1], [['Balanced', 127.5, 50, 50], true, 5], 'half black, half white');
+    // One grey: all four curves peak at bin 32, which is drawn at x = 65.
+    r = await run({}, [await flat('#202020')]); eq([read(r), r.svg.split('L65,4.0').length - 1], [['Underexposed', 32, 0, 0], 4], 'dark');
+    r = await run({}, [await flat('#f0f0f0')]); eq(read(r), ['Overexposed', 240, 0, 0], 'light');
+    // Pure red has a brightness of 0.2126 × 255 = 54.2, which falls in bin 54.
+    r = await run({}, [await flat('#ff0000')]); eq([read(r)[1], r.svg.split('L109,4.0').length - 1], [54, 1], 'red');
+    eq((await run()).rows.length, 4, 'sample'); await fails(run({}, [await image(4, 4, () => {})]), /see-through/);
+  },
+  'photo-to-sketch': async ({ run, pixels, at, image, eq, near }) => {
+    let p = await pixels((await run({}, [await image(30, 30, (g) => { g.fillStyle = '#808080'; g.fillRect(0, 0, 30, 30); })])).files[0]); eq([at(p, 0, 0), at(p, 15, 15)], [[255, 255, 255, 255], [255, 255, 255, 255]], 'even areas turn to paper');
+    const edge = (a, b) => image(60, 10, (g) => { g.fillStyle = a; g.fillRect(0, 0, 30, 10); g.fillStyle = b; g.fillRect(30, 0, 30, 10); });
+    const f = await edge('#404040', '#c0c0c0');
+    p = await pixels((await run({ r: 2, d: 0 }, [f])).files[0]); eq([at(p, 2, 5)[0], at(p, 57, 5)[0], at(p, 30, 5)[0]], [255, 255, 255], 'white away from the edge and on its light side');
+    // Half a pixel from the edge a Gaussian of sigma 2 gives 64 + 128 × 0.4013 = 115.4, and 64 ÷ 115.4 = 0.555.
+    near(at(p, 29, 5)[0], 141, 10, 'colour dodge at the edge');
+    const dark = await pixels((await run({ r: 2, d: 50 }, [f])).files[0]); near(at(dark, 29, 5)[0], 255 * 0.555 ** 2, 10, 'darkness squares it'); eq(at(dark, 29, 5)[0] === at(dark, 29, 5)[2], true, 'grey');
+    p = await pixels((await run({ r: 2, c: 1 }, [await edge('#800000', '#ffc0c0')])).files[0]); eq([at(p, 29, 5)[0] > at(p, 29, 5)[1] + 20, at(p, 2, 5)], [true, [255, 255, 255, 255]], 'colour pencils');
+  },
+  'image-vignette': async ({ run, pixels, at, image, eq, near }) => {
+    const f = await image(100, 100, (g) => { g.fillStyle = '#808080'; g.fillRect(0, 0, 100, 100); });
+    let p = await pixels((await run({ a: 100 }, [f])).files[0]);
+    eq([at(p, 50, 50), at(p, 30, 50), at(p, 0, 0)[0] <= 2], [[128, 128, 128, 255], [128, 128, 128, 255], true], 'middle untouched, corner black');
+    // (12, 12) is three quarters of the way to the corner: half way through the fall-off, so half the amount.
+    near(at(p, 12, 12)[0], 64, 1, 'half way');
+    p = await pixels((await run({ a: 100, m: 'l' }, [f])).files[0]); eq([at(p, 50, 50)[0], at(p, 0, 0)[0] >= 253], [128, true], 'lighter'); near(at(p, 12, 12)[0], 191.5, 1, 'lighter half way');
+    p = await pixels((await run({ a: 100, f: 0 }, [f])).files[0]); eq([at(p, 12, 12)[0], at(p, 30, 50)[0]], [0, 128], 'hard edge');
+    eq(at(await pixels((await run({ a: 0 }, [f])).files[0]), 0, 0), [128, 128, 128, 255], 'amount 0');
+  },
+  'image-noise': async ({ run, pixels, image, eq, near }) => {
+    const f = await image(64, 64, (g) => { g.fillStyle = '#808080'; g.fillRect(0, 0, 64, 64); });
+    const get = async (o) => [...(await pixels((await run(o, [f])).files[0])).data];
+    const [a, b, c] = [await get({ s: 7 }), await get({ s: 7 }), await get({ s: 8 })];
+    eq([a.join() === b.join(), a.join() === c.join()], [true, false], 'the seed decides');
+    const red = a.filter((_, i) => i % 4 === 0); const mean = red.reduce((x, y) => x + y) / red.length; const sd = Math.sqrt(red.reduce((x, y) => x + (y - mean) ** 2, 0) / red.length);
+    // The sum of two even random numbers is triangular: its spread is the width ÷ √6.
+    near(mean, 128, 3, 'mean'); near(sd, (20 * 2.55) / Math.sqrt(6), 2.5, 'spread');
+    eq([a.every((v, i) => i % 4 !== 0 || (v === a[i + 1] && v === a[i + 2])), a.every((v, i) => i % 4 !== 3 || v === 255)], [true, true], 'grey grain, nothing see-through');
+    const col = await get({ m: 'c', s: 7 }); eq(col.some((v, i) => i % 4 === 0 && v !== col[i + 1]), true, 'colour noise');
+    eq((await get({ a: 0 })).every((v, i) => i % 4 === 3 || v === 128), true, 'amount 0');
+  },
+  'gif-frame-extractor': async ({ run, pixels, at, image, eq, near, specs, fails }) => {
+    const files = await Promise.all(['#ff0000', '#00ff00', '#0000ff'].map((c) => image(30, 20, (g) => { g.fillStyle = c; g.fillRect(0, 0, 30, 20); g.fillStyle = '#fff'; g.fillRect(0, 0, 10, 10); })));
+    const gif = await specs['gif-maker'].run({ files, n: { d: 150, w: 60, c: 16 }, s: {}, b: { l: true } });
+    const r = await run({}, [new File([gif.files[0].blob], 'anim.gif', { type: 'image/gif' })]);
+    eq([r.files.map((f) => f.name), r.table.rows, r.rows[0][1], r.rows[1][1]], [['anim-frame-001.png', 'anim-frame-002.png', 'anim-frame-003.png'], [[1, 150], [2, 150], [3, 150]], 3, '60 × 40 px']);
+    for (let i = 0; i < 3; i++) { const p = await pixels(r.files[i]); eq([p.width, p.height], [60, 40]); near(at(p, 50, 30)[i], 255, 3, 'colour of picture ' + i); near(at(p, 50, 30)[(i + 1) % 3], 0, 3); near(at(p, 2, 2)[(i + 1) % 3], 255, 3, 'white corner'); }
+    eq((await run()).files.length, 4, 'sample'); await fails(run({}, [files[0]]), /not a GIF/);
+  },
+  'compress-image-to-size': async ({ run, pixels, image, eq, near }) => {
+    // Noise does not compress well, so a small target forces the picture itself to shrink.
+    const f = await image(800, 600, (g) => { for (let y = 0; y < 600; y += 4) for (let x = 0; x < 800; x += 4) { g.fillStyle = `rgb(${Math.random() * 255} ${Math.random() * 255} ${Math.random() * 255})`; g.fillRect(x, y, 4, 4); } });
+    for (const [o, limit, scaled] of [[{ k: '200' }, 200000, false], [{ k: '100' }, 100000, null], [{ k: '20' }, 20000, null], [{ k: 'own', kb: 5 }, 5000, true], [{ k: 'own', kb: 5, u: '1024' }, 5120, true], [{ k: '50', fmt: 'image/webp' }, 50000, null]]) {
+      const r = await run(o, [f]);
+      const size = r.files[0].blob.size;
+      eq([size <= limit, size > limit * 0.6], [true, true], `limit ${limit}, got ${size}`);
+      const p = await pixels(r.files[0]);
+      if (scaled !== null) eq(p.width < 800, scaled, `made smaller for ${limit}: ${p.width}`);
+      near(p.width / p.height, 4 / 3, 0.05, 'shape kept');
+    }
+    const small = await image(10, 10, (g) => { g.fillStyle = '#f00'; g.fillRect(0, 0, 10, 10); });
+    const r = await run({}, [small, f]);
+    eq([r.files[0].blob.size, r.files[0].name, r.files[1].blob.size <= 100000, r.files[1].blob.type], [small.size, 'test.png', true, 'image/jpeg'], 'a file that fits is untouched');
+  },
+  'add-text-to-image': async ({ run, pixels, at, image, eq, near }) => {
+    const f = await image(400, 400, (g) => { g.fillStyle = '#00f'; g.fillRect(0, 0, 400, 400); });
+    // Where the white of the text lies.
+    const white = async (o) => { const p = await pixels((await run({ k: 'n', ...o }, [f])).files[0]); const b = { n: 0, x0: 400, x1: 0, y0: 400, y1: 0 }; for (let i = 0; i < p.data.length; i += 4) if (p.data[i] > 200) { const [x, y] = [(i / 4) % 400, Math.floor(i / 4 / 400)]; b.n++; b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y); } return b; };
+    let b = await white({ t: 'hello', m: 'tl' }); eq([b.n > 100, b.x0 >= 14, b.x1 < 200, b.y1 < 80], [true, true, true, true], 'top left ' + JSON.stringify(b));
+    b = await white({ t: 'hello', m: 'br' }); eq([b.n > 100, b.x0 > 200, b.x1 <= 386, b.y0 > 320], [true, true, true, true], 'bottom right ' + JSON.stringify(b));
+    b = await white({ t: 'hello', m: 'mc' }); near((b.x0 + b.x1) / 2, 200, 6, 'centred across'); near((b.y0 + b.y1) / 2, 200, 12, 'centred down');
+    b = await white({ t: 'aaaa bbbb cccc dddd', m: 'tl', z: 20 }); eq([b.x1 <= 386, b.y1 - b.y0 > 200], [true, true], 'long text wraps ' + JSON.stringify(b));
+    let p = await pixels((await run({ t: 'hi', m: 'bc', k: 'b', o: '#ff0000' }, [f])).files[0]);
+    near(at(p, 3, 367)[0], 140, 6, 'the band reaches the edge'); eq(at(p, 3, 3), [0, 0, 255, 255], 'outside the band');
+    p = await pixels((await run({ t: 'hello', k: 'o' }, [f])).files[0]); let dark = 0; for (let i = 0; i < p.data.length; i += 4) if (p.data[i] < 40 && p.data[i + 2] < 40) dark++; eq(dark > 50, true, 'outline');
+    eq(!!(await run({ t: ' ' }, [f])).note, true, 'empty text');
+  },
+  'image-channel-splitter': async ({ run, pixels, at, image, eq }) => {
+    const red = await image(4, 4, (g) => { g.fillStyle = '#ff0000'; g.fillRect(0, 0, 4, 4); });
+    let r = await run({}, [red]);
+    eq(r.files.map((f) => f.name), ['test-red.png', 'test-green.png', 'test-blue.png']);
+    eq([at(await pixels(r.files[0]), 1, 1), at(await pixels(r.files[1]), 1, 1), at(await pixels(r.files[2]), 1, 1)], [[255, 255, 255, 255], [0, 0, 0, 255], [0, 0, 0, 255]]);
+    r = await run({ c: 1 }, [red]); eq(at(await pixels(r.files[0]), 1, 1), [255, 0, 0, 255], 'tinted');
+    // The right half is left see-through.
+    r = await run({}, [await image(4, 4, (g) => { g.fillStyle = '#204080'; g.fillRect(0, 0, 2, 4); })]); eq(r.files.length, 4, 'alpha file');
+    const [R, G, B, A] = await Promise.all(r.files.map(pixels));
+    eq([at(R, 0, 0), at(G, 0, 0), at(B, 0, 0), at(A, 0, 0), at(A, 3, 0)], [[32, 32, 32, 255], [64, 64, 64, 255], [128, 128, 128, 255], [255, 255, 255, 255], [0, 0, 0, 255]]);
+  },
+  'image-edge-detector': async ({ run, pixels, at, image, eq, near }) => {
+    const f = await image(40, 40, (g) => { g.fillStyle = '#000'; g.fillRect(0, 0, 20, 40); g.fillStyle = '#fff'; g.fillRect(20, 0, 20, 40); });
+    // Sobel across a full step is 4 × 255, shown as white; flat parts and the frame are black.
+    let p = await pixels((await run({ r: 0, t: 0 }, [f])).files[0]);
+    eq([at(p, 19, 20), at(p, 20, 20), at(p, 5, 20), at(p, 35, 0)], [[255, 255, 255, 255], [255, 255, 255, 255], [0, 0, 0, 255], [0, 0, 0, 255]]);
+    p = await pixels((await run({ r: 0, t: 0, m: 'b' }, [f])).files[0]); eq([at(p, 19, 20), at(p, 5, 20)], [[0, 0, 0, 255], [255, 255, 255, 255]], 'black on white');
+    const faint = await image(40, 40, (g) => { g.fillStyle = '#646464'; g.fillRect(0, 0, 20, 40); g.fillStyle = '#787878'; g.fillRect(20, 0, 20, 40); });
+    p = await pixels((await run({ r: 0, t: 5 }, [faint])).files[0]); near(at(p, 19, 20)[0], 20, 1, 'a step of 20');
+    p = await pixels((await run({ r: 0, t: 15 }, [faint])).files[0]); eq(at(p, 19, 20)[0], 0, 'under the threshold');
+    p = await pixels((await run({ r: 0, t: 5, h: 1 }, [faint])).files[0]); eq(at(p, 19, 20)[0], 255, 'pure black and white');
+    p = await pixels((await run({ r: 3, t: 0 }, [f])).files[0]); eq(at(p, 19, 20)[0] < 200 && at(p, 14, 20)[0] > 5, true, 'blur spreads the edge');
+  },
 
   /* ---- Audio ---- */
   'audio-trimmer': async ({ run, hear, sound, eq, near, fails }) => {
@@ -104,6 +289,53 @@ export default {
   'audio-analyzer': async ({ run, sound, sine, eq }) => { const r = await run({}, [sound(2, sine(441, 0.5))]); const v = Object.fromEntries(r.rows); eq([v.Length, v.Channels, v['Loudest point'].copy, v['Average level'].copy, v['Cut-off peaks']], ['0:02.00', 'Mono', '-6.02', '-9.03', 0]); eq((await run({}, [sound(1, () => 1)])).rows[5][1], 44099); },
 
   /* ---- PDF, read back with poppler ---- */
+  'pdf-to-word': async ({ run, eq, image, P, fails }) => {
+    const D = await import('/src/specs/documents.ts');
+    const look = async (r) => { const z = await D.unzip(new File([r.files[0].blob], 'a.docx'), 'Word file'); return [Object.keys(z).sort(), D.all(D.xml(z['word/document.xml']), 'p').map((p) => [D.attr(D.all(p, 'pStyle')[0] ?? p, 'val'), p.textContent, D.all(p, 'i').length, D.all(p, 'pageBreakBefore').length])]; };
+    let r = await run(); const [parts, ps] = await look(r);
+    eq(parts, ['[Content_Types].xml', '_rels/.rels', 'word/_rels/document.xml.rels', 'word/document.xml', 'word/styles.xml']);
+    eq(ps, [['Heading1', 'Quarterly Report', 0, 0], ['', 'Sales went up in every region this year. The northern branches did best, with new shops in three towns and a better web shop.', 0, 0], ['', 'Costs stayed level. Rent rose a little, while transport became cheaper after the summer.', 0, 0], ['Heading2', 'Outlook', 0, 0], ['', 'We expect the same growth next year.', 0, 0], ['', 'Figures are not yet audited.', 1, 0], ['Heading2', 'Notes', 0, 1], ['', 'Prices are in euros. Café tables seat four.', 0, 0]]);
+    eq(r.rows.slice(0, 2).map((x) => x[1]), [2, 8]);
+    const md = await D.default['docx-to-text'].run({ files: [new File([r.files[0].blob], 'a.docx')], s: { f: 'md' }, n: {}, b: {} }); eq(md.text.startsWith('# Quarterly Report\n\nSales went up in every region'), true, 'another reader opens it');
+    r = await run({ b: '' }); eq((await look(r))[1].map((p) => p[3]).join(''), '00000000', 'no page breaks');
+    const pic = await image(60, 85, (g) => { g.fillStyle = '#c8283c'; g.fillRect(0, 0, 60, 85); });
+    await fails(run({}, [new File([await P.imagesToPdf([{ bytes: new Uint8Array(await pic.arrayBuffer()), kind: 'png' }], 'a4', 'portrait', 0)], 'scan.pdf')]), /scan/); await fails(run({}, [new File(['hello'], 'a.pdf')]), /not a PDF/);
+  },
+  'word-to-pdf': async ({ run, read, eq, near, pack, fails }) => {
+    let r = await run(); let p = await read(r.files[0]); const ws = p[0].words; const w = (t) => ws.find((x) => x.t === t); const h = (x) => x.y1 - x.y;
+    eq([p.length, r.rows[0][1], r.rows[1][1]], [1, 1, 35]);
+    eq(ws.filter((x) => Math.abs(x.y - w('opens').y) < 2).sort((a, b) => a.x - b.x).map((x) => x.t).join(' '), 'The new shop opens in March, and the web shop follows in summer.', 'bold and italic runs stay in line');
+    eq([h(w('Project')) > h(w('opens')) * 1.5, h(w('Steps')) > h(w('opens')) * 1.2], [true, true], 'headings are larger');
+    eq([ws.filter((x) => x.t === '•').length, ...['Shelves', 'Lamps'].map((t) => ws.some((x) => x.t === '•' && Math.abs(x.y - w(t).y) < 2 && x.x < w(t).x))], [2, true, true], 'bullets');
+    eq([['1.', 'Sign'], ['2.', 'Paint'], ['3.', 'Open']].map(([n, t]) => Math.abs(w(n).y - w(t).y) < 2 && w(n).x < w(t).x), [true, true, true], 'numbers');
+    const col = (595.28 - 2 * 25 * 72 / 25.4) / 2; for (const [a, b] of [['Month', 'Cost'], ['April', '800']]) { near(w(b).x - w(a).x, col, 0.5, 'table column'); near(w(b).y, w(a).y, 0.5, 'table row'); } near(w('1200').x - w('Month').x, col, 0.5);
+    const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'; const doc = (body) => pack({ 'word/document.xml': `<w:document ${W}><w:body>${body}</w:body></w:document>` }, 'b.docx');
+    p = await read((await run({ s: 'letter' }, [await doc('<w:p><w:r><w:t>First</w:t></w:r></w:p><w:p><w:r><w:br w:type="page"/><w:t>Second</w:t></w:r></w:p><w:p><w:pPr><w:pageBreakBefore/></w:pPr><w:r><w:t>Third</w:t></w:r></w:p>')])).files[0]);
+    eq([p.length, p.map((q) => q.text)], [3, ['First', 'Second', 'Third']], 'page breaks'); near(p[0].w, 612, 0.1);
+    p = await read((await run({}, [await doc(Array.from({ length: 300 }, (_, i) => `<w:p><w:r><w:t>para${i} &amp; more</w:t></w:r></w:p>`).join(''))])).files[0]);
+    eq([p.length > 3, p.flatMap((q) => q.words.map((x) => x.t)).filter((t) => /^para/.test(t)).join(), p.every((q) => q.words.every((x) => x.y >= 70 && x.y1 <= q.h - 70 && x.x >= 70))], [true, Array.from({ length: 300 }, (_, i) => 'para' + i).join(), true], 'long documents keep every paragraph inside the margins');
+    await fails(run({}, [new File([Uint8Array.from([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1])], 'old.doc')]), /\.docx first/); await fails(run({}, [new File(['hello'], 'a.docx')]), /./);
+  },
+  'pdf-to-text': async ({ run, eq, image, P, fails }) => {
+    let r = await run();
+    eq(r.text, 'Quarterly Report\n\nSales went up in every region this year. The northern branches did best, with new shops in three towns and a better web shop.\n\nCosts stayed level. Rent rose a little, while transport became cheaper after the summer.\n\nOutlook\n\nWe expect the same growth next year.\n\nFigures are not yet audited.\n\nNotes\n\nPrices are in euros. Café tables seat four.\n');
+    eq(r.rows.map((x) => x[1]), [2, r.text.match(/[\p{L}\p{N}]+/gu).length, r.text.length - 8]);
+    r = await run({ m: 'l', s: 1 });
+    eq([r.text.startsWith('--- Page 1 ---\n\nQuarterly Report\n\nSales went up in every region this year. The northern\nbranches did best'), r.text.includes('while trans-\nport became'), r.text.includes('audited.\n\n--- Page 2 ---\n\nNotes\n\nPrices')], [true, true, true], 'lines as laid out');
+    const pic = await image(60, 85, (g) => { g.fillStyle = '#c8283c'; g.fillRect(0, 0, 60, 85); });
+    await fails(run({}, [new File([await P.imagesToPdf([{ bytes: new Uint8Array(await pic.arrayBuffer()), kind: 'png' }], 'a4', 'portrait', 0)], 'scan.pdf')]), /scan/); await fails(run({}, [new File(['hello'], 'a.pdf')]), /not a PDF/);
+  },
+  'pdf-to-jpg': async ({ run, eq, near, pixels, at, make, fails }) => {
+    const f = await make(3);
+    let r = await run({}, [f]); let p = await pixels(r.files[0]);
+    eq([r.files.length, r.files.map((x) => x.name).join(), r.files[0].blob.type, p.width, p.height], [3, 'sample-1.jpg,sample-2.jpg,sample-3.jpg', 'image/jpeg', 1240, 1754]);
+    [56, 122, 153].forEach((c, i) => near(at(p, 625, 1545)[i], c, 4, 'box of page 1')); [255, 255, 255].forEach((c, i) => near(at(p, 1100, 1200)[i], c, 2, 'paper is white'));
+    r = await run({ f: 'png', d: 72, p: '2-3' }, [f]); p = await pixels(r.files[0]);
+    eq([r.files.map((x) => x.name).join(), r.files[0].blob.type, p.width, p.height, at(p, 500, 600)], ['sample-2.png,sample-3.png', 'image/png', 595, 842, [255, 255, 255, 255]]);
+    [82, 122, 153].forEach((c, i) => near(at(p, 300, 742)[i], c, 2, 'box of page 2'));
+    let dark = 0; for (let y = 60; y < 95; y++) for (let x = 56; x < 200; x++) if (at(p, x, y)[0] < 80) dark++; eq(dark > 150, true, 'the heading is drawn');
+    eq((await pixels((await run({ f: 'png', d: 300, p: '1' }, [f])).files[0])).width, 2480); await fails(run({ p: '9' }, [f]), /./); await fails(run({}, [new File(['hello'], 'a.pdf')]), /not a PDF/);
+  },
   'text-to-pdf': async ({ run, read, eq, near, fails }) => {
     let [p] = await read((await run({ t: 'Hello <World> & "you"\n\nCafé € – done' })).files[0]);
     eq(p.text, 'Hello <World> & "you" Café € – done'); near(p.words[0].x, 56.7, 0.5); near(p.words.at(-1).y - p.words[0].y, 2 * 11 * 1.4, 0.5);
@@ -204,5 +436,173 @@ export default {
   'kindle-highlights-converter': async ({ run, eq, fails }) => { eq((await run()).text, '## Walden (Henry David Thoreau)\n\n> Simplify, simplify. (page 12)\n\n**Note:** Think about this (page 12)\n'); const c = (t) => `Book\r\n- Your Highlight on Location 1-2 | Added on x\r\n\r\n${t}\r\n==========\r\n`; const f = [new File([c('one two') + c('one two three') + c('one two three')], 'c')]; const r = await run({ f: 'txt' }, f); eq([r.text, r.rows[2][1]], ['Book\n\none two three\n', 2]); eq((await run({ f: 'csv', d: '' }, f)).text.split('\n').length, 5); await fails(run({ b: 'zzz' }), /No book/); await fails(run({}, [new File(['x'], 'a')]), /No highlights/); },
   'har-file-analyzer': async ({ run, eq, fails }) => { const r = await run(); const v = Object.fromEntries(r.rows); eq([v.Requests, v.Transferred.copy, v.Failed, v.Hosts, v['Time from first to last'].copy, r.table.rows[0][0]], [4, '507420', 1, 2, '0.7', 'https://cdn.example.net/photo.jpg']); await fails(run({}, [new File(['{}'], 'a')]), /not a HAR/); },
   'gpx-analyzer': async ({ run, eq, near, fails }) => { const pt = (lat, lon, ele, t) => `<trkpt lat="${lat}" lon="${lon}"><ele>${ele}</ele>${t === undefined ? '' : `<time>${new Date(1.7e12 + t * 1000).toISOString()}</time>`}</trkpt>`; const f = (x) => [new File([`<gpx><trk><trkseg>${x}</trkseg></trk></gpx>`], 'a.gpx')]; let r = await run({}, f(pt(0, 0, 100, 0) + pt(0, 0.1, 150, 3600) + pt(0, 0.1, 151, 7200) + pt(0, 0.2, 120, 10800))); let v = Object.fromEntries(r.rows); near(Number(v.Distance.copy), 22.24, 0.01); eq([v.Climb.copy, v.Descent.copy, v['Total time'], v['Time moving']], ['50', '30', '3:00:00', '2:00:00']); near(Number(v['Average speed moving'].copy), 11.1, 0.05); eq(v.Pace, '5:24 per km'); r = await run({ u: 'm' }, f(pt(0, 0, 1) + pt(1, 0, 1))); near(Number(r.rows[0][1].copy), 69.09, 0.01); eq(/no times/.test(r.note), true); await fails(run({}, [new File(['<a/>'], 'a')]), /No track/); await fails(run({}, [new File(['x<'], 'a')]), /not a GPX/); },
+  'pptx-to-text': async ({ run, eq, pack, fails }) => {
+    let r = await run();
+    eq(r.text, 'Slide 1: Quarterly review\nSales rose by 12%\n  Europe led the way\nNotes:\nThank the team first.\n\nSlide 2: Next steps\nOpen two shops\n'); eq(r.rows.map((x) => x[1]), [2, 19, 1]);
+    eq((await run({ f: 'md' })).text, '## Slide 1: Quarterly review\n\n- Sales rose by 12%\n  - Europe led the way\n\n> **Notes**\n> Thank the team first.\n\n## Slide 2: Next steps\n\n- Open two shops\n');
+    eq((await run({ n: '' })).text, 'Slide 1: Quarterly review\nSales rose by 12%\n  Europe led the way\n\nSlide 2: Next steps\nOpen two shops\n');
+    const A = 'xmlns:a="a" xmlns:p="p" xmlns:r="r"'; const sld = (x) => `<p:sld ${A}><p:cSld><p:spTree>${x}</p:spTree></p:cSld></p:sld>`; const title = (t) => `<p:sp><p:nvSpPr><p:nvPr><p:ph type="ctrTitle"/></p:nvPr></p:nvSpPr><p:txBody><a:p><a:r><a:t>${t}</a:t></a:r></a:p></p:txBody></p:sp>`;
+    // The second file is the first slide of the show.
+    r = await run({}, [await pack({ 'ppt/presentation.xml': `<p:presentation ${A}><p:sldIdLst><p:sldId id="256" r:id="rId7"/><p:sldId id="257" r:id="rId3"/></p:sldIdLst></p:presentation>`, 'ppt/_rels/presentation.xml.rels': '<Relationships><Relationship Id="rId3" Target="slides/slide1.xml"/><Relationship Id="rId7" Target="/ppt/slides/slide2.xml"/></Relationships>', 'ppt/slides/slide1.xml': sld('<p:sp><p:txBody><a:p><a:r><a:t>Box </a:t></a:r><a:r><a:t>text</a:t></a:r><a:br/><a:r><a:t>line two</a:t></a:r></a:p></p:txBody></p:sp><p:graphicFrame><a:graphic><a:graphicData><a:tbl><a:tr><a:tc><a:txBody><a:p><a:r><a:t>Year</a:t></a:r></a:p></a:txBody></a:tc><a:tc><a:txBody><a:p><a:r><a:t>Sum</a:t></a:r></a:p></a:txBody></a:tc></a:tr></a:tbl></a:graphicData></a:graphic></p:graphicFrame>'), 'ppt/slides/slide2.xml': sld(title('Second file, shown first')) }, 'a.pptx')]);
+    eq(r.text, 'Slide 1: Second file, shown first\n\nSlide 2\nBox text\nline two\nYear\tSum\n');
+    eq((await run({}, [await pack({ 'ppt/slides/slide10.xml': sld(title('Ten')), 'ppt/slides/slide2.xml': sld(title('Two')) }, 'a.pptx')])).text, 'Slide 1: Two\n\nSlide 2: Ten\n', 'by number without a list');
+    await fails(run({}, [await pack({ a: 'b' }, 'a.pptx')]), /not a PowerPoint/);
+  },
+  'json-to-xlsx': async ({ run, eq, specs, text, fails }) => {
+    const back = (r) => specs['xlsx-to-csv'].run({ files: [new File([r.files[0].blob], 'w.xlsx')], s: { d: ',' }, n: {}, b: {} });
+    let r = await run(); let o = await back(r);
+    eq(await text(o.files[0]), 'name,age,member,joined,phone,tags\nAnna Müller,31,TRUE,2024-03-01,0044123,"[""a"",""b""]"\nBen,28.5,FALSE,2023-11-15,,[]\n');
+    const z = (await (await import('/src/utils/zip.ts')).loadZip()).unzipSync(new Uint8Array(await r.files[0].blob.arrayBuffer())); const sheet = new TextDecoder().decode(z['xl/worksheets/sheet1.xml']);
+    eq(['<c r="B2"><v>31</v></c>', '<c r="C2" t="b"><v>1</v></c>', '<c r="C3" t="b"><v>0</v></c>', '<c r="E2" t="inlineStr"><is><t xml:space="preserve">0044123</t></is></c>', '<c r="D2" t="inlineStr"><is><t xml:space="preserve">2024-03-01</t></is></c>'].map((x) => sheet.includes(x)), [true, true, true, true, true], 'cell types');
+    r = await run({}, [new File([JSON.stringify({ A: [[1, 'x'], [-2.5, '7']], B: [true, 'z', { k: 1 }] })], 'a.json')]); o = await back(r);
+    eq([o.files.map((f) => f.name), await text(o.files[0]), await text(o.files[1])], [['w-A.csv', 'w-B.csv'], '1,x\n-2.5,7\n', 'value\nTRUE\nz\n"{""k"":1}"\n']);
+    o = await back(await run({}, [new File(['[{"a":1},{"b":"x","a":null}]'], 'a.json')])); eq(await text(o.files[0]), 'a,b\n1,\n,x\n', 'keys from every object');
+    await fails(run({}, [new File(['{'], 'a.json')]), /not valid JSON/); await fails(run({}, [new File(['[]'], 'a.json')]), /no rows/);
+  },
+  'bookmarks-file-converter': async ({ run, eq, text, fails }) => {
+    let r = await run();
+    eq(await text(r.files[0]), 'Title,Address,Folder,Date added\nExample,https://example.com/,Bookmarks bar,2023-11-14T22:13:20Z\nNews & views,https://example.org/news,Bookmarks bar / Reading,2023-11-15T22:13:20Z\nExample again,https://example.com/,,2023-11-16T22:13:20Z\n'); eq(r.rows.map((x) => x[1]), [3, 2, 1]);
+    eq(await text((await run({ f: 'md' })).files[0]), '## Bookmarks bar\n\n- [Example](https://example.com/)\n\n## Bookmarks bar / Reading\n\n- [News & views](https://example.org/news)\n\n## –\n\n- [Example again](https://example.com/)\n');
+    eq(JSON.parse(await text((await run({ f: 'json' })).files[0]))[1], { title: 'News & views', url: 'https://example.org/news', folder: 'Bookmarks bar / Reading', added: '2023-11-15T22:13:20Z' });
+    // Firefox puts a description between a folder and its list.
+    r = await run({}, [new File(['<DL><p><DT><H3>F</H3>\n<DD>about\n<DL><p><DT><A HREF="http://a/">A</A>\n</DL><p></DL>'], 'b.html')]); eq(r.table.rows, [['A', 'http://a/', 'F', '']]);
+    await fails(run({}, [new File(['<p>hello</p>'], 'a.html')]), /No bookmarks/);
+  },
+  'mbox-viewer': async ({ run, eq, text, fails }) => {
+    let r = await run();
+    eq(r.table.rows.map((x) => x.slice(0, 4)), [['2025-01-06 09:00', 'Anna Müller <anna@example.com>', 'ben@example.com', 'Café on Friday?'], ['2025-01-07 18:30', 'Ben <ben@example.com>', 'anna@example.com', 'Re: Friday']]); eq(r.rows.slice(0, 3).map((x) => x[1]), [2, '2025-01-06', '2025-01-07']);
+    eq((await text(r.files[0])).split('\n')[2].startsWith('2025-01-07 18:30,Ben <ben@example.com>,anna@example.com,Re: Friday,'), true, 'csv');
+    r = await run({ k: 1 }); eq(await text(r.files[1]), 'From: =?utf-8?Q?Anna_M=C3=BCller?= <anna@example.com>\nTo: ben@example.com\nSubject: =?utf-8?Q?Caf=C3=A9_on_Friday=3F?=\nDate: Mon, 6 Jan 2025 09:00:00 +0000\n\nShall we meet at ten?\nFrom what I hear, it is busy.\n\n', '>From is unescaped');
+    r = await run({}, [new File(['From a@b.c Mon Jan  6 09:00:00 2025\r\nSubject: one\r\n\r\nFrom here on it is easy.\r\nFrom: not a header\r\n\r\nFrom b@c.d Tue Jan  7 09:00:00 2025\r\nSubject: =?iso-8859-1?Q?=E9t=E9?=\r\n =?iso-8859-1?Q?_2025?=\r\nFrom: x@y.z\r\n\r\nbody\r\n'], 'a')]);
+    eq(r.table.rows.map((x) => x.slice(0, 4)), [['', '', '', 'one'], ['', 'x@y.z', '', 'été 2025']]);
+    // 100 MB, 100,000 messages.
+    const block = ('From a@b.c Mon Jan  6 09:00:00 2025\nFrom: a@b.c\nSubject: s\nDate: Mon, 6 Jan 2025 09:00:00 +0000\n\n' + 'x'.repeat(75) + '\n').repeat(100); const big = new File(Array(1000).fill(block + 'y'.repeat(100000 - block.length - 1) + '\n'), 'big.mbox');
+    const t0 = performance.now(); r = await run({}, [big]); eq([r.rows[0][1], r.rows[3][1].copy, performance.now() - t0 < 10000], [100000, '100000000', true], '100 MB');
+    await fails(run({ k: 9 }), /only 2 messages/); await fails(run({}, [new File(['hello\nworld\n'], 'a')]), /not an mbox/);
+  },
+  'gps-file-converter': async ({ run, eq, text, fails }) => {
+    let r = await run(); const kml = await text(r.files[0]);
+    eq(kml.includes('<Placemark><name>Car park</name><description>Pay at the machine</description><Point><coordinates>-3.0886,54.4609,70</coordinates></Point></Placemark>'), true, 'a KML point is lon,lat,alt');
+    eq(kml.includes('<gx:Track><when>2025-05-03T09:00:00Z</when><when>2025-05-03T09:12:00Z</when><when>2025-05-03T09:25:00Z</when><gx:coord>-3.0886 54.4609 70</gx:coord>'), true, 'timed track');
+    const k = new File(['<kml xmlns="http://www.opengis.net/kml/2.2"><Document><Folder><Placemark><name>Oslo &amp; more</name><Point><coordinates>10.75,59.91,12</coordinates></Point></Placemark><Placemark><name>Path</name><LineString><coordinates>\n10.1,59.1,5 10.2,59.2,6\n10.3,59.3\n</coordinates></LineString></Placemark><Placemark><Polygon><outerBoundaryIs><LinearRing><coordinates>0,0 1,0 1,1 0,0</coordinates></LinearRing></outerBoundaryIs></Polygon></Placemark></Folder></Document></kml>'], 'a.kml');
+    r = await run({ to: 'geojson' }, [k]);
+    eq(JSON.parse(await text(r.files[0])).features, [{ type: 'Feature', properties: { name: 'Oslo & more' }, geometry: { type: 'Point', coordinates: [10.75, 59.91, 12] } }, { type: 'Feature', properties: { name: 'Path' }, geometry: { type: 'LineString', coordinates: [[10.1, 59.1, 5], [10.2, 59.2, 6], [10.3, 59.3]] } }]); eq(/polygons/.test(r.note), true);
+    let g = await text((await run({ to: 'gpx' }, [k])).files[0]);
+    eq([g.includes('<wpt lat="59.91" lon="10.75"><ele>12</ele><name>Oslo &amp; more</name></wpt>'), g.includes('<trk><name>Path</name><trkseg><trkpt lat="59.1" lon="10.1"><ele>5</ele></trkpt><trkpt lat="59.2" lon="10.2"><ele>6</ele></trkpt><trkpt lat="59.3" lon="10.3"></trkpt></trkseg></trk>')], [true, true], 'KML to GPX');
+    g = await text((await run({ to: 'gpx' }, [new File([JSON.stringify({ type: 'Feature', properties: { name: 'T', coordTimes: ['2025-01-01T00:00:00Z', '2025-01-01T00:01:00Z'] }, geometry: { type: 'LineString', coordinates: [[1, 2, 3], [1.5, 2.5, 4]] } })], 'a.geojson')])).files[0]);
+    eq(g.includes('<trk><name>T</name><trkseg><trkpt lat="2" lon="1"><ele>3</ele><time>2025-01-01T00:00:00Z</time></trkpt><trkpt lat="2.5" lon="1.5"><ele>4</ele><time>2025-01-01T00:01:00Z</time></trkpt></trkseg></trk>'), true, 'GeoJSON is lon, lat');
+    // There and back again gives the same file.
+    const same = await text((await run({ to: 'gpx' })).files[0]);
+    for (const to of ['kml', 'geojson']) eq(await text((await run({ to: 'gpx' }, [new File([await text((await run({ to })).files[0])], 'a')])).files[0]), same, 'round trip by ' + to);
+    eq((await text((await run({ to: 'gpx' }, [new File(['<gpx><rte><name>R</name><rtept lat="1" lon="2"/><rtept lat="3" lon="4"/></rte></gpx>'], 'a')])).files[0])).includes('<rte><name>R</name><rtept lat="1" lon="2"></rtept><rtept lat="3" lon="4"></rtept></rte>'), true, 'route');
+    await fails(run({}, [new File(['<a/>'], 'a')]), /not a GPX, KML or GeoJSON/); await fails(run({}, [new File(['x<'], 'a')]), /not a GPX/); await fails(run({}, [new File(['<gpx/>'], 'a')]), /No places/);
+  },
+  'torrent-file-viewer': async ({ run, eq, fails }) => {
+    const bytes = (s) => Uint8Array.from(s, (c) => c.charCodeAt(0)); const sha = async (s, k = 'SHA-1') => Array.from(new Uint8Array(await crypto.subtle.digest(k, bytes(s))), (x) => x.toString(16).padStart(2, '0')).join('');
+    const info = 'd6:lengthi300000e4:name5:a.bin12:piece lengthi262144e6:pieces40:' + 'x'.repeat(20) + '\u00ff'.repeat(20) + 'e';
+    let r = await run({}, [new File([bytes('d8:announce20:http://t.example/ann13:creation datei1700000000e4:info' + info + '8:url-list0:e')], 'a.torrent')]); let v = Object.fromEntries(r.rows);
+    // The hash is from Node's crypto, worked out apart from the page.
+    eq([await sha(info), v['Info hash']], ['930a0c57167a784f8d5ddb27f85d73d1d8602d96', '930a0c57167a784f8d5ddb27f85d73d1d8602d96'], 'info hash');
+    eq([v.Name, v['Total size'].copy, v.Files, v['Piece size'].copy, v.Pieces, v.Created, v.Private, v.Format], ['a.bin', '300000', 1, '262144', 2, '2023-11-14 22:13:20 UTC', 'No', 'BitTorrent version 1']);
+    eq(r.text, 'magnet:?xt=urn:btih:930a0c57167a784f8d5ddb27f85d73d1d8602d96&dn=a.bin&tr=http%3A%2F%2Ft.example%2Fann');
+    r = await run(); v = Object.fromEntries(r.rows); eq([r.table.rows.map((x) => [x[0], x[1].copy]), v.Pieces, v.Trackers, v.Comment], [[['photos/lake.jpg', '1048576'], ['readme.txt', '2048']], 5, 'udp://tracker.example.org:6969/announce, https://tracker.example.net/announce', 'Photos from the lake']);
+    const two = 'd9:file treed5:b.txtd0:d6:lengthi5e11:pieces root32:' + 'r'.repeat(32) + 'eee6:lengthi5e12:meta versioni2e4:name5:b.txt12:piece lengthi16384e6:pieces20:' + 'p'.repeat(20) + 'e';
+    r = await run({}, [new File([bytes('d4:info' + two + 'e')], 'b.torrent')]); v = Object.fromEntries(r.rows);
+    eq([v.Format, v['Info hash'], v['Info hash, version 2'], r.text], ['Hybrid: BitTorrent version 1 and 2', '389ebee5c6dc13ef429456b4edf27add9c03fe17', '3482a413d643a7556bfe0eb44b02525a32e12ff65fd70e60131ad18b9c5baff3', 'magnet:?xt=urn:btih:389ebee5c6dc13ef429456b4edf27add9c03fe17&xt=urn:btmh:12203482a413d643a7556bfe0eb44b02525a32e12ff65fd70e60131ad18b9c5baff3&dn=b.txt']);
+    await fails(run({}, [new File(['hello'], 'a.torrent')]), /not a torrent/); await fails(run({}, [new File(['d4:spam4:eggse'], 'a')]), /not a torrent/); await fails(run({}, [new File(['d4:infod4:name1:a'], 'a')]), /not a torrent/);
+  },
+  'odt-to-text': async ({ run, eq, pack, fails }) => {
+    const r = await run(); eq([r.text, r.rows[0][1]], ['Minutes\nWe met on Monday.\nEveryone came.\n- Book the room\n- Send the notes\nItem\tCost\nRoom\t40\n', 17]);
+    const T = 'xmlns:office="o" xmlns:text="t" xmlns:table="b"';
+    eq((await run({}, [await pack({ 'content.xml': `<office:document-content ${T}><office:body><office:text><text:tracked-changes><text:changed-region><text:deletion><text:p>gone</text:p></text:deletion></text:changed-region></text:tracked-changes><text:section><text:p>a<text:s text:c="3"/>b<text:tab/>c<text:note><text:note-citation>1</text:note-citation><text:note-body><text:p>foot</text:p></text:note-body></text:note></text:p></text:section><text:list><text:list-item><text:p>one</text:p><text:list><text:list-item><text:p>two</text:p></text:list-item></text:list></text:list-item></text:list></office:text></office:body></office:document-content>` }, 'a.odt')])).text, 'a   b\tc\n- one\n  - two\n');
+    eq((await run({}, [new File([`<office:document ${T}><office:body><office:text><text:p>flat</text:p></office:text></office:body></office:document>`], 'a.fodt')])).text, 'flat\n', 'flat file');
+    await fails(run({}, [await pack({ a: 'b' }, 'a.odt')]), /not an OpenDocument/); await fails(run({}, [new File(['hello'], 'a.odt')]), /not a/);
+  },
+  'opml-converter': async ({ run, eq, fails }) => {
+    let r = await run();
+    eq(r.text, 'Title,Feed address,Site,Folder\nExample News,https://example.com/feed.xml,https://example.com/,News\nScience & Nature,https://example.org/science/rss,https://example.org/science,News\nA Podcast,https://example.net/podcast.rss,,\n'); eq(r.rows.map((x) => x[1]), [3, 1, 0]);
+    eq((await run({ f: 'txt' })).text, 'https://example.com/feed.xml\nhttps://example.org/science/rss\nhttps://example.net/podcast.rss\n');
+    eq((await run({ f: 'md' })).text, '## News\n\n- [Example News](https://example.com/feed.xml)\n- [Science & Nature](https://example.org/science/rss)\n\n## –\n\n- [A Podcast](https://example.net/podcast.rss)\n');
+    r = await run({}, [new File(['<opml><body><outline title="A"><outline text="B"><outline title="T" text="ignored" xmlurl="http://x/f" /><outline text="T2" xmlUrl="http://x/f"/></outline></outline></body></opml>'], 'a.opml')]);
+    eq([r.table.rows, r.rows.map((x) => x[1])], [[['T', 'http://x/f', '', 'A / B'], ['T2', 'http://x/f', '', 'A / B']], [2, 2, 1]]);
+    await fails(run({}, [new File(['<rss/>'], 'a')]), /not an OPML/); await fails(run({}, [new File(['x<'], 'a')]), /not an OPML/); await fails(run({}, [new File(['<opml><body><outline text="x"/></body></opml>'], 'a')]), /No feeds/);
+  },
+  'font-file-info': async ({ run, eq, fails }) => {
+    let v = Object.fromEntries((await run()).rows);
+    eq([v.Family, v.Style, v['Full name'], v.Version, v.Designer, v.Licence, v.Copyright, v.Format, v.Glyphs, v['Units per em'], v.Weight, v.Width, v['Variable font'], v.Tables], ['Sample Sans', 'Bold', 'Sample Sans Bold', 'Version 1.002', 'A. Designer', 'SIL Open Font License 1.1', 'Copyright 2025 The Sample Authors', 'TrueType (TTF), TrueType outlines', 3, 1000, '700 (Bold)', 'Normal', 'Yes: wght 100–900 (default 400)', 'OS/2, fvar, head, maxp, name']);
+    // A font built here byte by byte: a German Windows name beats the Mac Roman one, which fills in what is missing.
+    const u16 = (...n) => n.flatMap((x) => [(x >> 8) & 255, x & 255]); const u32 = (n) => u16(Math.floor(n / 65536), n % 65536); const tag = (s) => [...s].map((c) => c.charCodeAt(0));
+    const name = [...u16(0, 3, 42), ...u16(1, 0, 0, 1, 4, 0), ...u16(1, 0, 0, 2, 4, 0), ...u16(3, 1, 0x407, 1, 8, 4), 0x43, 0x61, 0x66, 0x8e, ...u16(0x5a, 0xfc, 0x72, 0x69)];
+    const head = Array(54).fill(0); head.splice(18, 2, ...u16(2048)); const os2 = Array(78).fill(0); os2.splice(4, 4, ...u16(350, 3));
+    const tabs = [['CFF ', [1, 0, 4, 1]], ['OS/2', os2], ['head', head], ['maxp', [...u32(0x5000), ...u16(1234)]], ['name', name]];
+    let at = 12 + tabs.length * 16; const dir = tabs.flatMap(([t, d]) => { const r = [...tag(t), ...u32(0), ...u32(at), ...u32(d.length)]; at += d.length; return r; });
+    const otf = new Uint8Array([...tag('OTTO'), ...u16(tabs.length, 0, 0, 0), ...dir, ...tabs.flatMap(([, d]) => d)]);
+    v = Object.fromEntries((await run({}, [new File([otf], 'a.otf')])).rows);
+    eq([v.Family, v.Style, v.Format, v.Glyphs, v['Units per em'], v.Weight, v.Width, v['Variable font'], v.Tables], ['Züri', 'Café', 'OpenType (OTF), PostScript (CFF) outlines', 1234, 2048, '350', 'Condensed', 'No', 'CFF, OS/2, head, maxp, name']);
+    // The same tables in a WOFF, packed with zlib.
+    const z = await (await import('/src/utils/zip.ts')).loadZip(); const packed = tabs.map(([t, d]) => { const c = [...z.zlibSync(new Uint8Array(d))]; return [t, c.length < d.length ? c : d, d.length]; });
+    at = 44 + packed.length * 20; const wdir = packed.flatMap(([t, c, n]) => { const r = [...tag(t), ...u32(at), ...u32(c.length), ...u32(n), ...u32(0)]; at += c.length; return r; });
+    v = Object.fromEntries((await run({}, [new File([new Uint8Array([...tag('wOFF'), ...tag('OTTO'), ...u32(0), ...u16(packed.length, 0), ...Array(28).fill(0), ...wdir, ...packed.flatMap(([, c]) => c)])], 'a.woff')])).rows);
+    eq([v.Family, v.Style, v.Format, v.Glyphs, v['Units per em'], v.Weight], ['Züri', 'Café', 'WOFF, PostScript (CFF) outlines', 1234, 2048, '350'], 'woff');
+    const r = await run({}, [new File([new Uint8Array([...tag('wOF2'), 0, 1, 0, 0, ...u32(0), ...u16(11, 0), ...u32(123456), ...Array(28).fill(0)])], 'a.woff2')]);
+    eq([r.rows[0][1], r.rows[1][1], r.rows[2][1], r.rows[3][1].copy, /Brotli/.test(r.note)], ['WOFF2', 'TrueType', 11, '123456', true], 'woff2');
+    await fails(run({}, [new File(['hello, this is not a font file at all'], 'a.ttf')]), /not a font/); await fails(run({}, [new File([otf.slice(0, 100)], 'a.otf')]), /damaged/);
+  },
+  'video-frame-extractor': async ({ run, pixels, at, eq, near, specs, fails }) => {
+    // The sample is red (#c0392b) for its first second and blue (#2980b9) after it; video coding shifts colours a little.
+    const files = await specs['video-frame-extractor'].files.sample();
+    let r = await run({ m: 'at', t: '0.3, 0:01.7', f: 'png' }, files); eq(r.files.map((x) => x.name), ['sample-0.30s.png', 'sample-1.70s.png']);
+    let p = await pixels(r.files[0]); eq([p.width, p.height], [320, 180]); near(at(p, 300, 20)[0], 192, 25, 'red at 0.3 s'); near(at(p, 300, 20)[2], 43, 25, 'red at 0.3 s');
+    p = await pixels(r.files[1]); near(at(p, 300, 20)[0], 41, 25, 'blue at 1.7 s'); near(at(p, 300, 20)[2], 185, 25, 'blue at 1.7 s');
+    r = await run({ e: 0.5 }, files); eq([r.files.length >= 4 && r.files.length <= 5, r.files[0].blob.type, r.files[1].name], [true, 'image/jpeg', 'sample-0.50s.jpg'], 'every half second');
+    await fails(run({ m: 'at', t: '99' }, files), /no picture at 99 seconds/); await fails(run({ m: 'at', t: 'soon' }, files), /is not a time/); await fails(run({}, [new File(['not a video'], 'a.mp4', { type: 'video/mp4' })]), /cannot play/);
+  },
+  'markdown-to-docx': async ({ run, eq, fails }) => {
+    const open = async (r) => { const z = (await (await import('/src/utils/zip.ts')).loadZip()).unzipSync(new Uint8Array(await r.files[0].blob.arrayBuffer())); return Object.fromEntries(Object.entries(z).map(([k, v]) => [k, new TextDecoder().decode(v)])); };
+    const dom = (x) => new DOMParser().parseFromString(x, 'application/xml');
+    // The text of each paragraph, whatever runs it was cut into.
+    const paras = (x) => [...dom(x).getElementsByTagName('w:p')].map((p) => [...p.getElementsByTagName('*')].map((e) => (e.localName === 't' ? e.textContent : e.localName === 'br' ? '\n' : '')).join(''));
+    let r = await run(); let z = await open(r); let d = z['word/document.xml'];
+    eq([r.files[0].name, r.rows.slice(1).map((x) => x[1])], ['plan.docx', [2, 1, 1, 1]]);
+    eq(Object.keys(z).sort(), ['[Content_Types].xml', '_rels/.rels', 'word/_rels/document.xml.rels', 'word/document.xml', 'word/numbering.xml', 'word/styles.xml']);
+    eq(Object.values(z).map((x) => dom(x).querySelector('parsererror') === null), [true, true, true, true, true, true], 'well formed');
+    eq(['<w:p><w:pPr><w:pStyle w:val="Heading1"/></w:pPr><w:r><w:t xml:space="preserve">Project plan</w:t></w:r></w:p>', '<w:p><w:pPr><w:pStyle w:val="Heading2"/></w:pPr><w:r><w:t xml:space="preserve">Steps</w:t></w:r></w:p>', '<w:r><w:rPr><w:b/></w:rPr><w:t xml:space="preserve">bold</w:t></w:r>', '<w:r><w:rPr><w:i/></w:rPr><w:t xml:space="preserve">italic</w:t></w:r>', '<w:r><w:rPr><w:strike/></w:rPr><w:t xml:space="preserve">struck</w:t></w:r>', '<w:r><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/></w:rPr><w:t xml:space="preserve">code</w:t></w:r>', '<w:hyperlink r:id="rId3" w:history="1"><w:r><w:rPr><w:rStyle w:val="Hyperlink"/></w:rPr><w:t xml:space="preserve">link</w:t></w:r></w:hyperlink>', '<w:p><w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr><w:r><w:t xml:space="preserve">Check it</w:t></w:r></w:p><w:p><w:pPr><w:numPr><w:ilvl w:val="1"/><w:numId w:val="2"/></w:numPr></w:pPr><w:r><w:t xml:space="preserve">Spelling</w:t></w:r></w:p>', '<w:p><w:pPr><w:pStyle w:val="Quote"/></w:pPr><w:r><w:t xml:space="preserve">Keep it short.</w:t></w:r></w:p>', '<w:tbl><w:tblPr><w:tblW w:w="9026" w:type="dxa"/><w:tblBorders><w:top w:val="single"', '<w:p><w:pPr><w:jc w:val="right"/></w:pPr><w:r><w:t xml:space="preserve">3</w:t></w:r></w:p>', '<w:pBdr><w:bottom w:val="single"', '<w:p><w:pPr><w:pStyle w:val="CodeBlock"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/></w:rPr><w:t xml:space="preserve">const total = 3 + 1;</w:t></w:r></w:p>', 'Chart of the plan', '<w:pgSz w:w="11906" w:h="16838"/>'].filter((x) => !d.includes(x)), [], 'document.xml');
+    eq(z['word/_rels/document.xml.rels'].includes('<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.com/docs?a=1&amp;b=2" TargetMode="External"/>'), true, 'the link is a relationship');
+    eq(['<w:num w:numId="1"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="0"><w:startOverride w:val="1"/></w:lvlOverride></w:num>', '<w:num w:numId="2"><w:abstractNumId w:val="0"/></w:num>', '<w:numFmt w:val="decimal"/><w:lvlText w:val="%1."/>', '<w:numFmt w:val="bullet"/>'].filter((x) => !z['word/numbering.xml'].includes(x)), [], 'numbering.xml');
+    eq(['styleId="Heading1"><w:name w:val="heading 1"/>', 'styleId="Heading6"', 'styleId="Hyperlink"'].filter((x) => !z['word/styles.xml'].includes(x)), [], 'styles.xml');
+    r = await run({ p: 'letter' }, [new File(['A & B < C\n===\n\nx  \ny `a<b&c` [u](#top) &copy; &#65;\nz\n\n- [x] done\n\n5. five\n\n   more\n'], 'n.md')]); z = await open(r); d = z['word/document.xml'];
+    eq(dom(d).querySelector('parsererror'), null); eq(paras(d), ['A & B < C', 'x\ny a<b&c u © A z', '☑ done', 'five', 'more']);
+    eq(['<w:pStyle w:val="Heading1"/>', '<w:startOverride w:val="5"/>', '<w:pgSz w:w="12240" w:h="15840"/>', '<w:p><w:pPr><w:ind w:left="720"/></w:pPr><w:r><w:t xml:space="preserve">more</w:t></w:r></w:p>'].filter((x) => !(d + z['word/numbering.xml']).includes(x)), [], 'second file'); eq(d.includes('<w:hyperlink'), false, 'no link to a place in the same file');
+    await fails(run({}, [new File(['  \n'], 'a.md')]), /empty/);
+  },
+  'docx-to-markdown': async ({ run, eq, pack, fails }) => {
+    // The sample is what the Markdown to Word tool makes of its own sample, so this is the way there and back.
+    let r = await run();
+    eq(r.text, '# Project plan\n\nThis plan has **bold**, *italic*, ~~struck~~ and `code` text, and a [link](https://example.com/docs?a=1&b=2).\n\n## Steps\n\n1. Write the draft\n2. Check it\n    - Spelling\n    - Numbers\n3. Send it\n\n> Keep it short.\n\n| Task | Days |\n| --- | ---: |\n| Draft | 3 |\n| Review | 1 |\n\n---\n\n```\nconst total = 3 + 1;\n```\n\nChart of the plan\n');
+    eq([r.file, r.rows.slice(1).map((x) => x[1])], ['plan.md', [2, 1, 0]]);
+    const p = (x, pr = '') => `<w:p>${pr ? `<w:pPr>${pr}</w:pPr>` : ''}${x}</w:p>`; const t = (x, pr = '') => `<w:r>${pr ? `<w:rPr>${pr}</w:rPr>` : ''}<w:t xml:space="preserve">${x}</w:t></w:r>`; const li = '<w:numPr><w:ilvl w:val="0"/><w:numId w:val="4"/></w:numPr>';
+    r = await run({}, [await pack({
+      'word/document.xml': `<w:document xmlns:w="w" xmlns:r="r"><w:body>${p(t('Über *uns*'), '<w:pStyle w:val="berschrift2"/>')}${p(`${t('Fett ', '<w:b/><w:i w:val="0"/>')}<w:r><w:t>a</w:t><w:br/><w:t>b</w:t></w:r><w:del><w:r><w:delText>gone</w:delText></w:r></w:del><w:hyperlink r:id="rId9">${t('site')}</w:hyperlink><w:r><w:drawing/></w:r>`)}${p(t('four'), li)}${p(t('five'), li)}${p(t('1. not a list'))}</w:body></w:document>`,
+      'word/styles.xml': '<w:styles xmlns:w="w"><w:style w:styleId="berschrift2"><w:name w:val="heading 2"/></w:style></w:styles>',
+      'word/_rels/document.xml.rels': '<Relationships><Relationship Id="rId9" Target="https://example.org/a b"/></Relationships>',
+      'word/numbering.xml': '<w:numbering xmlns:w="w"><w:abstractNum w:abstractNumId="7"><w:lvl w:ilvl="0"><w:start w:val="4"/><w:numFmt w:val="lowerLetter"/></w:lvl></w:abstractNum><w:num w:numId="4"><w:abstractNumId w:val="7"/></w:num></w:numbering>',
+    }, 'a.docx')]);
+    eq(r.text, '## Über \\*uns\\*\n\n**Fett** a  \nb[site](<https://example.org/a b>)![image]()\n\n4. four\n5. five\n\n1\\. not a list\n'); eq(r.rows[3][1], 1, 'pictures');
+    await fails(run({}, [await pack({ a: 'b' }, 'a.docx')]), /not a Word/);
+  },
+  'csv-to-ics': async ({ run, eq, text, fails }) => {
+    const ics = async (o, csv) => (await text((await run(o, csv === undefined ? undefined : [new File([csv], 'e.csv')])).files[0])).replace(/^UID:.*$/gm, 'UID').replace(/^DTSTAMP:\d{8}T\d{6}Z$/gm, 'STAMP');
+    const wrap = (...e) => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//XUtil//CSV to ICS//EN', 'CALSCALE:GREGORIAN', ...e.flatMap((x) => ['BEGIN:VEVENT', 'UID', 'STAMP', ...x, 'END:VEVENT']), 'END:VCALENDAR', ''].join('\r\n');
+    eq(await ics({}), wrap(['DTSTART:20250310T090000', 'DTEND:20250310T103000', 'SUMMARY:Team meeting', 'DESCRIPTION:Agenda: budget\\, hiring', 'LOCATION:Room 4'], ['DTSTART;VALUE=DATE:20250418', 'DTEND;VALUE=DATE:20250419', 'SUMMARY:Public holiday']));
+    eq(await ics({ z: 'utc', d: 'mdy' }, 'title,START DATE,start_time,End Date,End Time,Notes\n"a;b\nc",12/31/2025,11:30 PM,1/1/2026,12:15 am,\n\nTrip,2/28/2024,,3/1/2024,,\n'), wrap(['DTSTART:20251231T233000Z', 'DTEND:20260101T001500Z', 'SUMMARY:a\\;b\\nc'], ['DTSTART;VALUE=DATE:20240228', 'DTEND;VALUE=DATE:20240302', 'SUMMARY:Trip']));
+    eq(await ics({}, 'Summary,Start,End\nCall,2025-06-01T10:00:00+02:00,2025-06-01T11:00Z\nDay,2025-06-02,\nLocal,2025-06-03 08:15,\n'), wrap(['DTSTART:20250601T080000Z', 'DTEND:20250601T110000Z', 'SUMMARY:Call'], ['DTSTART;VALUE=DATE:20250602', 'DTEND;VALUE=DATE:20250603', 'SUMMARY:Day'], ['DTSTART:20250603T081500', 'SUMMARY:Local']));
+    // Folded at 75 octets, never inside a character.
+    const lines = (await ics({}, `Subject,Start Date\n${'é'.repeat(60)},2025-01-02\n`)).split('\r\n'); const i = lines.findIndex((l) => l.startsWith('SUMMARY:'));
+    eq([lines[i], lines[i + 1]], [`SUMMARY:${'é'.repeat(33)}`, ` ${'é'.repeat(27)}`]); eq(lines.every((l) => new TextEncoder().encode(l).length <= 75), true);
+    await fails(run({}, [new File(['Subject,Start Date\nA,31/02/2025\n'], 'e.csv')]), /Row 2: the column “Start Date” holds “31\/02\/2025”/);
+    await fails(run({}, [new File(['Subject,Start Date,Start Time\nA,2025-01-01,09:00\nB,2025-01-02,25:00\n'], 'e.csv')]), /Row 3: the column “Start Time”/);
+    await fails(run({}, [new File(['Subject,Start Date,End Date\nA,2025-01-05,2025-01-04\n'], 'e.csv')]), /Row 2: the event ends before/);
+    await fails(run({}, [new File(['a,b\n1,2\n'], 'e.csv')]), /name the columns/);
+  },
   'access-log-analyzer': async ({ run, eq, fails }) => { let r = await run(); const v = Object.fromEntries(r.rows); eq([v.Requests, v.Addresses, v['Errors (4xx and 5xx)'], v['From bots'], v.Sent.copy, v.Days], [40, 4, 10, 8, '47800', '10 Oct 2025']); r = await run({ b: '1' }); eq(r.rows[0][1], 32); r = await run({ q: 'missing' }); eq(r.rows[0][1], 10); r = await run({}, [new File(['::1 - bob [01/Jan/2025:00:00:01 +0100] "GET /a?b=1 HTTP/2.0" 200 -\nrubbish\n'], 'a')]); eq([r.table.rows[0].slice(0, 3), r.note], [['Page', '/a', 1], '1 lines were not understood and are left out.']); await fails(run({}, [new File(['x'], 'a')]), /No line has/); },
 };

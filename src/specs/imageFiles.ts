@@ -1,7 +1,7 @@
 import { canvasBlob, decodeImage, newCanvas, RASTER_FORMATS, type RasterFormat } from '../utils/canvas';
 import { hexToRgb } from '../utils/color';
-import { capSize, quantise } from '../utils/media';
-import { BLIND, adjust, blank, blur, difference, dither, findBytes, gifTimes, hideBytes, hideCapacity, keyOut, luma, mapPixels, normalMap, pixelate, readDpi, setDpi, sharpen, simulateSight, toBmp, toGif, type Px, type Rgb } from '../utils/pixels';
+import { capSize, quantise, sniffImage, stripJpegMetadata, stripPngMetadata } from '../utils/media';
+import { BLIND, addNoise, adjust, blank, blur, difference, dither, findBytes, gifTimes, hideBytes, hideCapacity, histogram, keyOut, luma, mapPixels, normalMap, pixelate, readDpi, setDpi, sharpen, simulateSight, toBmp, toGif, trimBox, type Px, type Rgb } from '../utils/pixels';
 import { outputName } from '../utils/zip';
 import { area, check, color, fix, num, percent, pos, select, text, unit, type About, type FieldDef, type Out, type Specs, type Vals } from './engine';
 
@@ -106,6 +106,74 @@ function wrap(ctx: CanvasRenderingContext2D, s: string, width: number) {
 }
 const FONTS: [string, string][] = [['Impact, "Arial Black", sans-serif', 'Impact'], ['Arial, Helvetica, sans-serif', 'Arial'], ['Georgia, serif', 'Georgia'], ['"Courier New", monospace', 'Courier'], ['"Comic Sans MS", "Comic Neue", cursive', 'Comic Sans']];
 const PLACES: [string, string][] = [['br', 'Bottom right'], ['bl', 'Bottom left'], ['tr', 'Top right'], ['tl', 'Top left'], ['c', 'Middle'], ['bc', 'Bottom middle'], ['tc', 'Top middle']];
+
+/** A JPEG of the sample picture whose EXIF block names a camera and a place, for “Try a sample”. */
+async function samplePhoto(): Promise<File> {
+  const j = new Uint8Array(await (await canvasBlob((await draw(await sampleImage())).canvas, 'image/jpeg', 0.9)).arrayBuffer());
+  const u16 = (v: number) => [v >> 8, v & 255];
+  const u32 = (v: number) => [0, 0, ...u16(v)];
+  const entry = (tag: number, type: number, count: number, value: number[]) => [...u16(tag), ...u16(type), ...u32(count), ...value];
+  const dms = (...v: number[]) => v.flatMap((x) => [...u32(x), ...u32(1)]);
+  // Big-endian TIFF: IFD0 (maker, pointer to GPS) at 8, the maker's name at 38, the GPS IFD at 46 and its numbers at 100 and 124.
+  const tiff = [0x4d, 0x4d, 0, 0x2a, ...u32(8), ...u16(2), ...entry(0x010f, 2, 8, u32(38)), ...entry(0x8825, 4, 1, u32(46)), ...u32(0), ...[...'Example\0'].map((c) => c.charCodeAt(0)),
+    ...u16(4), ...entry(1, 2, 2, [78, 0, 0, 0]), ...entry(2, 5, 3, u32(100)), ...entry(3, 2, 2, [87, 0, 0, 0]), ...entry(4, 5, 3, u32(124)), ...u32(0), ...dms(51, 30, 0), ...dms(0, 7, 30)];
+  const at = j[3] === 0xe0 ? 4 + ((j[4] << 8) | j[5]) : 2;
+  return new File([j.subarray(0, at), new Uint8Array([0xff, 0xe1, ...u16(tiff.length + 8), 0x45, 0x78, 0x69, 0x66, 0, 0, ...tiff]), j.subarray(at)], 'sample-photo.jpg', { type: 'image/jpeg' });
+}
+
+/** A JPEG, PNG or WebP without its hidden details. The picture data is copied byte for byte. */
+function cleaned(b: Uint8Array, icc: boolean, orientation: number): { parts: Uint8Array[]; type: string; exif?: Uint8Array } {
+  const tag = (x: Uint8Array, at: number) => String.fromCharCode(...x.subarray(at, at + 4));
+  const kind = sniffImage(b);
+  if (kind === 'jpeg') {
+    const j = stripJpegMetadata(b, orientation);
+    const parts = [j.subarray(0, 2)];
+    let at = 2;
+    while (icc && at + 4 <= j.length && j[at] === 0xff && j[at + 1] !== 0xda && j[at + 1] !== 0xd9) {
+      const end = at + 2 + ((j[at + 2] << 8) | j[at + 3]);
+      if (j[at + 1] !== 0xe2) parts.push(j.subarray(at, end));
+      at = end;
+    }
+    return { parts: [...parts, j.subarray(at)], type: 'image/jpeg' };
+  }
+  if (kind === 'png') {
+    const p = stripPngMetadata(b);
+    const view = new DataView(p.buffer, p.byteOffset, p.byteLength);
+    const parts = [p.subarray(0, 8)];
+    for (let at = 8; at + 12 <= p.length;) {
+      const end = at + 12 + view.getUint32(at);
+      if (!icc || tag(p, at + 4) !== 'iCCP') parts.push(p.subarray(at, end));
+      at = end;
+    }
+    return { parts, type: 'image/png' };
+  }
+  if (tag(b, 0) !== 'RIFF' || tag(b, 8) !== 'WEBP') throw new Error('Only JPEG, PNG and WebP pictures can be cleaned here. Convert the picture first.');
+  const view = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const drop = ['EXIF', 'XMP ', ...(icc ? ['ICCP'] : [])];
+  const parts: Uint8Array[] = [];
+  let exif: Uint8Array | undefined;
+  for (let at = 12; at + 8 <= b.length;) {
+    const len = view.getUint32(at + 4, true);
+    const end = Math.min(b.length, at + 8 + len + (len & 1));
+    const part = b.slice(at, end);
+    // The flags of the extended header say which chunks follow: 0x20 profile, 0x08 EXIF, 0x04 XMP.
+    if (tag(b, at) === 'VP8X') part[8] &= icc ? 0xd3 : 0xf3;
+    // Some writers put “Exif\0\0” before the TIFF block, as a JPEG has it.
+    if (tag(b, at) === 'EXIF') exif = b.subarray(at + 8 + (tag(b, at + 8) === 'Exif' ? 6 : 0), at + 8 + len);
+    if (!drop.includes(tag(b, at))) parts.push(part);
+    at = end;
+  }
+  const head = b.slice(0, 12);
+  new DataView(head.buffer).setUint32(4, 4 + parts.reduce((n, x) => n + x.length, 0), true);
+  return { parts: [head, ...parts], type: 'image/webp', exif };
+}
+
+/** WebCodecs’ ImageDecoder, as far as it is used here. TypeScript’s DOM types do not have it yet. */
+type GifDecoder = new (init: { data: ArrayBuffer; type: string }) => { completed: Promise<void>; tracks: { ready: Promise<void>; selectedTrack: { frameCount: number } | null }; decode(o: { frameIndex: number }): Promise<{ image: VideoFrame }>; close(): void };
+
+/** Placements of the social media resizer: part of the file name, width and height. */
+const SOCIAL: Record<string, [string, number, number]> = { ig: ['instagram-post', 1080, 1080], ip: ['instagram-portrait', 1080, 1350], is: ['instagram-story', 1080, 1920], x: ['x-post', 1600, 900], fb: ['facebook-post', 1200, 630], li: ['linkedin-post', 1200, 627], yt: ['youtube-thumbnail', 1280, 720], pin: ['pinterest-pin', 1000, 1500], og: ['open-graph', 1200, 630] };
+const GRADIENTS: Record<string, string[]> = { sunset: ['#ff9a8b', '#ff6a88', '#ff99ac'], ocean: ['#2193b0', '#6dd5ed'], violet: ['#7f53ac', '#647dee'], mint: ['#84fab0', '#8fd3f4'], slate: ['#232526', '#414345'] };
 
 const specs: Specs = {
   'rotate-flip-image': {
@@ -730,6 +798,430 @@ const specs: Specs = {
       faq: [['How large must the face be?', 'In the EU 32 to 36 mm from chin to crown on a photo of 45 mm. In the USA 25 to 35 mm.'], ['Will the office accept it?', 'If size, light, background and expression follow the rules. Some countries accept only photos taken on the spot.'], PRIVATE],
     },
   },
+  'image-cropper': {
+    files: many(1, 1),
+    fields: [select('m', 'Crop', [['r', 'To a shape'], ['e', 'By pixels from each edge']]), select('a', 'Shape', [['1:1', 'Square, 1:1'], ['4:5', 'Portrait, 4:5'], ['3:2', 'Photo, 3:2'], ['4:3', 'Screen, 4:3'], ['16:9', 'Wide, 16:9'], ['9:16', 'Tall, 9:16'], ['own', 'My own shape']], undefined, { when: (r) => r.m !== 'e' }), pos('aw', 'Shape: width', 3, { max: 10000, when: (r) => r.m !== 'e' && r.a === 'own' }), pos('ah', 'Shape: height', 2, { max: 10000, when: (r) => r.m !== 'e' && r.a === 'own' }), select('k', 'Keep', [['c', 'The middle'], ['t', 'The top'], ['b', 'The bottom'], ['l', 'The left'], ['r', 'The right']], undefined, { when: (r) => r.m !== 'e' }), ...(['l', 't', 'r', 'b'] as const).map((k, i) => num(k, ['Cut from the left (px)', 'Cut from the top (px)', 'Cut from the right (px)', 'Cut from the bottom (px)'][i], 0, { min: 0, max: 100000, int: true, when: (r) => r.m === 'e' })), format],
+    run: async ({ files, n, s }) => {
+      const rows: NonNullable<Out['table']>['rows'] = [];
+      const out = [];
+      let capped = false;
+      for (const f of files) {
+        const src = await draw(f);
+        capped ||= src.capped;
+        let [x, y, w, h] = [n.l, n.t, src.w - n.l - n.r, src.h - n.t - n.b];
+        if (s.m !== 'e') {
+          const [a, b] = s.a === 'own' ? [n.aw, n.ah] : s.a.split(':').map(Number);
+          const k = Math.min(src.w / a, src.h / b);
+          [w, h] = [Math.max(1, Math.round(a * k)), Math.max(1, Math.round(b * k))];
+          x = s.k === 'l' ? 0 : s.k === 'r' ? src.w - w : Math.round((src.w - w) / 2);
+          y = s.k === 't' ? 0 : s.k === 'b' ? src.h - h : Math.round((src.h - h) / 2);
+        }
+        if (w < 1 || h < 1) throw new Error('Nothing of the image would be left. Cut fewer pixels from the edges.');
+        const { canvas, ctx } = newCanvas(w, h);
+        ctx.drawImage(src.canvas, -x, -y);
+        out.push(await save(canvas, f.name, '-cropped', s.fmt));
+        rows.push([f.name, `${src.w} × ${src.h}`, `${w} × ${h}`]);
+      }
+      return { files: out, table: { caption: 'Size in pixels', head: ['File', 'Before', 'Now'], rows }, note: capped ? 'An image was larger than browsers can edit, so it was made smaller first.' : undefined };
+    },
+    about: {
+      seo: 'Crop Image to 1:1, 4:5, 16:9 or by Pixels',
+      intro: 'Crop one image or many to a square, 4:5, 16:9 or your own shape, or cut a number of pixels from each edge, and save as PNG, JPEG or WebP.',
+      notes: ['The largest area of the chosen shape that fits the picture is kept. Nothing is stretched.', '“Keep” decides which part stays: the middle, or the part at one edge.', 'Cutting by pixels suits screenshots, where a bar of known height has to go.', 'PNG keeps every pixel as it was. JPEG and WebP compress the picture again.'],
+      example: '640 × 420 px cropped to 1:1\n420 × 420 px',
+      faq: [['Which shape do social networks use?', 'A square of 1:1 works everywhere. Portrait posts use 4:5, stories 9:16 and videos 16:9.'], ['Can I move the frame by hand?', 'Not here. The image resizer has a crop frame that you can drag.'], PRIVATE],
+    },
+  },
+  'remove-exif-data': {
+    files: { accept: '.jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp', multiple: true, label: 'JPEG, PNG or WebP photos', sample: async () => [await samplePhoto()] },
+    fields: [check('i', 'Remove the colour profile too', false, { hint: 'Colours can then look a little different on wide-gamut screens.' }), check('u', 'Turn sideways photos upright (saves them anew as JPEG)', false)],
+    run: async ({ files, b }) => {
+      const { default: exifr } = await import('exifr');
+      const rows: NonNullable<Out['table']>['rows'] = [];
+      const out = [];
+      let [saved, turned] = [0, 0];
+      for (const f of files) {
+        const bytes = new Uint8Array(await f.arrayBuffer());
+        const way = sniffImage(bytes) === 'jpeg' ? ((await exifr.orientation(bytes).catch(() => undefined)) ?? 1) : 1;
+        const c = cleaned(bytes, b.i, b.u ? 1 : way);
+        const tags = ((await exifr.parse(c.exif ?? bytes, { xmp: true, iptc: true }).catch(() => undefined)) ?? {}) as Record<string, unknown>;
+        let file = { name: outputName(f.name, c.type, '-clean'), blob: new Blob(c.parts as BlobPart[], { type: c.type }) };
+        if (way > 1) {
+          turned++;
+          if (b.u) file = await save((await draw(f)).canvas, f.name, '-clean', 'image/jpeg');
+        }
+        saved += f.size - file.blob.size;
+        rows.push([f.name, tags.latitude === undefined ? 'none' : 'removed', tags.Make || tags.Model ? 'removed' : 'none', tags.DateTimeOriginal || tags.CreateDate || tags.ModifyDate ? 'removed' : 'none', f.size - file.blob.size]);
+        out.push(file);
+      }
+      return { files: out, rows: [['Photos', out.length], ['Bytes removed', saved]], table: { caption: 'What was in each file', head: ['File', 'GPS position', 'Camera', 'Date taken', 'Bytes removed'], rows }, note: !turned ? undefined : b.u ? 'Sideways photos were turned upright and saved anew as JPEG, which compresses them once more.' : 'Some photos carry a note saying which way is up. Only that note was kept, so they still show upright. Everything else is gone.' };
+    },
+    about: {
+      seo: 'Remove EXIF Data from Photos without Re-saving',
+      intro: 'Remove EXIF data from JPEG, PNG and WebP photos: GPS position, camera, date and comments go, while the picture itself is copied byte for byte.',
+      notes: ['The picture is not compressed again. Only the blocks that hold hidden details are left out of the file.', 'From a JPEG that is EXIF, XMP, IPTC, comments and thumbnails. From a PNG the text, time and EXIF chunks. From a WebP the EXIF and XMP chunks.', 'The colour profile stays unless you tick the box, because colours can shift without it.', 'A note saying which way is up is kept, since a phone photo would otherwise lie on its side.'],
+      faq: [['Does this remove the place where a photo was taken?', 'Yes. The GPS position is part of the EXIF block, and the whole block is removed.'], ['Does the quality change?', 'No. The picture data is the same bytes as before, unless you ask for sideways photos to be turned.'], PRIVATE],
+    },
+  },
+  'image-trimmer': {
+    files: { ...one, sample: async () => { const src = await draw(await sampleImage()); const { canvas, ctx } = newCanvas(800, 560); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, 800, 560); ctx.drawImage(src.canvas, 100, 60); return [new File([await canvasBlob(canvas, 'image/png')], 'sample-with-margin.png', { type: 'image/png' })]; } },
+    fields: [num('t', 'Tolerance (0 to 100)', 5, { min: 0, max: 100 }), num('m', 'Margin to leave (px)', 0, { min: 0, max: 5000, int: true }), format],
+    run: async ({ files, n, s }) => {
+      const src = await draw(files[0]);
+      const box = trimBox(pixelsOf(src.ctx), n.t);
+      if (!box) return { files: [await save(src.canvas, files[0].name, '-trimmed', s.fmt)], rows: [size(src.canvas)], note: 'The whole image is one colour or see-through, so there is nothing to trim to. It is left as it is.' };
+      const [l, t] = [Math.max(0, box.x - n.m), Math.max(0, box.y - n.m)];
+      const [r, d] = [Math.min(src.w, box.x + box.w + n.m), Math.min(src.h, box.y + box.h + n.m)];
+      const { canvas, ctx } = newCanvas(r - l, d - t);
+      ctx.drawImage(src.canvas, -l, -t);
+      return { files: [await save(canvas, files[0].name, '-trimmed', s.fmt)], rows: [size(canvas), ['Cut from the left', unit(l, 'px')], ['Cut from the top', unit(t, 'px')], ['Cut from the right', unit(src.w - r, 'px')], ['Cut from the bottom', unit(src.h - d, 'px')]], note: l + t + (src.w - r) + (src.h - d) ? undefined : 'No plain or see-through edge was found, so the image is as it was.' };
+    },
+    about: {
+      seo: 'Trim Image Borders: Autocrop Empty Edges',
+      intro: 'Trim an image by itself: edges that are transparent or have the colour of the top left pixel are cut away, with a tolerance and a margin to leave.',
+      notes: ['The colour of the top left pixel counts as background. Rows and columns that hold nothing else are cut away.', 'Tolerance 0 cuts only the exact colour. Raise it for scans and JPEGs, where the background is not quite even.', 'The margin keeps that many pixels of the old edge on every side, as far as the image has them.', 'An image of one colour is left as it is.'],
+      example: '800 × 560 px with a white margin\n640 × 420 px',
+      faq: [['A thin edge stays. What helps?', 'Raise the tolerance. Shadows and JPEG noise near the edge differ slightly from the background.'], ['Does it cut inside the picture?', 'No. It only moves the four edges inwards until each one touches something.'], PRIVATE],
+    },
+  },
+  'screenshot-beautifier': {
+    files: one,
+    fields: [select('bg', 'Background', [['sunset', 'Sunset'], ['ocean', 'Ocean'], ['violet', 'Violet'], ['mint', 'Mint'], ['slate', 'Slate'], ['c', 'Plain colour']]), color('c', 'Colour', '#e9eef5', { when: (r) => r.bg === 'c' }), num('p', 'Padding (% of the width)', 8, { min: 0, max: 40 }), num('r', 'Round corners (px)', 12, { min: 0, max: 400 }), num('s', 'Shadow (0 to 100)', 50, { min: 0, max: 100 }), check('w', 'Window bar with three dots', true), format],
+    run: async ({ files, n, s, b }) => {
+      const src = await draw(files[0]);
+      const pad = Math.round((src.w * n.p) / 100);
+      const bar = b.w ? Math.round(Math.min(56, Math.max(24, src.w * 0.04))) : 0;
+      const [w, h] = [src.w + 2 * pad, src.h + bar + 2 * pad];
+      if (capSize(w, h).capped) throw new Error('With this padding the image is too large for the browser. Use less padding.');
+      const { canvas, ctx } = newCanvas(w, h);
+      const g = ctx.createLinearGradient(0, 0, w, h);
+      const stops = GRADIENTS[s.bg] ?? [s.c, s.c];
+      stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c));
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, w, h);
+      const card = () => { ctx.beginPath(); ctx.roundRect(pad, pad, src.w, src.h + bar, n.r); };
+      ctx.save();
+      if (n.s && pad) { ctx.shadowColor = `rgb(0 0 0 / ${(n.s / 100) * 0.6})`; ctx.shadowBlur = pad * 0.6; ctx.shadowOffsetY = pad * 0.2; }
+      card();
+      ctx.fillStyle = '#ffffff';
+      ctx.fill();
+      ctx.restore();
+      card();
+      ctx.clip();
+      if (bar) {
+        ctx.fillStyle = '#ebebed';
+        ctx.fillRect(pad, pad, src.w, bar);
+        ['#ff5f57', '#febc2e', '#28c840'].forEach((c, i) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(pad + bar * (0.6 + i * 0.55), pad + bar / 2, bar * 0.17, 0, 7); ctx.fill(); });
+      }
+      ctx.drawImage(src.canvas, pad, pad + bar);
+      return { files: [await save(canvas, files[0].name, '-framed', s.fmt)], rows: [size(canvas)] };
+    },
+    about: {
+      seo: 'Screenshot Beautifier: Gradient, Shadow, Frame',
+      intro: 'Put a screenshot on a gradient or a plain colour with padding, round corners, a soft shadow and a window bar, at the resolution it already has.',
+      notes: ['The screenshot is not scaled, so text stays as sharp as it was. The background is added around it.', 'Padding is a share of the width, so the frame looks the same on small and large screenshots.', 'The window bar is drawn above the screenshot and makes the picture a little taller.'],
+      faq: [['Which format should I save?', 'PNG keeps text sharp. JPEG is smaller but smears fine letters a little.'], ['Can I use my own background colour?', 'Yes. Choose “Plain colour” and pick one.'], PRIVATE],
+    },
+  },
+  'social-media-image-resizer': {
+    files: one,
+    fields: [check('ig', 'Instagram post, 1080 × 1080', true), check('ip', 'Instagram portrait, 1080 × 1350', false), check('is', 'Instagram story, 1080 × 1920', true), check('x', 'X post, 1600 × 900', true), check('fb', 'Facebook post, 1200 × 630', false), check('li', 'LinkedIn post, 1200 × 627', false), check('yt', 'YouTube thumbnail, 1280 × 720', false), check('pin', 'Pinterest pin, 1000 × 1500', false), check('og', 'Link preview (Open Graph), 1200 × 630', true), select('m', 'Fit', [['x', 'Fill the shape and cut the rest'], ['b', 'Whole picture on a blurred copy'], ['c', 'Whole picture on a colour']]), color('c', 'Colour', '#ffffff', { when: (r) => r.m === 'c' }), format],
+    run: async ({ files, s, b }) => {
+      const chosen = Object.keys(SOCIAL).filter((k) => b[k]);
+      if (!chosen.length) throw new Error('Tick at least one size.');
+      const rows: NonNullable<Out['table']>['rows'] = [];
+      const out = [];
+      for (const k of chosen) {
+        const [slug, w, h] = SOCIAL[k];
+        // ponytail: decodes the picture once per size; draw it once and share it if this gets slow.
+        const r = await specs['fit-image-to-size'].run({ files, n: { w, h }, s: { p: 'own', m: s.m, c: s.c, fmt: s.fmt }, b: {} });
+        const name = outputName(files[0].name, s.fmt, `-${slug}-${w}x${h}`);
+        out.push({ name, blob: r.files![0].blob });
+        rows.push([name, `${w} × ${h} px`]);
+      }
+      return { files: out, rows: [['Pictures', out.length]], table: { head: ['File', 'Size'], rows } };
+    },
+    about: {
+      seo: 'Social Media Image Resizer: All Sizes at Once',
+      intro: 'Resize one picture for Instagram, X, Facebook, LinkedIn, YouTube and Pinterest at once: tick the sizes and get one file for each of them.',
+      notes: ['“Fill the shape” enlarges the picture until the shape is full and cuts what sticks out, evenly from both sides.', 'The other two choices keep the whole picture and fill the empty space with a blurred copy or a colour.', 'The sizes are the ones the networks recommend at the time of writing. They show other sizes too, only less sharp or cropped.'],
+      faq: [['Which size is the link preview?', '1200 × 630 px. Facebook, LinkedIn, chat apps and most other sites read it from the Open Graph tags of a page.'], ['My subject is cut off. What can I do?', 'Choose a fit that keeps the whole picture, or crop it yourself first with the image cropper.'], PRIVATE],
+    },
+  },
+  'image-opacity-changer': {
+    files: one,
+    fields: [num('o', 'Opacity (%)', 50, { min: 0, max: 100 }), select('fmt', 'Save as', [['image/png', 'PNG'], ['image/webp', 'WebP']], undefined, { hint: 'JPEG cannot be see-through, so it is not offered.' })],
+    run: async ({ files, n, s }) => {
+      const src = await draw(files[0]);
+      const p = pixelsOf(src.ctx);
+      for (let i = 3; i < p.data.length; i += 4) p.data[i] *= n.o / 100;
+      return { files: [await save(paint(p), files[0].name, `-${Math.round(n.o)}pct`, s.fmt)], rows: [size(src.canvas), ['Opacity', percent(n.o, 1)]] };
+    },
+    about: {
+      seo: 'Image Opacity Changer: Make a Picture Transparent',
+      intro: 'Change the opacity of an image: make a logo, stamp or photo partly transparent by a percentage and save it as a PNG or WebP that keeps it.',
+      notes: ['The transparency of every pixel is multiplied by the percentage, so parts that were see-through before stay so.', '100 per cent changes nothing and 0 makes the whole picture invisible.', 'JPEG has no transparency, so the result is saved as PNG or WebP.'],
+      faq: [['What is a good value for a watermark?', '20 to 40 per cent is visible without hiding the picture below.'], ['Why does my picture look paler, not see-through?', 'The viewer shows a white background behind it. Put it on something coloured to see the effect.'], PRIVATE],
+    },
+  },
+  'image-histogram': {
+    files: one,
+    fields: [],
+    run: async ({ files }) => {
+      const h = histogram(pixelsOf((await draw(files[0])).ctx));
+      if (!h.n) throw new Error('The image is fully see-through, so there is nothing to measure. Choose another one.');
+      const mean = h.l.reduce((a, v, i) => a + v * i, 0) / h.n;
+      const [low, high] = [(h.l[0] + h.l[1] + h.l[2]) / h.n, (h.l[253] + h.l[254] + h.l[255]) / h.n];
+      // The ends are left out of the scale, so that a clipped sky does not flatten everything else.
+      const top = Math.max(...[h.r, h.g, h.b, h.l].flatMap((c) => c.slice(1, 255))) || h.n;
+      const shape = (c: number[], fill: string) => `<path d="M0,160${c.map((v, i) => `L${i * 2 + 1},${(160 - Math.min(1, v / top) * 156).toFixed(1)}`).join('')}L512,160Z" fill="${fill}" fill-opacity="0.45"/>`;
+      return { rows: [['Verdict', mean < 80 ? 'Underexposed' : mean > 175 ? 'Overexposed' : 'Balanced'], ['Mean brightness (0 to 255)', Math.round(mean * 10) / 10], ['Clipped shadows', percent(low * 100, 2)], ['Clipped highlights', percent(high * 100, 2)]], svg: `<svg xmlns="http://www.w3.org/2000/svg" width="512" height="160" viewBox="0 0 512 160"><title>Histogram</title><rect width="512" height="160" fill="#ffffff"/>${shape(h.l, '#6f6f6f')}${shape(h.r, '#e5484d')}${shape(h.g, '#30a46c')}${shape(h.b, '#3e63dd')}<path d="M0,159.5H512" stroke="#999999"/></svg>` };
+    },
+    about: {
+      seo: 'Image Histogram: RGB and Brightness of a Photo',
+      intro: 'See the histogram of a photo: how red, green, blue and brightness are spread from dark to light, with the share of clipped shadows and highlights.',
+      notes: ['Dark tones are on the left and light ones on the right. The height shows how many pixels have that tone.', 'Clipped means brightness 0 to 2 or 253 to 255, where no detail is left to bring back.', 'The verdict is a rule of thumb: a mean below 80 counts as underexposed and above 175 as overexposed. A night scene is rightly dark.', 'Grey is brightness, weighted as the eye sees it. Fully see-through pixels are left out.'],
+      faq: [['What does a good histogram look like?', 'There is no single shape. It should not pile up at either end unless the scene is meant to be very dark or very bright.'], ['Why is one colour further right than the others?', 'The picture has a cast of that colour in its light parts, such as red at sunset.'], PRIVATE],
+    },
+  },
+  'photo-to-sketch': effect('-sketch', [pos('r', 'Strength (px)', 6, { max: 100 }), num('d', 'Darkness (0 to 100)', 50, { min: 0, max: 100 }), check('c', 'Colour pencils', false)], (p, { n, b }) => {
+    // Colour dodge of the grey picture with its blurred negative: grey ÷ blurred grey. Flat areas turn white and edges stay.
+    const g = mapPixels(p, (r, gr, bl) => { const v = luma(r, gr, bl); return [v, v, v]; });
+    const soft = blur(g, n.r);
+    const out = blank(p.width, p.height);
+    for (let i = 0; i < p.data.length; i += 4) {
+      const k = Math.min(1, g.data[i] / Math.max(1, soft.data[i])) ** (1 + n.d / 50);
+      for (let c = 0; c < 3; c++) out.data[i + c] = 255 * k + (b.c ? p.data[i + c] * (1 - k) : 0);
+      out.data[i + 3] = p.data[i + 3];
+    }
+    return out;
+  }, {
+    seo: 'Photo to Sketch: Pencil Drawing from a Picture',
+    intro: 'Turn a photo into a pencil sketch in your browser, with control over the width and darkness of the lines, in grey or with colour pencils.',
+    notes: ['The grey picture is divided by a blurred copy of itself, the colour dodge that photo editors use for this effect.', 'Even areas turn white like paper, and lines stay where light meets dark.', 'More strength gives wider, softer strokes. More darkness makes faint lines stronger.'],
+    faq: [['Which photos work best?', 'Clear outlines on a calm background, such as portraits, buildings and objects.'], ['The result is nearly white. What helps?', 'Raise the darkness, then the strength. Photos with little contrast give faint lines.'], PRIVATE],
+  }),
+  'image-vignette': effect('-vignette', [select('m', 'Corners', [['d', 'Darker'], ['l', 'Lighter']]), num('a', 'Amount (%)', 50, { min: 0, max: 100 }), num('z', 'Size of the clear middle (%)', 50, { min: 0, max: 100 }), num('f', 'Softness (%)', 50, { min: 0, max: 100 })], (p, { n, s }) => {
+    const out = blank(p.width, p.height);
+    out.data.set(p.data);
+    for (let y = 0, i = 0; y < p.height; y++) for (let x = 0; x < p.width; x++, i += 4) {
+      // 0 in the middle, 1 in the corners.
+      const d = Math.hypot((x + 0.5) / p.width - 0.5, (y + 0.5) / p.height - 0.5) / Math.SQRT1_2;
+      const t = Math.min(1, Math.max(0, (d - n.z / 100) / Math.max(0.001, n.f / 100)));
+      const k = (n.a / 100) * t * t * (3 - 2 * t);
+      for (let c = 0; c < 3; c++) out.data[i + c] = s.m === 'l' ? p.data[i + c] + (255 - p.data[i + c]) * k : p.data[i + c] * (1 - k);
+    }
+    return out;
+  }, {
+    seo: 'Vignette Image: Darken or Lighten the Corners',
+    intro: 'Add a vignette to a photo: darken or lighten it towards the corners, with the amount, the size of the clear middle and the softness you choose.',
+    notes: ['The middle stays as it is up to the chosen size, measured from the centre to the corners.', 'Softness is how far the change takes to reach its full amount. With 0 the edge is hard.', 'Dark corners draw the eye to the middle. Light ones give a faded, old look.'],
+    faq: [['How much is enough?', 'For photos 20 to 40 per cent is hardly noticed and still works. More looks like an effect.'], ['Can I remove a vignette from a lens?', 'Partly. Choose “Lighter” with a small amount and a large softness.'], PRIVATE],
+  }),
+  'image-noise': effect('-noise', [select('m', 'Kind', [['g', 'Film grain (grey)'], ['c', 'Colour noise']]), num('a', 'Amount (%)', 20, { min: 0, max: 100 }), num('s', 'Seed', 1, { min: 0, max: 999999, int: true, hint: 'The same seed gives the same grain again.' })], (p, { n, s }) => addNoise(p, n.a, s.m === 'c', n.s), {
+    seo: 'Add Noise to Image: Film Grain or Colour Noise',
+    intro: 'Add film grain or colour noise to an image, with the amount you choose and a seed, so that the same settings give exactly the same picture again.',
+    notes: ['Film grain makes each pixel a little lighter or darker. Colour noise shifts red, green and blue each on their own.', 'Small shifts are more frequent than large ones, as in real grain.', 'A little grain hides the bands in smooth gradients and takes the plastic look off rendered pictures.', 'Save as PNG to keep the grain exactly. JPEG smears it and makes the file large.'],
+    faq: [['What is the seed for?', 'It starts the random numbers. Change it for a different pattern, or keep it to repeat a result.'], ['How much grain looks natural?', '5 to 15 per cent for a film look. More reads as an effect.'], PRIVATE],
+  }),
+  'gif-frame-extractor': {
+    files: { accept: '.gif,image/gif', label: 'GIF', sample: () => specs['gif-speed-changer'].files!.sample() },
+    fields: [],
+    run: async ({ files }) => {
+      const bytes = new Uint8Array(await files[0].arrayBuffer());
+      // The times as the file states them. Browsers report 100 ms for anything of 10 ms or less.
+      const g = gifTimes(bytes);
+      const Decoder = (globalThis as { ImageDecoder?: GifDecoder }).ImageDecoder;
+      if (!Decoder) throw new Error('This browser cannot take a GIF apart. Use a current version of Chrome, Edge or Firefox.');
+      const d = new Decoder({ data: bytes.buffer, type: 'image/gif' });
+      await d.tracks.ready;
+      await d.completed;
+      const count = d.tracks.selectedTrack?.frameCount ?? 0;
+      if (!count) throw new Error('No picture was found in this GIF. The file may be damaged.');
+      const rows: NonNullable<Out['table']>['rows'] = [];
+      const out = [];
+      let total = 0;
+      for (let i = 0; i < Math.min(count, 300); i++) {
+        const { image } = await d.decode({ frameIndex: i });
+        const { canvas, ctx } = newCanvas(image.displayWidth, image.displayHeight);
+        ctx.drawImage(image, 0, 0);
+        const ms = g.delays.length === count ? g.delays[i].ms : Math.round((image.duration ?? 0) / 1000);
+        image.close();
+        out.push(await save(canvas, files[0].name, `-frame-${String(i + 1).padStart(3, '0')}`));
+        rows.push([i + 1, ms]);
+        total += ms;
+      }
+      d.close();
+      return { files: out, rows: [['Pictures', count], ['Size', `${g.width} × ${g.height} px`], ['Length of these pictures', unit(total / 1000, 's', 2)]], table: { caption: 'How long each picture is shown', head: ['Picture', 'Time (ms)'], rows }, note: count > 300 ? 'This GIF has more than 300 pictures. Only the first 300 are taken out.' : undefined };
+    },
+    about: {
+      seo: 'GIF Frame Extractor: Split a GIF into PNG Files',
+      intro: 'Extract every frame of an animated GIF as a PNG file in your browser, with a table of how long each one is shown, and download them as a ZIP.',
+      notes: ['Each picture is saved as you see it while the GIF plays, in full size, also where the file stores only the part that changes.', 'The times are those written in the file. Browsers play anything of 10 ms or less at 100 ms.', 'PNG keeps the colours exactly. At most 300 pictures are taken out of one GIF.', 'It needs a browser that can decode single pictures of an animation: current Chrome, Edge and Firefox can.'],
+      faq: [['How do I put the pictures together again?', 'Open them in the GIF maker on this site, in the order of their numbers.'], ['Why are some pictures the same?', 'Many GIFs repeat a picture to hold it for longer.'], ['Is my GIF uploaded?', 'No. It is taken apart in this tab.']],
+    },
+  },
+  'compress-image-to-size': {
+    files: {
+      accept: IMG, multiple: true, label: 'Images',
+      // A large, busy picture, so the sample has something to squeeze.
+      sample: async () => {
+        const src = await draw(await sampleImage());
+        const { canvas, ctx } = newCanvas(1600, 1050);
+        ctx.drawImage(src.canvas, 0, 0, 1600, 1050);
+        for (let i = 0; i < 6000; i++) { ctx.fillStyle = `hsl(${(i * 47) % 360} 70% 60% / 0.35)`; ctx.fillRect((i * 7919) % 1600, (i * 104729) % 1050, 6, 6); }
+        return [new File([await canvasBlob(canvas, 'image/png')], 'sample-large.png', { type: 'image/png' })];
+      },
+    },
+    fields: [select('k', 'Target size', [['20', '20 KB'], ['50', '50 KB'], ['100', '100 KB'], ['200', '200 KB'], ['500', '500 KB'], ['own', 'Another size']], '100'), num('kb', 'Size (KB)', 100, { gt: 0, max: 100000, when: (r) => r.k === 'own' }), select('u', 'One KB is', [['1000', '1000 bytes'], ['1024', '1024 bytes']], undefined, { hint: 'With 1000 the file fits either way of counting. 1024 allows a little more.' }), select('fmt', 'Save as', [['image/jpeg', 'JPEG'], ['image/webp', 'WebP']])],
+    run: async ({ files, n, s }) => {
+      const limit = Math.floor((s.k === 'own' ? n.kb : Number(s.k)) * Number(s.u));
+      const fmt = s.fmt as RasterFormat;
+      const done: { name: string; before: number; size: number; q: number; w: number; h: number; from: number }[] = [];
+      const out = [];
+      for (const f of files.slice(0, 50)) {
+        const src = await draw(f);
+        let [w, h, q] = [src.w, src.h, 0];
+        let best: Blob | undefined;
+        if (f.size <= limit) out.push({ name: f.name, blob: f as Blob });
+        else {
+          for (let round = 0; round < 40 && !best; round++) {
+            const { canvas, ctx } = newCanvas(w, h);
+            // JPEG has no transparency; without this, see-through parts turn black.
+            if (fmt === 'image/jpeg') { ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h); }
+            ctx.drawImage(src.canvas, 0, 0, w, h);
+            const low = await canvasBlob(canvas, fmt, 0.3);
+            if (low.size > limit) {
+              if (w === 1 && h === 1) break;
+              // Bytes follow the number of pixels, so the sides follow its square root. A little less gets there in fewer rounds.
+              const k = Math.min(0.9, Math.sqrt(limit / low.size) * 0.95);
+              w = Math.max(1, Math.round(w * k));
+              h = Math.max(1, Math.round(h * k));
+              continue;
+            }
+            best = low;
+            q = 0.3;
+            const top = await canvasBlob(canvas, fmt, 0.95);
+            if (top.size <= limit) { best = top; q = 0.95; }
+            else for (let i = 0, lo = 0.3, hi = 0.95; i < 8; i++) {
+              const mid = (lo + hi) / 2;
+              const b = await canvasBlob(canvas, fmt, mid);
+              if (b.size <= limit) { best = b; q = mid; lo = mid; } else hi = mid;
+            }
+          }
+          if (!best) throw new Error('This target is too small for a picture of any size. Choose a larger one.');
+          out.push({ name: outputName(f.name, fmt, '-compressed'), blob: best });
+        }
+        done.push({ name: f.name, before: f.size, size: best?.size ?? f.size, q, w, h, from: src.w });
+      }
+      const d = done[0];
+      const kept = done.filter((x) => !x.q).length;
+      const shrunk = done.filter((x) => x.w < x.from).length;
+      return {
+        files: out,
+        rows: done.length === 1
+          ? [['Limit', unit(limit, 'bytes')], ['Size before', unit(d.before, 'bytes')], ['Size now', unit(d.size, 'bytes')], ...(d.q ? [['Quality', percent(d.q * 100, 0)] as [string, ReturnType<typeof unit>]] : []), ['Pixel size', `${d.w} × ${d.h} px`]]
+          : [['Limit', unit(limit, 'bytes')], ['Pictures', done.length], ['Largest result', unit(Math.max(...done.map((x) => x.size)), 'bytes')]],
+        table: done.length > 1 ? { caption: 'Each picture', head: ['File', 'Before (bytes)', 'Now (bytes)', 'Quality (%)', 'Pixel size'], rows: done.map((x) => [x.name, x.before, x.size, x.q ? Math.round(x.q * 100) : '', `${x.w} × ${x.h} px`]) } : undefined,
+        note: [kept === done.length ? 'Every file already fits the limit, so nothing was changed.' : kept ? 'Files that already fit the limit are given back unchanged.' : '', shrunk ? 'Even the lowest quality was over the limit, so the picture was made smaller in pixels until it fitted.' : '', files.length > 50 ? 'Only the first 50 images are used.' : ''].filter(Boolean).join(' ') || undefined,
+      };
+    },
+    about: {
+      seo: 'Compress Image to 100 KB, 50 KB or Any Size',
+      intro: 'Compress an image to a size in KB: the picture is saved at the best quality that fits under 20, 50, 100, 200 or 500 KB, or any limit you type.',
+      notes: ['The quality is searched in eight steps, so the file comes out as close under the limit as the picture allows.', 'When even the lowest quality is too large, the picture is made smaller in pixels, step by step, until it fits.', 'The result is never over the limit. One KB counts as 1000 bytes unless you choose 1024.', 'A file that already fits is given back unchanged.'],
+      faq: [['Why did my picture get fewer pixels?', 'The limit was too small for its full size, even at low quality. A larger limit keeps every pixel.'], ['JPEG or WebP?', 'JPEG is accepted by every form. WebP looks better at the same size, where it is allowed.'], PRIVATE],
+    },
+  },
+  'add-text-to-image': {
+    files: one,
+    fields: [area('t', 'Text', 'Summer on the hill\nJuly 2026', { optional: true, rows: 3 }), select('m', 'Place', [['tl', 'Top left'], ['tc', 'Top middle'], ['tr', 'Top right'], ['ml', 'Middle left'], ['mc', 'Middle'], ['mr', 'Middle right'], ['bl', 'Bottom left'], ['bc', 'Bottom middle'], ['br', 'Bottom right']], 'bc'), num('g', 'Margin (% of the width)', 4, { min: 0, max: 45 }), num('z', 'Size (% of the width)', 7, { min: 0.5, max: 50 }), select('f', 'Font', [['Arial, Helvetica, sans-serif', 'Sans-serif'], ['Georgia, "Times New Roman", serif', 'Serif'], ['"Courier New", monospace', 'Monospace'], ['Impact, "Arial Black", sans-serif', 'Impact']]), check('w', 'Bold', true), color('c', 'Colour', '#ffffff'), select('k', 'Behind the text', [['o', 'Outline'], ['b', 'Translucent band'], ['n', 'Nothing']]), color('o', 'Outline or band colour', '#000000', { when: (r) => r.k !== 'n' }), num('a', 'Opacity (%)', 100, { min: 1, max: 100 }), format],
+    run: async ({ files, n, s, b }) => {
+      const { canvas, ctx, w, h } = await draw(files[0]);
+      if (!s.t.trim()) return { files: [await save(canvas, files[0].name, '-text', s.fmt)], rows: [size(canvas)], note: 'Type the text to put on the picture.' };
+      const px = Math.max(4, (w * n.z) / 100);
+      const m = (w * n.g) / 100;
+      ctx.font = `${b.w ? 700 : 400} ${px}px ${s.f}`;
+      const lines = wrap(ctx, s.t.trim(), Math.max(px, w - 2 * m));
+      const lh = px * 1.25;
+      const [v, a] = [s.m[0], s.m[1]];
+      const x = a === 'l' ? m : a === 'r' ? w - m : w / 2;
+      const top = v === 't' ? m : v === 'b' ? h - m - lines.length * lh : (h - lines.length * lh) / 2;
+      ctx.textAlign = a === 'l' ? 'left' : a === 'r' ? 'right' : 'center';
+      ctx.textBaseline = 'middle';
+      if (s.k === 'b') {
+        ctx.globalAlpha = (n.a / 100) * 0.55;
+        ctx.fillStyle = s.o;
+        ctx.fillRect(0, top - px * 0.2, w, lines.length * lh + px * 0.4);
+      }
+      ctx.globalAlpha = n.a / 100;
+      ctx.lineJoin = 'round';
+      ctx.lineWidth = px / 8;
+      ctx.strokeStyle = s.o;
+      ctx.fillStyle = s.c;
+      lines.forEach((l, i) => { const y = top + (i + 0.5) * lh; if (s.k === 'o') ctx.strokeText(l, x, y); ctx.fillText(l, x, y); });
+      return { files: [await save(canvas, files[0].name, '-text', s.fmt)], rows: [size(canvas), ['Lines', lines.length]], note: lines.length * lh > h ? 'The text is taller than the picture. Make it smaller or shorter.' : undefined };
+    },
+    about: {
+      seo: 'Add Text to Image: Caption a Photo Online',
+      intro: 'Add text to an image: write a caption of one or several lines in any of nine places, with font, size, colour and an outline or band to keep it readable.',
+      notes: ['The size and the margin follow the width, so the caption looks alike on small and large pictures.', 'Lines that are too long wrap by themselves, and a line break starts a new line.', 'An outline or a band behind the text keeps it readable on a busy photo.', 'Impact is on most computers. Phones without it use a similar bold font.'],
+      faq: [['Can I add two different texts?', 'Add the first one, save, then open the result here again for the second.'], ['Can I use emoji?', 'Yes. They look as on your device.'], PRIVATE],
+    },
+  },
+  'image-channel-splitter': {
+    files: one,
+    fields: [check('c', 'Tint each file in the colour of its channel', false)],
+    run: async ({ files, b }) => {
+      const src = await draw(files[0]);
+      const p = pixelsOf(src.ctx);
+      let clear = false;
+      for (let i = 3; i < p.data.length && !clear; i += 4) clear = p.data[i] < 255;
+      const out = [];
+      for (const [c, name] of (['-red', '-green', '-blue', '-alpha'] as const).slice(0, clear ? 4 : 3).entries()) {
+        const o = blank(p.width, p.height);
+        for (let i = 0; i < p.data.length; i += 4) {
+          const v = p.data[i + c];
+          if (b.c && c < 3) o.data[i + c] = v;
+          else o.data[i] = o.data[i + 1] = o.data[i + 2] = v;
+          o.data[i + 3] = 255;
+        }
+        out.push(await save(paint(o), files[0].name, name));
+      }
+      return { files: out, rows: [size(src.canvas), ['Files', out.length]], note: clear ? undefined : 'The picture has no see-through parts, so there is no alpha file.' };
+    },
+    about: {
+      seo: 'Image Channel Splitter: Red, Green, Blue, Alpha',
+      intro: 'Split an image into its colour channels: red, green, blue and alpha each come back as a greyscale PNG, or tinted in their own colour, for textures and masks.',
+      notes: ['In each file white means the channel is full at that point and black means it is empty.', 'The alpha file is made only when the picture has see-through parts.', 'The files are PNG, so every value is kept exactly.', 'Fully see-through pixels have no colour left, so they are black in the colour files.'],
+      faq: [['What is a channel?', 'A screen mixes every colour from red, green and blue light. A channel is the share of one of them at each pixel.'], ['How do I use the alpha file?', 'As a mask: white is solid and black is see-through.'], PRIVATE],
+    },
+  },
+  'image-edge-detector': effect('-edges', [num('t', 'Threshold (0 to 100)', 10, { min: 0, max: 100 }), num('r', 'Blur first (px)', 1, { min: 0, max: 20 }), select('m', 'Look', [['w', 'White lines on black'], ['b', 'Black lines on white']]), check('h', 'Pure black and white', false)], (p, { n, s, b }) => {
+    const g = n.r > 0 ? blur(p, n.r) : p;
+    const { width: w, height: h } = p;
+    const v = new Float32Array(w * h);
+    for (let i = 0; i < w * h; i++) v[i] = luma(g.data[i * 4], g.data[i * 4 + 1], g.data[i * 4 + 2]);
+    // Pixels past the edge repeat the edge, so the frame itself is not an outline.
+    const at = (x: number, y: number) => v[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))];
+    const out = blank(w, h);
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const gx = at(x + 1, y - 1) + 2 * at(x + 1, y) + at(x + 1, y + 1) - at(x - 1, y - 1) - 2 * at(x - 1, y) - at(x - 1, y + 1);
+      const gy = at(x - 1, y + 1) + 2 * at(x, y + 1) + at(x + 1, y + 1) - at(x - 1, y - 1) - 2 * at(x, y - 1) - at(x + 1, y - 1);
+      // Sobel across a step from black to white is 4 × 255, which is shown as full strength.
+      let e = Math.min(255, Math.hypot(gx, gy) / 4);
+      e = e < n.t * 2.55 ? 0 : b.h ? 255 : e;
+      const i = (y * w + x) * 4;
+      out.data[i] = out.data[i + 1] = out.data[i + 2] = s.m === 'b' ? 255 - e : e;
+      out.data[i + 3] = 255;
+    }
+    return out;
+  }, {
+    seo: 'Image Edge Detector: Outlines from a Photo',
+    intro: 'Detect the edges in an image with the Sobel operator: outlines come out as white lines on black or as black line art on white, with a threshold and a blur.',
+    notes: ['The Sobel operator measures how fast the brightness changes at each pixel, across and down.', 'A higher threshold drops faint edges, which removes noise and texture.', 'A slight blur first calms grain, so the lines are cleaner.', 'Pure black and white gives hard lines without greys.'],
+    faq: [['The result is full of specks. What helps?', 'Raise the blur to 2 or 3 px, then raise the threshold.'], ['Can I print it as a colouring page?', 'Yes. Choose black lines on white and pure black and white.'], PRIVATE],
+  }),
 };
 
 export default specs;

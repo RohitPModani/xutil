@@ -103,7 +103,7 @@ try {
     const list = (await import('./browser-cases.mjs')).default;
     const t = await tab();
     const engine = `const E = await import('/src/specs/engine.ts');
-      const specs = Object.assign({}, ...(await Promise.all(['imageFiles', 'audioFiles', 'pdfFiles', 'files', 'documents'].map(f => import('/src/specs/' + f + '.ts').then(m => m.default, () => ({}))))));`;
+      const specs = Object.assign({}, ...(await Promise.all(${JSON.stringify([...new Set(tools.filter((x) => x.spec && list[x.slug]).map((x) => x.file))])}.map(f => import('/' + f).then(m => m.default, () => ({}))))));`;
     const slugs = (await t.run(`(async () => { ${engine} return Object.keys(specs); })()`)).filter(wanted);
     let runs = 0;
     const queue = [...slugs];

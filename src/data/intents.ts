@@ -18,6 +18,7 @@ export const INTENTS: [RegExp, ...string[]][] = [
   [/over ?weight|under ?weight|healthy weight/, 'bmi-calculator', 'ideal-weight-calculator'],
   [/(when|what time).*(sleep|wake|bed)/, 'sleep-calculator'],
   [/(baby|pregnan|conceiv).*(due|when|date)|due date/, 'due-date-calculator'],
+  [/(image|photo|picture|jpe?g|png).*\d ?(kb|mb)\b/, 'compress-image-to-size', 'image-compressor'],
   [/(make|create|shrink|reduce|compress).*(image|photo|picture|jpe?g|png).*(small|size|kb|mb)|(image|photo|picture).*(smaller|too (big|large))/, 'image-compressor', 'image-resizer'],
   [/(jpe?g|png|webp|heic|avif|gif|bmp) (to|into|2) (jpe?g|png|webp|avif)/, 'image-converter'],
   [/(jpe?g|png|images?|photos?|pictures?) (to|into|2|as) (a )?pdf/, 'images-to-pdf'],

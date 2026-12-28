@@ -8,7 +8,7 @@ const hexOf = (c: Rgb) => rgbToHex(...c);
 const lin = (v: number) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4);
 const gam = (v: number) => 255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
 const lum = (hex: string) => { const [r, g, b] = rgb(hex).map(lin); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
-const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+export const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
 const hsl = (h: number, s: number, l: number): string => {
   const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
   const f = (n: number) => { const k = (n + (((h % 360) + 360) % 360) / 30) % 12; return 255 * (l / 100 - a * Math.max(-1, Math.min(k - 3, 9 - k, 1))); };
@@ -66,7 +66,7 @@ const hslOf = (hex: string) => rgbToHslExact(...rgb(hex));
 const anyC = (k: string, label: string, v: string): FieldDef => text(k, label, v, { hint: 'Hex, rgb, hsl, hsv, cmyk, oklch or a CSS name.' });
 /** Colour blindness matrices for linear RGB (Machado, Oliveira and Fernandes 2009, full severity). */
 const blind = (hex: string, m: number[]) => { const c = rgb(hex).map(lin); return hexOf([0, 3, 6].map((r) => gam(Math.min(1, Math.max(0, m[r] * c[0] + m[r + 1] * c[1] + m[r + 2] * c[2])))) as Rgb); };
-const css = (o: Record<string, string>, sel = '') => { const b = Object.entries(o).map(([k, v]) => `${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}: ${v};`); return sel ? `${sel} {\n${b.map((l) => `  ${l}`).join('\n')}\n}` : b.join('\n'); };
+export const css = (o: Record<string, string>, sel = '') => { const b = Object.entries(o).map(([k, v]) => `${k.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}: ${v};`); return sel ? `${sel} {\n${b.map((l) => `  ${l}`).join('\n')}\n}` : b.join('\n'); };
 const rgba = (hex: string, a: number) => `rgb(${rgb(hex).join(' ')} / ${fix(a, 2)})`;
 const bezier = (x1: number, y1: number, x2: number, y2: number) => (x: number) => {
   let [lo, hi] = [0, 1];
