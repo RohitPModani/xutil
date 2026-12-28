@@ -1,10 +1,11 @@
-import { useId, useRef, useState, type DragEvent } from 'react';
+import { useEffect, useId, useRef, useState, type DragEvent, type ReactNode } from 'react';
 import { FileUp, X } from 'lucide-react';
 import { Button, IconButton } from './Button';
 import { Callout } from './Panel';
 import { cn } from './cn';
 import { formatSize } from './format';
 import { matchesAccept } from './accept';
+import { takeCarried } from '../utils/carry';
 
 export interface FileDropProps {
   accept: string;
@@ -15,15 +16,19 @@ export interface FileDropProps {
    */
   onFiles?: (files: File[]) => void;
   onClear?: () => void;
-  /** Controlled value. Pass `null` to clear the chip from outside. */
-  file?: File | null;
+  /** Controlled value, one file or all of them. Pass `null` to clear the chip from outside. */
+  file?: File | File[] | null;
   label?: string;
   /** Replaces the generated list of accepted types in the hint, e.g. "text and code files". */
   hint?: string;
   /** Files above this size are rejected before they can lock up the tab. */
   maxSizeMB?: number;
   disabled?: boolean;
+  /** Files can be dropped on any part of the page. */
+  anywhere?: boolean;
   className?: string;
+  /** Makes the empty box one large button with this inside it, in place of the label and hint. */
+  children?: ReactNode;
 }
 
 const describeAccept = (accept: string) =>
@@ -36,12 +41,14 @@ const describeAccept = (accept: string) =>
 
 /**
  * Click or drop. Shows the chosen file's name and size, and a way to clear it.
- * Dropped files are checked against `accept` the same way picked ones are.
+ * Dropped files are checked against `accept` the same way picked ones are, and
+ * so are files that were dropped on the home page and brought to this tool.
  */
-export function FileDrop({ accept, onFile, onFiles, onClear, file: controlled, label = 'Choose a file', hint, maxSizeMB = 5, disabled, className }: FileDropProps) {
+export function FileDrop({ accept, onFile, onFiles, onClear, file: controlled, label = 'Choose a file', hint, maxSizeMB = 5, disabled, anywhere, className, children }: FileDropProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [internal, setInternal] = useState<File | null>(null);
-  const file = controlled === undefined ? internal : controlled;
+  const chosen = [(controlled === undefined ? internal : controlled) ?? []].flat();
+  const names = chosen.map((f) => f.name).join(', ');
   const [error, setError] = useState('');
   const [over, setOver] = useState(false);
   const id = useId();
@@ -54,7 +61,7 @@ export function FileDrop({ accept, onFile, onFiles, onClear, file: controlled, l
         ? `${onFiles ? f.name : 'That file'} is ${formatSize(f.size)}. The limit is ${maxSizeMB} MB.`
         : '';
 
-  const take = (list: FileList | null | undefined) => {
+  const take = (list: ArrayLike<File> | null | undefined) => {
     const files = Array.from(list ?? []);
     if (!files.length) return;
     if (inputRef.current) inputRef.current.value = '';
@@ -87,67 +94,96 @@ export function FileDrop({ accept, onFile, onFiles, onClear, file: controlled, l
     take(e.dataTransfer.files);
   };
 
-  return (
-    <div className={className}>
-      <div
-        onDragOver={(e) => {
+  // Once, when the tool opens.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(() => take(takeCarried(Boolean(onFiles))), []);
+
+  // Renewed on every render, for the `take` of that render.
+  useEffect(() => {
+    if (!anywhere || disabled) return;
+    const stop = new AbortController();
+    const on = (type: 'dragover' | 'dragleave' | 'drop', act: (e: globalThis.DragEvent) => void) => window.addEventListener(type, (e) => e.dataTransfer?.types.includes('Files') && act(e), { signal: stop.signal });
+    on('dragover', (e) => {
+      e.preventDefault();
+      setOver(true);
+    });
+    // Without a next element the pointer has left the window.
+    on('dragleave', (e) => !e.relatedTarget && setOver(false));
+    on('drop', (e) => {
+      e.preventDefault();
+      setOver(false);
+      take(e.dataTransfer!.files);
+    });
+    return () => stop.abort();
+  });
+
+  const zone = anywhere
+    ? undefined
+    : {
+        onDragOver: (e: DragEvent) => {
           e.preventDefault();
           if (!disabled) setOver(true);
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={onDrop}
-        className={cn(
-          'flex min-h-12 flex-wrap items-center gap-3 rounded-md border border-dashed px-3 py-2 transition-colors duration-150',
-          over ? 'border-primary bg-surface' : 'border-control/70',
-          disabled && 'opacity-60'
-        )}
-      >
-        <input
-          ref={inputRef}
-          id={id}
-          type="file"
-          accept={accept}
-          multiple={Boolean(onFiles)}
-          aria-label={label}
-          className="sr-only"
-          disabled={disabled}
-          onChange={(e) => {
-            // take() resets the input so picking the same file again still fires onChange.
-            take(e.target.files);
-          }}
-        />
-        {file ? (
-          <>
-            <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink" title={file.name}>
-              {file.name}
-              <span className="ml-2 text-muted">{formatSize(file.size)}</span>
-            </span>
-            {/* Only a caller that takes several files and still shows one as chosen gets this; no other caller is affected. */}
-            {onFiles && (
+        },
+        onDragLeave: () => setOver(false),
+        onDrop,
+      };
+
+  const input = (
+    <input
+      ref={inputRef}
+      id={id}
+      type="file"
+      accept={accept}
+      multiple={Boolean(onFiles)}
+      aria-label={label}
+      className="sr-only"
+      disabled={disabled}
+      onChange={(e) => {
+        // take() resets the input so picking the same file again still fires onChange.
+        take(e.target.files);
+      }}
+    />
+  );
+  const box = cn('border-dashed transition-colors duration-150', over ? 'border-primary bg-primary/10' : 'border-control/70', disabled && 'opacity-60');
+
+  return (
+    <div className={className}>
+      {children && !chosen.length ? (
+        <label {...zone} className={cn(box, 'relative block cursor-pointer rounded-lg border-2 outline-2 outline-offset-2 outline-primary hover:border-primary has-[:focus-visible]:outline')}>
+          {input}
+          {children}
+        </label>
+      ) : (
+        <div {...zone} className={cn(box, 'flex min-h-12 flex-wrap items-center gap-3 rounded-md border px-3 py-2')}>
+          {input}
+          {chosen.length ? (
+            <>
+              <span className="min-w-0 flex-1 truncate font-mono text-[13px] text-ink" title={names}>
+                {names}
+                <span className="ml-2 text-muted">{formatSize(chosen.reduce((n, f) => n + f.size, 0))}</span>
+              </span>
+              {/* Only a caller that takes several files and still shows one as chosen gets this; no other caller is affected. */}
+              {onFiles && (
+                <Button size="sm" disabled={disabled} onClick={() => inputRef.current?.click()} icon={<FileUp className="h-3.5 w-3.5" aria-hidden="true" />}>
+                  Add more
+                </Button>
+              )}
+              <IconButton label="Remove file" size="sm" onClick={clear} disabled={disabled}>
+                <X className="h-4 w-4" aria-hidden="true" />
+              </IconButton>
+            </>
+          ) : (
+            <>
               <Button size="sm" disabled={disabled} onClick={() => inputRef.current?.click()} icon={<FileUp className="h-3.5 w-3.5" aria-hidden="true" />}>
-                Add more
+                {label}
               </Button>
-            )}
-            <IconButton label="Remove file" size="sm" onClick={clear} disabled={disabled}>
-              <X className="h-4 w-4" aria-hidden="true" />
-            </IconButton>
-          </>
-        ) : (
-          <>
-            <Button
-              size="sm"
-              disabled={disabled}
-              onClick={() => inputRef.current?.click()}
-              icon={<FileUp className="h-3.5 w-3.5" aria-hidden="true" />}
-            >
-              {label}
-            </Button>
-            <span className="text-xs text-muted">
-              or drop {onFiles ? 'them' : 'it'} here · {hint ? `${hint} · ` : accept ? `${accept.replace(/\./g, '').replace(/,/g, ', ')} · ` : ''}up to {maxSizeMB} MB
-            </span>
-          </>
-        )}
-      </div>
+              <span className="text-xs text-muted">
+                or drop {onFiles ? 'them' : 'it'} here · {hint ? `${hint} · ` : accept ? `${accept.replace(/\./g, '').replace(/,/g, ', ')} · ` : ''}up to {maxSizeMB} MB
+              </span>
+            </>
+          )}
+        </div>
+      )}
       {error && (
         <Callout tone="error" className="mt-2">
           {error}

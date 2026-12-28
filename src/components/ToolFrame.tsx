@@ -5,6 +5,7 @@ import { anchor, groupOf } from '../data/groups';
 import { crossRelated } from '../data/related';
 import { guides } from '../data/guides';
 import type { SEODescriptionContent } from '../data/seo/types';
+import { takeCarried } from '../utils/carry';
 import { recordToolUse } from '../utils/shelf';
 import { LANG } from '../utils/text';
 import { renderMarkdown } from '../utils/markdown';
@@ -73,17 +74,24 @@ export function ToolFrame({ id, seo, share, children }: ToolFrameProps) {
 
   useEffect(() => recordToolUse(tool.id), [tool.id]);
 
-  // Something pasted into the search box goes straight into the tool it opened.
+  // Something pasted into the search box goes straight into the tool it opened,
+  // and so does the text of a file dropped on the home page if no file box took it.
   // ponytail: types into the first text box, which is the source on every tool
   // the box recognises text for; a tool with another layout would need a prop.
   const work = useRef<HTMLDivElement>(null);
   const paste = (useLocation().state as Asked | null)?.paste;
   useEffect(() => {
-    const el = paste && work.current?.querySelector<HTMLTextAreaElement | HTMLInputElement>('textarea:not([readonly]), input[type="text"], input:not([type])');
-    if (!el) return;
-    const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
-    Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(el, paste);
-    el.dispatchEvent(new Event('input', { bubbles: true }));
+    const type = (text: string) => {
+      const el = work.current?.querySelector<HTMLTextAreaElement | HTMLInputElement>('textarea:not([readonly]), input[type="text"], input:not([type])');
+      if (!el) return;
+      const proto = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
+      Object.getOwnPropertyDescriptor(proto, 'value')!.set!.call(el, text);
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+    };
+    // Effects run from the inside out: the tool's own file boxes have had their turn.
+    const [file] = takeCarried(true);
+    if (file) void file.text().then(type, () => {});
+    else if (paste) type(paste);
   }, [paste]);
 
   const jsonLd: Record<string, unknown>[] = [

@@ -3530,7 +3530,6 @@
   "Mjod2wa5": "XUtil：1,000+ 款免费在线工具和计算器",
   "G4fRQqKv": "1,000 多款免费工具和计算器，涵盖 PDF、照片、理财、数学、科学、文本和代码。全部在浏览器中运行：无需上传，无需注册，没有广告。",
   "jg1Lt5PV": "{0} 款免费工具。说出你的需求。",
-  "MZaJfn80": "计算器、转换器、PDF 和照片工具、计时器、游戏等。一切都在浏览器中运行，文件和数字只留在你的设备上。",
   "LuXuMz8Z": "全部工具 A 到 Z：计算器、转换器、PDF | XUtil",
   "r4cpmpey": "按名称列出 XUtil 上的所有工具：计算器、单位换算器，PDF、图片、音频和文件工具，文本工具、游戏和网页工具。",
   "s5CrMItO": "全部工具",
@@ -3545,7 +3544,8 @@
   "qiSC1x8c": "XUtil 能离线使用吗？能在手机上用吗？",
   "2ZvtNFPZ": "可以。XUtil 是一款渐进式 Web 应用，可在手机、平板和电脑上使用。网站加载完成后，没有网络也能继续使用这些工具。",
   "Psc0Jrhl": "XUtil 是开源的吗？",
-  "zMTetDQz": "是的。代码托管在 GitHub 上：github.com/RohitPModani/xutil，采用 MIT 许可证。"
+  "zMTetDQz": "是的。代码托管在 GitHub 上：github.com/RohitPModani/xutil，采用 MIT 许可证。",
+  "xfexNnZi": "计算器、转换器、PDF 和照片工具、游戏等。文件只留在你的设备上。"
  },
  "src/data/specTools.ts": {
   "ssJIpLD9": "贷款计算器",
@@ -11251,7 +11251,17 @@
   "8g93lBkZ": "85打8折",
   "NqbkQSin": "距离圣诞节还有多少天",
   "EBzpuIJU": "缩小照片",
-  "3HYR0rzj": "伦敦下午3点是东京几点"
+  "3HYR0rzj": "伦敦下午3点是东京几点",
+  "QeJ2D7BI": "适用于这 {0} 个文件的工具",
+  "oh3H3eVs": "适用于 {0} 的工具",
+  "xSvw0Qqj": "没有专门同时处理这些文件的工具，但下面的工具支持任何文件。",
+  "nLMQWFId": "没有专门处理此类文件的工具，但下面的工具支持任何文件。",
+  "Bq_uyAxC": "适用于任何文件",
+  "WRCs8Dle": "选择文件",
+  "rBneVYWH": "个工具",
+  "PexEq1U0": "有文件要处理？查看所有适用的工具。",
+  "Y1quLv1_": "或拖到此页面任意位置",
+  "dr86iPAC": "PDF、照片、视频、音频、Word、Excel、CSV、JSON 等。不会上传任何内容。"
  },
  "src/pages/Image-Tools/BarCodeGenerator.tsx": {
   "bnXD9Fo6": "Code 128",

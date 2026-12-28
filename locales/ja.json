@@ -3530,7 +3530,6 @@
   "Mjod2wa5": "XUtil：1,000以上の無料オンラインツールと計算機",
   "G4fRQqKv": "PDF、写真、お金、数学、科学、テキスト、コードに使える1,000以上の無料ツールと計算機です。ブラウザ上で動作し、アップロードも登録も不要で、広告もありません。",
   "jg1Lt5PV": "{0}個の無料ツール。やりたいことを入力してください。",
-  "MZaJfn80": "計算機、変換ツール、PDF・写真ツール、タイマー、ゲームなど。すべてブラウザ内で動作するため、ファイルや数値がデバイスの外に出ることはありません。",
   "LuXuMz8Z": "全ツール一覧（A～Z）：計算機・変換・PDF | XUtil",
   "r4cpmpey": "XUtil の全ツールを名前順に掲載。計算機、単位変換、PDF・画像・音声・ファイルツール、テキストツール、ゲーム、Web 向けツールがそろっています。",
   "s5CrMItO": "すべてのツール",
@@ -3545,7 +3544,8 @@
   "2ZvtNFPZ": "はい。XUtil はプログレッシブウェブアプリで、スマートフォン、タブレット、パソコンで使えます。一度サイトを読み込めば、接続がなくてもツールを利用できます。",
   "Psc0Jrhl": "XUtil はオープンソースですか？",
   "zMTetDQz": "はい。コードは GitHub の github.com/RohitPModani/xutil で、MIT ライセンスのもと公開されています。",
-  "8ZPIqcre": "<h2>XUtilとは</h2>\n<p>XUtil(xutil.in)は、すべてブラウザ内で動作する小さなツールを集めた、無料のオープンソースサイトです。住宅ローンの計算、二つのPDFの結合、写真の縮小、化学反応式の係数合わせ、JSONの整形など、どの処理もお使いの端末上で行われます。入力した内容や開いたファイルがアップロードされることはなく、サイトを一度読み込めばオフラインでも使えます。</p>\n<h2>このサイトでできること</h2>\n<ul>\n<li><strong>お金と暮らし</strong>:<a href=\"/mortgage-calculator\">住宅ローン</a>の返済計画、<a href=\"/compound-interest-calculator\">複利</a>の確認、<a href=\"/split-bill-calculator\">割り勘</a>、<a href=\"/recipe-scaler\">レシピの分量調整</a>、<a href=\"/bmi-calculator\">BMI</a>の計算、<a href=\"/unit-converters\">各種単位の変換</a>ができます。</li>\n<li><strong>学習と科学</strong>:<a href=\"/equation-solver\">方程式を解く</a>、<a href=\"/function-grapher\">関数のグラフを描く</a>、<a href=\"/periodic-table-lookup\">周期表</a>を調べる、<a href=\"/molar-mass-calculator\">モル質量</a>を求める、<a href=\"/projectile-motion-calculator\">放物運動</a>をたどる、といったことができます。</li>\n<li><strong>PDF、写真、音声</strong>:PDFの<a href=\"/merge-pdf\">結合</a>と<a href=\"/split-pdf\">分割</a>、写真の<a href=\"/image-compressor\">圧縮</a>と<a href=\"/image-resizer\">サイズ変更</a>、<a href=\"/audio-trimmer\">音声のトリミング</a>、<a href=\"/screen-recorder\">画面の録画</a>、<a href=\"/zip-extractor\">zipファイルの展開</a>ができます。</li>\n<li><strong>言葉と遊び</strong>:<a href=\"/word-counter\">文字数や単語数のカウント</a>、<a href=\"/citation-generator\">引用文献の作成</a>、<a href=\"/typing-speed-test\">タイピング速度</a>の測定、<a href=\"/wheel-spinner\">ルーレット</a>が使えます。</li>\n<li><strong>ウェブとコード</strong>:<a href=\"/json-formatter\">JSONの整形</a>、<a href=\"/jwt-decoder\">JWTのデコード</a>、<a href=\"/regex-tester\">正規表現のテスト</a>、<a href=\"/cidr-calculator\">サブネットの設計</a>、<a href=\"/meta-tag-generator\">metaタグ</a>の作成ができます。</li>\n</ul>\n<p>検索ボックスでは、ちょっとした疑問にもその場で答えが表示されます。合計やパーセントの計算、単位の変換、日付、他の都市の時刻、色、基数の変換などに対応しています。各ツールには仕組みを説明する専用ページがあり、<a href=\"/tools\">全ツールのAからZまでの一覧</a>も用意されています。</p>"
+  "8ZPIqcre": "<h2>XUtilとは</h2>\n<p>XUtil(xutil.in)は、すべてブラウザ内で動作する小さなツールを集めた、無料のオープンソースサイトです。住宅ローンの計算、二つのPDFの結合、写真の縮小、化学反応式の係数合わせ、JSONの整形など、どの処理もお使いの端末上で行われます。入力した内容や開いたファイルがアップロードされることはなく、サイトを一度読み込めばオフラインでも使えます。</p>\n<h2>このサイトでできること</h2>\n<ul>\n<li><strong>お金と暮らし</strong>:<a href=\"/mortgage-calculator\">住宅ローン</a>の返済計画、<a href=\"/compound-interest-calculator\">複利</a>の確認、<a href=\"/split-bill-calculator\">割り勘</a>、<a href=\"/recipe-scaler\">レシピの分量調整</a>、<a href=\"/bmi-calculator\">BMI</a>の計算、<a href=\"/unit-converters\">各種単位の変換</a>ができます。</li>\n<li><strong>学習と科学</strong>:<a href=\"/equation-solver\">方程式を解く</a>、<a href=\"/function-grapher\">関数のグラフを描く</a>、<a href=\"/periodic-table-lookup\">周期表</a>を調べる、<a href=\"/molar-mass-calculator\">モル質量</a>を求める、<a href=\"/projectile-motion-calculator\">放物運動</a>をたどる、といったことができます。</li>\n<li><strong>PDF、写真、音声</strong>:PDFの<a href=\"/merge-pdf\">結合</a>と<a href=\"/split-pdf\">分割</a>、写真の<a href=\"/image-compressor\">圧縮</a>と<a href=\"/image-resizer\">サイズ変更</a>、<a href=\"/audio-trimmer\">音声のトリミング</a>、<a href=\"/screen-recorder\">画面の録画</a>、<a href=\"/zip-extractor\">zipファイルの展開</a>ができます。</li>\n<li><strong>言葉と遊び</strong>:<a href=\"/word-counter\">文字数や単語数のカウント</a>、<a href=\"/citation-generator\">引用文献の作成</a>、<a href=\"/typing-speed-test\">タイピング速度</a>の測定、<a href=\"/wheel-spinner\">ルーレット</a>が使えます。</li>\n<li><strong>ウェブとコード</strong>:<a href=\"/json-formatter\">JSONの整形</a>、<a href=\"/jwt-decoder\">JWTのデコード</a>、<a href=\"/regex-tester\">正規表現のテスト</a>、<a href=\"/cidr-calculator\">サブネットの設計</a>、<a href=\"/meta-tag-generator\">metaタグ</a>の作成ができます。</li>\n</ul>\n<p>検索ボックスでは、ちょっとした疑問にもその場で答えが表示されます。合計やパーセントの計算、単位の変換、日付、他の都市の時刻、色、基数の変換などに対応しています。各ツールには仕組みを説明する専用ページがあり、<a href=\"/tools\">全ツールのAからZまでの一覧</a>も用意されています。</p>",
+  "xfexNnZi": "計算機、変換ツール、PDF・写真ツール、ゲームなど。ファイルがデバイスの外に出ることはありません。"
  },
  "src/data/specTools.ts": {
   "ssJIpLD9": "ローン計算",
@@ -11251,7 +11251,17 @@
   "8g93lBkZ": "85の20%オフ",
   "NqbkQSin": "クリスマスまであと何日",
   "EBzpuIJU": "写真を小さく",
-  "3HYR0rzj": "15時ロンドンは東京で何時"
+  "3HYR0rzj": "15時ロンドンは東京で何時",
+  "QeJ2D7BI": "これら{0}個のファイルに使えるツール",
+  "oh3H3eVs": "{0}に使えるツール",
+  "xSvw0Qqj": "この組み合わせのファイル専用のツールはありませんが、以下のツールはどんなファイルにも使えます。",
+  "nLMQWFId": "この種類のファイル専用のツールはありませんが、以下のツールはどんなファイルにも使えます。",
+  "Bq_uyAxC": "どんなファイルにも使えるツール",
+  "WRCs8Dle": "ファイルを選択",
+  "rBneVYWH": "ツール",
+  "PexEq1U0": "ファイルがありますか？使えるツールをすべて表示します。",
+  "Y1quLv1_": "またはこのページのどこにでもドロップ",
+  "dr86iPAC": "PDF、写真、動画、音声、Word、Excel、CSV、JSONなど。アップロードはされません。"
  },
  "src/pages/Image-Tools/BarCodeGenerator.tsx": {
   "bnXD9Fo6": "Code 128",

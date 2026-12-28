@@ -3530,7 +3530,6 @@
   "Mjod2wa5": "XUtil: 1.000+ gratis online tools en rekenmachines",
   "G4fRQqKv": "Meer dan 1.000 gratis tools en rekenmachines voor PDF's, foto's, geld, wiskunde, wetenschap, tekst en code. Ze werken in je browser: niets uploaden, geen account, geen advertenties.",
   "jg1Lt5PV": "{0} gratis tools. Zeg wat je nodig hebt.",
-  "MZaJfn80": "Rekenmachines, omrekenaars, PDF- en fototools, timers, spellen en meer. Alles werkt in je browser, dus je bestanden en cijfers blijven op je apparaat.",
   "LuXuMz8Z": "Alle tools van A tot Z: rekenmachines, omrekenen, PDF | XUtil",
   "r4cpmpey": "Alle tools van XUtil op naam: rekenmachines, eenheden omrekenen, tools voor PDF, afbeeldingen, audio en bestanden, teksttools, spellen en webtools.",
   "s5CrMItO": "Alle tools",
@@ -3545,7 +3544,8 @@
   "qiSC1x8c": "Werkt XUtil offline en op een telefoon?",
   "2ZvtNFPZ": "Ja. XUtil is een progressive web app die werkt op telefoons, tablets en computers. Zodra de site is geladen, blijven de tools werken zonder verbinding.",
   "Psc0Jrhl": "Is XUtil opensource?",
-  "zMTetDQz": "Ja. De code staat op GitHub op github.com/RohitPModani/xutil onder de MIT-licentie."
+  "zMTetDQz": "Ja. De code staat op GitHub op github.com/RohitPModani/xutil onder de MIT-licentie.",
+  "xfexNnZi": "Rekenmachines, omrekenaars, PDF- en fototools, spellen en meer. Je bestanden blijven op je apparaat."
  },
  "src/data/specTools.ts": {
   "VOgzgYqw": "reactievergelijking kloppend maken redox coëfficiënten chemie",
@@ -11251,7 +11251,17 @@
   "8g93lBkZ": "20% korting op 85",
   "NqbkQSin": "dagen tot kerst",
   "EBzpuIJU": "foto verkleinen",
-  "3HYR0rzj": "15:00 Londen in Tokio"
+  "3HYR0rzj": "15:00 Londen in Tokio",
+  "QeJ2D7BI": "Tools voor deze {0} bestanden",
+  "oh3H3eVs": "Tools voor {0}",
+  "xSvw0Qqj": "Er is geen tool speciaal voor deze bestanden samen, maar de tools hieronder werken met elk bestand.",
+  "nLMQWFId": "Er is geen tool speciaal voor dit bestandstype, maar de tools hieronder werken met elk bestand.",
+  "Bq_uyAxC": "Voor elk bestand",
+  "WRCs8Dle": "Bestanden kiezen",
+  "rBneVYWH": "tool|tools",
+  "PexEq1U0": "Heb je een bestand? Bekijk alle tools ervoor.",
+  "Y1quLv1_": "of sleep ze naar een willekeurige plek op deze pagina",
+  "dr86iPAC": "PDF, foto’s, video, audio, Word, Excel, CSV, JSON en meer. Er wordt niets geüpload."
  },
  "src/pages/Image-Tools/BarCodeGenerator.tsx": {
   "bnXD9Fo6": "Code 128",

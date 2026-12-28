@@ -3530,7 +3530,6 @@
   "Mjod2wa5": "XUtil : plus de 1 000 outils et calculatrices gratuits en ligne",
   "G4fRQqKv": "Plus de 1 000 outils et calculatrices gratuits pour les PDF, les photos, l’argent, les maths, le texte et le code. Tout reste dans votre navigateur : ni envoi, ni inscription, ni publicité.",
   "jg1Lt5PV": "{0} outils gratuits. Dites ce qu’il vous faut.",
-  "MZaJfn80": "Calculatrices, convertisseurs, outils PDF et photo, minuteurs, jeux et plus encore. Tout fonctionne dans votre navigateur : vos fichiers et vos chiffres restent sur votre appareil.",
   "LuXuMz8Z": "Tous les outils de A à Z : calculatrices, convertisseurs, PDF | XUtil",
   "r4cpmpey": "Tous les outils XUtil par nom : calculatrices, convertisseurs d’unités, outils PDF, image, audio et fichiers, outils de texte, jeux et outils pour le web.",
   "s5CrMItO": "Tous les outils",
@@ -3545,7 +3544,8 @@
   "qiSC1x8c": "XUtil fonctionne-t-il hors ligne et sur téléphone ?",
   "2ZvtNFPZ": "Oui. XUtil est une application web progressive qui fonctionne sur téléphone, tablette et ordinateur. Une fois le site chargé, les outils continuent de fonctionner sans connexion.",
   "Psc0Jrhl": "XUtil est-il open source ?",
-  "zMTetDQz": "Oui. Le code est disponible sur GitHub à l’adresse github.com/RohitPModani/xutil sous licence MIT."
+  "zMTetDQz": "Oui. Le code est disponible sur GitHub à l’adresse github.com/RohitPModani/xutil sous licence MIT.",
+  "xfexNnZi": "Calculatrices, convertisseurs, outils PDF et photo, jeux et plus encore. Vos fichiers restent sur votre appareil."
  },
  "src/data/specTools.ts": {
   "zQQO32dt": "Compare deux groupes par les rangs, de façon exacte pour les petits effectifs.",
@@ -11251,7 +11251,17 @@
   "8g93lBkZ": "20 % de réduction sur 85",
   "NqbkQSin": "jours avant Noël",
   "EBzpuIJU": "réduire une photo",
-  "3HYR0rzj": "15h Londres à Tokyo"
+  "3HYR0rzj": "15h Londres à Tokyo",
+  "QeJ2D7BI": "Outils pour ces {0} fichiers",
+  "oh3H3eVs": "Outils pour {0}",
+  "xSvw0Qqj": "Aucun outil n’est prévu pour ces fichiers ensemble, mais ceux ci-dessous acceptent tous les fichiers.",
+  "nLMQWFId": "Aucun outil n’est prévu pour ce type de fichier, mais ceux ci-dessous acceptent tous les fichiers.",
+  "Bq_uyAxC": "Pour tous les fichiers",
+  "WRCs8Dle": "Choisir des fichiers",
+  "rBneVYWH": "outil|outils",
+  "PexEq1U0": "Vous avez un fichier ? Voyez tous les outils adaptés.",
+  "Y1quLv1_": "ou déposez-les n’importe où sur cette page",
+  "dr86iPAC": "PDF, photos, vidéo, audio, Word, Excel, CSV, JSON et plus encore. Rien n’est envoyé en ligne."
  },
  "src/pages/Image-Tools/BarCodeGenerator.tsx": {
   "bnXD9Fo6": "Code 128",

@@ -3530,7 +3530,6 @@
   "Mjod2wa5": "XUtil: Über 1.000 kostenlose Online-Tools und Rechner",
   "G4fRQqKv": "Über 1.000 kostenlose Tools und Rechner für PDFs, Fotos, Geld, Mathematik, Naturwissenschaften, Text und Code. Sie laufen im Browser: kein Upload, keine Anmeldung, keine Werbung.",
   "jg1Lt5PV": "{0} kostenlose Tools. Sagen Sie, was Sie brauchen.",
-  "MZaJfn80": "Rechner, Konverter, PDF- und Fototools, Timer, Spiele und mehr. Alles läuft in Ihrem Browser, sodass Ihre Dateien und Zahlen auf Ihrem Gerät bleiben.",
   "LuXuMz8Z": "Alle Tools von A bis Z: Rechner, Konverter, PDF | XUtil",
   "r4cpmpey": "Alle Tools auf XUtil nach Namen: Rechner, Einheitenumrechner, PDF-, Bild-, Audio- und Dateitools, Texttools, Spiele und Tools fürs Web.",
   "s5CrMItO": "Alle Tools",
@@ -3545,7 +3544,8 @@
   "qiSC1x8c": "Funktioniert XUtil offline und auf dem Handy?",
   "2ZvtNFPZ": "Ja. XUtil ist eine Progressive Web App, die auf Handys, Tablets und Computern läuft. Sobald die Website geladen ist, funktionieren die Tools auch ohne Verbindung.",
   "Psc0Jrhl": "Ist XUtil Open Source?",
-  "zMTetDQz": "Ja. Der Code liegt auf GitHub unter github.com/RohitPModani/xutil und steht unter der MIT-Lizenz."
+  "zMTetDQz": "Ja. Der Code liegt auf GitHub unter github.com/RohitPModani/xutil und steht unter der MIT-Lizenz.",
+  "xfexNnZi": "Rechner, Konverter, PDF- und Fototools, Spiele und mehr. Ihre Dateien bleiben auf Ihrem Gerät."
  },
  "src/data/specTools.ts": {
   "yqQUIemF": "Kalender- und Geschäftsquartal eines Datums.",
@@ -11251,7 +11251,17 @@
   "8g93lBkZ": "20 % Rabatt auf 85",
   "NqbkQSin": "Tage bis Weihnachten",
   "EBzpuIJU": "Foto verkleinern",
-  "3HYR0rzj": "15 Uhr London in Tokio"
+  "3HYR0rzj": "15 Uhr London in Tokio",
+  "QeJ2D7BI": "Tools für diese {0} Dateien",
+  "oh3H3eVs": "Tools für {0}",
+  "xSvw0Qqj": "Für diese Dateien zusammen gibt es kein eigenes Tool, aber die folgenden nehmen jede Datei an.",
+  "nLMQWFId": "Für diesen Dateityp gibt es kein eigenes Tool, aber die folgenden nehmen jede Datei an.",
+  "Bq_uyAxC": "Für jede Datei",
+  "WRCs8Dle": "Dateien auswählen",
+  "rBneVYWH": "Tool|Tools",
+  "PexEq1U0": "Haben Sie eine Datei? Hier sehen Sie alle Tools dafür.",
+  "Y1quLv1_": "oder irgendwo auf dieser Seite ablegen",
+  "dr86iPAC": "PDF, Fotos, Video, Audio, Word, Excel, CSV, JSON und mehr. Nichts wird hochgeladen."
  },
  "src/pages/Image-Tools/BarCodeGenerator.tsx": {
   "bnXD9Fo6": "Code 128",

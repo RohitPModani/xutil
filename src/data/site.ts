@@ -30,7 +30,7 @@ export const homeDescription =
   'Over 1,000 free tools and calculators for PDFs, photos, money, maths, science, text and code. They run in your browser: no upload, no sign-up, no ads.';
 
 export const homeHeading = (count: number) => `${count.toLocaleString('en-GB')} free tools. Say what you need.`;
-export const homeIntro = 'Calculators, converters, PDF and photo tools, timers, games and more. Everything runs in your browser, so your files and numbers stay on your device.';
+export const homeIntro = 'Calculators, converters, PDF and photo tools, games and more. Your files stay on your device.';
 
 // Mirrored into the static HTML by scripts/prerender.mjs.
 export const homeJsonLd = [

@@ -23,8 +23,8 @@ const MAX = 40;
 interface AskProps {
   query: string;
   onQuery: (q: string) => void;
-  /** Called when a tool is opened. */
-  onGo?: () => void;
+  /** Called when a tool is about to open. */
+  onGo?: (tool: Tool) => void;
   /** Shown while the box is empty. The dialog lists saved and recent tools there. */
   idle?: ReactNode;
   inputRef?: Ref<HTMLInputElement>;
@@ -80,8 +80,8 @@ export function Ask({ query, onQuery, onGo, idle, inputRef, dialog, onRequest }:
 
   const go = (tool: Tool) => {
     const state: Asked = blank ? {} : reply.seen && tool === reply.tools[0] ? { paste: query.trim() } : { ask: query.trim() };
+    onGo?.(tool);
     navigate(toolPath(tool), { state });
-    onGo?.();
   };
   const move = (to: number) => {
     setActive(to);
@@ -103,8 +103,8 @@ export function Ask({ query, onQuery, onGo, idle, inputRef, dialog, onRequest }:
 
   return (
     <div className={cn(dialog && 'flex min-h-0 flex-1 flex-col')}>
-      <div className={cn('relative', dialog && 'shrink-0 border-b border-line')}>
-        <Search className={cn('pointer-events-none absolute top-1/2 -translate-y-1/2 text-muted', dialog ? 'left-4 h-[18px] w-[18px]' : 'left-4 h-5 w-5')} aria-hidden="true" />
+      <div className={cn('relative', dialog && 'shrink-0', (dialog || !blank) && 'border-b border-line')}>
+        <Search className={cn('pointer-events-none absolute top-1/2 -translate-y-1/2', dialog ? 'left-4 h-[18px] w-[18px] text-muted' : 'left-4 h-6 w-6 text-link sm:left-5')} aria-hidden="true" />
         <input
           ref={inputRef}
           type="text"
@@ -123,7 +123,7 @@ export function Ask({ query, onQuery, onGo, idle, inputRef, dialog, onRequest }:
           onChange={(e) => onQuery(e.target.value)}
           onKeyDown={onKeyDown}
           placeholder="Find a tool, or type 15% of 240"
-          className={dialog ? 'h-14 w-full bg-transparent pl-12 pr-12 text-base text-ink outline-none placeholder:text-muted' : 'control h-14 pl-12 pr-12 text-base placeholder:text-muted'}
+          className={cn('w-full text-ellipsis bg-transparent pr-12 text-ink outline-none placeholder:text-muted', dialog ? 'h-14 pl-12 text-base' : 'h-16 pl-[3.25rem] text-base sm:h-[4.5rem] sm:pl-14 sm:text-xl')}
         />
         {query && (
           <IconButton label="Clear" size="sm" className="absolute right-3 top-1/2 -translate-y-1/2" onClick={() => onQuery('')}>
@@ -132,7 +132,7 @@ export function Ask({ query, onQuery, onGo, idle, inputRef, dialog, onRequest }:
         )}
       </div>
 
-      <div className={cn(dialog && 'thin-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-2', !dialog && !blank && 'mt-3')}>
+      <div className={cn(dialog && 'thin-scroll min-h-0 flex-1 overflow-y-auto overscroll-contain p-2', !dialog && !blank && 'p-2')}>
         {answer && (
           <div className={cn('rounded-md border border-primary/40 bg-surface px-4 py-3', dialog ? 'mb-2' : 'mb-3')} role="status">
             <p className="text-[13px] text-muted">{answer.label}</p>
@@ -213,7 +213,7 @@ export function Ask({ query, onQuery, onGo, idle, inputRef, dialog, onRequest }:
         )}
         {seen && <p className="mb-1.5 px-2 text-[13px] text-muted">This looks like {seen}. Press Enter to open it in {reply.tools[0].name}.</p>}
 
-        <div id={`${uid}list`} ref={listRef} role="listbox" aria-label={blank ? 'Suggested tools' : 'Matching tools'} className={cn(!dialog && flat.length > 0 && 'rounded-lg border border-line bg-panel p-1.5')}>
+        <div id={`${uid}list`} ref={listRef} role="listbox" aria-label={blank ? 'Suggested tools' : 'Matching tools'}>
           {groups.map((g) => (
             <div key={g.title ?? ''} role="group" aria-label={g.title ?? 'Tools'}>
               {g.title && (

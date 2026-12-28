@@ -96,5 +96,5 @@ instrument, quick, legible, unadorned
 - No two-accent in/out colour coding (replaced by labels).
 - No convert buttons on synchronous transforms.
 - No toasts for copy or clear.
-- No hero section on the index.
+- No marketing hero on the index. Its top is the two ways in (2026-12-29): the search box, 2px Primary edge and 20px text, and under it the file drop, 2px dashed edge. Nothing else on the page has a 2px edge or a filled button.
 - No new UI dependencies for things `<dialog>`, `<details>` and CSS already do.

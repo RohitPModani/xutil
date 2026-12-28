@@ -3530,7 +3530,6 @@
   "Mjod2wa5": "XUtil: ponad 1 000 darmowych narzędzi i kalkulatorów online",
   "G4fRQqKv": "Ponad 1 000 darmowych narzędzi i kalkulatorów do PDF, zdjęć, pieniędzy, matematyki, nauki, tekstu i kodu. Działają w przeglądarce: bez wysyłania plików, rejestracji i reklam.",
   "jg1Lt5PV": "Darmowe narzędzia: {0}. Napisz, czego potrzebujesz.",
-  "MZaJfn80": "Kalkulatory, konwertery, narzędzia do PDF i zdjęć, minutniki, gry i nie tylko. Wszystko działa w przeglądarce, więc twoje pliki i liczby zostają na twoim urządzeniu.",
   "LuXuMz8Z": "Narzędzia od A do Z: kalkulatory, konwertery, PDF | XUtil",
   "r4cpmpey": "Wszystkie narzędzia XUtil według nazw: kalkulatory, konwertery jednostek, narzędzia do PDF, obrazów, audio i plików, narzędzia tekstowe, gry i narzędzia dla stron WWW.",
   "s5CrMItO": "Wszystkie narzędzia",
@@ -3545,7 +3544,8 @@
   "qiSC1x8c": "Czy XUtil działa offline i na telefonie?",
   "2ZvtNFPZ": "Tak. XUtil to progresywna aplikacja internetowa, która działa na telefonach, tabletach i komputerach. Po załadowaniu strony narzędzia działają bez połączenia.",
   "Psc0Jrhl": "Czy XUtil ma otwarty kod źródłowy?",
-  "zMTetDQz": "Tak. Kod jest na GitHubie pod adresem github.com/RohitPModani/xutil, na licencji MIT."
+  "zMTetDQz": "Tak. Kod jest na GitHubie pod adresem github.com/RohitPModani/xutil, na licencji MIT.",
+  "xfexNnZi": "Kalkulatory, konwertery, narzędzia do PDF i zdjęć, gry i nie tylko. Twoje pliki zostają na twoim urządzeniu."
  },
  "src/data/specTools.ts": {
   "MYrJV9h0": "Kalkulator podziału rachunku",
@@ -11251,7 +11251,17 @@
   "8g93lBkZ": "20% rabatu od 85",
   "NqbkQSin": "dni do świąt",
   "EBzpuIJU": "zmniejsz zdjęcie",
-  "3HYR0rzj": "15:00 Londyn w Tokio"
+  "3HYR0rzj": "15:00 Londyn w Tokio",
+  "QeJ2D7BI": "Narzędzia do tych plików ({0})",
+  "oh3H3eVs": "Narzędzia do {0}",
+  "xSvw0Qqj": "Nie ma narzędzia przeznaczonego do tych plików razem, ale poniższe przyjmują dowolne pliki.",
+  "nLMQWFId": "Nie ma narzędzia przeznaczonego do tego typu plików, ale poniższe przyjmują dowolne pliki.",
+  "Bq_uyAxC": "Do dowolnych plików",
+  "WRCs8Dle": "Wybierz pliki",
+  "rBneVYWH": "narzędzie|narzędzia|narzędzi",
+  "PexEq1U0": "Masz plik? Zobacz wszystkie narzędzia do niego.",
+  "Y1quLv1_": "lub upuść je w dowolnym miejscu tej strony",
+  "dr86iPAC": "PDF, zdjęcia, wideo, audio, Word, Excel, CSV, JSON i inne. Nic nie jest wysyłane."
  },
  "src/pages/Image-Tools/BarCodeGenerator.tsx": {
   "bnXD9Fo6": "Code 128",

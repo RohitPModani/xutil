@@ -82,6 +82,41 @@ export default async function shell(width) {
   await until('the saved tool on its page', () => h1() === 'Saved tools' && /JSON Formatter[\s\S]*Recently used[\s\S]*Discount/.test(one('main').innerText));
   await home();
 
+  // A file dropped on the home page lists the tools for it, and the one picked opens with it inside.
+  const drop = (...files) => {
+    const d = new DataTransfer();
+    for (const [name, text, type] of files) d.items.add(new File([text], name, { type }));
+    one('main').dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: d }));
+  };
+  const link = (name) => all('main section a').find((a) => a.textContent.trim().startsWith(name));
+  const boxes = () => all('main textarea').map((e) => e.value);
+  type('loan');
+  await until('a search under way', () => all('[role=option]').length);
+  drop(['one.json', '{"a":1}', 'application/json']);
+  await until('tools for a JSON file', () => /one\.json/.test(one('#fitting').textContent) && link('JSON Formatter') && link('Hash Generator') && !link('Merge PDF') && !one('#popular'));
+  link('JSON Formatter').click();
+  await until('the file in the formatter', () => /^JSON Formatter/.test(h1()) && boxes()[0] === '{"a":1}' && /one\.json/.test(one('main').innerText));
+  history.back();
+  await until('the file still there on the way back', () => /one\.json/.test(one('#fitting').textContent));
+  type('json formatter');
+  await until('the formatter in a search', () => /^JSON Formatter/.test(one('[role=option]')?.textContent ?? ''));
+  one('[role=option]').click();
+  await until('the file in a tool found by search', () => /^JSON Formatter/.test(h1()) && boxes()[0] === '{"a":1}');
+  history.back();
+  await until('the file kept after a search', () => one('#fitting'));
+  link('JSON Minifier').click();
+  await until('its text in a tool without a file box', () => h1() === 'JSON Minifier' && boxes()[0] === '{"a":1}');
+  history.back();
+  await until('the list again', () => one('#fitting'));
+  drop(['two.json', '{"a":2}', 'application/json']);
+  await until('tools for two files', () => link('JSON Diff') && !link('JSON Formatter'));
+  link('JSON Diff').click();
+  await until('one file on each side', () => boxes().join() === '{"a":1},{"a":2}');
+  await home();
+  await until('the usual home page', () => one('#popular') || one('#fitting'));
+  if (one('#fitting')) one('main button[aria-label="Remove file"]').click();
+  await until('an empty home page', () => one('#popular'));
+
   // Arrows move, Escape empties, and a dead end offers a way on.
   type('timer');
   await until('several timers', () => all('[role=option]').length > 3);

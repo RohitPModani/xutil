@@ -3530,7 +3530,6 @@
   "Mjod2wa5": "XUtil: más de 1.000 herramientas y calculadoras gratis",
   "G4fRQqKv": "Más de 1.000 herramientas y calculadoras gratis para PDF, fotos, dinero, matemáticas, ciencias, texto y código. Funcionan en tu navegador: sin subir archivos, sin registro y sin anuncios.",
   "jg1Lt5PV": "{0} herramientas gratis. Di qué necesitas.",
-  "MZaJfn80": "Calculadoras, conversores, herramientas de PDF y fotos, temporizadores, juegos y más. Todo funciona en tu navegador, así que tus archivos y cifras no salen de tu dispositivo.",
   "LuXuMz8Z": "Herramientas de la A a la Z: calculadoras, PDF | XUtil",
   "r4cpmpey": "Todas las herramientas de XUtil por nombre: calculadoras, conversores de unidades, herramientas de PDF, imagen, audio y archivos, de texto, juegos y utilidades web.",
   "s5CrMItO": "Todas las herramientas",
@@ -3545,7 +3544,8 @@
   "qiSC1x8c": "¿XUtil funciona sin conexión y en el móvil?",
   "2ZvtNFPZ": "Sí. XUtil es una aplicación web progresiva que funciona en móviles, tabletas y ordenadores. Una vez que el sitio se ha cargado, las herramientas siguen funcionando sin conexión.",
   "Psc0Jrhl": "¿XUtil es de código abierto?",
-  "zMTetDQz": "Sí. El código está en GitHub, en github.com/RohitPModani/xutil, bajo la licencia MIT."
+  "zMTetDQz": "Sí. El código está en GitHub, en github.com/RohitPModani/xutil, bajo la licencia MIT.",
+  "xfexNnZi": "Calculadoras, conversores, herramientas de PDF y fotos, juegos y más. Tus archivos no salen de tu dispositivo."
  },
  "src/data/specTools.ts": {
   "ssJIpLD9": "Calculadora de préstamos",
@@ -11251,7 +11251,17 @@
   "8g93lBkZ": "20% de descuento en 85",
   "NqbkQSin": "días hasta Navidad",
   "EBzpuIJU": "reducir foto",
-  "3HYR0rzj": "15:00 Londres en Tokio"
+  "3HYR0rzj": "15:00 Londres en Tokio",
+  "QeJ2D7BI": "Herramientas para estos {0} archivos",
+  "oh3H3eVs": "Herramientas para {0}",
+  "xSvw0Qqj": "No hay ninguna herramienta específica para estos archivos juntos, pero las de abajo aceptan cualquier archivo.",
+  "nLMQWFId": "No hay ninguna herramienta específica para este tipo de archivo, pero las de abajo aceptan cualquier archivo.",
+  "Bq_uyAxC": "Para cualquier archivo",
+  "WRCs8Dle": "Elegir archivos",
+  "rBneVYWH": "herramienta|herramientas",
+  "PexEq1U0": "¿Tienes un archivo? Mira todas las herramientas para él.",
+  "Y1quLv1_": "o suéltalos en cualquier parte de esta página",
+  "dr86iPAC": "PDF, fotos, vídeo, audio, Word, Excel, CSV, JSON y más. No se sube nada."
  },
  "src/pages/Image-Tools/BarCodeGenerator.tsx": {
   "bnXD9Fo6": "Code 128",

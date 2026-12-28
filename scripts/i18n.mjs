@@ -95,7 +95,7 @@ export function sinkOf(node) {
 const TEXT = /^(prop:(faq|notes|intro|how|label|hint|head|note|description|caption|textLabel|blurb|title|q|a|meaning|example|action)(\[|$)|prop:rows\[\d+\]\[0\]$|new:(Error|SyntaxError|RangeError|TypeError):0$|jsx|attr:(label|hint|title|aria-label|error|alt|description|caption)$|call:(num|pos|text|area|check|color|date|select):1$|call:select:2\[\d+\]\[1\]$|call:pairs:0)/;
 /** Field keys, sample input, option values, colours, ids. */
 const CODE = /^(call:(num|pos|text|area|check|color|date|select|group|useStored|textFile|file|downloadBlob|sci|kind|effect|all|g|f|meta|converter):0|call:(text|area|color|textFile|kind):[12](\[|$)|call:select:2\[\d+\]\[0\]$|call:select:3$|call:digit:2$|new:(Set|File|Map|Blob):|attr:(bodyClassName|scope|aria-hidden|defaultUnit|stroke\w+)|call:(hasOwn|param|getOwnPropertyDescriptor):|prop:(tool|related|service|rfc|spec|abbreviation)(\[|$))/;
-const SKIP_FILES = /^src\/(data\/(gitignoreTemplates|related|cityTimezones|cities|intents|mimeTypes)\.ts|components\/icons\.ts|utils\/native\.ts)$/;
+const SKIP_FILES = /^src\/(data\/(gitignoreTemplates|related|cityTimezones|cities|intents|mimeTypes|fileTools)\.ts|components\/icons\.ts|utils\/native\.ts)$/;
 
 /** Whether a string in this place is text: true, false, or undefined when only reading it can tell (locales/keep.json). */
 export const byRule = (file, sink, en) => {
