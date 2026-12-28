@@ -29,7 +29,10 @@
    "qr code erstellen": "qr-code-generator",
    "meter in fuß": "length-converter",
    "stoppuhr": "stopwatch",
-   "Foto verkleinern": "image-compressor"
+   "Foto verkleinern": "image-compressor",
+   "bild komprimieren": "image-compressor",
+   "einheiten umrechnen": "length-converter",
+   "png in jpg": "image-converter"
   },
   "fill": {
    "Kredit 250.000 € 5,5% 20 Jahre": [
@@ -66,7 +69,10 @@
    "crear codigo qr": "qr-code-generator",
    "metros a pies": "length-converter",
    "cronómetro": "stopwatch",
-   "cambiar tamaño de imagen": "image-resizer"
+   "cambiar tamaño de imagen": "image-resizer",
+   "convertir png a jpg": "image-converter",
+   "convertidor de unidades": "length-converter",
+   "jpg a pdf": "images-to-pdf"
   },
   "fill": {
    "préstamo 250.000 € 5,5% 20 años": [
@@ -102,7 +108,10 @@
    "formater json": "json-formatter",
    "créer qr code": "qr-code-generator",
    "mètres en pieds": "length-converter",
-   "chronomètre": "stopwatch"
+   "chronomètre": "stopwatch",
+   "simulateur crédit immobilier": "mortgage-calculator",
+   "calcul de l'âge": "age-calculator",
+   "convertisseur d'unités": "length-converter"
   },
   "fill": {
    "prêt 250 000 € 5,5 % 20 ans": [
@@ -138,7 +147,9 @@
    "formattare json": "json-formatter",
    "creare codice qr": "qr-code-generator",
    "metri in piedi": "length-converter",
-   "cronometro": "stopwatch"
+   "cronometro": "stopwatch",
+   "calcolo età": "age-calculator",
+   "convertitore unità": "length-converter"
   },
   "fill": {
    "prestito 250.000 € 5,5% 20 anni": [
@@ -172,7 +183,8 @@
    "json opmaken": "json-formatter",
    "qr code maken": "qr-code-generator",
    "meter naar voet": "length-converter",
-   "stopwatch": "stopwatch"
+   "stopwatch": "stopwatch",
+   "eenheden omrekenen": "length-converter"
   },
   "fill": {
    "lening 250.000 € 5,5% 20 jaar": [
@@ -207,7 +219,10 @@
    "formatowanie json": "json-formatter",
    "kod qr": "qr-code-generator",
    "metry na stopy": "length-converter",
-   "stoper": "stopwatch"
+   "stoper": "stopwatch",
+   "wybór koloru": "color-picker",
+   "liczba losowa": "random-number-generator",
+   "przelicznik jednostek": "length-converter"
   },
   "fill": {
    "kredyt 250 000 zł 5,5% 20 lat": [
@@ -246,7 +261,10 @@
    "уменьшить фото": "image-compressor",
    "генератор qr кода": "qr-code-generator",
    "калькулятор ипотеки": "mortgage-calculator",
-   "случайное число": "random-number-generator"
+   "случайное число": "random-number-generator",
+   "перевести png в jpg": "image-converter",
+   "дней между датами": "days-between-dates",
+   "конвертер единиц": "length-converter"
   },
   "fill": {
    "кредит 250 тыс 5,5% 20 лет": [
@@ -286,7 +304,10 @@
    "秒表": "stopwatch",
    "缩小照片": "image-compressor",
    "颜色选择器": "color-picker",
-   "PDF拆分": "split-pdf"
+   "PDF拆分": "split-pdf",
+   "PNG转JPG": "image-converter",
+   "增值税计算": "vat-calculator",
+   "单位换算": "length-converter"
   },
   "fill": {
    "贷款25万 5.5% 20年": [
@@ -328,7 +349,9 @@
    "写真を小さく": "image-compressor",
    "画像をPDFに": "images-to-pdf",
    "消費税計算": "sales-tax-calculator",
-   "画像 変換": "image-converter"
+   "画像 変換": "image-converter",
+   "PNG JPG 変換": "image-converter",
+   "単位変換": "length-converter"
   },
   "fill": {
    "ローン 25万円 5.5% 20年": [

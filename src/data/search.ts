@@ -13,9 +13,11 @@ const STOP = new Set('a an the of for to in into on at by with from and or is ar
 
 /** Chinese and Japanese have no spaces: 計算機 is looked up as 計算 and 算機, without the particles between words. */
 const pairs = (w: string) => (w.length < 3 || !/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u.test(w) ? [w] : Array.from({ length: w.length - 1 }, (_, i) => w.slice(i, i + 2)).filter((p) => !/^\p{Script=Hiragana}+$|[をはがのにでと]/u.test(p)));
+/** "l'âge" and "dell'età" are the word after the apostrophe. A short one keeps its article, or "or" in "nombre d'or" would begin every word that starts so. */
+export const ELIDED = /(?<![\p{L}\p{N}])(?:l|d|j|n|s|c|m|t|qu|un|dell|all|nell|sull|dall)['’](?=\p{L}{3})/giu;
 const words = (s: string) =>
   NATIVE
-    ? latin(s).normalize('NFKC').replace(/ß/g, 'ss').replace(/ł/g, 'l').replace(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+)/gu, ' $1 ').split(/[^\p{L}\p{N}#+ー]+/u).filter(Boolean).flatMap(pairs).filter((w) => !/^[をはがのにでとへも]$/u.test(w))
+    ? latin(s.replace(ELIDED, ' ')).normalize('NFKC').replace(/ß/g, 'ss').replace(/ł/g, 'l').replace(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+)/gu, ' $1 ').split(/[^\p{L}\p{N}#+ー]+/u).filter(Boolean).flatMap(pairs).filter((w) => !/^[をはがのにでとへも]$/u.test(w))
     : latin(s).split(/[^a-z0-9#+]+/).filter(Boolean);
 
 /** Words that mean the same job, folded to one before anything is compared. */
@@ -62,7 +64,7 @@ const parts = (w: string) => { const tail = TAILS.find((t) => w.length > t.lengt
 /** Words people type for something a tool calls by another name. */
 const SYNONYMS: Record<string, string> = {
   kilogram: 'weight mass', gram: 'weight mass', ounce: 'weight mass', pound: 'weight mass', stone: 'weight', tonne: 'weight', centimetre: 'length', inch: 'length', foot: 'length feet', mile: 'length distance', kilometre: 'length distance', metre: 'length', yard: 'length', litre: 'volume', gallon: 'volume', cup: 'cooking volume', tablespoon: 'cooking', teaspoon: 'cooking', fahrenheit: 'temperature', celsius: 'temperature', kelvin: 'temperature', acre: 'area', hectare: 'area', mph: 'speed', kmh: 'speed', knot: 'speed', psi: 'pressure', bar: 'pressure', joule: 'energy', calorie: 'calories', kwh: 'energy electricity', watt: 'power', horsepower: 'power', megabyte: 'data bytes', gigabyte: 'data bytes', mb: 'data bytes', gb: 'data bytes',
-  tall: 'height', fast: 'speed pace', far: 'distance', heavy: 'weight', jsn: 'json', tst: 'test', retire: 'retirement',
+  tall: 'height', fast: 'speed pace', far: 'distance', heavy: 'weight', jsn: 'json', tst: 'test', retire: 'retirement', pallete: 'palette', nap: 'sleep timer',
   house: 'mortgage home', home: 'mortgage house', car: 'loan fuel', borrow: 'loan', debt: 'loan credit', wage: 'salary', pay: 'salary', paycheck: 'salary', income: 'salary budget', invest: 'investment sip compound interest', stocks: 'stock', shares: 'stock', restaurant: 'tip', waiter: 'tip', shop: 'discount price', sale: 'discount', coupon: 'discount', off: 'discount',
   birthday: 'age', born: 'age', old: 'age', pregnant: 'due pregnancy ovulation', baby: 'due pregnancy', fat: 'body bmi', lose: 'calories', diet: 'calories macro tdee', drunk: 'alcohol', drink: 'alcohol water', gym: 'rep max plate', run: 'running pace', marathon: 'race pace',
   compress: 'minify', minify: 'compress', decrypt: 'encrypt', string: 'text', scale: 'resize',
@@ -78,7 +80,7 @@ const SYNONYMS: Record<string, string> = {
 
 /** File types. A tool that reads or writes one says so in its name or in what it takes and gives. */
 const FORMATS = new Set('pdf png jpg jpeg gif svg webp ico bmp heic mp3 mp4 wav webm mov mkv avi ogg flac m4a docx xlsx pptx epub zip'.split(' '));
-const AMOUNT = new Set('years year months month weeks days hours minutes kg lb lbs cm km miles people percent lakh crore million thousand'.split(' '));
+const AMOUNT = new Set('years year months month weeks week days day hours hour hr hrs minutes minute min mins seconds second sec secs kg lb lbs cm km miles people percent lakh crore million thousand'.split(' '));
 
 const fold = (w: string) => FOLD[w] ?? (w.length > 3 && /[^su]s$/.test(w) && !/(ss|us|is)$/.test(w) ? (FOLD[w.slice(0, -1)] ?? w.slice(0, -1)) : w);
 
@@ -217,10 +219,14 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
   // "base 64" is written as one word in most names.
   for (let i = typed.length - 1; i > 0; i--) if (ix.post.has(typed[i - 1] + typed[i]) && typed[i].length < 5 && /\d/.test(typed[i])) typed.splice(i - 1, 2, typed[i - 1] + typed[i]);
   const said = typed.join(' ');
+  // Other languages say "to" in a word of their own or not at all: "PNG转JPG", "png в jpg", "PNG JPG 変換". Two file formats, side by side
+  // or a short word apart, run from the first to the second where some tool does, and the word between them is no word to look for.
+  const pair = NATIVE ? typed.findIndex((w, i) => FORMATS.has(w) && (FORMATS.has(typed[i + 1]) || (typed[i + 1]?.length <= 2 && FORMATS.has(typed[i + 2])))) : -1;
+  const link = pair >= 0 && !FORMATS.has(typed[pair + 1]) ? pair + 1 : -1;
   // In "loan 250k at 5% for 20 years" the amounts belong to the form, not to the search, and "15 times 12" is a sum.
   // Nor does the verb that closes a question: "what does this jwt contain", "how does a cron work".
   const closes = (w: string, i: number) => i > 2 && i === typed.length - 1 && /^(what|how)$/.test(typed[0]) && /^(does|do|did)$/.test(typed[1]) && /^(mean|means|contain|contains|say|says|do|work|works)$/.test(w);
-  const strong = typed.filter((w, i) => !STOP.has(w) && !closes(w, i) && !/^\d+[a-z]{0,2}$/.test(w) && !(/^\d+$/.test(typed[i - 1] ?? '') && (AMOUNT.has(w) || isUnit(w) || /^(times|plus|minus|multiplied|divided|x)$/.test(w))));
+  const strong = typed.filter((w, i) => i !== link && !STOP.has(w) && !closes(w, i) && !/^\d+[a-z]{0,2}$/.test(w) && !(/^\d+$/.test(typed[i - 1] ?? '') && (AMOUNT.has(w) || isUnit(w) || /^(times|plus|minus|multiplied|divided|x)$/.test(w))));
   const list = strong.length ? strong : typed;
   const score = new Float64Array(tools.length);
   const met = new Float64Array(tools.length);
@@ -230,7 +236,7 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
   let whole = 0;
   // Chinese and Japanese are cut into pairs of characters, and the pair that straddles two words (缩图 in 压缩图片) means nothing: it is not a word the best tool has failed to meet.
   const runs = query.match(/[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]{3,}/gu) ?? [];
-  let seams = 0;
+  const seams = new Set<number>();
   /** For each word, the tools that hold it plainly. */
   const held: Set<number>[] = [];
   /** What each word was taken for: itself, or for a misspelt one the likeliest reading, so that "cvs to jsno" still has a direction. */
@@ -242,7 +248,7 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
     held.push(plainly);
     let rare = 0;
     const read = readings(ix, w, at === list.length - 1);
-    if (!read.length && runs.some((r) => r.includes(w))) seams++;
+    if (!read.length && runs.some((r) => r.includes(w))) seams.add(at);
     meant.set(w, ix.post.has(fold(w)) ? fold(w) : read.reduce((a, b) => (b[1] > a[1] ? b : a), [fold(w), 0])[0]);
     for (const [term, sure] of read) {
       const value = idf(ix, term);
@@ -258,8 +264,10 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
   // "pdf to word": what stands before "to" goes in, what stands after comes out.
   // The "to" of "how to convert png to jpg" is not that one: nothing stands before it.
   const turn = typed.findIndex((w, i) => i > 0 && i < typed.length - 1 && /^(to|into|2)$/.test(w) && typed.slice(0, i).some((p) => !STOP.has(p)));
-  const sides = turn < 0 ? null : [typed.slice(0, turn), typed.slice(turn + 1)].map((side) => side.flatMap((w) => [...new Set([fold(w), meant.get(w) ?? fold(w)])].flatMap((m) => [m, ...(SYNONYMS[m] ?? '').split(' ').filter(Boolean).map(fold)])));
+  const cut = turn >= 0 ? [turn, turn + 1] : pair >= 0 ? [pair + 1, link >= 0 ? link + 1 : pair + 1] : null;
   const has = (side: string[], set: Set<string>) => side.some((w) => set.has(w));
+  const split = cut && [typed.slice(0, cut[0]), typed.slice(cut[1])].map((side) => side.flatMap((w) => [...new Set([fold(w), meant.get(w) ?? fold(w)])].flatMap((m) => [m, ...(SYNONYMS[m] ?? '').split(' ').filter(Boolean).map(fold)])));
+  const sides = split && (turn >= 0 || ix.ends.some(([takes, gives]) => has(split[0], takes) && has(split[1], gives))) ? split : null;
   const out: [number, number][] = [];
   const forward = new Set<number>();
   const backward = new Set<number>();
@@ -312,7 +320,9 @@ export function rank(query: string, limit = 60, boost?: (id: string) => number):
   // meant: "make a barcode for my product" means the Barcode Generator. One word is a name only in a sentence ("loan approval"
   // does not mean the Loan Calculator), and a common word never is: "image upscaler"
   // does not mean the Image Converter. Nor does "add subtitles to video" mean the Subtitle Converter, which gives no video.
-  const missed = list.filter((w, i) => !held[i].has(top) && !FEW.has(w)).length - seams;
+  // So is a pair that some other tool knows, when the best tool meets the pairs on either side of it: 税计 in 增值税计算.
+  const seam = (i: number) => seams.has(i) || (i > 0 && i < list.length - 1 && DENSE.test(list[i]) && list[i - 1].endsWith(list[i][0]) && list[i + 1].startsWith(list[i][1]) && held[i - 1].has(top) && held[i + 1].has(top));
+  const missed = list.filter((w, i) => !held[i].has(top) && !FEW.has(w) && !seam(i)).length;
   const named = top < 0 ? [] : ix.names[top].filter((w) => !STOP.has(w) && !PLAIN.has(w));
   const spelt = named.length > 0 && named.every((w) => order.includes(w)) && (named.length > 1 || (idf(ix, named[0]) >= 5 && typed.length - list.length > 1)) && (sides === null || forward.has(top));
   const loose = best < Infinity && strong.length > 0 && list.length <= 4 && ((missed > 0 && !spelt) || turned);

@@ -1,6 +1,7 @@
 /** Phrases that name a job without naming the tool. First match wins; tried on the lower-case query. */
 export const INTENTS: [RegExp, ...string[]][] = [
   [/how old|age (am|is|was)|(was|am|were) born|my age/, 'age-calculator'],
+  [/\b(add|subtract|plus|minus)\b.*\b(days?|weeks?|months?|years?)\b.*\b(to|from)\b.*\b(date|today|now)\b|\b\d+ (business |working )?(days?|weeks?|months?) (from|after|before) (today|now|a date)\b|\b(business|working) days? (calculator|from|after)\b/, 'date-calculator', 'days-between-dates'],
   [/pay(ing)? ?off .*card|card pay ?off/, 'credit-card-payoff-calculator'],
   [/pay(ing)? ?off .*(loan|debt|mortgage)|(loan|debt|mortgage) pay ?off|how long .*(loan|debt|mortgage)/, 'loan-calculator', 'amortization-schedule-calculator', 'credit-card-payoff-calculator'],
   [/(days?|weeks?|long|months?) (until|till|to|since|between|left)|count ?down to/, 'days-between-dates', 'event-countdown'],
@@ -34,11 +35,23 @@ export const INTENTS: [RegExp, ...string[]][] = [
   [/(fraction|\d+\/\d+) (to|as|into|in) (an? )?decimal/, 'fraction-to-decimal', 'decimal-to-fraction'],
   [/(decimal|\d*\.\d+) (to|as|into|in) (an? )?fraction/, 'decimal-to-fraction', 'fraction-to-decimal'],
   [/hash (an? |my |this |the )?(string|text|word|message)\b/, 'hash-generator'],
+  [/what colou?r is|which colou?r is|what is this colou?r|name of (this|that|a|the) colou?r|colou?r (of|for) (this |that |a |the )?hex/, 'color-name-finder', 'color-converter', 'color-picker'],
+  [/^(random |fake )?(people|person|names?|full names?) generator$|\b(fake|made.?up) (people|person|names?|users?)\b|generate (random |fake )?(names|people)\b|\brandom names? generator\b/, 'mock-data-generator', 'random-name-picker'],
+  [/\b(salary|pay|income|wages?|earnings) (after|before|with|without|minus) tax(es)?\b|\bafter.?tax (salary|pay|income)\b/, 'salary-calculator'],
+  [/^(?!.*(salary|income|pay|wage|earn)).*(\d|price|cost|total|amount).*\b(with|plus|after|before|including|excluding|adding|without) (sales )?tax\b/, 'sales-tax-calculator', 'vat-calculator', 'gst-calculator'],
+  [/interest (will|would|do|can|could) (i|we|you|it) (earn|get|make|accrue)|earn(ed|ing)? (in |on )?interest|interest (on|from) (my )?savings/, 'compound-interest-calculator', 'simple-interest-calculator', 'savings-goal-calculator'],
+  [/^(?!.*video).*(\b(blur|pixelate|censor|hide|cover|mask)\w* (out )?(an? |the |my |someone'?s |their |some )?(faces?|number ?plates?|licen[sc]e ?plates?)\b|\bface blur)/, 'pixelate-image', 'blur-image'],
+  [/\b(set|start|run) (an? |the |my )?((\d+|one|two|five|ten) ?-?(min|minute|sec|second|hour|hr)s? )?(timer|countdown)\b|\b\d+ ?-?(min|minute|sec|second|hour|hr)s? (timer|countdown)\b/, 'countdown-timer', 'multiple-timers'],
+  [/\b(markdown|md) (editor|viewer|previewer|preview|renderer|reader)\b|\b(edit|preview|view|render|write) (some |my |an? )?markdown\b/, 'markdown-preview', 'markdown-to-html'],
+  [/^(?!.*(per minute|wpm|typ(e|ing)|speech|talk|read)).*(how many (words|characters|letters|sentences|paragraphs)\b|\b(count|number of) (the |my )?(words|characters|letters)\b)/, 'word-counter'],
+  // No one tool converts every unit: the common ones come first, in whatever language it is asked.
+  [/^(online |free )?(unit|units|measurement|measurements|metric|imperial) ?(converter|convertor|conversion|conversions|calculator)s?$|^convert(ing)? units$|^einheiten ?(umrechnen|umrechner|rechner|konverter)$|^einheitenumrechner$|^(convertidor|conversor|conversi[oó]n) de unidades$|^(convertisseur|conversion) d['’ ]?unit[ée]s$|^(convertitore|conversione) (di |delle )?unit[àa]( di misura)?$|^eenheden ?(omrekenen|omrekenaar|omzetten|converter)$|^(przelicznik|konwerter|kalkulator) jednostek$|^(конвертер|перевод|конвертация) (единиц|величин)( измерения)?$|^单位(换算|转换)器?$|^単位 ?(変換|換算)$/, 'length-converter', 'weight-converter', 'temperature-converter', 'volume-converter', 'area-converter', 'speed-converter'],
   [/(two|2|multi).?(factor|step) ?(auth\w*|verification|codes?)?|\b(2fa|mfa)\b/, 'totp-generator'],
   [/when (can|will|should|could) i retire|(have|need|save|saved) .*(when i retire|for retirement|to retire)|retirement (savings|fund|plan|planner|planning|income)/, 'retirement-calculator', 'fire-calculator'],
   [/(make|crop) (an? |my |the |this )?(image|photo|picture|pic) (into )?(an? )?(square|circle|circular|round)\b|square (photo|image|picture|crop)|crop (to|into) (an? )?(square|circle)/, 'image-cropper', 'fit-image-to-size', 'round-image-corners'],
   [/(seo|site|website) (audit|auditor|crawler)/, 'meta-tag-checker', 'heading-structure-checker'],
   [/what does .*cron|cron .*(mean|explain|in english|in words|human)|explain .*cron|read (an? |this |my )?cron/, 'cron-parser', 'cron-expression-generator'],
+  [/\bcron ?(jobs?|tab|schedule|syntax)\b|\b(write|make|create|build|schedule|set up) (an? |my )?cron\b/, 'cron-expression-generator', 'cron-parser'],
   [/^(text |online |code )?diff( checker| tool| viewer| compare)?$|diff (two |between )?(texts?|files|strings)/, 'text-compare', 'file-comparer', 'json-diff'],
   [/(data|digital|computer|disk) storage (unit )?(converter|conversion|units)|storage (unit |size )?converter/, 'bits-to-bytes'],
   [/\b(ssl|tls)\b.*(check|test|expir|valid|cert)|certificate (checker|check|expiry|expiration)/, 'certificate-decoder'],
@@ -109,11 +122,11 @@ export const ABSENT: [RegExp, ...string[]][] = [
   // Reading the words in a picture. Nothing comes near.
   [/\bocr\b|(image|photo|picture|scan|screenshot|handwriting|jpe?g|png) (to|into|2) (text|word|docx?|excel)|(extract|read|copy|get|grab|recogni[sz]e) (the )?(text|words) (from|in|on) (an? |my |the )?(image|photo|picture|scan|screenshot|jpe?g|png)|text recognition|scanned (pdf|document)/],
   // Changing a video. "video to gif" and "video to mp3" name tools and are not caught: the verb has to stand alone.
-  [/(compress|shrink|reduce|resize|crop|rotate|flip|trim|cut|clip|merge|join|combine|edit|convert|reverse|mute|stabili[sz]e)\w* (an? |my |the )?(videos?|mp4s?|mov|webm|mkv)( files?| size| clips?)?$|^(videos?|mp4|mov|webm|mkv) (compress|shrink|reduc|resiz|crop|rotat|trim|cut|clip|merg|join|combin|edit|convert)\w*$|make (an? |my |the )?video smaller|reduce (the )?video (file )?size/, 'video-to-gif', 'video-to-mp3', 'video-frame-extractor', 'video-file-size-calculator'],
+  [/(compress|shrink|reduce|resize|crop|rotate|flip|trim|cut|clip|merge|join|combine|edit|convert|reverse|mute|stabili[sz]e|split)\w* (an? |my |the )?(long |short |large |big )?(videos?|mp4s?|mov|webm|mkv)( files?| size| clips?)?$|^(videos?|mp4|mov|webm|mkv) (compress|shrink|reduc|resiz|crop|rotat|trim|cut|clip|merg|join|combin|edit|convert)\w*$|make (an? |my |the )?video smaller|reduce (the )?video (file )?size/, 'video-to-gif', 'video-to-mp3', 'video-frame-extractor', 'video-file-size-calculator'],
   // Changing the words of a PDF.
   [/^(online |free )?pdf (text )?edit(or|ing)?$|^edit (an? |my |the )?pdf( files?| text| online| documents?)?$|(edit|change|replace|rewrite|correct|fix) (the )?(text|words|typo) (in|on|of) (an? |my |the )?pdf/, 'pdf-to-word', 'word-to-pdf', 'add-image-to-pdf', 'pdf-header-footer', 'watermark-pdf', 'pdf-metadata-editor'],
   // Writing that takes a language model, and checking spelling.
-  [/paraphras|rephras|\breword|rewrite (my |this |an? |the )?(text|sentence|essay|paragraph|article)|summari[sz]|(spell|spelling|grammar|punctuation) ?(check|checker|correct|corrector|fix)|proof ?read|plagiari|\bai (writer|writing|text|essay|detector|humani[sz]er)|essay (writer|generator|maker)/, 'readability-checker', 'word-counter'],
+  [/paraphras|rephras|\breword|rewrite (my |this |an? |the )?(text|sentence|essay|paragraph|article)|summari[sz]|(spell|spelling|grammar|punctuation) ?(check|checker|correct|corrector|fix)|(check|fix|correct) (my |the |this )?(spelling|grammar|punctuation)|\bgrammar(ly)?\b|proof ?read|plagiari|\bai (writer|writing|text|essay|detector|humani[sz]er)|essay (writer|generator|maker)/, 'readability-checker', 'word-counter'],
   // Pictures, video and sound made by a model. Nothing comes near.
   [/(text|script|prompt|image|photo|picture) (to|2|into) video|\bai (video|image|art|photo|picture|music|song|voice|avatar|headshot)s? ?(generator|maker|creator|generation)?$|(image|picture|art|video|music|song) (generator|generation) (from|with) (text|ai|a prompt)|text (to|2|into) (music|song)|deep ?fake/],
   // A test of the person, not of a device.
@@ -131,6 +144,20 @@ export const ABSENT: [RegExp, ...string[]][] = [
   [/(poster|flyer|banner|brochure|leaflet|infographic) (maker|generator|creator|designer?|templates?)|(make|design|create) (an? |my )?(poster|flyer|banner|brochure|leaflet|infographic)/, 'add-text-to-image', 'image-collage-maker', 'pdf-poster-maker'],
   // Browsing by way of another machine. The nearest write the settings for one you run yourself.
   [/^(web |free |online |http |https )?prox(y|ies)( server| site| browser| list)?$/, 'nginx-config-generator', 'ssh-config-generator'],
+  // Looking a word up.
+  [/^(online |english |urban )?(dictionary|thesaurus)( online)?$|^(define|definition of|meaning of|synonyms? (for|of)|antonyms? (for|of)|another word for) /],
+  // Cards to send and stickers to print.
+  [/\b(greeting|birthday|christmas|wedding|thank you|invitation|e)[- ]?cards? ?(maker|generator|creator|designer?|templates?)?$|\binvitations? (maker|generator|creator|designer?|templates?)\b|(make|design|create) (an? |my )?(greeting |birthday |wedding |christmas )?(card|invitation)\b/, 'add-text-to-image', 'image-collage-maker'],
+  [/\bstickers? (maker|generator|creator|designer?|printing|templates?)\b|(make|design|create|print) (an? |my |some )?stickers?\b/, 'address-label-maker', 'round-image-corners', 'remove-image-background-color'],
+  // Asking people questions and collecting what they answer.
+  [/\b(quiz|exam) (builder|maker|creator|generator)s?\b/, 'flashcards'],
+  [/\b(form|survey|poll|questionnaire) (builder|maker|creator|generator)s?\b|google forms?\b/],
+  // Slides.
+  [/\b(slide ?shows?|presentations?|powerpoint|slides|pitch decks?) (maker|generator|creator|builder|designer?|templates?)\b|(make|create|build) (an? |my )?(slide ?show|presentation|powerpoint|pitch deck)\b/, 'gif-maker', 'images-to-pdf', 'speech-time-calculator'],
+  // A game against somebody.
+  [/^(play |online |free )*chess( game| online| board)*$/, 'chess-clock'],
+  // Making JavaScript smaller. CSS, HTML and JSON have minifiers.
+  [/\b(minif|uglif|obfuscat)\w*\b.*\b(javascript|js)\b|\b(javascript|js) ?(minif|uglif|obfuscat|compress)\w*/, 'javascript-beautifier', 'css-minifier', 'html-minifier', 'json-minifier'],
   // Talking to a language model.
   [/chat ?gpt|\bai (chat|chatbot|assistant)|^chat ?bot$/, 'ai-token-estimator'],
   // Drawing a logo. The nearest draw a small mark from a letter or an emoji.
