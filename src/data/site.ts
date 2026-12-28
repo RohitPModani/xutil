@@ -6,6 +6,10 @@ import type { FAQ } from './seo/types';
 // without a bundler.
 
 const SITE_URL = 'https://xutil.in';
+const LANG = typeof __LANG__ === 'undefined' ? 'en' : __LANG__;
+/** Where this language's pages live. Its home page has no slash after the prefix. */
+const PAGES_URL = LANG === 'en' ? SITE_URL : `${SITE_URL}/${LANG.slice(0, 2)}`;
+const HOME_URL = LANG === 'en' ? `${SITE_URL}/` : PAGES_URL;
 
 /** The publisher node in every page's JSON-LD, identical everywhere so crawlers resolve one entity. */
 export const ORG = {
@@ -33,11 +37,11 @@ export const homeJsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
-    '@id': `${SITE_URL}/#website`,
+    '@id': `${HOME_URL}#website`,
     name: 'XUtil',
-    url: `${SITE_URL}/`,
+    url: HOME_URL,
     description: homeDescription,
-    inLanguage: 'en',
+    inLanguage: LANG,
     publisher: ORG,
   },
   { '@context': 'https://schema.org', ...ORG },
@@ -51,16 +55,16 @@ export const allToolsJsonLd = (tools: { name: string; slug: string }[]) => [
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: 'All tools',
-    url: `${SITE_URL}/tools`,
+    url: `${PAGES_URL}/tools`,
     description: allToolsDescription,
-    mainEntity: { '@type': 'ItemList', numberOfItems: tools.length, itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SITE_URL}/${t.slug}` })) },
+    mainEntity: { '@type': 'ItemList', numberOfItems: tools.length, itemListElement: tools.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${PAGES_URL}/${t.slug}` })) },
   },
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-      { '@type': 'ListItem', position: 2, name: 'All tools', item: `${SITE_URL}/tools` },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: HOME_URL },
+      { '@type': 'ListItem', position: 2, name: 'All tools', item: `${PAGES_URL}/tools` },
     ],
   },
 ];

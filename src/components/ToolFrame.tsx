@@ -7,7 +7,7 @@ import { guides } from '../data/guides';
 import type { SEODescriptionContent } from '../data/seo/types';
 import { recordToolUse } from '../utils/shelf';
 import { renderMarkdown } from '../utils/markdown';
-import { PageSEO, SITE_URL } from './PageSEO';
+import { HOME_URL, PAGES_URL, PageSEO } from './PageSEO';
 import { ORG } from '../data/site';
 import type { Asked } from './Ask';
 import { CopyButton } from '../ui';
@@ -61,7 +61,7 @@ export function ToolFrame({ id, seo, children }: ToolFrameProps) {
   const siblings = pick(group?.[1] ?? '');
   const seeAlso = crossRelated(tool.id, (id) => toolById.get(id)?.category).map((id) => toolById.get(id)!);
   const description = seo ? summarise(seo.body) : tool.blurb;
-  const url = `${SITE_URL}${toolPath(tool)}`;
+  const url = `${PAGES_URL}${toolPath(tool)}`;
 
   useEffect(() => recordToolUse(tool.id), [tool.id]);
 
@@ -96,8 +96,8 @@ export function ToolFrame({ id, seo, children }: ToolFrameProps) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: category?.title, item: `${SITE_URL}${category ? categoryPath(category) : '/'}` },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: HOME_URL },
+        { '@type': 'ListItem', position: 2, name: category?.title, item: `${PAGES_URL}${category ? categoryPath(category) : '/'}` },
         { '@type': 'ListItem', position: 3, name: tool.name, item: url },
       ],
     },

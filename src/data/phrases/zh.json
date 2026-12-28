@@ -1,0 +1,238 @@
+{
+ "units": {
+  "tonne": "吨",
+  "square metre": "平方米",
+  "square foot": "平方英尺",
+  "square kilometre": "平方公里",
+  "square centimetre": "平方厘米",
+  "square mile": "平方英里",
+  "cubic metre": "立方米",
+  "US cup": "美制杯",
+  "US tablespoon": "汤匙",
+  "US teaspoon": "茶匙",
+  "knot": "节",
+  "nautical mile": "海里",
+  "horsepower": "英制马力",
+  "metric horsepower": "马力",
+  "calorie": "卡路里",
+  "kilocalorie": "千卡",
+  "century": "世纪",
+  "decade": "十年",
+  "light-year": "光年",
+  "carat": "克拉",
+  "watt": "瓦",
+  "kilowatt": "千瓦"
+ },
+ "words": {
+  "千米": "kilometre",
+  "公斤": "kilogram",
+  "杯": "US cup",
+  "大卡": "kilocalorie",
+  "小時": "hour",
+  "分": "minute",
+  "尺": "foot",
+  "寸": "inch",
+  "毫米": "millimetre",
+  "千米每小时|公里每小时|公里/小时|千米/小时": "km/h",
+  "英里每小时": "mph",
+  "米每秒": "m/s",
+  "度电|千瓦时": "kWh"
+ },
+ "endings": [],
+ "of": "的",
+ "off": "打折|折扣|优惠|降价|便宜",
+ "tip": "小费",
+ "ask": "是多少|等于多少|多少|等于|是|计算|打|元|块|，|加",
+ "stop": "",
+ "rules": [
+  [
+   "今天",
+   "today"
+  ],
+  [
+   "明天",
+   "tomorrow"
+  ],
+  [
+   "昨天",
+   "yesterday"
+  ],
+  [
+   "平安夜",
+   "christmas eve"
+  ],
+  [
+   "圣诞节?",
+   "christmas"
+  ],
+  [
+   "除夕夜|跨年夜",
+   "new year's eve"
+  ],
+  [
+   "元旦|新年",
+   "new year"
+  ],
+  [
+   "万圣节",
+   "halloween"
+  ],
+  [
+   "情人节",
+   "valentine's day"
+  ],
+  [
+   "(?:距离?|离|到)(.+?)(?:还有|还剩|有)?(?:多少|几)天",
+   "days until $1"
+  ],
+  [
+   "(.+?)到(.+?)(?:有|是|相差|之间)?(?:多少|几)天",
+   "days between $1 and $2"
+  ],
+  [
+   "(?:从|自)?(.+?)(?:到现在|至今|以来)(?:有|过了|已经)?(?:多少|几)天",
+   "days since $1"
+  ],
+  [
+   "(\\d+) ?天后",
+   "$1 days from now"
+  ],
+  [
+   "(\\d+) ?(?:周|个?星期)后",
+   "$1 weeks from now"
+  ],
+  [
+   "(\\d+) ?个?月后",
+   "$1 months from now"
+  ],
+  [
+   "(\\d+) ?年后",
+   "$1 years from now"
+  ],
+  [
+   "(\\d+) ?天前",
+   "$1 days ago"
+  ],
+  [
+   "(\\d+) ?(?:周|个?星期)前",
+   "$1 weeks ago"
+  ],
+  [
+   "(\\d+) ?个?月前",
+   "$1 months ago"
+  ],
+  [
+   "(\\d+) ?年前",
+   "$1 years ago"
+  ],
+  [
+   "(.+?)是?(?:星期几|周几|礼拜几)",
+   "what day is $1"
+  ],
+  [
+   "(?:我)?(?:出生于|生于)(.+)|(.+?)出生(?:的)?(?:今年|现在)?(?:多大|几岁)?",
+   "born $1$2"
+  ],
+  [
+   "抛硬币|掷硬币",
+   "flip a coin"
+  ],
+  [
+   "掷骰子|摇骰子",
+   "roll dice"
+  ],
+  [
+   "(?:生成|随机|强)*密码",
+   "strong password"
+  ],
+  [
+   "(\\d+)[到至](\\d+)(?:的|之间的?)?随机数?",
+   "random number between $1 and $2"
+  ],
+  ["(.+?) ?(?:下午|晚上) ?(\\d{1,2})[点时]是? ?(.+?) ?(?:几点|(?:的)?时间)", "$2pm $1 to $3"],
+    ["(.+?) ?(?:上午|早上|凌晨) ?(\\d{1,2})[点时]是? ?(.+?) ?(?:几点|(?:的)?时间)", "$2am $1 to $3"],
+    [
+   "(.+?) ?(\\d{1,2})[点时]是? ?(.+?) ?(?:几点|(?:的)?时间)",
+   "$2:00 $1 to $3"
+  ],
+  [
+   "(.+?)(?:现在)?(?:的)?(?:几点了?|(?:当前)?时间)",
+   "time in $1"
+  ],
+  [
+   "(\\d{1,2})点",
+   "$1:00"
+  ],
+  [
+   "加上?",
+   "plus"
+  ],
+  [
+   "减去?",
+   "minus"
+  ],
+  [
+   "乘以?",
+   "times"
+  ],
+  [
+   "除以",
+   "divided by"
+  ],
+  [
+   "根号",
+   "square root of"
+  ],
+  [
+   "百分之(\\d+(?:\\.\\d+)?)",
+   "$1%"
+  ]
+ ],
+ "cities": {
+  "伦敦": "london",
+  "巴黎": "paris",
+  "纽约": "new york",
+  "东京": "tokyo",
+  "柏林": "berlin",
+  "莫斯科": "moscow",
+  "北京": "beijing",
+  "上海": "shanghai",
+  "罗马": "rome",
+  "马德里": "madrid",
+  "华沙": "warsaw",
+  "阿姆斯特丹": "amsterdam",
+  "维也纳": "vienna",
+  "苏黎世": "zurich",
+  "德里": "delhi",
+  "孟买": "mumbai",
+  "香港": "hong kong",
+  "新加坡": "singapore",
+  "首尔": "seoul",
+  "伊斯坦布尔": "istanbul",
+  "开罗": "cairo",
+  "迪拜": "dubai",
+  "悉尼": "sydney",
+  "芝加哥": "chicago",
+  "洛杉矶": "los angeles",
+  "墨西哥城": "mexico city",
+  "台北": "taipei"
+ },
+  "jobs": {
+    "calculate": "计算 算器",
+    "convert": "转换 换算 转成 转为",
+    "make": "生成 制作 创建",
+    "check": "检查 校验 验证 测试 检测",
+    "compress": "压缩 缩小",
+    "merge": "合并 拼接",
+    "split": "拆分 分割",
+    "image": "图片 图像 照片",
+    "format": "格式 美化",
+    "edit": "编辑",
+    "remove": "删除 去除 移除",
+    "compare": "比较 对比",
+    "view": "查看 打开",
+    "color": "颜色",
+    "decode": "解码",
+    "encode": "编码"
+  }
+}

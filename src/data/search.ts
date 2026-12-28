@@ -1,3 +1,4 @@
+import { JOBS, NATIVE, STOPS, isUnit } from '../utils/native';
 import { categoryById, tools, type Tool } from './tools';
 
 /**
@@ -6,7 +7,16 @@ import { categoryById, tools, type Tool } from './tools';
  * only when all of that fails by spelling. scripts/check-search.mjs holds the
  * phrases it must get right and the time it may take.
  */
-const STOP = new Set('a an the of for to in into on at by with from and or is are was be my me i you your it its this that how do does did what which when where can could should would want need get find out up please help tool tools online free app website using use some any between per as'.split(' '));
+/** Lower case without accents. */
+const latin = (s: string) => s.normalize('NFKD').replace(/[\u0300-\u036f’']/g, '').toLowerCase();
+const STOP = new Set('a an the of for to in into on at by with from and or is are was be my me i you your it its this that how do does did what which when where can could should would want need get find out up please help tool tools online free app website using use some any between per as'.split(' ').concat(STOPS.map(latin)));
+
+/** Chinese and Japanese have no spaces: 計算機 is looked up as 計算 and 算機, without the particles between words. */
+const pairs = (w: string) => (w.length < 3 || !/^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+$/u.test(w) ? [w] : Array.from({ length: w.length - 1 }, (_, i) => w.slice(i, i + 2)).filter((p) => !/^\p{Script=Hiragana}+$|[をはがのにでと]/u.test(p)));
+const words = (s: string) =>
+  NATIVE
+    ? latin(s).normalize('NFKC').replace(/ß/g, 'ss').replace(/ł/g, 'l').replace(/([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]+)/gu, ' $1 ').split(/[^\p{L}\p{N}#+ー]+/u).filter(Boolean).flatMap(pairs)
+    : latin(s).split(/[^a-z0-9#+]+/).filter(Boolean);
 
 /** Words that mean the same job, folded to one before anything is compared. */
 const FOLD: Record<string, string> = Object.fromEntries(
@@ -41,8 +51,11 @@ const FOLD: Record<string, string> = Object.fromEntries(
     page: 'pages', word: 'words', letter: 'letters', number: 'numbers', date: 'dates', line: 'lines', file: 'files', day: 'days', year: 'years', hour: 'hours', minute: 'minutes mins min',
     metre: 'meter meters metres', litre: 'liter liters litres', kilogram: 'kg kilo kilos kilograms', centimetre: 'cm centimeter centimeters centimetres', inch: 'inches',
     foot: 'feet ft', pound: 'pounds lb lbs', mile: 'miles', kilometre: 'km kilometer kilometers kilometres', gram: 'grams', ounce: 'ounces oz', celsius: 'centigrade', gallon: 'gallons',
-  }).flatMap(([to, from]) => from.split(' ').map((f) => [f, to]))
+  }).concat(Object.entries(JOBS)).flatMap(([to, from]) => from.split(' ').flatMap((f) => (NATIVE ? words(f) : [f]).map((w) => [w, to])))
 );
+/** "rechner" ends "altersrechner": the index holds both parts of such a word. */
+const TAILS = NATIVE ? Object.keys(FOLD).filter((w) => w.length > 4 && /^\p{Script=Latin}+$/u.test(w)) : [];
+const parts = (w: string) => { const tail = TAILS.find((t) => w.length > t.length + 2 && w.endsWith(t)); return tail ? [fold(w), FOLD[tail], fold(w.slice(0, -tail.length))] : [fold(w)]; };
 
 /** Words people type for something a tool calls by another name. */
 const SYNONYMS: Record<string, string> = {
@@ -61,8 +74,6 @@ const SYNONYMS: Record<string, string> = {
 
 const AMOUNT = new Set('years year months month weeks days hours minutes kg lb lbs cm km miles people percent lakh crore million thousand'.split(' '));
 
-const words = (s: string) =>
-  s.normalize('NFKD').replace(/[\u0300-\u036f’']/g, '').toLowerCase().split(/[^a-z0-9#+]+/).filter(Boolean);
 const fold = (w: string) => FOLD[w] ?? (w.length > 3 && /[^su]s$/.test(w) && !/(ss|us|is)$/.test(w) ? (FOLD[w.slice(0, -1)] ?? w.slice(0, -1)) : w);
 
 interface Index {
@@ -85,7 +96,7 @@ function build(): Index {
   const names = tools.map((t, i) => {
     const name = words(t.name).map(fold);
     const slug = words(t.slug).map(fold);
-    for (const w of [...name, ...slug]) put(w, i, 10);
+    for (const w of [...words(t.name).flatMap(parts), ...slug]) put(w, i, 10);
     // "wordcounter" and "base 64" find Word Counter and Base64.
     for (let k = 1; k < slug.length; k++) put(words(t.slug)[k - 1] + words(t.slug)[k], i, 9);
     for (const w of words(t.keywords ?? '')) put(fold(w), i, 6);
@@ -130,6 +141,11 @@ function readings(ix: Index, typed: string, last: boolean): [string, number][] {
     // "generat" is on its way to a word that is folded into another.
     if (last && typed.length > 2) for (const from of Object.keys(FOLD)) if (from.startsWith(typed) && FOLD[from] !== w && ix.post.has(FOLD[from])) out.push([FOLD[from], 0.7]);
   }
+  // "rechner" is the end of "kreditrechner", and "рецепта" begins like "рецепт".
+  if (NATIVE && typed.length > 3 && !/^[a-z]{1,3}$/.test(typed)) {
+    const stem = typed.slice(0, Math.max(4, Math.ceil(typed.length * 0.7)));
+    for (const v of ix.vocab) if (v !== w && (v.startsWith(stem) || (typed.length > 4 && v.endsWith(typed)))) out.push([v, (known ? 0.3 : 0.6) * (v.startsWith(typed) ? 0 : 1) || 0.01]);
+  }
   if (!out.length && typed.length > 3) {
     const max = typed.length > 7 ? 2 : 1;
     for (const v of ix.vocab) if (v.length > 2) { const d = slips(typed, v, max); if (d <= max) out.push([v, 0.65 - 0.15 * d]); }
@@ -148,7 +164,7 @@ export function searchTools(query: string, limit = 60, boost?: (id: string) => n
   for (let i = typed.length - 1; i > 0; i--) if (ix.post.has(typed[i - 1] + typed[i]) && typed[i].length < 5 && /\d/.test(typed[i])) typed.splice(i - 1, 2, typed[i - 1] + typed[i]);
   const said = typed.join(' ');
   // In "loan 250k at 5% for 20 years" the amounts belong to the form, not to the search.
-  const strong = typed.filter((w, i) => !STOP.has(w) && !/^\d+[a-z]{0,2}$/.test(w) && !(/^\d+$/.test(typed[i - 1] ?? '') && AMOUNT.has(w)));
+  const strong = typed.filter((w, i) => !STOP.has(w) && !/^\d+[a-z]{0,2}$/.test(w) && !(/^\d+$/.test(typed[i - 1] ?? '') && (AMOUNT.has(w) || isUnit(w))));
   const list = strong.length ? strong : typed;
   const score = new Float64Array(tools.length);
   const met = new Float64Array(tools.length);

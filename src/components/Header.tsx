@@ -6,6 +6,7 @@ import { categories, categoryPath, pick, sections, toolBySlug, toolsInCategory }
 import { modKey } from '../utils/platform';
 import { cn } from '../ui/cn';
 import { CategoryIcon, ToolLink } from './ToolLinks';
+import { LanguageMenu } from './LanguageMenu';
 import ThemeToggle from './ThemeToggle';
 
 type Section = (typeof sections)[number];
@@ -116,6 +117,7 @@ export function Header({ onSearch }: { onSearch: () => void }) {
           <Link to="/saved" aria-label="Saved tools" title="Saved tools" className="hidden h-10 w-10 shrink-0 items-center justify-center rounded-md text-muted transition-colors duration-150 hover:bg-surface hover:text-ink lg:inline-flex">
             <Star className="h-[18px] w-[18px]" aria-hidden="true" />
           </Link>
+          <LanguageMenu />
           <ThemeToggle />
         </div>
       </div>

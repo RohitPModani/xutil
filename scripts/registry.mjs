@@ -5,19 +5,23 @@ import ts from "typescript";
 import { readFileSync, readdirSync, rmSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { dirname, join } from "node:path";
+import { esbuildPlugin, localeOf, localize } from "./i18n.mjs";
 
 export const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 export const SITE_URL = "https://xutil.in";
+/** The language everything below is read in; scripts/build.mjs sets it. */
+export const LANG = process.env.XUTIL_LANG ?? "en";
+export const { tag: TAG, prefix: PREFIX } = localeOf(LANG);
 
 /** Imports a src/ TypeScript module that has only type imports. */
 export const importTs = async (file) => {
-  const src = readFileSync(join(root, file), "utf8").replace(/^import type.*\n/gm, "");
+  const src = localize(readFileSync(join(root, file), "utf8"), join(root, file), LANG).replace(/^import type.*\n/gm, "");
   const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
   return import("data:text/javascript," + encodeURIComponent(js));
 };
 
 const loadModule = async (file) => {
-  const src = readFileSync(file, "utf8").replace(/^import type.*\n/m, "");
+  const src = localize(readFileSync(file, "utf8"), file, LANG).replace(/^import type.*\n/m, "");
   const js = ts.transpileModule(src, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText;
   return Object.values(await import("data:text/javascript," + encodeURIComponent(js)))[0];
 };
@@ -35,7 +39,7 @@ export const bundleTs = async (file) => {
     packages: "external",
     jsx: "automatic",
     logLevel: "error",
-    plugins: [{ name: "lazy", setup: (b) => b.onResolve({ filter: /.*/ }, (a) => (a.kind === "dynamic-import" ? { path: a.path, external: true } : undefined)) }],
+    plugins: [esbuildPlugin(LANG), { name: "lazy", setup: (b) => b.onResolve({ filter: /.*/ }, (a) => (a.kind === "dynamic-import" ? { path: a.path, external: true } : undefined)) }],
   });
   try {
     return await import(`${pathToFileURL(out)}?v=${Date.now()}`);

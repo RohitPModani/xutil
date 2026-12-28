@@ -10,6 +10,7 @@
 // to check that the request comes from the site owner.
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { LOCALES } from "./i18n.mjs";
 import { SITE_URL, root } from "./registry.mjs";
 
 const args = process.argv.slice(2);
@@ -26,7 +27,8 @@ const entries = [...readFileSync(join(root, "public/sitemap.xml"), "utf8").match
 );
 const since = flag("--all") ? "" : args.includes("--since") ? sinceArg : entries.map((e) => e.lastmod).sort().at(-1);
 if (args.includes("--since") && !/^\d{4}-\d{2}-\d{2}$/.test(since ?? "")) throw new Error("--since needs a date: --since 2026-11-30");
-const urlList = entries.filter((e) => e.lastmod >= since).map((e) => e.loc);
+// Every language has the same pages under its own prefix.
+const urlList = entries.filter((e) => e.lastmod >= since).flatMap((e) => LOCALES.map((l) => (l.code === "en" ? e.loc : e.loc.replace(SITE_URL, `${SITE_URL}/${l.code}`).replace(/\/$/, ""))));
 
 console.log(`${urlList.length} of ${entries.length} URLs${since ? ` changed since ${since}` : ""}.`);
 if (flag("--dry-run") || urlList.length === 0) {
@@ -38,12 +40,15 @@ if (flag("--dry-run") || urlList.length === 0) {
 const live = await fetch(keyLocation).then((r) => (r.ok ? r.text() : ""), () => "");
 if (live.trim() !== key) throw new Error(`${keyLocation} does not serve the key yet. Deploy first, then run this again.`);
 
-const res = await fetch("https://api.indexnow.org/indexnow", {
-  method: "POST",
-  headers: { "Content-Type": "application/json; charset=utf-8" },
-  body: JSON.stringify({ host: new URL(SITE_URL).host, key, keyLocation, urlList }),
-});
-// 200 = received, 202 = received and key validation pending; anything else is an error.
-const meaning = { 400: "bad request", 403: "key not valid", 422: "URLs do not belong to the host", 429: "too many requests" }[res.status];
-console.log(`IndexNow answered ${res.status}${meaning ? ` (${meaning})` : ""}.`);
-if (res.status !== 200 && res.status !== 202) process.exit(1);
+// One request takes at most 10,000 URLs.
+for (let i = 0; i < urlList.length; i += 10_000) {
+  const res = await fetch("https://api.indexnow.org/indexnow", {
+    method: "POST",
+    headers: { "Content-Type": "application/json; charset=utf-8" },
+    body: JSON.stringify({ host: new URL(SITE_URL).host, key, keyLocation, urlList: urlList.slice(i, i + 10_000) }),
+  });
+  // 200 = received, 202 = received and key validation pending; anything else is an error.
+  const meaning = { 400: "bad request", 403: "key not valid", 422: "URLs do not belong to the host", 429: "too many requests" }[res.status];
+  console.log(`IndexNow answered ${res.status}${meaning ? ` (${meaning})` : ""}.`);
+  if (res.status !== 200 && res.status !== 202) process.exit(1);
+}

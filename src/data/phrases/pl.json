@@ -1,0 +1,235 @@
+{
+ "units": {
+  "tonne": "tona|tony|ton",
+  "square metre": "metr kwadratowy|metry kwadratowe|metrów kwadratowych",
+  "square foot": "stopa kwadratowa|stopy kwadratowe|stóp kwadratowych",
+  "square kilometre": "kilometr kwadratowy|kilometry kwadratowe|kilometrów kwadratowych",
+  "square centimetre": "centymetr kwadratowy|centymetry kwadratowe|centymetrów kwadratowych",
+  "square mile": "mila kwadratowa|mile kwadratowe|mil kwadratowych",
+  "cubic metre": "metr sześcienny|metry sześcienne|metrów sześciennych",
+  "US cup": "szklanka (USA)|szklanki (USA)|szklanek (USA)",
+  "US tablespoon": "łyżka|łyżki|łyżek",
+  "US teaspoon": "łyżeczka|łyżeczki|łyżeczek",
+  "knot": "węzeł|węzły|węzłów",
+  "nautical mile": "mila morska|mile morskie|mil morskich",
+  "horsepower": "hp",
+  "metric horsepower": "KM",
+  "calorie": "kaloria|kalorie|kalorii",
+  "kilocalorie": "kilokaloria|kilokalorie|kilokalorii",
+  "century": "wiek|wieki|wieków",
+  "decade": "dekada|dekady|dekad",
+  "light-year": "rok świetlny|lata świetlne|lat świetlnych",
+  "carat": "karat|karaty|karatów"
+ },
+ "words": {
+  "kilo|kilogramow": "kilogram",
+  "szklanka|szklanki|szklanek": "US cup",
+  "galon|galony|galonów": "US gallon",
+  "godz": "hour",
+  "metrach kwadratowych": "square metre",
+  "stopach kwadratowych": "square foot",
+  "celsjusza|stopni|stopnie": "c",
+  "fahrenheita": "f",
+  "kelwina|kelwinach": "k",
+  "milach na godzinę": "mph",
+  "kilometrach na godzinę": "km/h"
+ },
+ "endings": [
+  [
+   "[aeiyu]?$",
+   "ach"
+  ]
+ ],
+ "of": "z|od|ze",
+ "off": "rabatu|rabat|zniżki|zniżka|taniej|mniej",
+ "tip": "napiwku|napiwek",
+ "ask": "ile|to|jest|wynosi|na|przy|oblicz|minus",
+ "stop": "i oraz lub w we na z ze do od dla po za przez jak co to jest są mój moja mi gdzie można za darmo online narzędzie",
+ "rules": [
+  [
+   "dzisiaj|dziś",
+   "today"
+  ],
+  [
+   "jutra|jutro",
+   "tomorrow"
+  ],
+  [
+   "wczoraj",
+   "yesterday"
+  ],
+  [
+   "(?:wigili[ai]|wigilię)",
+   "christmas eve"
+  ],
+  [
+   "(?:świ(?:ąt|ęta) )?boże(?:go)? narodzeni[ae]|świąt|święta",
+   "christmas"
+  ],
+  [
+   "sylwestra?",
+   "new year's eve"
+  ],
+  [
+   "now(?:y|ego) rok(?:u)?",
+   "new year"
+  ],
+  [
+   "walenty(?:nek|nki)",
+   "valentine's day"
+  ],
+  [
+   "(?:ile )?dni(?: zostało| pozostało| jest)?(?: jeszcze)? do (.+)|ile (?:czasu )?(?:zostało )?do (.+)",
+   "days until $1$2"
+  ],
+  [
+   "(?:ile )?dni(?: minęło)? od (.+?) do (.+)",
+   "days between $1 and $2"
+  ],
+  [
+   "(?:ile )?dni(?: minęło)? od (.+)",
+   "days since $1"
+  ],
+  [
+   "(?:ile )?dni(?: jest)? między (.+) a (.+)",
+   "days between $1 and $2"
+  ],
+  [
+   "za (\\d+) (?:dni|dzień)",
+   "$1 days from now"
+  ],
+  [
+   "za (\\d+) (?:tydzień|tygodnie|tygodni)",
+   "$1 weeks from now"
+  ],
+  [
+   "za (\\d+) (?:miesiąc|miesiące|miesięcy)",
+   "$1 months from now"
+  ],
+  [
+   "za (\\d+) (?:rok|lata|lat)",
+   "$1 years from now"
+  ],
+  [
+   "(\\d+) (?:dni|dzień) temu",
+   "$1 days ago"
+  ],
+  [
+   "(\\d+) (?:tydzień|tygodnie|tygodni) temu",
+   "$1 weeks ago"
+  ],
+  [
+   "(\\d+) (?:miesiąc|miesiące|miesięcy) temu",
+   "$1 months ago"
+  ],
+  [
+   "(\\d+) (?:rok|lata|lat) temu",
+   "$1 years ago"
+  ],
+  [
+   "(?:jaki|który) (?:to )?dzień(?: tygodnia)?(?: jest| był| był to| będzie| wypada)?(?: w)? (.+)",
+   "what day is $1"
+  ],
+  [
+   "(?:ile mam lat,? jeśli )?(?:urodziłe[mś] się|urodziłam się|urodzon[ya])(?: w)? (.+)",
+   "born $1"
+  ],
+  [
+   "rzut monetą|rzuć monetą|orzeł czy reszka",
+   "flip a coin"
+  ],
+  [
+   "rzut kostką|rzuć kostką|rzuć kośćmi",
+   "roll dice"
+  ],
+  [
+   "(?:silne |generuj |losowe )?hasło",
+   "strong password"
+  ],
+  [
+   "(?:losowa liczba|liczba losowa) (?:od|między) (\\d+) (?:do|a) (\\d+)",
+   "random number between $1 and $2"
+  ],
+  [
+   "(?:o )?(\\d{1,2}:\\d\\d) (?:(?:w|na) )?(.+) (?:w|na) (.+)",
+   "$1 $2 to $3"
+  ],
+  [
+   "(?:która (?:jest )?godzina|(?:aktualny )?czas|godzina)(?: teraz)? w (.+)",
+   "time in $1"
+  ],
+  [
+   "plus",
+   "plus"
+  ],
+  [
+   "minus",
+   "minus"
+  ],
+  [
+   "razy",
+   "times"
+  ],
+  [
+   "podzielić (?:przez|na)|podzielone przez",
+   "divided by"
+  ],
+  [
+   "pierwiastek(?: kwadratowy)?(?: z)?",
+   "square root of"
+  ],
+  [
+   "do potęgi",
+   "to the power"
+  ],
+  [
+   "procent(?:ów)?|proc",
+   "%"
+  ]
+ ],
+ "cities": {
+  "londyn|londynie": "london",
+  "paryż|paryżu": "paris",
+  "nowy jork|nowym jorku": "new york",
+  "tokio": "tokyo",
+  "berlin|berlinie": "berlin",
+  "moskwa|moskwie": "moscow",
+  "pekin|pekinie": "beijing",
+  "rzym|rzymie": "rome",
+  "madryt|madrycie": "madrid",
+  "warszawa|warszawie": "warsaw",
+  "wiedeń|wiedniu": "vienna",
+  "zurych|zurychu": "zurich",
+  "hongkong|hongkongu": "hong kong",
+  "singapur|singapurze": "singapore",
+  "seul|seulu": "seoul",
+  "stambuł|stambule": "istanbul",
+  "kair|kairze": "cairo",
+  "dubaj|dubaju": "dubai",
+  "meksyk|meksyku": "mexico city",
+  "praga|pradze": "prague",
+  "lizbona|lizbonie": "lisbon",
+  "bruksela|brukseli": "brussels",
+  "ateny|atenach": "athens"
+ },
+  "jobs": {
+    "calculate": "kalkulator kalkulatory obliczanie oblicz obliczyć obliczenia liczenie policz",
+    "convert": "konwerter konwertuj konwersja przelicznik przelicz zamiana zamień przeliczanie",
+    "make": "generator generuj generowanie tworzenie utwórz stwórz zrób kreator",
+    "check": "sprawdź sprawdzanie tester test walidator",
+    "compress": "kompresja kompresor kompresuj zmniejsz zmniejszanie minifikator minifikacja",
+    "merge": "połącz połączyć łączenie scal scalanie",
+    "split": "podziel dzielenie rozdziel",
+    "image": "obraz obrazy obrazu obrazów obrazek zdjęcie zdjęcia zdjęć zdjęciem foto",
+    "format": "formatowanie formater formatuj",
+    "count": "licznik zlicz zliczanie",
+    "resize": "rozmiar rozmiaru skalowanie",
+    "edit": "edytor edytuj edycja",
+    "remove": "usuń usuwanie usunąć",
+    "compare": "porównaj porównanie porównywarka",
+    "view": "podgląd przeglądarka otwórz",
+    "color": "kolor kolory kolorów",
+    "decode": "dekoder dekodowanie",
+    "encode": "koder kodowanie"
+  }
+}

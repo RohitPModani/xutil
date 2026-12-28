@@ -5,10 +5,24 @@ import { categoryById, tools, type Tool } from '../data/tools';
 import { PageSEO } from '../components/PageSEO';
 import { CategoryTiles } from '../components/CategoryTiles';
 import { ToolLink } from '../components/ToolLinks';
+import { LANG } from '../utils/text';
 
-const sorted = [...tools].sort((a, b) => a.name.localeCompare(b.name, 'en'));
+/** First letters of the pinyin index: the first character each one starts with, in Chinese dictionary order. */
+const PINYIN = '阿A八B嚓C哒D妸E发F旮G哈H讥J咔K垃L痳M拏N噢O妑P七Q呥R扨S它T穵W夕X丫Y帀Z';
+/** The heading a name goes under. Kanji names have no reading here, so they share one. */
+const initial = (name: string) => {
+  const c = name.normalize('NFD')[0].toUpperCase();
+  if (/\p{Script=Han}/u.test(c)) {
+    if (!LANG.startsWith('zh')) return '漢字';
+    let k = 'A';
+    for (let i = 0; i < PINYIN.length; i += 2) if (c.localeCompare(PINYIN[i], 'zh') >= 0) k = PINYIN[i + 1];
+    return k;
+  }
+  return /\p{L}/u.test(c) ? c : '0–9';
+};
+const sorted = [...tools].sort((a, b) => a.name.localeCompare(b.name, LANG));
 const letters = [...sorted.reduce((m, t) => {
-  const k = /^[a-z]/i.test(t.name) ? t.name[0].toUpperCase() : '0–9';
+  const k = initial(t.name);
   return m.set(k, [...(m.get(k) ?? []), t]);
 }, new Map<string, Tool[]>())];
 

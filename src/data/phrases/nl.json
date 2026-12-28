@@ -1,0 +1,224 @@
+{
+ "units": {
+  "tonne": "ton",
+  "square metre": "vierkante meter",
+  "square foot": "vierkante voet",
+  "square kilometre": "vierkante kilometer",
+  "square centimetre": "vierkante centimeter",
+  "square mile": "vierkante mijl",
+  "cubic metre": "kubieke meter",
+  "US cup": "kop (VS)|koppen (VS)",
+  "US tablespoon": "eetlepel|eetlepels",
+  "US teaspoon": "theelepel|theelepels",
+  "knot": "knoop|knopen",
+  "nautical mile": "zeemijl",
+  "horsepower": "hp",
+  "metric horsepower": "pk",
+  "calorie": "calorie|calorieën",
+  "kilocalorie": "kilocalorie|kilocalorieën",
+  "century": "eeuw|eeuwen",
+  "decade": "decennium|decennia",
+  "light-year": "lichtjaar",
+  "carat": "karaat"
+ },
+ "words": {
+  "kilo|kilo's": "kilogram",
+  "mijlen": "mile",
+  "kop|kopje|kopjes|koppen": "US cup",
+  "voeten": "foot",
+  "uren": "hour",
+  "jaren": "year",
+  "el": "US tablespoon",
+  "tl": "US teaspoon",
+  "m2": "square metre",
+  "km/u|kmu": "km/h",
+  "celsius|graden": "c",
+  "fahrenheit": "f",
+  "kelvin": "k",
+  "liters": "litre",
+  "meters": "metre",
+  "kilometers": "kilometre",
+  "minuten": "minute"
+ },
+ "endings": [],
+ "of": "van|van de",
+ "off": "korting|afgeprijsd|minder",
+ "tip": "fooi",
+ "ask": "wat|hoeveel|is|zijn|op|met|over|bij|de|het|bereken",
+ "stop": "de het een en of in op te met van voor naar aan bij hoe wat is zijn ik mijn me waar kan gratis online tool",
+ "rules": [
+  [
+   "vandaag",
+   "today"
+  ],
+  [
+   "morgen",
+   "tomorrow"
+  ],
+  [
+   "gisteren",
+   "yesterday"
+  ],
+  [
+   "kerstavond",
+   "christmas eve"
+  ],
+  [
+   "(?:eerste )?kerst(?:mis|dag)?",
+   "christmas"
+  ],
+  [
+   "oudejaars(?:avond|dag)|oud en nieuw",
+   "new year's eve"
+  ],
+  [
+   "nieuwjaar(?:sdag)?|(?:het )?nieuwe jaar",
+   "new year"
+  ],
+  [
+   "valentijn(?:sdag)?",
+   "valentine's day"
+  ],
+  [
+   "(?:hoeveel )?(?:dagen|nachtjes)(?: is het| zijn het)?(?: nog)? tot(?: aan)?(?: de| het)? (.+)|hoe lang(?: duurt het)?(?: nog)? tot(?: de| het)? (.+)",
+   "days until $1$2"
+  ],
+  [
+   "(?:hoeveel )?dagen(?: geleden)? sinds(?: de)? (.+)",
+   "days since $1"
+  ],
+  [
+   "(?:hoeveel )?dagen(?: zitten er)? tussen (.+) en (.+)",
+   "days between $1 and $2"
+  ],
+  [
+   "over (\\d+) dag(?:en)?",
+   "$1 days from now"
+  ],
+  [
+   "over (\\d+) we(?:ek|ken)",
+   "$1 weeks from now"
+  ],
+  [
+   "over (\\d+) maand(?:en)?",
+   "$1 months from now"
+  ],
+  [
+   "over (\\d+) jaar",
+   "$1 years from now"
+  ],
+  [
+   "(\\d+) dag(?:en)? geleden",
+   "$1 days ago"
+  ],
+  [
+   "(\\d+) we(?:ek|ken) geleden",
+   "$1 weeks ago"
+  ],
+  [
+   "(\\d+) maand(?:en)? geleden",
+   "$1 months ago"
+  ],
+  [
+   "(\\d+) jaar geleden",
+   "$1 years ago"
+  ],
+  [
+   "(?:welke|wat voor) dag (?:is|was|valt)(?: het)?(?: op)? (.+)",
+   "what day is $1"
+  ],
+  [
+   "(?:hoe oud ben ik als ik )?(?:ik ben )?geboren(?: ben)?(?: op)? (.+)",
+   "born $1"
+  ],
+  [
+   "kop of munt|munt opgooien",
+   "flip a coin"
+  ],
+  [
+   "dobbelen|(?:dobbelstenen|dobbelsteen) gooien|gooi (?:een )?dobbelste(?:en|nen)",
+   "roll dice"
+  ],
+  [
+   "(?:sterk )?wachtwoord(?: genereren| maken)?",
+   "strong password"
+  ],
+  [
+   "willekeurig getal (?:tussen|van) (\\d+) (?:en|tot) (\\d+)",
+   "random number between $1 and $2"
+  ],
+  [
+   "(\\d{1,2}) uur(?= \\p{L})",
+   "$1:00"
+  ],
+  [
+   "(?:hoe laat is het|(?:huidige )?tijd)(?: nu)? in (.+)",
+   "time in $1"
+  ],
+  [
+   "plus",
+   "plus"
+  ],
+  [
+   "min",
+   "minus"
+  ],
+  [
+   "keer|maal",
+   "times"
+  ],
+  [
+   "gedeeld door",
+   "divided by"
+  ],
+  [
+   "(?:vierkants)?wortel(?: van| uit)?",
+   "square root of"
+  ],
+  [
+   "tot de macht",
+   "to the power"
+  ],
+  [
+   "procent",
+   "%"
+  ]
+ ],
+ "cities": {
+  "londen": "london",
+  "parijs": "paris",
+  "tokio": "tokyo",
+  "berlijn": "berlin",
+  "moskou": "moscow",
+  "peking": "beijing",
+  "warschau": "warsaw",
+  "wenen": "vienna",
+  "hongkong": "hong kong",
+  "caïro": "cairo",
+  "mexico-stad": "mexico city",
+  "lissabon": "lisbon",
+  "brussel": "brussels",
+  "athene": "athens",
+  "rome": "rome"
+ },
+  "jobs": {
+    "calculate": "calculator berekenen bereken berekening rekenmachine rekenen uitrekenen",
+    "convert": "omrekenen omrekener omzetten omzetter converteren converter conversie",
+    "make": "generator genereren maken maker aanmaken",
+    "check": "controleren controle checker testen test validator valideren",
+    "compress": "comprimeren verkleinen verkleiner compressor compressie minimaliseren minifier",
+    "merge": "samenvoegen combineren",
+    "split": "splitsen opsplitsen verdelen",
+    "image": "afbeelding afbeeldingen foto fotos plaatje",
+    "format": "opmaken opmaak formatteren formatter",
+    "count": "tellen teller",
+    "resize": "formaat schalen",
+    "edit": "bewerken editor",
+    "remove": "verwijderen verwijderaar wissen",
+    "compare": "vergelijken vergelijking",
+    "view": "bekijken viewer openen weergeven",
+    "color": "kleur kleuren",
+    "decode": "decoderen decoder",
+    "encode": "coderen encoder"
+  }
+}

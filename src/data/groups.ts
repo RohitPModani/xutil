@@ -196,4 +196,4 @@ export const groups: Record<CategoryId, [heading: string, slugs: string][]> = {
 export const groupOf = (category: CategoryId, slug: string) => groups[category].find(([, slugs]) => slugs.split(' ').includes(slug));
 
 /** A heading's place on its category page: `/science-calculators#circuits`. */
-export const anchor = (heading: string) => heading.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+export const anchor = (heading: string) => heading.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');

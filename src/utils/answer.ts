@@ -1,6 +1,8 @@
 import { CITIES } from '../data/cities';
 import { compile } from './expression';
+import { NATIVE, amount, cityName, inEnglish } from './native';
 import { tidy } from './numberInput';
+import { form } from './text';
 
 /**
  * Answers a question straight from the search box: sums, percentages, units,
@@ -60,12 +62,14 @@ const TEMP: Record<string, [name: string, toC: (v: number) => number, fromC: (v:
 };
 const temp = (s: string) => (/^(°|degrees? )?\s*(c|celsius|centigrade)$/i.test(s) ? 'c' : /^(°|degrees? )?\s*(f|fahrenheit)$/i.test(s) ? 'f' : /^(k|kelvin)$/i.test(s) ? 'k' : undefined);
 const unitOf = (s: string) => UNITS.get(s.trim().toLowerCase().replace(/\s+/g, ' ').replace(/\.$/, ''));
-const say = (n: number, u: Unit) => `${show(n)} ${Math.abs(n) === 1 ? u.one : u.many}`;
+const say = (n: number, u: Unit) => amount(n, show(n), u.one) ?? `${show(n)} ${Math.abs(n) === 1 ? u.one : u.many}`;
+/** A number from the question, as the page writes numbers. */
+const typed = (s: string) => (NATIVE ? show(num(s)) : s);
 
 function convert(q: string): Answer | null {
   let m = /^how (?:many|much) (.+?) (?:is|are|are there|there are|make|makes|equals?)?\s*(?:in|to|is)?\s+(an?|one|[\d.,]+)\s+(.+?)s?$/i.exec(q);
   if (m && !unitOf(m[3])) m = /^how (?:many|much) (.+?) (?:is|are|are there|there are|make|makes|equals?)?\s*(?:in|to|is)?\s+(an?|one|[\d.,]+)\s+(.+)$/i.exec(q);
-  const text = m ? `${/^(an?|one)$/i.test(m[2]) ? 1 : m[2]} ${m[3]} to ${m[1]}` : q.replace(/^convert\s+/i, '');
+  const text = m ? [/^(an?|one)$/i.test(m[2]) ? 1 : m[2], m[3], 'to', m[1]].join(' ') : q.replace(/^convert\s+/i, '');
   // 5'11", 5 ft 11 in, 5 foot 11
   const fi = /^(\d+)\s*(?:'|′|’|ft|feet|foot)\s*(\d+(?:\.\d+)?)\s*(?:"|″|”|''|in|inch|inches)?(?:\s+(?:in|to|into|as)\s+(.+))?$/i.exec(text);
   if (fi) {
@@ -111,14 +115,14 @@ function percentage(q: string): Answer | null {
   const T = 'percentage-calculator';
   let m;
   const put = (label: string, r: number, suffix = '', more?: Answer['more'], tool = T): Answer | null => (Number.isFinite(r) ? { label, value: show(r) + suffix, copy: plain(r), more, tool } : null);
-  if ((m = re('N% of N').exec(s))) return put(`${m[1]}% of ${m[2]}`, (num(m[1]) * num(m[2])) / 100);
-  if ((m = re('N% (?:off|discount on|discount off|less than) N').exec(s)) || (m = re('N% (?:off) (?:of )?N').exec(s))) return put(`${m[1]}% off ${m[2]}`, num(m[2]) * (1 - num(m[1]) / 100), '', [['You save', show((num(m[1]) * num(m[2])) / 100)]], 'discount-calculator');
-  if ((m = re('N (?:with|minus|less|at) N% (?:off|discount)').exec(s))) return put(`${m[2]}% off ${m[1]}`, num(m[1]) * (1 - num(m[2]) / 100), '', [['You save', show((num(m[1]) * num(m[2])) / 100)]], 'discount-calculator');
-  if ((m = re('N% (?:tip|gratuity) (?:on|for|of) N').exec(s))) return put(`${m[1]}% tip on ${m[2]}`, (num(m[1]) * num(m[2])) / 100, '', [['Total', show(num(m[2]) * (1 + num(m[1]) / 100))]], 'tip-calculator');
-  if ((m = /^(.+?)\s*([+-]|plus|minus)\s*(\d[\d,.]*)%(?: (?:tax|vat|gst))?$/i.exec(s)) && /^[-−]?[\d,.]+$/.test(m[1])) { const up = /\+|plus/i.test(m[2]); return put(`${m[1]} ${up ? '+' : '−'} ${m[3]}%`, num(m[1]) * (1 + ((up ? 1 : -1) * num(m[3])) / 100), '', [['The change', show((num(m[1]) * num(m[3])) / 100)]]); }
-  if ((m = re('N (?:is|as|as an?) (?:what )?(?:a )?% of N').exec(s)) || (m = re('N of N (?:in|as|as a) %').exec(s)) || (m = re('N (?:out of|of) N').exec(s))) return put(`${m[1]} as a share of ${m[2]}`, (num(m[1]) / num(m[2])) * 100, '%');
-  if ((m = re('(?:what )?% (?:of) N is N').exec(s))) return put(`${m[2]} as a share of ${m[1]}`, (num(m[2]) / num(m[1])) * 100, '%');
-  if ((m = re('(?:% )?(?:change|increase|decrease|difference|growth) (?:from )?N (?:to|and) N').exec(s)) || (m = re('N to N (?:in )?%(?: change| increase| decrease)?').exec(s)) || (m = re('(?:%) (?:change|increase|decrease|difference) (?:from |between )?N (?:to|and) N').exec(s))) return put(`Change from ${m[1]} to ${m[2]}`, ((num(m[2]) - num(m[1])) / Math.abs(num(m[1]))) * 100, '%');
+  if ((m = re('N% of N').exec(s))) return put(`${typed(m[1])}% of ${typed(m[2])}`, (num(m[1]) * num(m[2])) / 100);
+  if ((m = re('N% (?:off|discount on|discount off|less than) N').exec(s)) || (m = re('N% (?:off) (?:of )?N').exec(s))) return put(`${typed(m[1])}% off ${typed(m[2])}`, num(m[2]) * (1 - num(m[1]) / 100), '', [['You save', show((num(m[1]) * num(m[2])) / 100)]], 'discount-calculator');
+  if ((m = re('N (?:with|minus|less|at) N% (?:off|discount)').exec(s))) return put(`${typed(m[2])}% off ${typed(m[1])}`, num(m[1]) * (1 - num(m[2]) / 100), '', [['You save', show((num(m[1]) * num(m[2])) / 100)]], 'discount-calculator');
+  if ((m = re('N% (?:tip|gratuity) (?:on|for|of) N').exec(s))) return put(`${typed(m[1])}% tip on ${typed(m[2])}`, (num(m[1]) * num(m[2])) / 100, '', [['Total', show(num(m[2]) * (1 + num(m[1]) / 100))]], 'tip-calculator');
+  if ((m = /^(.+?)\s*([+-]|plus|minus)\s*(\d[\d,.]*)%(?: (?:tax|vat|gst))?$/i.exec(s)) && /^[-−]?[\d,.]+$/.test(m[1])) { const up = /\+|plus/i.test(m[2]); return put(`${typed(m[1])} ${up ? '+' : '−'} ${typed(m[3])}%`, num(m[1]) * (1 + ((up ? 1 : -1) * num(m[3])) / 100), '', [['The change', show((num(m[1]) * num(m[3])) / 100)]]); }
+  if ((m = re('N (?:is|as|as an?) (?:what )?(?:a )?% of N').exec(s)) || (m = re('N of N (?:in|as|as a) %').exec(s)) || (m = re('N (?:out of|of) N').exec(s))) return put(`${typed(m[1])} as a share of ${typed(m[2])}`, (num(m[1]) / num(m[2])) * 100, '%');
+  if ((m = re('(?:what )?% (?:of) N is N').exec(s))) return put(`${typed(m[2])} as a share of ${typed(m[1])}`, (num(m[2]) / num(m[1])) * 100, '%');
+  if ((m = re('(?:% )?(?:change|increase|decrease|difference|growth) (?:from )?N (?:to|and) N').exec(s)) || (m = re('N to N (?:in )?%(?: change| increase| decrease)?').exec(s)) || (m = re('(?:%) (?:change|increase|decrease|difference) (?:from |between )?N (?:to|and) N').exec(s))) return put(`Change from ${typed(m[1])} to ${typed(m[2])}`, ((num(m[2]) - num(m[1])) / Math.abs(num(m[1]))) * 100, '%');
   return null;
 }
 
@@ -210,17 +214,17 @@ function day(source: string, today: Date, look: 1 | -1 | 0 = 0): Date | null {
   if ((m = /^([a-z]+) (\d{1,2})(?: (\d{4}))?$/.exec(s)) && month(m[1]) >= 0) return m[3] ? at(+m[3], month(m[1]), +m[2]) : near(month(m[1]), +m[2]);
   return null;
 }
-const plus = (d: Date, n: number, unit: string) => {
+const plus = (d: Date, n: number, unit = '') => {
   const u = unit.toLowerCase();
   if (/^day/.test(u)) return new Date(+d + n * DAY);
   if (/^week/.test(u)) return new Date(+d + n * 7 * DAY);
-  const months = /^month/.test(u) ? n : n * 12;
+  const months = /^year/.test(u) ? n * 12 : n;
   const t = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + months, 1));
   const last = new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + 1, 0)).getUTCDate();
   t.setUTCDate(Math.min(d.getUTCDate(), last));
   return t;
 };
-const count = (n: number, w: string) => `${show(n)} ${w}${n === 1 ? '' : 's'}`;
+const count = (n: number, w: string) => `${show(n)} ${form(n, w)}`;
 
 function dates(q: string, now: Date): Answer | null {
   const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
@@ -259,14 +263,14 @@ function dates(q: string, now: Date): Answer | null {
   }
   if ((m = /^(?:what|which) (?:week)?day (?:of the week )?(?:is|was|will be|falls? on|does) (?:it (?:on )?)?(.+?)(?: fall on)?$/i.exec(q)) || (m = /^day of (?:the )?week (?:for |of |on )?(.+)$/i.exec(q))) {
     const d = day(m[1], today);
-    return d && { label: longDate(d).replace(/^\w+ /, ''), value: longDate(d).split(' ')[0], tool: 'day-of-week-calculator' };
+    return d && { label: d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }), value: d.toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }), tool: 'day-of-week-calculator' };
   }
   if ((m = /^(?:how old (?:am i|is (?:he|she|someone|a person)|are they) (?:if )?(?:i was |born |they were )?|age (?:of someone |if )?|i was |if )?(?:born|birthday|dob|date of birth)(?: on| in|:)?\s+(.+)$/i.exec(q))) {
     const d = day(m[1], today, -1);
     if (!d || d > today) return null;
     let months = (today.getUTCFullYear() - d.getUTCFullYear()) * 12 + today.getUTCMonth() - d.getUTCMonth();
-    if (+plus(d, months, 'month') > +today) months--;
-    const rest = Math.round((+today - +plus(d, months, 'month')) / DAY);
+    if (+plus(d, months) > +today) months--;
+    const rest = Math.round((+today - +plus(d, months)) / DAY);
     return { label: `Born ${longDate(d)}`, value: `${count(Math.floor(months / 12), 'year')} old`, copy: String(Math.floor(months / 12)), more: [['Exactly', `${count(Math.floor(months / 12), 'year')}, ${count(months % 12, 'month')}, ${count(rest, 'day')}`], ['Days lived', show(Math.round((+today - +d) / DAY))]], tool: 'age-calculator' };
   }
   if (/^(what('s| is) )?(the |today'?s )?(date|day)( today| is it( today)?)?$/i.test(q) && / /.test(q) || /^today$/i.test(q)) return { label: 'Today', value: longDate(today), copy: today.toISOString().slice(0, 10), tool: 'calendar-generator' };
@@ -290,7 +294,7 @@ function zone(name: string): string | undefined {
 const clock = (d: Date, z: string) => d.toLocaleString('en-GB', { timeZone: z, weekday: 'long', hour: '2-digit', minute: '2-digit' }).replace(/ at |, /, ' ');
 /** Minutes this zone is ahead of UTC at that moment. */
 const ahead = (z: string, d: Date) => { const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: z, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(d).map((x) => [x.type, Number(x.value)])); return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - Math.floor(+d / 60000) * 60000) / 60000); };
-const title = (s: string) => (s.length < 5 && SHORT[s.toLowerCase()] ? s.toUpperCase() : s.replace(/\b[a-z]/g, (c) => c.toUpperCase()));
+const title = (s: string) => cityName(s) ?? (s.length < 5 && SHORT[s.toLowerCase()] ? s.toUpperCase() : s.replace(/\b[a-z]/g, (c) => c.toUpperCase()));
 
 function clocks(q: string, now: Date): Answer | null {
   let m = /^(?:what(?:'s| is)? (?:the )?)?(?:current )?time(?: is it)?(?: now)?(?: right now)? in (.+?)(?: now| right now)?$/i.exec(q) ?? /^(.+) time(?: now)?$/i.exec(q);
@@ -383,6 +387,10 @@ function jobs(q: string): Answer | null {
 
 /** The converter for "cm to inches", where no amount has been typed yet. */
 export function converterFor(q: string): string | undefined {
+  const own = NATIVE && !/\d/.test(q) ? inEnglish(`1 ${q}`, [...UNITS.keys()]) : null;
+  return [...(own?.split('\n').map((x) => x.replace(/^1 /, '')) ?? []), q].map(pair).find(Boolean);
+}
+function pair(q: string): string | undefined {
   const m = /^(?:convert )?(.+?)\s+(?:to|into|in|and|vs)\s+(.+?)(?: converter| conversion)?$/i.exec(q.trim());
   if (!m) return undefined;
   if (temp(m[1]) && temp(m[2])) return 'temperature-converter';
@@ -417,6 +425,14 @@ export function recognise(q: string): { what: string; tool: string } | null {
 
 /** The whole box, in order of how sure each reader can be. */
 export function answer(query: string, now = new Date()): Answer | null {
+  for (const own of inEnglish(query, [...UNITS.keys()])?.split('\n') ?? []) {
+    const got = read(own, now);
+    // A label that repeats the question repeats it as it was typed.
+    if (got) return got.label === own ? { ...got, label: query.trim() } : got;
+  }
+  return read(query, now);
+}
+function read(query: string, now: Date): Answer | null {
   const q = query.trim().replace(/\s+/g, ' ').replace(/[?？]+$/, '').replace(/^(?:hey |hi |please )+/i, '').replace(/\s*=\s*$/, '');
   if (!q || q.length > 2200) return null;
   const bare = q.replace(/^(?:what(?:'s| is| are)|calculate|work out|compute|how much (?:is|are)|solve|tell me)\s+/i, '');

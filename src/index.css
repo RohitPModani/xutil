@@ -10,6 +10,23 @@
 @tailwind utilities;
 
 @layer base {
+  /* Japanese has no spaces: lines break between phrases where the browser can tell them apart. */
+  :where(html:lang(ja)) {
+    word-break: auto-phrase;
+  }
+
+  /* A phrase can be wider than a column on a phone. */
+  :where(html:lang(ja) :is(td, th)) {
+    word-break: normal;
+  }
+
+  /* German, Dutch and Polish words can be wider than a card on a phone. */
+  html:not(:lang(en)) :is(h1, h2, h3, main li a) {
+    hyphens: auto;
+    hyphenate-limit-chars: 12 5 5;
+    overflow-wrap: anywhere;
+  }
+
   :root {
     --canvas: 247 253 255;
     --surface: 234 243 248;
@@ -172,6 +189,20 @@
       opacity: 0;
       transform: translateY(-6px);
     }
+  }
+
+  /* Hangs from the end of the top bar, which is always at the top of the window. */
+  .language-menu {
+    @apply overflow-y-auto rounded-md border border-line bg-panel p-1.5 text-ink shadow-xl;
+    position: fixed;
+    inset: calc(3.5rem + 5px) max(1rem, (100vw - 88rem) / 2 + 2rem) auto auto;
+    min-width: 11rem;
+    max-height: calc(100dvh - 4.5rem);
+    margin: 0;
+  }
+
+  .language-menu:popover-open {
+    animation: menu-enter 140ms var(--ease-out) both;
   }
 
   [popovertarget]:has(+ .section-menu:popover-open) {

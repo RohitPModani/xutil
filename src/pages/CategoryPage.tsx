@@ -4,7 +4,7 @@ import { categoryById, categoryPath, pick, toolPath, tools, toolsInCategory, typ
 import { anchor, groups } from '../data/groups';
 import { categorySeo } from '../data/seo/categories';
 import { renderMarkdown } from '../utils/markdown';
-import { PageSEO, SITE_URL } from '../components/PageSEO';
+import { HOME_URL, PAGES_URL, PageSEO } from '../components/PageSEO';
 import { CategoryIcon, ToolCard } from '../components/ToolLinks';
 
 /** A landing page per category: `/unit-converters` lists every unit converter under its headings. */
@@ -14,7 +14,7 @@ export default function CategoryPage({ id }: { id: CategoryId }) {
   const items = toolsInCategory(id);
   const [filter, setFilter] = useState('');
   const found = useMemo(() => (filter.trim() ? searchTools(filter, tools.length).filter((t) => t.category === id) : null), [filter, id]);
-  const url = `${SITE_URL}${categoryPath(category)}`;
+  const url = `${PAGES_URL}${categoryPath(category)}`;
   // The first paragraph is the intro and the meta description; the rest
   // renders under the tools.
   const [intro, ...rest] = content.body.trim().split(/\n\s*\n/);
@@ -29,14 +29,14 @@ export default function CategoryPage({ id }: { id: CategoryId }) {
       description: intro,
       mainEntity: {
         '@type': 'ItemList',
-        itemListElement: items.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${SITE_URL}${toolPath(t)}` })),
+        itemListElement: items.map((t, i) => ({ '@type': 'ListItem', position: i + 1, name: t.name, url: `${PAGES_URL}${toolPath(t)}` })),
       },
     },
     {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: HOME_URL },
         { '@type': 'ListItem', position: 2, name: category.title, item: url },
       ],
     },
@@ -52,7 +52,7 @@ export default function CategoryPage({ id }: { id: CategoryId }) {
   ];
   const cards = (list: Tool[]) => <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{list.map((t) => <ToolCard key={t.id} tool={t} />)}</div>;
   // The browser looked for the heading before this page was there.
-  useEffect(() => document.getElementById(window.location.hash.slice(1))?.scrollIntoView(), []);
+  useEffect(() => document.getElementById(decodeURIComponent(window.location.hash.slice(1)))?.scrollIntoView(), []);
 
   return (
     <>

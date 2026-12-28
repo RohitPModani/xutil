@@ -7,6 +7,7 @@ import Home from '../pages/Home';
 import NotFound from '../pages/NotFound';
 import { categories, toolById, toolBySlug, toolPath, type Tool } from '../data/tools';
 import { guides } from '../data/guides';
+import { PREFIX } from '../i18n';
 
 const CategoryPage = lazy(() => import('../pages/CategoryPage'));
 const AllTools = lazy(() => import('../pages/AllTools'));
@@ -52,6 +53,6 @@ const router = createBrowserRouter([
       { path: '*', element: <NotFound /> },
     ],
   },
-]);
+], { basename: PREFIX || '/' });
 
 export default router;

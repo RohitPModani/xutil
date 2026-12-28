@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { guides, type Guide } from '../data/guides';
 import { toolById, toolPath } from '../data/tools';
 import { renderMarkdown } from '../utils/markdown';
-import { PageSEO, SITE_URL } from '../components/PageSEO';
+import { HOME_URL, PAGES_URL, PageSEO, SITE_URL } from '../components/PageSEO';
 import { ORG } from '../data/site';
 import { ToolCard } from '../components/ToolLinks';
 
@@ -12,7 +12,7 @@ const crumb = 'inline-flex h-6 items-center rounded border border-line bg-surfac
 export function GuidePage({ guide }: { guide: Guide }) {
   const tool = toolById.get(guide.tool)!;
   const related = (guide.related ?? []).map((id) => toolById.get(id)).filter((t) => t !== undefined);
-  const url = `${SITE_URL}/guides/${guide.slug}`;
+  const url = `${PAGES_URL}/guides/${guide.slug}`;
 
   const jsonLd = [
     {
@@ -32,8 +32,8 @@ export function GuidePage({ guide }: { guide: Guide }) {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
       itemListElement: [
-        { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-        { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE_URL}/guides` },
+        { '@type': 'ListItem', position: 1, name: 'Home', item: HOME_URL },
+        { '@type': 'ListItem', position: 2, name: 'Guides', item: `${PAGES_URL}/guides` },
         { '@type': 'ListItem', position: 3, name: guide.title, item: url },
       ],
     },
@@ -91,19 +91,19 @@ const INDEX_JSON_LD = [
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: 'Guides',
-    url: `${SITE_URL}/guides`,
+    url: `${PAGES_URL}/guides`,
     description: INDEX_DESCRIPTION,
     mainEntity: {
       '@type': 'ItemList',
-      itemListElement: guides.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.title, url: `${SITE_URL}/guides/${g.slug}` })),
+      itemListElement: guides.map((g, i) => ({ '@type': 'ListItem', position: i + 1, name: g.title, url: `${PAGES_URL}/guides/${g.slug}` })),
     },
   },
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
     itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
-      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${SITE_URL}/guides` },
+      { '@type': 'ListItem', position: 1, name: 'Home', item: HOME_URL },
+      { '@type': 'ListItem', position: 2, name: 'Guides', item: `${PAGES_URL}/guides` },
     ],
   },
 ];

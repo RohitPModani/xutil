@@ -3,6 +3,7 @@ import { Link, Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import { isModK } from '../utils/platform';
 import { categories, categoryPath, sections } from '../data/tools';
 import { Header, TabBar } from './Header';
+import { LanguageLinks } from './LanguageMenu';
 import { CommandPalette } from './CommandPalette';
 import { RequestToolDialog } from './RequestToolDialog';
 
@@ -97,7 +98,10 @@ export default function Layout() {
               </div>
             ))}
           </nav>
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4">
+          <nav id="languages" aria-label="Language" className="mt-8 border-t border-line pt-4">
+            <LanguageLinks className="flex flex-wrap gap-x-5 gap-y-1" linkClass={footLink} />
+          </nav>
+          <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-1 border-t border-line pt-4">
             <p className="w-full text-muted xl:mr-auto xl:w-auto">Everything runs in your browser. What you type and the files you open stay on your device.</p>
             <Link to="/tools" className={footLink}>All tools</Link>
             <Link to="/guides" className={footLink}>Guides</Link>
